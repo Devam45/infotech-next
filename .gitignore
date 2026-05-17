@@ -1,0 +1,80 @@
+# =========================================================================
+# InfoTech-Next .gitignore
+# =========================================================================
+
+# AI handoff files (private — not for GitHub)
+AI-HANDOFF.md
+AI-HANDOFF-TEXT.txt
+AI-HANDOFF*.md
+AI-HANDOFF*.txt
+
+# =========================================================================
+# Node.js / Next.js (for when you start coding in Phase 1)
+# =========================================================================
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# =========================================================================
+# Environment variables — NEVER COMMIT THESE
+# =========================================================================
+.env
+.env.local
+.env.development.local
+.env.production.local
+.env.*.local
+
+# But DO commit example files so others know what's needed
+!.env.example
+
+# =========================================================================
+# Logs
+# =========================================================================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+logs/
+
+# =========================================================================
+# Editor / OS junk
+# =========================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================================================================
+# Testing & coverage
+# =========================================================================
+coverage/
+.nyc_output/
+*.lcov
+
+# =========================================================================
+# Supabase local development
+# =========================================================================
+supabase/.branches
+supabase/.temp
+
+# =========================================================================
+# Package manager files (commit ONE, ignore the rest based on your choice)
+# We'll use pnpm; uncomment if you switch to npm or yarn
+# =========================================================================
+# package-lock.json
+# yarn.lock
+
+# =========================================================================
+# Misc
+# =========================================================================
+*.bak
+*.tmp
+.cache/
