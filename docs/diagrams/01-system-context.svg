@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7F7F7F"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="550" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    System Context — Who Uses InfoTech-Next, and How
+  </text>
+  <text x="550" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    The big picture for everyone — what the system does, who interacts with it, and what it depends on.
+  </text>
+
+  <!-- ===== THE SHOP SYSTEM (center) ===== -->
+  <rect x="370" y="240" width="360" height="220" rx="12" fill="#FFFFFF" stroke="#1F3864" stroke-width="3"/>
+  <text x="550" y="270" text-anchor="middle" font-size="18" font-weight="700" fill="#1F3864">InfoTech Prime</text>
+  <text x="550" y="290" text-anchor="middle" font-size="13" fill="#595959">Shop Website + AI Assistant</text>
+
+  <!-- Sub-services inside the box -->
+  <rect x="395" y="310" width="145" height="50" rx="6" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="467" y="332" text-anchor="middle" font-size="12" font-weight="600">Public Website</text>
+  <text x="467" y="348" text-anchor="middle" font-size="10" fill="#595959">Browse, search, chat</text>
+
+  <rect x="560" y="310" width="145" height="50" rx="6" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="632" y="332" text-anchor="middle" font-size="12" font-weight="600">AI Assistant</text>
+  <text x="632" y="348" text-anchor="middle" font-size="10" fill="#595959">English &amp; Hindi chat</text>
+
+  <rect x="395" y="375" width="145" height="50" rx="6" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="467" y="397" text-anchor="middle" font-size="12" font-weight="600">Inventory Catalog</text>
+  <text x="467" y="413" text-anchor="middle" font-size="10" fill="#595959">Live stock</text>
+
+  <rect x="560" y="375" width="145" height="50" rx="6" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="632" y="397" text-anchor="middle" font-size="12" font-weight="600">Owner Dashboard</text>
+  <text x="632" y="413" text-anchor="middle" font-size="10" fill="#595959">Mobile-friendly admin</text>
+
+  <!-- ===== USERS (left side) ===== -->
+  <!-- Customer -->
+  <g>
+    <circle cx="120" cy="200" r="32" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+    <circle cx="120" cy="190" r="11" fill="#1F3864"/>
+    <path d="M97,225 Q120,205 143,225 L143,232 Q120,212 97,232 Z" fill="#1F3864"/>
+    <text x="120" y="265" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">Customer</text>
+    <text x="120" y="282" text-anchor="middle" font-size="11" fill="#595959">browses inventory</text>
+    <text x="120" y="296" text-anchor="middle" font-size="11" fill="#595959">chats with assistant</text>
+    <text x="120" y="310" text-anchor="middle" font-size="11" fill="#595959">requests repair</text>
+  </g>
+
+  <!-- Owner -->
+  <g>
+    <circle cx="120" cy="460" r="32" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+    <circle cx="120" cy="450" r="11" fill="#1F3864"/>
+    <path d="M97,485 Q120,465 143,485 L143,492 Q120,472 97,492 Z" fill="#1F3864"/>
+    <text x="120" y="525" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">Shop Owner</text>
+    <text x="120" y="542" text-anchor="middle" font-size="11" fill="#595959">manages inventory</text>
+    <text x="120" y="556" text-anchor="middle" font-size="11" fill="#595959">reads leads &amp; tickets</text>
+    <text x="120" y="570" text-anchor="middle" font-size="11" fill="#595959">calls customers</text>
+  </g>
+
+  <!-- ===== ARROWS from users to system ===== -->
+  <line x1="155" y1="220" x2="365" y2="320" stroke="#1F3864" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="255" y="265" font-size="11" fill="#1F3864" font-weight="600">visits / chats</text>
+
+  <line x1="155" y1="440" x2="365" y2="400" stroke="#1F3864" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="255" y="430" font-size="11" fill="#1F3864" font-weight="600">logs in to admin</text>
+
+  <!-- ===== EXTERNAL SERVICES (right side) ===== -->
+  <text x="900" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#595959">External Services</text>
+  <text x="900" y="118" text-anchor="middle" font-size="11" fill="#595959" font-style="italic">(free-tier providers, all swappable)</text>
+
+  <!-- AI Provider -->
+  <rect x="800" y="140" width="200" height="55" rx="6" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="1.5"/>
+  <text x="900" y="162" text-anchor="middle" font-size="13" font-weight="600">AI Brain</text>
+  <text x="900" y="180" text-anchor="middle" font-size="11" fill="#595959">Google Gemini (+ Groq fallback)</text>
+
+  <!-- Database -->
+  <rect x="800" y="210" width="200" height="55" rx="6" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="1.5"/>
+  <text x="900" y="232" text-anchor="middle" font-size="13" font-weight="600">Database &amp; Storage</text>
+  <text x="900" y="250" text-anchor="middle" font-size="11" fill="#595959">Supabase (Mumbai region)</text>
+
+  <!-- Email -->
+  <rect x="800" y="280" width="200" height="55" rx="6" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="1.5"/>
+  <text x="900" y="302" text-anchor="middle" font-size="13" font-weight="600">Email Delivery</text>
+  <text x="900" y="320" text-anchor="middle" font-size="11" fill="#595959">Resend</text>
+
+  <!-- Hosting -->
+  <rect x="800" y="350" width="200" height="55" rx="6" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="1.5"/>
+  <text x="900" y="372" text-anchor="middle" font-size="13" font-weight="600">Hosting</text>
+  <text x="900" y="390" text-anchor="middle" font-size="11" fill="#595959">Vercel</text>
+
+  <!-- WhatsApp link -->
+  <rect x="800" y="420" width="200" height="55" rx="6" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="1.5"/>
+  <text x="900" y="442" text-anchor="middle" font-size="13" font-weight="600">WhatsApp</text>
+  <text x="900" y="460" text-anchor="middle" font-size="11" fill="#595959">click-to-chat (wa.me)</text>
+
+  <!-- Arrows from system to external -->
+  <line x1="735" y1="320" x2="795" y2="170" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="735" y1="350" x2="795" y2="235" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="735" y1="395" x2="795" y2="305" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="735" y1="410" x2="795" y2="375" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="735" y1="425" x2="795" y2="445" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+
+  <!-- ===== OUTPUTS (bottom) ===== -->
+  <!-- Lead notification arrow back to owner -->
+  <path d="M 467,460 Q 467,580 200,580 Q 130,580 130,500" fill="none" stroke="#385723" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="270" y="595" width="240" height="50" rx="6" fill="#E2EFDA" stroke="#385723" stroke-width="1.5"/>
+  <text x="390" y="615" text-anchor="middle" font-size="12" font-weight="600" fill="#385723">Email notification</text>
+  <text x="390" y="632" text-anchor="middle" font-size="11" fill="#385723">new lead or ticket arrives</text>
+
+  <!-- Legend -->
+  <rect x="40" y="640" width="200" height="50" rx="4" fill="#FAFAFA" stroke="#BFBFBF"/>
+  <text x="50" y="657" font-size="10" font-weight="700" fill="#595959">Legend</text>
+  <line x1="55" y1="668" x2="80" y2="668" stroke="#1F3864" stroke-width="2"/>
+  <text x="85" y="671" font-size="10" fill="#595959">person interacting</text>
+  <line x1="55" y1="682" x2="80" y2="682" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="85" y="685" font-size="10" fill="#595959">external service call</text>
+</svg>

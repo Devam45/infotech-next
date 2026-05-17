@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 700" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+  </defs>
+
+  <text x="650" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    Provider Abstraction — How Swapping a Vendor Actually Works
+  </text>
+  <text x="650" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    The same business code runs against any provider. Switching takes one new file and one environment variable change.
+  </text>
+
+  <!-- ============ BEFORE / WITHOUT abstraction ============ -->
+  <text x="325" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#C00000">Without abstraction (anti-pattern)</text>
+
+  <rect x="80" y="115" width="490" height="240" rx="6" fill="#FCE4D6" stroke="#C00000" stroke-width="2" stroke-dasharray="6,3"/>
+
+  <rect x="100" y="135" width="200" height="60" rx="4" fill="#FFFFFF" stroke="#C00000"/>
+  <text x="200" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#C00000">AgentOrchestrator</text>
+  <text x="200" y="175" text-anchor="middle" font-size="10" fill="#C00000">import { GoogleGenerativeAI }</text>
+  <text x="200" y="189" text-anchor="middle" font-size="10" fill="#C00000">from "@google/generative-ai"</text>
+
+  <rect x="350" y="135" width="200" height="60" rx="4" fill="#FFFFFF" stroke="#C00000"/>
+  <text x="450" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#C00000">InventoryService</text>
+  <text x="450" y="175" text-anchor="middle" font-size="10" fill="#C00000">import { createClient }</text>
+  <text x="450" y="189" text-anchor="middle" font-size="10" fill="#C00000">from "@supabase/supabase-js"</text>
+
+  <text x="325" y="225" text-anchor="middle" font-size="12" fill="#C00000" font-style="italic">Vendor SDKs sprinkled throughout business logic</text>
+
+  <rect x="100" y="245" width="450" height="100" rx="4" fill="#FFFFFF" stroke="#C00000"/>
+  <text x="325" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#C00000">To swap Gemini → Claude:</text>
+  <text x="325" y="290" text-anchor="middle" font-size="11" fill="#C00000">Search every file. Find every import. Refactor every call site.</text>
+  <text x="325" y="308" text-anchor="middle" font-size="11" fill="#C00000">Risk regressions everywhere. Tests break in unrelated places.</text>
+  <text x="325" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="#C00000">Result: project-wide refactor for every swap.</text>
+
+  <!-- ============ AFTER / WITH abstraction ============ -->
+  <text x="950" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#385723">With InfoTech-Next's abstraction</text>
+
+  <rect x="700" y="115" width="500" height="240" rx="6" fill="#E2EFDA" stroke="#385723" stroke-width="2"/>
+
+  <rect x="720" y="135" width="220" height="60" rx="4" fill="#FFFFFF" stroke="#385723"/>
+  <text x="830" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#385723">AgentOrchestrator</text>
+  <text x="830" y="175" text-anchor="middle" font-size="10" fill="#385723">depends on ILlmProvider</text>
+  <text x="830" y="189" text-anchor="middle" font-size="10" fill="#385723">(interface, not vendor)</text>
+
+  <rect x="960" y="135" width="220" height="60" rx="4" fill="#FFFFFF" stroke="#385723"/>
+  <text x="1070" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#385723">InventoryService</text>
+  <text x="1070" y="175" text-anchor="middle" font-size="10" fill="#385723">depends on IRepository</text>
+  <text x="1070" y="189" text-anchor="middle" font-size="10" fill="#385723">(interface, not vendor)</text>
+
+  <text x="950" y="225" text-anchor="middle" font-size="12" fill="#385723" font-style="italic">Business code knows only about interfaces</text>
+
+  <rect x="720" y="245" width="460" height="100" rx="4" fill="#FFFFFF" stroke="#385723"/>
+  <text x="950" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#385723">To swap Gemini → Claude:</text>
+  <text x="950" y="290" text-anchor="middle" font-size="11" fill="#385723">Write one file: AnthropicLlmAdapter.ts implementing ILlmProvider.</text>
+  <text x="950" y="308" text-anchor="middle" font-size="11" fill="#385723">Add to factory. Change env: LLM_PROVIDER=anthropic.</text>
+  <text x="950" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="#385723">Result: zero changes to business logic.</text>
+
+  <!-- ============ HOW IT WIRES UP (bottom) ============ -->
+  <text x="650" y="405" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">How the wiring works at startup</text>
+
+  <!-- 1. env var -->
+  <rect x="60" y="430" width="220" height="80" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="170" y="455" text-anchor="middle" font-size="12" font-weight="700">1. Environment</text>
+  <text x="170" y="475" text-anchor="middle" font-size="11" fill="#595959">LLM_PROVIDER=gemini</text>
+  <text x="170" y="490" text-anchor="middle" font-size="11" fill="#595959">DB_PROVIDER=supabase</text>
+  <text x="170" y="505" text-anchor="middle" font-size="11" fill="#595959">EMAIL_PROVIDER=resend</text>
+
+  <line x1="285" y1="470" x2="328" y2="470" stroke="#1F3864" stroke-width="2" marker-end="url(#pa)"/>
+
+  <!-- 2. container reads env -->
+  <rect x="335" y="430" width="220" height="80" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="445" y="455" text-anchor="middle" font-size="12" font-weight="700">2. Container reads env</text>
+  <text x="445" y="475" text-anchor="middle" font-size="11" fill="#595959">infrastructure/container.ts</text>
+  <text x="445" y="490" text-anchor="middle" font-size="11" fill="#595959">calls factory functions</text>
+
+  <line x1="560" y1="470" x2="603" y2="470" stroke="#1F3864" stroke-width="2" marker-end="url(#pa)"/>
+
+  <!-- 3. factory picks adapter -->
+  <rect x="610" y="430" width="220" height="80" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="720" y="455" text-anchor="middle" font-size="12" font-weight="700">3. Factory picks adapter</text>
+  <text x="720" y="475" text-anchor="middle" font-size="11" fill="#595959">if (env === "gemini")</text>
+  <text x="720" y="490" text-anchor="middle" font-size="11" fill="#595959">return new GeminiAdapter()</text>
+
+  <line x1="835" y1="470" x2="878" y2="470" stroke="#1F3864" stroke-width="2" marker-end="url(#pa)"/>
+
+  <!-- 4. service uses container -->
+  <rect x="885" y="430" width="220" height="80" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="995" y="455" text-anchor="middle" font-size="12" font-weight="700">4. Services use it</text>
+  <text x="995" y="475" text-anchor="middle" font-size="11" fill="#595959">new AgentOrchestrator(</text>
+  <text x="995" y="490" text-anchor="middle" font-size="11" fill="#595959">container.llm, ...)</text>
+
+  <!-- ============ THE SWAP MATRIX ============ -->
+  <text x="650" y="555" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Currently swappable in InfoTech-Next</text>
+
+  <rect x="60" y="570" width="1180" height="115" rx="6" fill="#FAFAFA" stroke="#BFBFBF"/>
+
+  <text x="120" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">LLM</text>
+  <text x="120" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Gemini ✓</text>
+  <text x="120" y="630" text-anchor="middle" font-size="10">Groq</text>
+  <text x="120" y="645" text-anchor="middle" font-size="10">Claude</text>
+  <text x="120" y="660" text-anchor="middle" font-size="10">OpenAI</text>
+  <text x="120" y="675" text-anchor="middle" font-size="10">Ollama</text>
+
+  <text x="270" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Embeddings</text>
+  <text x="270" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Gemini ✓</text>
+  <text x="270" y="630" text-anchor="middle" font-size="10">OpenAI</text>
+  <text x="270" y="645" text-anchor="middle" font-size="10">Cohere</text>
+  <text x="270" y="660" text-anchor="middle" font-size="10">SentenceTransformer</text>
+
+  <text x="430" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Database</text>
+  <text x="430" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Supabase ✓</text>
+  <text x="430" y="630" text-anchor="middle" font-size="10">Neon Postgres</text>
+  <text x="430" y="645" text-anchor="middle" font-size="10">Self-hosted PG</text>
+
+  <text x="580" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Vector</text>
+  <text x="580" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">pgvector ✓</text>
+  <text x="580" y="630" text-anchor="middle" font-size="10">Qdrant</text>
+  <text x="580" y="645" text-anchor="middle" font-size="10">Pinecone</text>
+  <text x="580" y="660" text-anchor="middle" font-size="10">Weaviate</text>
+
+  <text x="730" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Auth</text>
+  <text x="730" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Supabase ✓</text>
+  <text x="730" y="630" text-anchor="middle" font-size="10">Clerk</text>
+  <text x="730" y="645" text-anchor="middle" font-size="10">Auth0</text>
+  <text x="730" y="660" text-anchor="middle" font-size="10">Custom JWT</text>
+
+  <text x="880" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Storage</text>
+  <text x="880" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Supabase ✓</text>
+  <text x="880" y="630" text-anchor="middle" font-size="10">Cloudflare R2</text>
+  <text x="880" y="645" text-anchor="middle" font-size="10">AWS S3</text>
+
+  <text x="1030" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Email</text>
+  <text x="1030" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Resend ✓</text>
+  <text x="1030" y="630" text-anchor="middle" font-size="10">Brevo</text>
+  <text x="1030" y="645" text-anchor="middle" font-size="10">AWS SES</text>
+  <text x="1030" y="660" text-anchor="middle" font-size="10">Mailgun</text>
+
+  <text x="1180" y="595" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Hosting</text>
+  <text x="1180" y="615" text-anchor="middle" font-size="10" fill="#385723" font-weight="600">Vercel ✓</text>
+  <text x="1180" y="630" text-anchor="middle" font-size="10">Cloudflare</text>
+  <text x="1180" y="645" text-anchor="middle" font-size="10">Railway</text>
+  <text x="1180" y="660" text-anchor="middle" font-size="10">Self-hosted</text>
+
+  <text x="650" y="690" text-anchor="middle" font-size="11" fill="#595959" font-style="italic">  ✓ = currently active default in v1</text>
+</svg>

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 850" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+    <marker id="sa-r" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M10,0 L0,5 L10,10 z" fill="#385723"/>
+    </marker>
+  </defs>
+
+  <text x="650" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    Sequence — A Customer Chat Message, End to End
+  </text>
+  <text x="650" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    What happens behind the scenes when a customer sends one message. Each column is a participant; time flows top to bottom.
+  </text>
+
+  <!-- ====== ACTOR COLUMNS (lifelines) ====== -->
+  <!-- Customer -->
+  <rect x="40" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="120" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Customer</text>
+  <line x1="120" y1="130" x2="120" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Chat Widget (Browser) -->
+  <rect x="220" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="300" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Chat Widget</text>
+  <text x="300" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(browser)</text>
+  <line x1="300" y1="130" x2="300" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- /api/chat (Edge) -->
+  <rect x="400" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="480" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">/api/chat</text>
+  <text x="480" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(edge function)</text>
+  <line x1="480" y1="130" x2="480" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- AgentOrchestrator -->
+  <rect x="580" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="660" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">AgentOrchestrator</text>
+  <text x="660" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(core)</text>
+  <line x1="660" y1="130" x2="660" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- LLM -->
+  <rect x="760" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="840" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">LLM Adapter</text>
+  <text x="840" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(Gemini → Groq fallback)</text>
+  <line x1="840" y1="130" x2="840" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Vector Store -->
+  <rect x="940" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="1020" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Vector Store</text>
+  <text x="1020" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(Supabase pgvector)</text>
+  <line x1="1020" y1="130" x2="1020" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Database -->
+  <rect x="1120" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="1200" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Database</text>
+  <text x="1200" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(Supabase Postgres)</text>
+  <line x1="1200" y1="130" x2="1200" y2="780" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- ====== MESSAGES ====== -->
+  <!-- 1: customer types -->
+  <line x1="120" y1="165" x2="295" y2="165" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="125" y="158" font-size="11" font-weight="600">1. types "need a gaming laptop"</text>
+
+  <!-- 2: widget POSTs -->
+  <line x1="300" y1="200" x2="475" y2="200" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="305" y="193" font-size="11" font-weight="600">2. POST /api/chat</text>
+  <text x="305" y="206" font-size="10" fill="#595959">{message, sessionId, history}</text>
+
+  <!-- 3: api validates and calls orchestrator -->
+  <line x1="480" y1="240" x2="655" y2="240" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="485" y="233" font-size="11" font-weight="600">3. validate input, rate-limit OK</text>
+  <text x="485" y="246" font-size="10" fill="#595959">→ orchestrator.run()</text>
+
+  <!-- 4: orchestrator calls LLM -->
+  <line x1="660" y1="280" x2="835" y2="280" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="665" y="273" font-size="11" font-weight="600">4. complete() with system prompt + history + 4 tool defs</text>
+
+  <!-- 5: LLM returns tool call -->
+  <line x1="835" y1="315" x2="660" y2="315" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="665" y="308" font-size="11" font-weight="600" fill="#385723">5. response: call search_inventory(query="gaming laptop")</text>
+
+  <!-- 6: orchestrator dispatches tool -->
+  <line x1="660" y1="355" x2="1015" y2="355" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="665" y="348" font-size="11" font-weight="600">6. embed query, then call search_products RPC</text>
+
+  <!-- 7: vector store returns matches -->
+  <line x1="1015" y1="390" x2="660" y2="390" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="665" y="383" font-size="11" font-weight="600" fill="#385723">7. returns 3 product matches (id, name, brand, price_range, quantity, similarity)</text>
+
+  <!-- 8: orchestrator -> LLM with tool result -->
+  <line x1="660" y1="430" x2="835" y2="430" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="665" y="423" font-size="11" font-weight="600">8. complete() again, with tool result as input</text>
+
+  <!-- 9: LLM returns final reply text -->
+  <line x1="835" y1="465" x2="660" y2="465" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="665" y="458" font-size="11" font-weight="600" fill="#385723">9. final text: "We have 3 great gaming options..."</text>
+
+  <!-- 10: orchestrator persists conversation -->
+  <line x1="660" y1="505" x2="1195" y2="505" stroke="#1F3864" stroke-width="2" marker-end="url(#sa)"/>
+  <text x="665" y="498" font-size="11" font-weight="600">10. append user + assistant messages to conversation row</text>
+
+  <!-- 11: DB confirms -->
+  <line x1="1195" y1="540" x2="660" y2="540" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="665" y="533" font-size="11" font-weight="600" fill="#385723">11. ok</text>
+
+  <!-- 12: orchestrator returns to api -->
+  <line x1="660" y1="575" x2="485" y2="575" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="490" y="568" font-size="11" font-weight="600" fill="#385723">12. {reply, conversationId, language, toolsUsed: ["search_inventory"]}</text>
+
+  <!-- 13: api returns to widget -->
+  <line x1="475" y1="615" x2="305" y2="615" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="310" y="608" font-size="11" font-weight="600" fill="#385723">13. 200 OK { reply: "...", conversationId: "..." }</text>
+
+  <!-- 14: widget renders -->
+  <line x1="295" y1="650" x2="125" y2="650" stroke="#385723" stroke-width="2" marker-end="url(#sa-r)"/>
+  <text x="130" y="643" font-size="11" font-weight="600" fill="#385723">14. shows reply in chat panel</text>
+
+  <!-- ====== TIMING NOTES (right side annotations) ====== -->
+  <text x="1230" y="280" font-size="10" fill="#595959">~ 500-1500 ms</text>
+  <text x="1230" y="355" font-size="10" fill="#595959">~ 100-300 ms</text>
+  <text x="1230" y="430" font-size="10" fill="#595959">~ 500-1500 ms</text>
+  <text x="1230" y="505" font-size="10" fill="#595959">~ 50-100 ms</text>
+
+  <!-- ====== FALLBACK NOTE ====== -->
+  <rect x="40" y="710" width="1240" height="60" rx="6" fill="#FFF2CC" stroke="#806000"/>
+  <text x="55" y="732" font-size="12" font-weight="700" fill="#806000">If steps 4 or 8 fail (rate limit / 5xx):</text>
+  <text x="55" y="752" font-size="11" fill="#806000">LLM Adapter automatically retries with Groq (fallback). Customer sees no error — only an extra ~1-2s delay. Logged for observability.</text>
+  <text x="55" y="767" font-size="11" fill="#806000">If both LLMs fail: graceful error message, customer is offered WhatsApp escape hatch.</text>
+
+  <!-- ====== TOTAL TIMING ====== -->
+  <rect x="40" y="785" width="1240" height="40" rx="6" fill="#E2EFDA" stroke="#385723"/>
+  <text x="55" y="810" font-size="12" font-weight="700" fill="#385723">Total latency target: under 3.5s for chat without tool calls, under 6.0s with one tool call. Measured at the customer's device.</text>
+</svg>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 600" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+  </defs>
+
+  <text x="650" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    Customer Journey — From First Visit to Owner Callback
+  </text>
+  <text x="650" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    What a customer experiences, step by step. No technical jargon — this is the story.
+  </text>
+
+  <!-- ====== STAGE BANNERS ====== -->
+  <text x="125" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">1. Discovery</text>
+  <text x="375" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">2. Exploration</text>
+  <text x="625" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">3. Engagement</text>
+  <text x="875" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">4. Capture</text>
+  <text x="1125" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">5. Conversion</text>
+
+  <!-- Dashed dividers between stages -->
+  <line x1="250" y1="80" x2="250" y2="540" stroke="#BFBFBF" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="500" y1="80" x2="500" y2="540" stroke="#BFBFBF" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="750" y1="80" x2="750" y2="540" stroke="#BFBFBF" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="1000" y1="80" x2="1000" y2="540" stroke="#BFBFBF" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- ====== STAGE 1: DISCOVERY ====== -->
+  <rect x="25" y="130" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="125" y="155" text-anchor="middle" font-size="12" font-weight="700">Customer searches</text>
+  <text x="125" y="173" text-anchor="middle" font-size="11" fill="#595959">"laptop shop Kalyan"</text>
+  <text x="125" y="190" text-anchor="middle" font-size="11" fill="#595959">or hears from friend</text>
+
+  <!-- ====== STAGE 2: EXPLORATION ====== -->
+  <rect x="275" y="130" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="375" y="155" text-anchor="middle" font-size="12" font-weight="700">Lands on website</text>
+  <text x="375" y="173" text-anchor="middle" font-size="11" fill="#595959">sees shop info, reviews,</text>
+  <text x="375" y="190" text-anchor="middle" font-size="11" fill="#595959">repair gallery, products</text>
+
+  <rect x="275" y="230" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="375" y="255" text-anchor="middle" font-size="12" font-weight="700">Browses inventory</text>
+  <text x="375" y="273" text-anchor="middle" font-size="11" fill="#595959">filters by category,</text>
+  <text x="375" y="290" text-anchor="middle" font-size="11" fill="#595959">brand, budget range</text>
+
+  <!-- ====== STAGE 3: ENGAGEMENT ====== -->
+  <rect x="525" y="130" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="625" y="155" text-anchor="middle" font-size="12" font-weight="700">Taps chat button</text>
+  <text x="625" y="173" text-anchor="middle" font-size="11" fill="#595959">or WhatsApp link</text>
+  <text x="625" y="190" text-anchor="middle" font-size="11" fill="#595959">in their language</text>
+
+  <rect x="525" y="230" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="625" y="255" text-anchor="middle" font-size="12" font-weight="700">AI asks clarifying</text>
+  <text x="625" y="273" text-anchor="middle" font-size="11" fill="#595959">questions: purpose,</text>
+  <text x="625" y="290" text-anchor="middle" font-size="11" fill="#595959">budget, urgency</text>
+
+  <rect x="525" y="330" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="625" y="355" text-anchor="middle" font-size="12" font-weight="700">AI shows matches</text>
+  <text x="625" y="373" text-anchor="middle" font-size="11" fill="#595959">products with specs,</text>
+  <text x="625" y="390" text-anchor="middle" font-size="11" fill="#595959">price range, stock</text>
+
+  <!-- ====== STAGE 4: CAPTURE ====== -->
+  <rect x="775" y="230" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="875" y="255" text-anchor="middle" font-size="12" font-weight="700">AI asks for name</text>
+  <text x="875" y="273" text-anchor="middle" font-size="11" fill="#595959">and phone</text>
+  <text x="875" y="290" text-anchor="middle" font-size="11" fill="#595959">("for owner to call")</text>
+
+  <rect x="775" y="330" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="875" y="355" text-anchor="middle" font-size="12" font-weight="700">Customer provides</text>
+  <text x="875" y="373" text-anchor="middle" font-size="11" fill="#595959">name + phone</text>
+  <text x="875" y="390" text-anchor="middle" font-size="11" fill="#595959">with consent</text>
+
+  <rect x="775" y="430" width="200" height="80" rx="8" fill="#E2EFDA" stroke="#385723" stroke-width="2"/>
+  <text x="875" y="455" text-anchor="middle" font-size="12" font-weight="700" fill="#385723">Lead saved</text>
+  <text x="875" y="473" text-anchor="middle" font-size="11" fill="#385723">in database;</text>
+  <text x="875" y="490" text-anchor="middle" font-size="11" fill="#385723">owner emailed</text>
+
+  <!-- ====== STAGE 5: CONVERSION ====== -->
+  <rect x="1025" y="230" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="1125" y="255" text-anchor="middle" font-size="12" font-weight="700">Owner sees lead</text>
+  <text x="1125" y="273" text-anchor="middle" font-size="11" fill="#595959">in admin inbox</text>
+  <text x="1125" y="290" text-anchor="middle" font-size="11" fill="#595959">with full context</text>
+
+  <rect x="1025" y="330" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="1125" y="355" text-anchor="middle" font-size="12" font-weight="700">Owner calls within</text>
+  <text x="1125" y="373" text-anchor="middle" font-size="11" fill="#595959">a few hours</text>
+  <text x="1125" y="390" text-anchor="middle" font-size="11" fill="#595959">(tap-to-call in app)</text>
+
+  <rect x="1025" y="430" width="200" height="80" rx="8" fill="#E2EFDA" stroke="#385723" stroke-width="2"/>
+  <text x="1125" y="455" text-anchor="middle" font-size="12" font-weight="700" fill="#385723">Sale closes</text>
+  <text x="1125" y="473" text-anchor="middle" font-size="11" fill="#385723">in person at shop</text>
+  <text x="1125" y="490" text-anchor="middle" font-size="11" fill="#385723">or via WhatsApp</text>
+
+  <!-- ====== ARROWS connecting stages ====== -->
+  <line x1="225" y1="170" x2="271" y2="170" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="375" y1="210" x2="375" y2="226" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="475" y1="170" x2="521" y2="170" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="475" y1="270" x2="521" y2="270" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="625" y1="210" x2="625" y2="226" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="625" y1="310" x2="625" y2="326" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="725" y1="370" x2="771" y2="290" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="875" y1="310" x2="875" y2="326" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="875" y1="410" x2="875" y2="426" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="975" y1="270" x2="1021" y2="270" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="1125" y1="310" x2="1125" y2="326" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+  <line x1="1125" y1="410" x2="1125" y2="426" stroke="#1F3864" stroke-width="2" marker-end="url(#ja)"/>
+
+  <!-- ====== BOTTOM TIMING ANNOTATIONS ====== -->
+  <rect x="25" y="555" width="1200" height="35" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="35" y="577" font-size="11" font-weight="700" fill="#595959">Typical timing:</text>
+  <text x="135" y="577" font-size="11" fill="#595959">Discovery to chat ~ 1 minute  •  Chat to lead ~ 3-5 minutes  •  Lead email to owner ~ 30 seconds  •  Owner callback ~ within 4 hours</text>
+</svg>

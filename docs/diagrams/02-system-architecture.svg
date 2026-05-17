@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="600" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    System Architecture — Hexagonal (Ports &amp; Adapters)
+  </text>
+  <text x="600" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    Business logic stays in the core. Every external vendor lives behind an interface, swappable by changing one environment variable.
+  </text>
+
+  <!-- ============ LAYERS (top to bottom) ============ -->
+
+  <!-- 1. Presentation -->
+  <rect x="60" y="90" width="1080" height="90" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="80" y="115" font-size="14" font-weight="700" fill="#1F3864">1. Presentation Layer</text>
+  <text x="80" y="132" font-size="11" fill="#595959">What the user sees — Next.js pages, React components, Tailwind UI</text>
+  <rect x="80" y="142" width="140" height="30" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="150" y="162" text-anchor="middle" font-size="11" font-weight="600">Public Site</text>
+  <rect x="235" y="142" width="140" height="30" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="305" y="162" text-anchor="middle" font-size="11" font-weight="600">Admin Dashboard</text>
+  <rect x="390" y="142" width="140" height="30" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="460" y="162" text-anchor="middle" font-size="11" font-weight="600">Chat Widget</text>
+  <rect x="545" y="142" width="140" height="30" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="615" y="162" text-anchor="middle" font-size="11" font-weight="600">Product Forms</text>
+  <rect x="700" y="142" width="140" height="30" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="770" y="162" text-anchor="middle" font-size="11" font-weight="600">Inbox UI</text>
+  <rect x="855" y="142" width="140" height="30" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="925" y="162" text-anchor="middle" font-size="11" font-weight="600">Gallery</text>
+
+  <!-- 2. API -->
+  <rect x="60" y="200" width="1080" height="80" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="80" y="225" font-size="14" font-weight="700" fill="#1F3864">2. API Layer</text>
+  <text x="80" y="242" font-size="11" fill="#595959">Thin controllers — request validation, auth check, dispatch to core</text>
+  <rect x="80" y="252" width="140" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="150" y="267" text-anchor="middle" font-size="10" font-weight="600">/api/chat</text>
+  <rect x="235" y="252" width="140" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="305" y="267" text-anchor="middle" font-size="10" font-weight="600">/api/products</text>
+  <rect x="390" y="252" width="140" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="460" y="267" text-anchor="middle" font-size="10" font-weight="600">/api/admin/leads</text>
+  <rect x="545" y="252" width="140" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="615" y="267" text-anchor="middle" font-size="10" font-weight="600">/api/admin/tickets</text>
+  <rect x="700" y="252" width="140" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="770" y="267" text-anchor="middle" font-size="10" font-weight="600">/api/admin/products</text>
+  <rect x="855" y="252" width="140" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="925" y="267" text-anchor="middle" font-size="10" font-weight="600">/api/health</text>
+
+  <!-- 3. Core Domain (heart) -->
+  <rect x="60" y="300" width="1080" height="120" rx="6" fill="#DEEBF7" stroke="#1F3864" stroke-width="2.5"/>
+  <text x="80" y="325" font-size="14" font-weight="700" fill="#1F3864">3. Core Domain — Business Logic</text>
+  <text x="80" y="342" font-size="11" fill="#1F3864" font-style="italic">Vendor-agnostic. NO SDK imports here. Same code runs regardless of LLM, DB, or hosting choice.</text>
+
+  <rect x="80" y="355" width="155" height="50" rx="3" fill="#FFFFFF" stroke="#1F3864"/>
+  <text x="157" y="375" text-anchor="middle" font-size="11" font-weight="600">AgentOrchestrator</text>
+  <text x="157" y="392" text-anchor="middle" font-size="10" fill="#595959">runs the loop</text>
+
+  <rect x="245" y="355" width="155" height="50" rx="3" fill="#FFFFFF" stroke="#1F3864"/>
+  <text x="322" y="375" text-anchor="middle" font-size="11" font-weight="600">InventoryService</text>
+  <text x="322" y="392" text-anchor="middle" font-size="10" fill="#595959">products CRUD + search</text>
+
+  <rect x="410" y="355" width="155" height="50" rx="3" fill="#FFFFFF" stroke="#1F3864"/>
+  <text x="487" y="375" text-anchor="middle" font-size="11" font-weight="600">LeadService</text>
+  <text x="487" y="392" text-anchor="middle" font-size="10" fill="#595959">capture buying intent</text>
+
+  <rect x="575" y="355" width="155" height="50" rx="3" fill="#FFFFFF" stroke="#1F3864"/>
+  <text x="652" y="375" text-anchor="middle" font-size="11" font-weight="600">TicketService</text>
+  <text x="652" y="392" text-anchor="middle" font-size="10" fill="#595959">repair / install tickets</text>
+
+  <rect x="740" y="355" width="155" height="50" rx="3" fill="#FFFFFF" stroke="#1F3864"/>
+  <text x="817" y="375" text-anchor="middle" font-size="11" font-weight="600">KnowledgeService</text>
+  <text x="817" y="392" text-anchor="middle" font-size="10" fill="#595959">RAG retrieval</text>
+
+  <rect x="905" y="355" width="155" height="50" rx="3" fill="#FFFFFF" stroke="#1F3864"/>
+  <text x="982" y="375" text-anchor="middle" font-size="11" font-weight="600">NotificationService</text>
+  <text x="982" y="392" text-anchor="middle" font-size="10" fill="#595959">owner alerts</text>
+
+  <!-- 4. Ports -->
+  <rect x="60" y="440" width="1080" height="80" rx="6" fill="#FFF2CC" stroke="#806000" stroke-width="2"/>
+  <text x="80" y="465" font-size="14" font-weight="700" fill="#806000">4. Ports — TypeScript Interfaces</text>
+  <text x="80" y="482" font-size="11" fill="#806000" font-style="italic">Pure contracts. No implementation. This is the boundary between business logic and the outside world.</text>
+  <rect x="80" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="145" y="505" text-anchor="middle" font-size="10" font-weight="600">ILlmProvider</text>
+  <rect x="220" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="285" y="505" text-anchor="middle" font-size="10" font-weight="600">IEmbeddingProvider</text>
+  <rect x="360" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="425" y="505" text-anchor="middle" font-size="10" font-weight="600">IVectorStore</text>
+  <rect x="500" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="565" y="505" text-anchor="middle" font-size="10" font-weight="600">IRepository</text>
+  <rect x="640" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="705" y="505" text-anchor="middle" font-size="10" font-weight="600">IEmailProvider</text>
+  <rect x="780" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="845" y="505" text-anchor="middle" font-size="10" font-weight="600">IStorageProvider</text>
+  <rect x="920" y="490" width="130" height="22" rx="3" fill="#FFFFFF" stroke="#806000"/>
+  <text x="985" y="505" text-anchor="middle" font-size="10" font-weight="600">IAuthProvider</text>
+
+  <!-- 5. Adapters -->
+  <rect x="60" y="540" width="1080" height="200" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="80" y="565" font-size="14" font-weight="700" fill="#1F3864">5. Adapters — Concrete Vendor Implementations</text>
+  <text x="80" y="582" font-size="11" fill="#595959">Only files in the whole project allowed to import vendor SDKs. Swap a vendor = write a new file here, change one env var.</text>
+
+  <!-- LLM column -->
+  <text x="145" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">LLM</text>
+  <rect x="85" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="145" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">Gemini (default)</text>
+  <rect x="85" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="145" y="655" text-anchor="middle" font-size="10">Groq (fallback)</text>
+  <rect x="85" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="145" y="680" text-anchor="middle" font-size="10">Anthropic Claude</text>
+  <rect x="85" y="690" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="145" y="705" text-anchor="middle" font-size="10">Ollama (local)</text>
+  <rect x="85" y="715" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="145" y="730" text-anchor="middle" font-size="10">Mock (tests)</text>
+
+  <!-- Embeddings column -->
+  <text x="285" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Embeddings</text>
+  <rect x="225" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="285" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">Gemini (default)</text>
+  <rect x="225" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="285" y="655" text-anchor="middle" font-size="10">OpenAI</text>
+  <rect x="225" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="285" y="680" text-anchor="middle" font-size="10">Cohere</text>
+
+  <!-- Database column -->
+  <text x="425" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Repository</text>
+  <rect x="365" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="425" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">Supabase (default)</text>
+  <rect x="365" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="425" y="655" text-anchor="middle" font-size="10">Neon Postgres</text>
+  <rect x="365" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="425" y="680" text-anchor="middle" font-size="10">Self-hosted PG</text>
+
+  <!-- Vector column -->
+  <text x="565" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Vector Store</text>
+  <rect x="505" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="565" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">pgvector (default)</text>
+  <rect x="505" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="565" y="655" text-anchor="middle" font-size="10">Qdrant</text>
+  <rect x="505" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="565" y="680" text-anchor="middle" font-size="10">Pinecone</text>
+
+  <!-- Email column -->
+  <text x="705" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Email</text>
+  <rect x="645" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="705" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">Resend (default)</text>
+  <rect x="645" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="705" y="655" text-anchor="middle" font-size="10">Brevo</text>
+  <rect x="645" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="705" y="680" text-anchor="middle" font-size="10">AWS SES</text>
+  <rect x="645" y="690" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="705" y="705" text-anchor="middle" font-size="10">Console (dev)</text>
+
+  <!-- Storage column -->
+  <text x="845" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Storage</text>
+  <rect x="785" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="845" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">Supabase (default)</text>
+  <rect x="785" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="845" y="655" text-anchor="middle" font-size="10">Cloudflare R2</text>
+  <rect x="785" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="845" y="680" text-anchor="middle" font-size="10">AWS S3</text>
+
+  <!-- Auth column -->
+  <text x="985" y="608" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">Auth</text>
+  <rect x="925" y="615" width="120" height="22" rx="3" fill="#E2EFDA" stroke="#385723"/>
+  <text x="985" y="630" text-anchor="middle" font-size="10" font-weight="600" fill="#385723">Supabase (default)</text>
+  <rect x="925" y="640" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="985" y="655" text-anchor="middle" font-size="10">Clerk</text>
+  <rect x="925" y="665" width="120" height="22" rx="3" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="985" y="680" text-anchor="middle" font-size="10">Auth0</text>
+
+  <!-- Connecting arrows top-to-bottom -->
+  <line x1="600" y1="180" x2="600" y2="198" stroke="#1F3864" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="600" y1="280" x2="600" y2="298" stroke="#1F3864" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="600" y1="420" x2="600" y2="438" stroke="#1F3864" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="600" y1="520" x2="600" y2="538" stroke="#1F3864" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Legend at bottom -->
+  <rect x="60" y="760" width="700" height="30" rx="3" fill="#FAFAFA" stroke="#BFBFBF"/>
+  <rect x="70" y="768" width="14" height="14" fill="#E2EFDA" stroke="#385723"/>
+  <text x="92" y="780" font-size="11" fill="#595959">currently active (v1 default)</text>
+  <rect x="270" y="768" width="14" height="14" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="292" y="780" font-size="11" fill="#595959">alternative implementations (ready to swap)</text>
+  <rect x="595" y="768" width="14" height="14" fill="#DEEBF7" stroke="#1F3864"/>
+  <text x="617" y="780" font-size="11" fill="#595959">the heart of the system</text>
+</svg>

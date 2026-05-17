@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 750" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="sb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+    <marker id="sb-r" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M10,0 L0,5 L10,10 z" fill="#385723"/>
+    </marker>
+  </defs>
+
+  <text x="650" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    Sequence — Creating a Lead, From Bot to Owner Phone
+  </text>
+  <text x="650" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    The most important workflow in the system. When a customer says "yes, contact me", these are the exact steps.
+  </text>
+
+  <!-- ====== LIFELINES ====== -->
+  <rect x="40" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="120" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">AI Agent</text>
+  <line x1="120" y1="130" x2="120" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <rect x="220" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="300" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">ToolDispatcher</text>
+  <text x="300" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(core)</text>
+  <line x1="300" y1="130" x2="300" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <rect x="400" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="480" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">LeadService</text>
+  <text x="480" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(core)</text>
+  <line x1="480" y1="130" x2="480" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <rect x="580" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="660" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Repository</text>
+  <text x="660" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(Supabase)</text>
+  <line x1="660" y1="130" x2="660" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <rect x="760" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="840" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">NotificationSvc</text>
+  <text x="840" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(core)</text>
+  <line x1="840" y1="130" x2="840" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <rect x="940" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="1020" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Email Provider</text>
+  <text x="1020" y="121" text-anchor="middle" font-size="10" fill="#FFFFFF">(Resend)</text>
+  <line x1="1020" y1="130" x2="1020" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <rect x="1120" y="85" width="160" height="45" rx="4" fill="#1F3864"/>
+  <text x="1200" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Shop Owner</text>
+  <line x1="1200" y1="130" x2="1200" y2="680" stroke="#1F3864" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- ====== MESSAGES ====== -->
+  <!-- 1: agent decides to call create_lead -->
+  <line x1="120" y1="170" x2="295" y2="170" stroke="#1F3864" stroke-width="2" marker-end="url(#sb)"/>
+  <text x="125" y="163" font-size="11" font-weight="600">1. invoke tool: create_lead</text>
+  <text x="125" y="178" font-size="10" fill="#595959">name="Rahul", phone="+919...", intent="gaming laptop"</text>
+
+  <!-- 2: dispatcher validates with Zod -->
+  <line x1="300" y1="210" x2="295" y2="225" stroke="#806000" stroke-width="2"/>
+  <line x1="295" y1="225" x2="320" y2="225" stroke="#806000" stroke-width="2"/>
+  <line x1="320" y1="225" x2="320" y2="245" stroke="#806000" stroke-width="2"/>
+  <line x1="320" y1="245" x2="295" y2="245" stroke="#806000" stroke-width="2" marker-end="url(#sb)"/>
+  <text x="328" y="232" font-size="11" font-weight="600" fill="#806000">2. validate args (Zod)</text>
+
+  <!-- 3: dispatcher -> leadservice -->
+  <line x1="300" y1="265" x2="475" y2="265" stroke="#1F3864" stroke-width="2" marker-end="url(#sb)"/>
+  <text x="305" y="258" font-size="11" font-weight="600">3. leadService.create(input, { conversationId })</text>
+
+  <!-- 4: leadService -> repo -->
+  <line x1="480" y1="305" x2="655" y2="305" stroke="#1F3864" stroke-width="2" marker-end="url(#sb)"/>
+  <text x="485" y="298" font-size="11" font-weight="600">4. leads.insert({ ... })</text>
+
+  <!-- 5: repo returns lead row -->
+  <line x1="655" y1="340" x2="485" y2="340" stroke="#385723" stroke-width="2" marker-end="url(#sb-r)"/>
+  <text x="490" y="333" font-size="11" font-weight="600" fill="#385723">5. returns Lead { id, created_at, ... }</text>
+
+  <!-- 6: leadService -> notificationService (fire and forget) -->
+  <line x1="480" y1="375" x2="835" y2="375" stroke="#1F3864" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#sb)"/>
+  <text x="485" y="368" font-size="11" font-weight="600">6. notifyOwner(leadId) [non-blocking]</text>
+
+  <!-- 6b: leadService returns to dispatcher immediately -->
+  <line x1="475" y1="410" x2="305" y2="410" stroke="#385723" stroke-width="2" marker-end="url(#sb-r)"/>
+  <text x="310" y="403" font-size="11" font-weight="600" fill="#385723">7. returns { success: true, leadId }</text>
+
+  <!-- 7: dispatcher returns to agent -->
+  <line x1="295" y1="445" x2="125" y2="445" stroke="#385723" stroke-width="2" marker-end="url(#sb-r)"/>
+  <text x="130" y="438" font-size="11" font-weight="600" fill="#385723">8. tool result delivered to LLM context</text>
+
+  <!-- 8: meanwhile, notification builds email -->
+  <line x1="840" y1="485" x2="1015" y2="485" stroke="#1F3864" stroke-width="2" marker-end="url(#sb)"/>
+  <text x="845" y="478" font-size="11" font-weight="600">9. send email (subject, html with tap-to-call link)</text>
+
+  <!-- 9: email provider -> owner -->
+  <line x1="1020" y1="520" x2="1195" y2="520" stroke="#1F3864" stroke-width="2" marker-end="url(#sb)"/>
+  <text x="1025" y="513" font-size="11" font-weight="600">10. delivers email to inbox</text>
+
+  <!-- 10: email returns ok -->
+  <line x1="1015" y1="555" x2="845" y2="555" stroke="#385723" stroke-width="2" marker-end="url(#sb-r)"/>
+  <text x="850" y="548" font-size="11" font-weight="600" fill="#385723">11. {messageId}</text>
+
+  <!-- 11: owner reads email and calls back -->
+  <line x1="1195" y1="595" x2="1130" y2="595" stroke="#385723" stroke-width="2"/>
+  <line x1="1130" y1="595" x2="1130" y2="615" stroke="#385723" stroke-width="2"/>
+  <text x="1135" y="608" font-size="11" font-weight="600" fill="#385723">12. taps phone link</text>
+
+  <!-- ====== TIMING ANNOTATIONS ====== -->
+  <text x="1230" y="305" font-size="10" fill="#595959">~ 50ms</text>
+  <text x="1230" y="485" font-size="10" fill="#595959">~ 1-3 sec</text>
+  <text x="1230" y="595" font-size="10" fill="#595959">within hours</text>
+
+  <!-- ====== KEY POINTS BOX ====== -->
+  <rect x="40" y="635" width="1240" height="100" rx="6" fill="#E2EFDA" stroke="#385723"/>
+  <text x="55" y="660" font-size="13" font-weight="700" fill="#385723">Key design points</text>
+  <text x="55" y="683" font-size="11" fill="#385723">•  Lead persistence is durable BEFORE email is attempted. Step 4-5 (DB insert) succeeds first, then email is fired async.</text>
+  <text x="55" y="700" font-size="11" fill="#385723">•  Email failure does NOT fail the lead. Owner can later see all leads in admin inbox even if no email arrived.</text>
+  <text x="55" y="717" font-size="11" fill="#385723">•  The AI gets the success response (step 7) without waiting for the email (step 9-11), so customer reply is fast.</text>
+</svg>

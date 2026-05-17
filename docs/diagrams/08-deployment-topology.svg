@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 800" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/>
+    </marker>
+  </defs>
+
+  <text x="650" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1F3864">
+    Deployment Topology — Where Everything Runs in Production
+  </text>
+  <text x="650" y="58" text-anchor="middle" font-size="13" fill="#595959" font-style="italic">
+    Physical view of the system. Customer device on the left, services on the right, all connected over HTTPS.
+  </text>
+
+  <!-- ============ CLIENT DEVICES (left) ============ -->
+  <rect x="40" y="100" width="220" height="180" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="150" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Customer Devices</text>
+  <text x="150" y="143" text-anchor="middle" font-size="11" fill="#595959" font-style="italic">in the wild</text>
+
+  <rect x="60" y="160" width="180" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="150" y="182" text-anchor="middle" font-size="12" font-weight="600">Android phones</text>
+  <text x="150" y="198" text-anchor="middle" font-size="10" fill="#595959">Chrome / Samsung Internet</text>
+
+  <rect x="60" y="220" width="180" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="150" y="242" text-anchor="middle" font-size="12" font-weight="600">Desktops / laptops</text>
+  <text x="150" y="258" text-anchor="middle" font-size="10" fill="#595959">Chrome, Firefox, Edge, Safari</text>
+
+  <!-- ============ OWNER DEVICE (bottom-left) ============ -->
+  <rect x="40" y="320" width="220" height="120" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="150" y="345" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Shop Owner Phone</text>
+  <text x="150" y="363" text-anchor="middle" font-size="11" fill="#595959" font-style="italic">primary admin interface</text>
+  <rect x="60" y="380" width="180" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="150" y="402" text-anchor="middle" font-size="12" font-weight="600">Smartphone (Android)</text>
+  <text x="150" y="418" text-anchor="middle" font-size="10" fill="#595959">+ Gmail for notifications</text>
+
+  <!-- ============ EDGE / CDN ============ -->
+  <rect x="320" y="100" width="240" height="280" rx="10" fill="#DEEBF7" stroke="#1F3864" stroke-width="2"/>
+  <text x="440" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Vercel Edge / CDN</text>
+  <text x="440" y="143" text-anchor="middle" font-size="11" fill="#595959" font-style="italic">global edge network</text>
+
+  <rect x="340" y="160" width="200" height="50" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="440" y="182" text-anchor="middle" font-size="12" font-weight="600">Static assets</text>
+  <text x="440" y="198" text-anchor="middle" font-size="10" fill="#595959">HTML, CSS, JS, images</text>
+
+  <rect x="340" y="220" width="200" height="50" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="440" y="242" text-anchor="middle" font-size="12" font-weight="600">Edge function: /api/chat</text>
+  <text x="440" y="258" text-anchor="middle" font-size="10" fill="#595959">streaming, low latency</text>
+
+  <rect x="340" y="280" width="200" height="50" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="440" y="302" text-anchor="middle" font-size="12" font-weight="600">Serverless functions</text>
+  <text x="440" y="318" text-anchor="middle" font-size="10" fill="#595959">all other /api/* routes</text>
+
+  <rect x="340" y="340" width="200" height="30" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="440" y="358" text-anchor="middle" font-size="11" font-weight="600">HTTPS (TLS 1.3)</text>
+
+  <!-- ============ DATA PLANE ============ -->
+  <rect x="620" y="100" width="280" height="380" rx="10" fill="#FFF2CC" stroke="#806000" stroke-width="2"/>
+  <text x="760" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#806000">Supabase (Mumbai region)</text>
+  <text x="760" y="143" text-anchor="middle" font-size="11" fill="#806000" font-style="italic">ap-south-1 — data stays in India</text>
+
+  <rect x="640" y="160" width="240" height="55" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="760" y="182" text-anchor="middle" font-size="12" font-weight="600">Postgres 15+</text>
+  <text x="760" y="198" text-anchor="middle" font-size="10" fill="#595959">10 tables, RLS enabled</text>
+
+  <rect x="640" y="225" width="240" height="55" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="760" y="247" text-anchor="middle" font-size="12" font-weight="600">pgvector + HNSW</text>
+  <text x="760" y="263" text-anchor="middle" font-size="10" fill="#595959">768-dim embeddings, semantic search</text>
+
+  <rect x="640" y="290" width="240" height="55" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="760" y="312" text-anchor="middle" font-size="12" font-weight="600">Supabase Auth</text>
+  <text x="760" y="328" text-anchor="middle" font-size="10" fill="#595959">owner login, JWT sessions</text>
+
+  <rect x="640" y="355" width="240" height="55" rx="4" fill="#FFFFFF" stroke="#BFBFBF"/>
+  <text x="760" y="377" text-anchor="middle" font-size="12" font-weight="600">Supabase Storage</text>
+  <text x="760" y="393" text-anchor="middle" font-size="10" fill="#595959">product images, repair gallery</text>
+
+  <rect x="640" y="420" width="240" height="40" rx="4" fill="#E2EFDA" stroke="#385723"/>
+  <text x="760" y="440" text-anchor="middle" font-size="11" font-weight="700" fill="#385723">Daily auto backups (7d retention)</text>
+  <text x="760" y="455" text-anchor="middle" font-size="10" fill="#385723">+ keepalive ping every 6 days</text>
+
+  <!-- ============ EXTERNAL AI SERVICES ============ -->
+  <rect x="960" y="100" width="300" height="190" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="1110" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">AI Services</text>
+  <text x="1110" y="143" text-anchor="middle" font-size="11" fill="#595959" font-style="italic">third-party APIs</text>
+
+  <rect x="980" y="160" width="260" height="50" rx="4" fill="#E2EFDA" stroke="#385723"/>
+  <text x="1110" y="182" text-anchor="middle" font-size="12" font-weight="600" fill="#385723">Google Gemini 2.0 Flash</text>
+  <text x="1110" y="198" text-anchor="middle" font-size="10" fill="#385723">primary LLM + embeddings (US)</text>
+
+  <rect x="980" y="220" width="260" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="1110" y="242" text-anchor="middle" font-size="12" font-weight="600">Groq</text>
+  <text x="1110" y="258" text-anchor="middle" font-size="10" fill="#595959">fallback LLM (Llama 3.3 70B)</text>
+
+  <!-- ============ EMAIL ============ -->
+  <rect x="960" y="320" width="300" height="120" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="1110" y="345" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Email Service</text>
+  <rect x="980" y="365" width="260" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="1110" y="387" text-anchor="middle" font-size="12" font-weight="600">Resend</text>
+  <text x="1110" y="403" text-anchor="middle" font-size="10" fill="#595959">3,000 emails/month, owner notifications</text>
+
+  <!-- ============ SOURCE CONTROL & CI ============ -->
+  <rect x="40" y="500" width="540" height="170" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="310" y="525" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Source Control &amp; CI/CD</text>
+
+  <rect x="60" y="550" width="240" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="180" y="572" text-anchor="middle" font-size="12" font-weight="600">GitHub</text>
+  <text x="180" y="588" text-anchor="middle" font-size="10" fill="#595959">repo, PRs, code review</text>
+
+  <rect x="60" y="610" width="240" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="180" y="632" text-anchor="middle" font-size="12" font-weight="600">GitHub Actions</text>
+  <text x="180" y="648" text-anchor="middle" font-size="10" fill="#595959">lint, test, typecheck on every PR</text>
+
+  <rect x="320" y="550" width="240" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="440" y="572" text-anchor="middle" font-size="12" font-weight="600">Vercel auto-deploy</text>
+  <text x="440" y="588" text-anchor="middle" font-size="10" fill="#595959">push to main → production</text>
+
+  <rect x="320" y="610" width="240" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="440" y="632" text-anchor="middle" font-size="12" font-weight="600">Preview deploys</text>
+  <text x="440" y="648" text-anchor="middle" font-size="10" fill="#595959">every PR gets its own URL</text>
+
+  <!-- ============ MONITORING ============ -->
+  <rect x="620" y="500" width="640" height="170" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+  <text x="940" y="525" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3864">Monitoring &amp; Operations</text>
+
+  <rect x="640" y="550" width="280" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="780" y="572" text-anchor="middle" font-size="12" font-weight="600">Vercel logs &amp; analytics</text>
+  <text x="780" y="588" text-anchor="middle" font-size="10" fill="#595959">request logs, errors, latency</text>
+
+  <rect x="640" y="610" width="280" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="780" y="632" text-anchor="middle" font-size="12" font-weight="600">Supabase dashboard</text>
+  <text x="780" y="648" text-anchor="middle" font-size="10" fill="#595959">DB metrics, slow queries, auth events</text>
+
+  <rect x="940" y="550" width="280" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="1080" y="572" text-anchor="middle" font-size="12" font-weight="600">cron-job.org keepalive</text>
+  <text x="1080" y="588" text-anchor="middle" font-size="10" fill="#595959">pings /api/health every 6 days</text>
+
+  <rect x="940" y="610" width="280" height="50" rx="4" fill="#F2F2F2" stroke="#BFBFBF"/>
+  <text x="1080" y="632" text-anchor="middle" font-size="12" font-weight="600">Application logs</text>
+  <text x="1080" y="648" text-anchor="middle" font-size="10" fill="#595959">structured JSON, PII redacted</text>
+
+  <!-- ============ ARROWS (data flow) ============ -->
+  <line x1="265" y1="180" x2="315" y2="180" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+  <line x1="265" y1="245" x2="315" y2="245" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+  <line x1="265" y1="400" x2="315" y2="320" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+
+  <line x1="565" y1="240" x2="615" y2="240" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+  <line x1="565" y1="290" x2="615" y2="290" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+
+  <line x1="565" y1="240" x2="955" y2="200" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+  <line x1="565" y1="305" x2="955" y2="390" stroke="#1F3864" stroke-width="2" marker-end="url(#dep)"/>
+
+  <line x1="1110" y1="430" x2="270" y2="395" stroke="#385723" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#dep)"/>
+  <text x="700" y="425" font-size="10" fill="#385723" font-weight="600">owner email notifications</text>
+
+  <!-- ============ BOTTOM NOTES ============ -->
+  <rect x="40" y="695" width="1220" height="95" rx="6" fill="#FAFAFA" stroke="#BFBFBF"/>
+  <text x="55" y="720" font-size="13" font-weight="700" fill="#1F3864">Deployment characteristics</text>
+  <text x="55" y="743" font-size="11" fill="#595959">•  Single Vercel deployment serves both public site and admin dashboard.</text>
+  <text x="55" y="760" font-size="11" fill="#595959">•  All customer/owner data persists in Mumbai region (data residency).</text>
+  <text x="55" y="777" font-size="11" fill="#595959">•  Zero monetary cost at v1 scale. Migration to paid tiers possible without code changes.</text>
+  <text x="640" y="743" font-size="11" fill="#595959">•  All inter-service communication over HTTPS.</text>
+  <text x="640" y="760" font-size="11" fill="#595959">•  Secrets (API keys) stored as Vercel environment variables, never in code.</text>
+  <text x="640" y="777" font-size="11" fill="#595959">•  RPO ≤ 24h (daily backups); RTO ≤ 1h (Vercel rollback, Supabase point-in-time restore).</text>
+</svg>
