@@ -18,9 +18,9 @@ Translate/author the 10 most-asked topics.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-068 | Author 10 Hindi KB docs | Critical | 4 | INF-067 |
+| Task ID | Title                   | Priority | Est. Hours | Depends On |
+| ------- | ----------------------- | -------- | ---------- | ---------- |
+| INF-068 | Author 10 Hindi KB docs | Critical | 4          | INF-067    |
 
 ---
 

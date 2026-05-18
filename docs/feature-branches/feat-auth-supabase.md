@@ -18,9 +18,9 @@ Email/password auth for owner.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-040 | SupabaseAuthAdapter | Critical | 2 | INF-024 |
+| Task ID | Title               | Priority | Est. Hours | Depends On |
+| ------- | ------------------- | -------- | ---------- | ---------- |
+| INF-040 | SupabaseAuthAdapter | Critical | 2          | INF-024    |
 
 ---
 

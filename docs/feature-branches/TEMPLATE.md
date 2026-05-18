@@ -17,8 +17,8 @@ _What does this branch deliver? 1-3 sentences in plain language. Anyone non-tech
 ## 2. Tasks in this branch
 
 | Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-XXX | ... | ... | ... | ... |
+| ------- | ----- | -------- | ---------- | ---------- |
+| INF-XXX | ...   | ...      | ...        | ...        |
 
 ---
 

@@ -18,9 +18,9 @@ Deterministic mock for unit tests.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-039 | MockLlmAdapter for tests | Medium | 1 | INF-020 |
+| Task ID | Title                    | Priority | Est. Hours | Depends On |
+| ------- | ------------------------ | -------- | ---------- | ---------- |
+| INF-039 | MockLlmAdapter for tests | Medium   | 1          | INF-020    |
 
 ---
 

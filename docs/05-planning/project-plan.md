@@ -7,17 +7,17 @@
 
 ## Phase Summary
 
-| # | Phase | Duration | Exit Criteria |
-|---|---|---|---|
-| 0 | Discovery & Documentation | 3–5 days | Charter, BRD, FRD, NFR, HLD, LLD, ADRs, this plan — all signed off |
-| 1 | Foundation & Infrastructure | Week 1 | Repos, providers, schemas, ports — wireable but empty |
-| 2 | Core Backend (DB + adapters) | Week 2 | All adapters working; can perform CRUD via tests |
-| 3 | Admin Dashboard | Week 3 | Owner can do full inventory management on phone |
-| 4 | Public Site Shell | Week 3 (parallel) | Static pages + inventory page live |
-| 5 | RAG & Knowledge Base | Week 4 | 20+ docs ingested; vector retrieval working |
-| 6 | Agent & Chatbot | Week 4–5 | All four intents end-to-end |
-| 7 | Polish & Multilingual | Week 5 | Hindi, gallery, reviews, WhatsApp, mobile polish |
-| 8 | Testing & Handover | Week 6 | Eval suite, owner trained, live on production URL |
+| #   | Phase                        | Duration          | Exit Criteria                                                      |
+| --- | ---------------------------- | ----------------- | ------------------------------------------------------------------ |
+| 0   | Discovery & Documentation    | 3–5 days          | Charter, BRD, FRD, NFR, HLD, LLD, ADRs, this plan — all signed off |
+| 1   | Foundation & Infrastructure  | Week 1            | Repos, providers, schemas, ports — wireable but empty              |
+| 2   | Core Backend (DB + adapters) | Week 2            | All adapters working; can perform CRUD via tests                   |
+| 3   | Admin Dashboard              | Week 3            | Owner can do full inventory management on phone                    |
+| 4   | Public Site Shell            | Week 3 (parallel) | Static pages + inventory page live                                 |
+| 5   | RAG & Knowledge Base         | Week 4            | 20+ docs ingested; vector retrieval working                        |
+| 6   | Agent & Chatbot              | Week 4–5          | All four intents end-to-end                                        |
+| 7   | Polish & Multilingual        | Week 5            | Hindi, gallery, reviews, WhatsApp, mobile polish                   |
+| 8   | Testing & Handover           | Week 6            | Eval suite, owner trained, live on production URL                  |
 
 ---
 
@@ -27,6 +27,7 @@
 **Exit:** every document in `docs/` exists and is reviewed
 
 ### Deliverables
+
 - [x] Project Charter
 - [x] Business Requirements Document
 - [x] Functional Requirements Document
@@ -50,6 +51,7 @@
 **Exit:** project skeleton runs locally; CI passes; deployment pipeline live
 
 ### Tasks
+
 1. Init Next.js 14 project with TypeScript, Tailwind, shadcn/ui
 2. Set up directory structure per HLD: `core/`, `ports/`, `adapters/`, `infrastructure/`, `app/`, `components/`
 3. Configure ESLint, Prettier, husky pre-commit
@@ -63,6 +65,7 @@
 11. Write the README — env vars, local setup, deploy
 
 ### Verification
+
 - `pnpm dev` shows a hello-world page locally
 - `git push` triggers Vercel deployment
 - `pnpm test` passes (empty test suite is fine)
@@ -75,6 +78,7 @@
 **Exit:** all adapters implemented; integration tests pass for each port
 
 ### Tasks
+
 1. Write SQL migration: all tables, types, enums, indexes, RLS policies, RPC functions (`search_products`, `search_knowledge`)
 2. Apply migration to Supabase
 3. Implement `SupabaseRepositoryAdapter` (per-table sub-repos: products, leads, tickets, conversations, knowledge, reviews, gallery, categories)
@@ -89,6 +93,7 @@
 12. Add a `/api/health` endpoint that pings each provider
 
 ### Verification
+
 - Switching `LLM_PROVIDER=gemini` to `LLM_PROVIDER=groq` and back produces a working response from `/api/health`
 - Inserting and querying products via repo works end-to-end
 - An embedding is generated and stored for a test product
@@ -101,6 +106,7 @@
 **Exit:** owner can do full inventory management on a phone
 
 ### Tasks
+
 1. Auth flow: login page, session check middleware, redirect on protected routes
 2. `/admin` shell with bottom-nav (mobile) / sidebar (desktop): Products, Inbox, Gallery, Reviews, Settings
 3. Products page: list view with search/filter, add new, edit, delete (soft), toggle featured, bulk in-stock toggle
@@ -112,6 +118,7 @@
 9. Settings: shop info (read-only or editable as decided)
 
 ### Verification (with owner)
+
 - Owner can add a product in < 60 seconds on his phone
 - Owner can mark a product out of stock in < 5 seconds
 - New leads appear within seconds of bot creating them
@@ -125,6 +132,7 @@
 **Exit:** public pages live with real (admin-entered) content
 
 ### Tasks
+
 1. Layout: header, footer, persistent WhatsApp button, persistent chat button (still mocked)
 2. Home page: hero, services, featured products grid, reviews carousel, owner section, location/hours
 3. Inventory page: filter sidebar (category, brand), search, product cards, empty state
@@ -136,6 +144,7 @@
 9. Lighthouse audit: target ≥ 90 mobile
 
 ### Verification
+
 - All pages render correctly at 320px width
 - LCP ≤ 3s on simulated 4G
 - Inventory filter and search work correctly
@@ -148,6 +157,7 @@
 **Exit:** bot can retrieve relevant chunks for test queries
 
 ### Tasks
+
 1. Author 20+ markdown knowledge docs in `knowledge-base/en/` (and key 10 in `knowledge-base/hi/`):
    - Warranty policy
    - Payment methods accepted
@@ -175,6 +185,7 @@
 5. Eval: for 20 sample questions, manually verify top-3 retrieved chunks are relevant
 
 ### Verification
+
 - Asking "do you accept UPI?" retrieves the payment policy chunk
 - Asking "मेरा laptop चालू नहीं हो रहा" (Hindi) retrieves Hindi or relevant English chunk
 
@@ -186,6 +197,7 @@
 **Exit:** all four intents (buy, repair, install, info) work end-to-end
 
 ### Tasks
+
 1. Author system prompt v1 (covers persona, language detection, tool usage rules, hallucination guards)
 2. Implement `AgentOrchestrator` in `core/agent/`:
    - Language detection
@@ -209,6 +221,7 @@
 8. Test rate-limit / error fallback to Groq
 
 ### Verification
+
 - Five live test conversations for each intent succeed end-to-end (lead/ticket appears in admin)
 - A Hindi conversation produces a Hindi reply
 - Killing the Gemini key forces Groq fallback transparently
@@ -224,6 +237,7 @@
 **Exit:** v1 feature-complete
 
 ### Tasks
+
 1. Hindi UI strings for all public + admin pages
 2. WhatsApp click-to-chat button with prefilled context-aware messages
 3. Repair gallery rendering polish: before/after slider component
@@ -237,6 +251,7 @@
 11. Accessibility audit: alt text, aria-labels, keyboard nav
 
 ### Verification
+
 - Full site usable on a 5-inch Android phone with one hand
 - Hindi conversations and Hindi UI both feel natural
 - No console errors in production
@@ -249,6 +264,7 @@
 **Exit:** project deployed, owner trained, eval suite passes
 
 ### Tasks
+
 1. Eval suite: ~30 scripted conversations covering edge cases (multi-language, ambiguous intent, hostile users, abuse, prompt injection attempts)
 2. Manual acceptance test against the checklist in `acceptance-criteria.md`
 3. Custom domain setup, HTTPS verification
@@ -259,6 +275,7 @@
 8. Set up uptime monitoring (cron-job.org pinging /api/health)
 
 ### Verification
+
 - Owner can complete 5 sample tasks (add product, view lead, mark resolved, edit photo, update price range) unaided
 - Lighthouse mobile ≥ 90 on all public pages
 - All acceptance criteria checked off
@@ -279,24 +296,25 @@ Phase 3 and Phase 4 run in parallel after Phase 2.
 
 Assuming ~15 hours/week of focused effort:
 
-| Phase | Hours | Calendar Days (15h/wk) |
-|---|---|---|
-| 0 | 12 | 5 |
-| 1 | 12 | 5 |
-| 2 | 18 | 8 |
-| 3 | 20 | 9 |
-| 4 | 12 | 5 (parallel) |
-| 5 | 14 | 6 |
-| 6 | 25 | 11 |
-| 7 | 14 | 6 |
-| 8 | 10 | 4 |
-| **Total** | **~125 h** | **~6 weeks** |
+| Phase     | Hours      | Calendar Days (15h/wk) |
+| --------- | ---------- | ---------------------- |
+| 0         | 12         | 5                      |
+| 1         | 12         | 5                      |
+| 2         | 18         | 8                      |
+| 3         | 20         | 9                      |
+| 4         | 12         | 5 (parallel)           |
+| 5         | 14         | 6                      |
+| 6         | 25         | 11                     |
+| 7         | 14         | 6                      |
+| 8         | 10         | 4                      |
+| **Total** | **~125 h** | **~6 weeks**           |
 
 ---
 
 ## Definition of Done — Per Phase
 
 A phase is complete only when:
+
 1. All listed tasks check off
 2. Code is reviewed (self-review with checklist)
 3. Tests for new code pass

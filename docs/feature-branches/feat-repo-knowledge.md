@@ -18,9 +18,9 @@ Docs + chunks CRUD.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-033 | SupabaseRepository: Knowledge sub-repo | High | 2 | INF-029 |
+| Task ID | Title                                  | Priority | Est. Hours | Depends On |
+| ------- | -------------------------------------- | -------- | ---------- | ---------- |
+| INF-033 | SupabaseRepository: Knowledge sub-repo | High     | 2          | INF-029    |
 
 ---
 

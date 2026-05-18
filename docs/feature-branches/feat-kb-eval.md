@@ -18,9 +18,9 @@ Test 20 sample queries; verify top-K relevant.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-070 | Manual retrieval quality eval | High | 2 | INF-069 |
+| Task ID | Title                         | Priority | Est. Hours | Depends On |
+| ------- | ----------------------------- | -------- | ---------- | ---------- |
+| INF-070 | Manual retrieval quality eval | High     | 2          | INF-069    |
 
 ---
 

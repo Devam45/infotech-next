@@ -18,9 +18,9 @@ sessionId persists; history rehydrates.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-079 | Chat session persistence (localStorage) | High | 1 | INF-078 |
+| Task ID | Title                                   | Priority | Est. Hours | Depends On |
+| ------- | --------------------------------------- | -------- | ---------- | ---------- |
+| INF-079 | Chat session persistence (localStorage) | High     | 1          | INF-078    |
 
 ---
 

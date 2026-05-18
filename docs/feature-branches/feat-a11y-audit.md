@@ -18,9 +18,9 @@ Alt text, ARIA, contrast, keyboard nav.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-086 | Accessibility audit (WCAG 2.1 A) | High | 2 | INF-057 |
+| Task ID | Title                            | Priority | Est. Hours | Depends On |
+| ------- | -------------------------------- | -------- | ---------- | ---------- |
+| INF-086 | Accessibility audit (WCAG 2.1 A) | High     | 2          | INF-057    |
 
 ---
 

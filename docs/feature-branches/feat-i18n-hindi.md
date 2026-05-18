@@ -18,9 +18,9 @@ All public + admin UI in Hindi.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-082 | Hindi translations for UI strings | High | 2 | INF-081 |
+| Task ID | Title                             | Priority | Est. Hours | Depends On |
+| ------- | --------------------------------- | -------- | ---------- | ---------- |
+| INF-082 | Hindi translations for UI strings | High     | 2          | INF-081    |
 
 ---
 

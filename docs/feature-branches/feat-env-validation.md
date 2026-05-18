@@ -18,9 +18,9 @@ Centralized env var schema; fail-fast on startup.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-023 | env.ts with Zod validation | Critical | 1 | INF-021 |
+| Task ID | Title                      | Priority | Est. Hours | Depends On |
+| ------- | -------------------------- | -------- | ---------- | ---------- |
+| INF-023 | env.ts with Zod validation | Critical | 1          | INF-021    |
 
 ---
 

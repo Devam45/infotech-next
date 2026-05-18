@@ -18,9 +18,9 @@ Specs, all images, price range, contact CTA.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-059 | Product detail view | High | 2.5 | INF-058 |
+| Task ID | Title               | Priority | Est. Hours | Depends On |
+| ------- | ------------------- | -------- | ---------- | ---------- |
+| INF-059 | Product detail view | High     | 2.5        | INF-058    |
 
 ---
 

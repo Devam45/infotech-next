@@ -7,7 +7,7 @@ export default function Home() {
       <p className="text-muted-foreground">
         Next.js 14 · TypeScript · Tailwind · shadcn/ui — ready to build
       </p>
-      <div className="flex flex-wrap gap-4 justify-center">
+      <div className="flex flex-wrap justify-center gap-4">
         <Button>Primary</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="outline">Outline</Button>

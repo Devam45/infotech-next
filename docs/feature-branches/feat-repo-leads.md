@@ -18,9 +18,9 @@ CRUD for leads.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-030 | SupabaseRepository: Leads sub-repo | Critical | 2 | INF-029 |
+| Task ID | Title                              | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------------- | -------- | ---------- | ---------- |
+| INF-030 | SupabaseRepository: Leads sub-repo | Critical | 2          | INF-029    |
 
 ---
 

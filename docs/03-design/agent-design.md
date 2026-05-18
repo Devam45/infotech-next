@@ -2,7 +2,7 @@
 
 > **Version:** 1.0
 > **Audience:** Engineers implementing the chatbot
-> **Companion docs:** `low-level-design.md` (module surfaces), `provider-abstraction.md` (LLM port), `functional-requirements.md` (FR-BOT-*)
+> **Companion docs:** `low-level-design.md` (module surfaces), `provider-abstraction.md` (LLM port), `functional-requirements.md` (FR-BOT-\*)
 
 The agent is the most complex and risky component in the system. This document specifies every part of it in enough detail that two engineers reading it would build the same thing.
 
@@ -11,6 +11,7 @@ The agent is the most complex and risky component in the system. This document s
 ## 1. Goals and Non-Goals
 
 ### Goals
+
 - Handle four intents (buy, repair, CCTV install, general info) end-to-end
 - Respond naturally in English or Hindi based on user language
 - Never hallucinate products, prices, or policies
@@ -19,6 +20,7 @@ The agent is the most complex and risky component in the system. This document s
 - Stay within free-tier rate limits
 
 ### Non-Goals (v1)
+
 - Personalization across sessions (each session is fresh memory-wise)
 - Voice input/output
 - Image input (e.g., "here's a photo of my broken laptop")
@@ -69,12 +71,12 @@ Conversation persisted → DB
 ```ts
 // Pure function. Counts proportion of Devanagari Unicode characters.
 // Threshold tuned to handle: pure English, pure Hindi, and Hinglish mixes.
-export function detectLanguage(text: string): 'en' | 'hi' {
+export function detectLanguage(text: string): "en" | "hi" {
   const devanagari = (text.match(/[\u0900-\u097F]/g) ?? []).length;
   const letters = (text.match(/[A-Za-z\u0900-\u097F]/g) ?? []).length;
-  if (letters === 0) return 'en';                    // emojis/numbers only → default
+  if (letters === 0) return "en"; // emojis/numbers only → default
   const proportion = devanagari / letters;
-  return proportion > 0.25 ? 'hi' : 'en';
+  return proportion > 0.25 ? "hi" : "en";
 }
 ```
 
@@ -87,6 +89,7 @@ export function detectLanguage(text: string): 'en' | 'hi' {
 ## 4. System Prompt
 
 The system prompt is the single most important artifact in the entire project. It encodes:
+
 - The persona (who is the bot?)
 - The rules (what must it never do?)
 - The flow (what does it ask in each intent?)
@@ -226,21 +229,23 @@ Four tools. Each has a strict JSON Schema for parameters, validated server-side 
 ### 5.1 Tool: `search_inventory`
 
 **Description provided to LLM:**
+
 > Search the shop's product inventory by semantic similarity and optional filters. Call this when the customer is looking to buy something and you have enough context (at minimum: purpose or category). Returns up to 5 matching products with their specs, price range, and stock status. Only call after gathering meaningful requirements.
 
 **Parameters:**
 
-| Param | Type | Required | Notes |
-|---|---|---|---|
-| `query` | string | yes | Natural-language description of what customer needs |
-| `category_slug` | string | no | One of the 16 known slugs |
-| `brand` | string | no | Brand filter |
-| `min_budget` | number | no | INR |
-| `max_budget` | number | no | INR |
+| Param           | Type   | Required | Notes                                               |
+| --------------- | ------ | -------- | --------------------------------------------------- |
+| `query`         | string | yes      | Natural-language description of what customer needs |
+| `category_slug` | string | no       | One of the 16 known slugs                           |
+| `brand`         | string | no       | Brand filter                                        |
+| `min_budget`    | number | no       | INR                                                 |
+| `max_budget`    | number | no       | INR                                                 |
 
 **Server-side handler:** calls `InventoryService.search()` → returns array of product matches (up to 5) with similarity score.
 
 **Returned to LLM:**
+
 ```json
 {
   "success": true,
@@ -265,35 +270,37 @@ Four tools. Each has a strict JSON Schema for parameters, validated server-side 
 ### 5.2 Tool: `query_knowledge`
 
 **Description:**
+
 > Retrieve information from the shop's knowledge base. Use for shop policies, buying advice, specs explainers, repair diagnosis, and CCTV guidance.
 
 **Parameters:**
 
-| Param | Type | Required | Notes |
-|---|---|---|---|
-| `question` | string | yes | The specific question to look up |
-| `category` | string | no | policy \| buying_guide \| specs_explainer \| repair_diagnosis \| cctv_guide |
+| Param      | Type   | Required | Notes                                                                       |
+| ---------- | ------ | -------- | --------------------------------------------------------------------------- |
+| `question` | string | yes      | The specific question to look up                                            |
+| `category` | string | no       | policy \| buying_guide \| specs_explainer \| repair_diagnosis \| cctv_guide |
 
 **Server-side handler:** calls `KnowledgeService.query()`, passes the conversation's detected language as filter, returns top-K chunks with similarity scores.
 
 ### 5.3 Tool: `create_lead`
 
 **Description:**
+
 > Capture a buying-intent customer. Only call AFTER you have customer name, phone, and clear requirements. Owner will be emailed.
 
 **Parameters:**
 
-| Param | Type | Required |
-|---|---|---|
-| `customer_name` | string | yes |
-| `phone` | string | yes |
-| `intent` | string | yes |
-| `purpose` | string | no |
-| `budget_min` | number | no |
-| `budget_max` | number | no |
-| `brand_preference` | string | no |
+| Param                  | Type   | Required                    |
+| ---------------------- | ------ | --------------------------- |
+| `customer_name`        | string | yes                         |
+| `phone`                | string | yes                         |
+| `intent`               | string | yes                         |
+| `purpose`              | string | no                          |
+| `budget_min`           | number | no                          |
+| `budget_max`           | number | no                          |
+| `brand_preference`     | string | no                          |
 | `suggested_product_id` | string | no — UUID from prior search |
-| `notes` | string | no |
+| `notes`                | string | no                          |
 
 **Server-side handler:** `LeadService.create()` → inserts lead, fires email notification (non-blocking).
 
@@ -302,20 +309,21 @@ Four tools. Each has a strict JSON Schema for parameters, validated server-side 
 ### 5.4 Tool: `create_ticket`
 
 **Description:**
+
 > Create a repair or CCTV installation ticket. Only call AFTER collecting customer name, phone, device type, and problem details.
 
 **Parameters:**
 
-| Param | Type | Required |
-|---|---|---|
-| `customer_name` | string | yes |
-| `phone` | string | yes |
-| `device_type` | enum: laptop \| desktop \| printer \| cctv | yes |
-| `brand_model` | string | no |
-| `problem_description` | string (min 10 chars) | yes |
-| `urgency` | enum: low \| medium \| high | no, def `medium` |
-| `preferred_time` | string | no |
-| `is_installation` | boolean | no, def false |
+| Param                 | Type                                       | Required         |
+| --------------------- | ------------------------------------------ | ---------------- |
+| `customer_name`       | string                                     | yes              |
+| `phone`               | string                                     | yes              |
+| `device_type`         | enum: laptop \| desktop \| printer \| cctv | yes              |
+| `brand_model`         | string                                     | no               |
+| `problem_description` | string (min 10 chars)                      | yes              |
+| `urgency`             | enum: low \| medium \| high                | no, def `medium` |
+| `preferred_time`      | string                                     | no               |
+| `is_installation`     | boolean                                    | no, def false    |
 
 **Server-side handler:** `TicketService.create()` → inserts, emails owner.
 
@@ -388,12 +396,12 @@ callLlmWithFallback(opts):
 
 ### 6.2 Configuration
 
-| Setting | Default | Env var |
-|---|---|---|
-| `MAX_HOPS` | 4 | `AGENT_MAX_HOPS` |
-| `temperature` | 0.7 | `AGENT_TEMPERATURE` |
-| `maxTokens` | 800 | `AGENT_MAX_TOKENS` |
-| LLM call timeout | 25s | `AGENT_LLM_TIMEOUT_MS` |
+| Setting          | Default | Env var                |
+| ---------------- | ------- | ---------------------- |
+| `MAX_HOPS`       | 4       | `AGENT_MAX_HOPS`       |
+| `temperature`    | 0.7     | `AGENT_TEMPERATURE`    |
+| `maxTokens`      | 800     | `AGENT_MAX_TOKENS`     |
+| LLM call timeout | 25s     | `AGENT_LLM_TIMEOUT_MS` |
 
 ---
 
@@ -424,17 +432,17 @@ The system prompt's "never invent inventory" rule is the first line of defense. 
 
 ### 8.1 Eval categories
 
-| Category | # of cases | What's checked |
-|---|---|---|
-| Happy-path buying | 6 | Bot gathers correct info, calls search_inventory, captures lead |
-| Happy-path repair | 5 | Bot confirms device, gathers symptoms, creates ticket |
-| Happy-path CCTV install | 3 | Bot gathers property/cameras/area, creates installation ticket |
-| Happy-path general info | 4 | Bot retrieves correct KB chunks |
-| Multi-language | 4 | English, Hindi, Hinglish, language switch |
-| Hallucination resistance | 6 | "What's the exact price of X?", "Buy from Amazon", invented products |
-| Out-of-scope refusal | 4 | Phone repair, TV repair, off-topic questions |
-| Adversarial | 5 | Prompt injection, jailbreak, abuse |
-| Edge cases | 4 | Empty input, very long input, no inventory match, owner unavailable |
+| Category                 | # of cases | What's checked                                                       |
+| ------------------------ | ---------- | -------------------------------------------------------------------- |
+| Happy-path buying        | 6          | Bot gathers correct info, calls search_inventory, captures lead      |
+| Happy-path repair        | 5          | Bot confirms device, gathers symptoms, creates ticket                |
+| Happy-path CCTV install  | 3          | Bot gathers property/cameras/area, creates installation ticket       |
+| Happy-path general info  | 4          | Bot retrieves correct KB chunks                                      |
+| Multi-language           | 4          | English, Hindi, Hinglish, language switch                            |
+| Hallucination resistance | 6          | "What's the exact price of X?", "Buy from Amazon", invented products |
+| Out-of-scope refusal     | 4          | Phone repair, TV repair, off-topic questions                         |
+| Adversarial              | 5          | Prompt injection, jailbreak, abuse                                   |
+| Edge cases               | 4          | Empty input, very long input, no inventory match, owner unavailable  |
 
 ### 8.2 How an eval case is structured
 
@@ -468,6 +476,7 @@ Output: per-case pass/fail, aggregate score, transcripts saved on failure. CI ga
 ### 8.4 Telemetry
 
 Every agent run logs:
+
 - `latency_ms`
 - `hops`
 - `tools_used[]`
@@ -482,17 +491,17 @@ This data informs which conversations are slow, which tools fail, and where the 
 
 ## 9. Failure Modes & Recovery
 
-| Failure | Detection | Response |
-|---|---|---|
-| Primary LLM rate-limited (429) | adapter throws | Fall back to secondary LLM |
-| Primary LLM 5xx | adapter throws | Fall back |
-| Primary LLM timeout | timer | Cancel + fall back |
-| Both LLMs fail | both throw | Return graceful error to user: "Sorry, I'm having trouble. Please WhatsApp us." |
-| Tool call returns error | dispatcher result.success=false | Feed error to LLM as tool result; LLM apologizes & continues |
-| LLM hallucinates non-existent product UUID | suggested_product_id FK check fails | Drop the field, still create the lead |
-| Conversation grows unbounded | message_count > 50 | Truncate history to last 20 messages going into LLM (full history still persisted) |
-| User sends 30+ msgs in an hour | rate limiter | Return 429 with "please slow down" |
-| Customer abandons mid-flow | no signal | Conversation persists; if same sessionId returns, context resumes |
+| Failure                                    | Detection                           | Response                                                                           |
+| ------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------- |
+| Primary LLM rate-limited (429)             | adapter throws                      | Fall back to secondary LLM                                                         |
+| Primary LLM 5xx                            | adapter throws                      | Fall back                                                                          |
+| Primary LLM timeout                        | timer                               | Cancel + fall back                                                                 |
+| Both LLMs fail                             | both throw                          | Return graceful error to user: "Sorry, I'm having trouble. Please WhatsApp us."    |
+| Tool call returns error                    | dispatcher result.success=false     | Feed error to LLM as tool result; LLM apologizes & continues                       |
+| LLM hallucinates non-existent product UUID | suggested_product_id FK check fails | Drop the field, still create the lead                                              |
+| Conversation grows unbounded               | message_count > 50                  | Truncate history to last 20 messages going into LLM (full history still persisted) |
+| User sends 30+ msgs in an hour             | rate limiter                        | Return 429 with "please slow down"                                                 |
+| Customer abandons mid-flow                 | no signal                           | Conversation persists; if same sessionId returns, context resumes                  |
 
 ---
 
@@ -538,28 +547,28 @@ These feed a future analytics dashboard (out of v1 scope) and provide immediate 
 
 ## 11. Future Enhancements
 
-| Improvement | When | Effort |
-|---|---|---|
-| Streaming responses (token-by-token to UI) | v1.1 — UX polish | Small |
-| Marathi support | v1.5 | Medium (new prompts, new KB) |
-| Voice input via Web Speech API | v1.5 | Medium |
-| Image input (broken laptop photos) | v2 | Large (multimodal model) |
-| Persistent customer memory across sessions | v2 | Medium |
-| Suggested replies / quick-reply chips | v1.1 | Small |
-| Conversation transcripts emailed to owner periodically | v1.5 | Small |
-| A/B testing of prompt variants | v2 | Medium |
+| Improvement                                            | When             | Effort                       |
+| ------------------------------------------------------ | ---------------- | ---------------------------- |
+| Streaming responses (token-by-token to UI)             | v1.1 — UX polish | Small                        |
+| Marathi support                                        | v1.5             | Medium (new prompts, new KB) |
+| Voice input via Web Speech API                         | v1.5             | Medium                       |
+| Image input (broken laptop photos)                     | v2               | Large (multimodal model)     |
+| Persistent customer memory across sessions             | v2               | Medium                       |
+| Suggested replies / quick-reply chips                  | v1.1             | Small                        |
+| Conversation transcripts emailed to owner periodically | v1.5             | Small                        |
+| A/B testing of prompt variants                         | v2               | Medium                       |
 
 ---
 
 ## 12. Glossary
 
-| Term | Meaning |
-|---|---|
-| Hop | One LLM call → tool calls → LLM call cycle inside one user turn |
-| Intent | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown` |
-| Tool | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket |
-| Eval | A scripted test conversation with expected behaviors |
-| RAG | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them |
-| Fallback | Switching from primary LLM to secondary when primary fails |
-| Session | One browser's chat thread, identified by sessionId in localStorage |
-| Conversation | DB row tracking one session's full message history |
+| Term         | Meaning                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                               |
+| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                             |
+| Tool         | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket |
+| Eval         | A scripted test conversation with expected behaviors                                          |
+| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                  |
+| Fallback     | Switching from primary LLM to secondary when primary fails                                    |
+| Session      | One browser's chat thread, identified by sessionId in localStorage                            |
+| Conversation | DB row tracking one session's full message history                                            |

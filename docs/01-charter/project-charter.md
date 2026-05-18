@@ -9,16 +9,16 @@
 
 ## 1. Project Identity
 
-| Field | Value |
-|---|---|
-| **Project Codename** | InfoTech-Next |
-| **Product Name** | Infotech Prime (the shop's public-facing brand) |
-| **Type** | Full-stack web application with agentic AI assistant |
-| **Domain** | Local retail / SMB digital transformation |
-| **Scale** | Single-location retail shop, India |
-| **Owner / Sponsor** | [Owner Name] (shop owner) |
-| **Engineering Lead** | [Your Name] |
-| **Target Launch** | 6 weeks from kickoff |
+| Field                | Value                                                |
+| -------------------- | ---------------------------------------------------- |
+| **Project Codename** | InfoTech-Next                                        |
+| **Product Name**     | Infotech Prime (the shop's public-facing brand)      |
+| **Type**             | Full-stack web application with agentic AI assistant |
+| **Domain**           | Local retail / SMB digital transformation            |
+| **Scale**            | Single-location retail shop, India                   |
+| **Owner / Sponsor**  | [Owner Name] (shop owner)                            |
+| **Engineering Lead** | [Your Name]                                          |
+| **Target Launch**    | 6 weeks from kickoff                                 |
 
 ---
 
@@ -58,14 +58,14 @@ A modern, mobile-first website with three core experiences:
 
 ## 5. Strategic Objectives
 
-| # | Objective | Success Metric (KPI) |
-|---|---|---|
-| O1 | Establish 24/7 digital presence | Site live with full content; Google Maps indexed |
-| O2 | Capture inquiries that previously walked away | ≥ 10 qualified leads/month within 3 months |
-| O3 | Reduce inbound "is X in stock" calls | ≥ 50% of stock inquiries answered by bot, not phone |
-| O4 | Make the shop discoverable in local searches | Rank top 5 for "computer shop Kalyan" within 6 months |
-| O5 | Showcase repair credibility | Before/after gallery with ≥ 20 cases within 6 months |
-| O6 | Owner adoption | Inventory updated within 24h of stock change, ≥ 90% of days |
+| #   | Objective                                     | Success Metric (KPI)                                        |
+| --- | --------------------------------------------- | ----------------------------------------------------------- |
+| O1  | Establish 24/7 digital presence               | Site live with full content; Google Maps indexed            |
+| O2  | Capture inquiries that previously walked away | ≥ 10 qualified leads/month within 3 months                  |
+| O3  | Reduce inbound "is X in stock" calls          | ≥ 50% of stock inquiries answered by bot, not phone         |
+| O4  | Make the shop discoverable in local searches  | Rank top 5 for "computer shop Kalyan" within 6 months       |
+| O5  | Showcase repair credibility                   | Before/after gallery with ≥ 20 cases within 6 months        |
+| O6  | Owner adoption                                | Inventory updated within 24h of stock change, ≥ 90% of days |
 
 ---
 
@@ -97,27 +97,27 @@ A modern, mobile-first website with three core experiences:
 
 ## 7. Stakeholders
 
-| Stakeholder | Role | Interest |
-|---|---|---|
-| Shop owner | Primary user, sponsor | Increased customers, easy daily use |
-| Shop customers | End users | Quick answers, trust, convenience |
-| Engineering (you) | Builder, maintainer | Portfolio-grade build, learning, low ops cost |
-| Walk-in repair customers | Secondary users | Estimate before visiting |
-| Bulk buyers (offices, institutions) | Future segment | Quote requests, professional appearance |
+| Stakeholder                         | Role                  | Interest                                      |
+| ----------------------------------- | --------------------- | --------------------------------------------- |
+| Shop owner                          | Primary user, sponsor | Increased customers, easy daily use           |
+| Shop customers                      | End users             | Quick answers, trust, convenience             |
+| Engineering (you)                   | Builder, maintainer   | Portfolio-grade build, learning, low ops cost |
+| Walk-in repair customers            | Secondary users       | Estimate before visiting                      |
+| Bulk buyers (offices, institutions) | Future segment        | Quote requests, professional appearance       |
 
 ---
 
 ## 8. Constraints
 
-| Type | Constraint |
-|---|---|
-| **Budget** | Zero monetary cost — all infrastructure must use free tiers |
-| **Timeline** | 6 weeks, part-time effort |
-| **Skills** | Single-developer project; full-stack + AI/RAG capability available |
-| **Hardware** | Development on i5-10400F, 16GB RAM, GTX 1660 SUPER 6GB |
-| **Owner adoption** | Owner is non-technical; UI must be brutally simple |
-| **Language** | Bot must handle English and Hindi naturally |
-| **Locality** | India-centric (₹ currency, Indian phone formats, IST timezone) |
+| Type               | Constraint                                                         |
+| ------------------ | ------------------------------------------------------------------ |
+| **Budget**         | Zero monetary cost — all infrastructure must use free tiers        |
+| **Timeline**       | 6 weeks, part-time effort                                          |
+| **Skills**         | Single-developer project; full-stack + AI/RAG capability available |
+| **Hardware**       | Development on i5-10400F, 16GB RAM, GTX 1660 SUPER 6GB             |
+| **Owner adoption** | Owner is non-technical; UI must be brutally simple                 |
+| **Language**       | Bot must handle English and Hindi naturally                        |
+| **Locality**       | India-centric (₹ currency, Indian phone formats, IST timezone)     |
 
 ---
 
@@ -133,13 +133,13 @@ A modern, mobile-first website with three core experiences:
 
 ## 10. High-Level Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
-| Owner doesn't adopt dashboard | High | Critical | Ruthless UX simplification; in-person onboarding; usage tracking |
-| LLM hallucinates inventory | Medium | High | Strict system prompt; "only mention tool results" rule; eval suite |
-| Free tier limits hit | Low | Medium | Provider abstraction allows quick swap; monitor usage |
-| Hindi bot quality below par | Medium | Medium | Curate Hindi knowledge base manually; user can switch to English |
-| Customer abandons during chat | Medium | Medium | Keep flow short; offer WhatsApp escape hatch at any point |
+| Risk                          | Likelihood | Impact   | Mitigation                                                         |
+| ----------------------------- | ---------- | -------- | ------------------------------------------------------------------ |
+| Owner doesn't adopt dashboard | High       | Critical | Ruthless UX simplification; in-person onboarding; usage tracking   |
+| LLM hallucinates inventory    | Medium     | High     | Strict system prompt; "only mention tool results" rule; eval suite |
+| Free tier limits hit          | Low        | Medium   | Provider abstraction allows quick swap; monitor usage              |
+| Hindi bot quality below par   | Medium     | Medium   | Curate Hindi knowledge base manually; user can switch to English   |
+| Customer abandons during chat | Medium     | Medium   | Keep flow short; offer WhatsApp escape hatch at any point          |
 
 Full risk register in `05-planning/risk-register.md`.
 

@@ -18,9 +18,9 @@ Hero, services, featured products, reviews carousel, owner section.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-057 | Home page | Critical | 4 | INF-056 |
+| Task ID | Title     | Priority | Est. Hours | Depends On |
+| ------- | --------- | -------- | ---------- | ---------- |
+| INF-057 | Home page | Critical | 4          | INF-056    |
 
 ---
 

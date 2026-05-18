@@ -18,9 +18,9 @@ Header, footer, WhatsApp + chat FABs.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-056 | Public layout with floating buttons | Critical | 2 | INF-014 |
+| Task ID | Title                               | Priority | Est. Hours | Depends On |
+| ------- | ----------------------------------- | -------- | ---------- | ---------- |
+| INF-056 | Public layout with floating buttons | Critical | 2          | INF-014    |
 
 ---
 

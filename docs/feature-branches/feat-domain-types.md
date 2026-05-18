@@ -18,10 +18,10 @@ See the task list below for the full breakdown (2 tasks under this branch).
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-021 | Domain types and Zod schemas | Critical | 2 | INF-016 |
-| INF-022 | DomainError hierarchy | High | 0.5 | INF-021 |
+| Task ID | Title                        | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------- | -------- | ---------- | ---------- |
+| INF-021 | Domain types and Zod schemas | Critical | 2          | INF-016    |
+| INF-022 | DomainError hierarchy        | High     | 0.5        | INF-021    |
 
 ---
 

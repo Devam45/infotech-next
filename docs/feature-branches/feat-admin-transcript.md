@@ -18,9 +18,9 @@ Modal showing full chat history for lead/ticket.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-053 | Admin: View conversation transcript | Medium | 1.5 | INF-052,INF-032 |
+| Task ID | Title                               | Priority | Est. Hours | Depends On      |
+| ------- | ----------------------------------- | -------- | ---------- | --------------- |
+| INF-053 | Admin: View conversation transcript | Medium   | 1.5        | INF-052,INF-032 |
 
 ---
 

@@ -18,9 +18,9 @@ Upload, getPublicUrl, delete for product images and gallery.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-041 | SupabaseStorageAdapter | High | 1.5 | INF-024 |
+| Task ID | Title                  | Priority | Est. Hours | Depends On |
+| ------- | ---------------------- | -------- | ---------- | ---------- |
+| INF-041 | SupabaseStorageAdapter | High     | 1.5        | INF-024    |
 
 ---
 

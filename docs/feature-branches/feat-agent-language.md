@@ -18,9 +18,9 @@ Devanagari proportion heuristic.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-074 | Language detector | High | 0.5 | INF-016 |
+| Task ID | Title             | Priority | Est. Hours | Depends On |
+| ------- | ----------------- | -------- | ---------- | ---------- |
+| INF-074 | Language detector | High     | 0.5        | INF-016    |
 
 ---
 

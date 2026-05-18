@@ -18,9 +18,9 @@ Validates input, runs orchestrator, persists conversation.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-076 | /api/chat endpoint (Edge runtime) | Critical | 3 | INF-075,INF-032 |
+| Task ID | Title                             | Priority | Est. Hours | Depends On      |
+| ------- | --------------------------------- | -------- | ---------- | --------------- |
+| INF-076 | /api/chat endpoint (Edge runtime) | Critical | 3          | INF-075,INF-032 |
 
 ---
 

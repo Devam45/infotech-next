@@ -18,9 +18,9 @@ Friendly fallbacks.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-085 | 404 and 500 error pages | Medium | 0.5 | INF-056 |
+| Task ID | Title                   | Priority | Est. Hours | Depends On |
+| ------- | ----------------------- | -------- | ---------- | ---------- |
+| INF-085 | 404 and 500 error pages | Medium   | 0.5        | INF-056    |
 
 ---
 

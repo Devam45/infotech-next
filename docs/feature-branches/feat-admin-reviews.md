@@ -18,9 +18,9 @@ Add, approve, feature reviews.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-055 | Admin: Reviews moderation | Medium | 1.5 | INF-034,INF-047 |
+| Task ID | Title                     | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------- | -------- | ---------- | --------------- |
+| INF-055 | Admin: Reviews moderation | Medium   | 1.5        | INF-034,INF-047 |
 
 ---
 

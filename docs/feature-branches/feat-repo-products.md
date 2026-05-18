@@ -18,9 +18,9 @@ CRUD for products, list with filters.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-029 | SupabaseRepository: Products sub-repo | Critical | 3 | INF-024,INF-028 |
+| Task ID | Title                                 | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------------------- | -------- | ---------- | --------------- |
+| INF-029 | SupabaseRepository: Products sub-repo | Critical | 3          | INF-024,INF-028 |
 
 ---
 

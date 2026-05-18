@@ -18,9 +18,9 @@ Browser-side compression to <=500KB.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-050 | Image upload with client-side compression | High | 2 | INF-041,INF-049 |
+| Task ID | Title                                     | Priority | Est. Hours | Depends On      |
+| ------- | ----------------------------------------- | -------- | ---------- | --------------- |
+| INF-050 | Image upload with client-side compression | High     | 2          | INF-041,INF-049 |
 
 ---
 

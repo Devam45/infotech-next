@@ -18,9 +18,9 @@ Polish all data-fetching surfaces.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-084 | Loading skeletons + empty states | Medium | 2 | INF-058 |
+| Task ID | Title                            | Priority | Est. Hours | Depends On |
+| ------- | -------------------------------- | -------- | ---------- | ---------- |
+| INF-084 | Loading skeletons + empty states | Medium   | 2          | INF-058    |
 
 ---
 

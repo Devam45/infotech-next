@@ -18,9 +18,9 @@ Structured logging utility.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-025 | Logger interface and console impl | Medium | 1 | INF-016 |
+| Task ID | Title                             | Priority | Est. Hours | Depends On |
+| ------- | --------------------------------- | -------- | ---------- | ---------- |
+| INF-025 | Logger interface and console impl | Medium   | 1          | INF-016    |
 
 ---
 

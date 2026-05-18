@@ -18,9 +18,9 @@ Implement ILlmProvider for Groq Llama 3.3 70B.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-038 | GroqLlmAdapter (fallback) | High | 3 | INF-020,INF-013 |
+| Task ID | Title                     | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------- | -------- | ---------- | --------------- |
+| INF-038 | GroqLlmAdapter (fallback) | High     | 3          | INF-020,INF-013 |
 
 ---
 

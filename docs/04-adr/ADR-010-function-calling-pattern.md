@@ -35,16 +35,19 @@ Use **native function calling** with strict JSON Schema contracts per tool. The 
 ## Consequences
 
 **Positive**
+
 - Reliable tool dispatch via provider's own typed function-call interface
 - Server-side validation of arguments before execution
 - Easy to add tools (add to declaration, add handler, add to dispatcher)
 - Works identically across Gemini and Groq adapters (both support OpenAI-style function calling)
 
 **Negative**
+
 - Slightly different syntax per provider (Gemini uses `functionDeclarations`, OpenAI uses `tools`) — handled in adapters
 - Locks the abstraction shape to JSON Schema tool definitions
 
 **Mitigation**
+
 - The `ILlmProvider` port defines its own neutral `ToolDefinition` type; each adapter translates to provider syntax.
 
 ## Notes

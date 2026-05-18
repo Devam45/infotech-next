@@ -18,9 +18,9 @@ How to update KB, deploy, check health.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-093 | Hand-over document | Critical | 1 | INF-092 |
+| Task ID | Title              | Priority | Est. Hours | Depends On |
+| ------- | ------------------ | -------- | ---------- | ---------- |
+| INF-093 | Hand-over document | Critical | 1          | INF-092    |
 
 ---
 

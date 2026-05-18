@@ -18,11 +18,11 @@ See the task list below for the full breakdown (3 tasks under this branch).
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-016 | Create folder structure per LLD | Critical | 0.5 | INF-014 |
-| INF-017 | Configure ESLint with import boundary rules | High | 1 | INF-016 |
-| INF-018 | Setup Prettier and Husky pre-commit | Medium | 0.5 | INF-017 |
+| Task ID | Title                                       | Priority | Est. Hours | Depends On |
+| ------- | ------------------------------------------- | -------- | ---------- | ---------- |
+| INF-016 | Create folder structure per LLD             | Critical | 0.5        | INF-014    |
+| INF-017 | Configure ESLint with import boundary rules | High     | 1          | INF-016    |
+| INF-018 | Setup Prettier and Husky pre-commit         | Medium   | 0.5        | INF-017    |
 
 ---
 

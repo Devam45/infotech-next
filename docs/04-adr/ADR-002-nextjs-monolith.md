@@ -34,6 +34,7 @@ Build as a **single Next.js 14 application using the App Router**, with API rout
 ## Consequences
 
 **Positive**
+
 - Single deployment target; faster iteration
 - Shared types between frontend and API (TypeScript end-to-end)
 - One CI pipeline, one env config
@@ -41,10 +42,12 @@ Build as a **single Next.js 14 application using the App Router**, with API rout
 - Free hosting tiers (Vercel, Cloudflare Pages) handle this exact shape natively
 
 **Negative**
+
 - If the backend ever needs Python-specific libraries (e.g., heavy LangChain/LlamaIndex use), we'd need to extract it
 - Single point of failure for both frontend and API
 
 **Mitigation**
+
 - All business logic is in `src/core/` and contains no Next.js imports, so extraction to a standalone Node service is straightforward if needed.
 - The hexagonal architecture (ADR-001) keeps this future option open.
 

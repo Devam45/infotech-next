@@ -18,9 +18,9 @@ Routes by name; validates args; returns ToolResult.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-073 | Tool dispatcher | Critical | 2 | INF-072 |
+| Task ID | Title           | Priority | Est. Hours | Depends On |
+| ------- | --------------- | -------- | ---------- | ---------- |
+| INF-073 | Tool dispatcher | Critical | 2          | INF-072    |
 
 ---
 

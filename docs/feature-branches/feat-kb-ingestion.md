@@ -18,9 +18,9 @@ Parse markdown, chunk, embed, store. Idempotent.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-069 | Build ingestion script | Critical | 3 | INF-033,INF-037 |
+| Task ID | Title                  | Priority | Est. Hours | Depends On      |
+| ------- | ---------------------- | -------- | ---------- | --------------- |
+| INF-069 | Build ingestion script | Critical | 3          | INF-033,INF-037 |
 
 ---
 

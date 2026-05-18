@@ -18,9 +18,9 @@ This branch delivers **1 task** related to backend work in Phase 6 (Agent & Chat
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-077 | Rate limiter (token bucket in-memory) | High | 1.5 | INF-076 |
+| Task ID | Title                                 | Priority | Est. Hours | Depends On |
+| ------- | ------------------------------------- | -------- | ---------- | ---------- |
+| INF-077 | Rate limiter (token bucket in-memory) | High     | 1.5        | INF-076    |
 
 ---
 

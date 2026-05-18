@@ -18,9 +18,9 @@ container.ts, factory functions for each port (return placeholders).
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-024 | Container and factory skeleton | Critical | 2 | INF-020,INF-023 |
+| Task ID | Title                          | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------------ | -------- | ---------- | --------------- |
+| INF-024 | Container and factory skeleton | Critical | 2          | INF-020,INF-023 |
 
 ---
 

@@ -18,9 +18,9 @@ Owner notification email sender.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-042 | ResendEmailAdapter | Critical | 1 | INF-024 |
+| Task ID | Title              | Priority | Est. Hours | Depends On |
+| ------- | ------------------ | -------- | ---------- | ---------- |
+| INF-042 | ResendEmailAdapter | Critical | 1          | INF-024    |
 
 ---
 

@@ -20,13 +20,13 @@ A mobile-first website with an AI assistant that mirrors the in-shop experience:
 
 ## What makes it interesting
 
-| Aspect | Choice |
-|---|---|
-| Architecture | Hexagonal (ports & adapters) — every vendor is swappable via env var |
-| Cost | ₹0/month on free tiers (Vercel + Supabase + Gemini + Resend) |
-| Languages | English + Hindi (Marathi planned for v1.5) |
-| Pattern | RAG over fine-tuning; native function calling with strict tool contracts |
-| Resilience | Automatic LLM fallback from Gemini → Groq on rate limit/failure |
+| Aspect       | Choice                                                                   |
+| ------------ | ------------------------------------------------------------------------ |
+| Architecture | Hexagonal (ports & adapters) — every vendor is swappable via env var     |
+| Cost         | ₹0/month on free tiers (Vercel + Supabase + Gemini + Resend)             |
+| Languages    | English + Hindi (Marathi planned for v1.5)                               |
+| Pattern      | RAG over fine-tuning; native function calling with strict tool contracts |
+| Resilience   | Automatic LLM fallback from Gemini → Groq on rate limit/failure          |
 
 ## Status
 
@@ -43,6 +43,23 @@ A mobile-first website with an AI assistant that mirrors the in-shop experience:
 [ ] Phase 7: Polish & Multilingual
 [ ] Phase 8: Testing & Handover
 ```
+
+## Project Structure
+
+The codebase follows **hexagonal architecture** (ports & adapters):
+
+src/
+├── app/ # Next.js pages, API routes
+├── components/ # React components (ui, public, admin)
+├── core/ # Business logic — vendor-agnostic
+├── ports/ # TypeScript interfaces (the architectural boundary)
+├── adapters/ # Vendor implementations (Gemini, Supabase, Resend)
+├── infrastructure/ # Cross-cutting (env, container, logger)
+└── lib/ # Generic utilities
+
+Each layer has its own README explaining the rules and allowed imports.
+
+**Key principle:** `core/` never imports vendor SDKs or `adapters/`. Swapping a vendor means writing one new adapter file — never refactoring business logic. See [docs/03-design/](./docs/03-design/) and [ADR-001](./docs/04-adr/) for details.
 
 ## Tech Stack
 

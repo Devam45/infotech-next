@@ -176,14 +176,14 @@ infotech-next/
 
 ### Folder rules
 
-| Folder | May import from | Must NOT import from |
-|---|---|---|
-| `core/` | `ports/`, `lib/`, `types/` | `adapters/`, vendor SDKs, Next.js, React |
-| `ports/` | `types/` | anything else |
-| `adapters/` | `ports/`, `types/`, vendor SDKs | `core/`, `app/` |
-| `infrastructure/` | `ports/`, `adapters/`, `types/` | `core/` (it wires core, doesn't call it) |
-| `app/` | `core/`, `infrastructure/`, `components/`, `lib/` | `adapters/` directly |
-| `components/` | `lib/`, `types/` | `core/`, `adapters/` |
+| Folder            | May import from                                   | Must NOT import from                     |
+| ----------------- | ------------------------------------------------- | ---------------------------------------- |
+| `core/`           | `ports/`, `lib/`, `types/`                        | `adapters/`, vendor SDKs, Next.js, React |
+| `ports/`          | `types/`                                          | anything else                            |
+| `adapters/`       | `ports/`, `types/`, vendor SDKs                   | `core/`, `app/`                          |
+| `infrastructure/` | `ports/`, `adapters/`, `types/`                   | `core/` (it wires core, doesn't call it) |
+| `app/`            | `core/`, `infrastructure/`, `components/`, `lib/` | `adapters/` directly                     |
+| `components/`     | `lib/`, `types/`                                  | `core/`, `adapters/`                     |
 
 These rules are checked by ESLint (`no-restricted-imports`) and code review.
 
@@ -210,15 +210,19 @@ export interface Product {
   priceMin: number | null;
   priceMax: number | null;
   quantity: number;
-  condition: 'new' | 'refurbished' | 'used';
+  condition: "new" | "refurbished" | "used";
   isFeatured: boolean;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
 
-export const ProductCreateSchema = z.object({ /* ... */ });
-export const ProductUpdateSchema = z.object({ /* ... */ });
+export const ProductCreateSchema = z.object({
+  /* ... */
+});
+export const ProductUpdateSchema = z.object({
+  /* ... */
+});
 export type ProductCreate = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
 ```
@@ -230,16 +234,26 @@ Equivalent for `Lead.ts`, `Ticket.ts`, `Conversation.ts`, `Review.ts`, `GalleryI
 ```ts
 export class DomainError extends Error {
   constructor(
-    public readonly code: string,    // 'VALIDATION', 'NOT_FOUND', 'CONFLICT', 'EXTERNAL'
+    public readonly code: string, // 'VALIDATION', 'NOT_FOUND', 'CONFLICT', 'EXTERNAL'
     message: string,
-    public readonly context?: Record<string, unknown>
-  ) { super(message); }
+    public readonly context?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
 }
 
-export class ValidationError extends DomainError { /* code = 'VALIDATION' */ }
-export class NotFoundError    extends DomainError { /* code = 'NOT_FOUND'  */ }
-export class ConflictError    extends DomainError { /* code = 'CONFLICT'   */ }
-export class ExternalError    extends DomainError { /* code = 'EXTERNAL'   */ }
+export class ValidationError extends DomainError {
+  /* code = 'VALIDATION' */
+}
+export class NotFoundError extends DomainError {
+  /* code = 'NOT_FOUND'  */
+}
+export class ConflictError extends DomainError {
+  /* code = 'CONFLICT'   */
+}
+export class ExternalError extends DomainError {
+  /* code = 'EXTERNAL'   */
+}
 ```
 
 API routes map these to HTTP codes: VALIDATION → 400, NOT_FOUND → 404, CONFLICT → 409, EXTERNAL → 502, default → 500.
@@ -255,14 +269,20 @@ export class InventoryService {
   constructor(
     private repo: IRepository,
     private embeddings: IEmbeddingProvider,
-    private vector: IVectorStore
+    private vector: IVectorStore,
   ) {}
 
-  list(opts: { categorySlug?: string; brand?: string; activeOnly?: boolean; limit?: number; offset?: number }): Promise<Product[]>;
+  list(opts: {
+    categorySlug?: string;
+    brand?: string;
+    activeOnly?: boolean;
+    limit?: number;
+    offset?: number;
+  }): Promise<Product[]>;
   getById(id: string): Promise<Product>;
-  create(input: ProductCreate): Promise<Product>;          // also embeds
-  update(id: string, input: ProductUpdate): Promise<Product>;  // re-embeds if name/brand/specs/description changed
-  delete(id: string): Promise<void>;                       // soft delete (is_active=false)
+  create(input: ProductCreate): Promise<Product>; // also embeds
+  update(id: string, input: ProductUpdate): Promise<Product>; // re-embeds if name/brand/specs/description changed
+  delete(id: string): Promise<void>; // soft delete (is_active=false)
   search(opts: {
     query: string;
     categorySlug?: string;
@@ -276,6 +296,7 @@ export class InventoryService {
 ```
 
 **Embedding behavior:** on create and on update-of-embedding-fields, the service:
+
 1. Builds embedding text: `${name} | ${brand} | ${model ?? ''} | ${categoryName} | ${description ?? ''} | ${specsAsString}`
 2. Calls `embeddings.embed()`
 3. Persists embedding + embedding_text on the row
@@ -287,18 +308,24 @@ export class KnowledgeService {
   constructor(
     private repo: IRepository,
     private embeddings: IEmbeddingProvider,
-    private vector: IVectorStore
+    private vector: IVectorStore,
   ) {}
 
   query(opts: {
     question: string;
-    language?: 'en' | 'hi';
+    language?: "en" | "hi";
     category?: string;
     limit?: number;
   }): Promise<KnowledgeMatch[]>;
 
   // For the ingestion script
-  upsertDoc(doc: { sourcePath: string; title: string; category: string; language: 'en'|'hi'|'mr'; body: string }): Promise<{ docId: string; chunksWritten: number }>;
+  upsertDoc(doc: {
+    sourcePath: string;
+    title: string;
+    category: string;
+    language: "en" | "hi" | "mr";
+    body: string;
+  }): Promise<{ docId: string; chunksWritten: number }>;
 }
 ```
 
@@ -309,7 +336,7 @@ export class LeadService {
   constructor(
     private repo: IRepository,
     private email: IEmailProvider,
-    private logger: Logger
+    private logger: Logger,
   ) {}
 
   create(input: LeadCreate, opts?: { conversationId?: string }): Promise<Lead>;
@@ -324,6 +351,7 @@ export class LeadService {
 #### TicketService
 
 Mirror of LeadService but for tickets. Adds:
+
 ```ts
 updateStatus(id: string, status: TicketStatus, ownerNotes?: string): Promise<Ticket>;
 ```
@@ -334,8 +362,11 @@ updateStatus(id: string, status: TicketStatus, ownerNotes?: string): Promise<Tic
 export class ConversationService {
   constructor(private repo: IRepository) {}
 
-  getOrCreate(sessionId: string, language: 'en'|'hi'|'mr'): Promise<Conversation>;
-  appendMessages(conversationId: string, messages: Array<{ role: 'user'|'assistant'; text: string; timestamp: Date }>): Promise<void>;
+  getOrCreate(sessionId: string, language: "en" | "hi" | "mr"): Promise<Conversation>;
+  appendMessages(
+    conversationId: string,
+    messages: Array<{ role: "user" | "assistant"; text: string; timestamp: Date }>,
+  ): Promise<void>;
   setIntent(conversationId: string, intent: IntentType): Promise<void>;
   setCustomerContact(conversationId: string, name: string, phone: string): Promise<void>;
 }
@@ -355,15 +386,15 @@ The brain. Full design in `agent-design.md`. The LLD-level surface is:
 export interface AgentInput {
   sessionId: string;
   message: string;
-  history: Array<{ role: 'user'|'assistant'; text: string }>;
+  history: Array<{ role: "user" | "assistant"; text: string }>;
 }
 
 export interface AgentOutput {
   reply: string;
   conversationId: string;
-  language: 'en' | 'hi';
-  toolsUsed: string[];          // names of tools called (for observability)
-  fallbackUsed: boolean;        // true if secondary LLM kicked in
+  language: "en" | "hi";
+  toolsUsed: string[]; // names of tools called (for observability)
+  fallbackUsed: boolean; // true if secondary LLM kicked in
   hops: number;
 }
 
@@ -374,7 +405,7 @@ export class AgentOrchestrator {
     private dispatcher: ToolDispatcher,
     private conversations: ConversationService,
     private logger: Logger,
-    private opts?: { maxHops?: number; temperature?: number }
+    private opts?: { maxHops?: number; temperature?: number },
   ) {}
 
   run(input: AgentInput): Promise<AgentOutput>;
@@ -391,11 +422,15 @@ export class ToolDispatcher {
     private inventory: InventoryService,
     private knowledge: KnowledgeService,
     private leads: LeadService,
-    private tickets: TicketService
+    private tickets: TicketService,
   ) {}
 
   // Single entry point. Routes by name and validates args via Zod schemas.
-  execute(toolName: string, args: unknown, ctx: { conversationId: string }): Promise<{ success: boolean; data?: unknown; error?: string }>;
+  execute(
+    toolName: string,
+    args: unknown,
+    ctx: { conversationId: string },
+  ): Promise<{ success: boolean; data?: unknown; error?: string }>;
 }
 ```
 
@@ -403,7 +438,7 @@ export class ToolDispatcher {
 
 ```ts
 // src/core/agent/language-detector.ts
-export function detectLanguage(text: string): 'en' | 'hi';
+export function detectLanguage(text: string): "en" | "hi";
 ```
 
 Pure function. Devanagari Unicode block proportion heuristic. Documented in agent design.
@@ -425,7 +460,7 @@ export interface AppContainer {
   logger: Logger;
 }
 
-export function getContainer(): AppContainer;   // singleton, lazily built
+export function getContainer(): AppContainer; // singleton, lazily built
 ```
 
 #### env.ts
@@ -436,6 +471,7 @@ export const env = EnvSchema.parse(process.env);
 ```
 
 Zod schema enforces:
+
 - All required keys present
 - URLs are URLs
 - API keys non-empty
@@ -460,9 +496,17 @@ v1 implementation: structured console logging in dev, JSON in prod. Pluggable la
 ```ts
 // Token-bucket implementation backed by in-memory map for v1.
 // Trivially swappable to Redis or Upstash later.
-export interface RateLimitResult { allowed: boolean; remaining: number; resetAt: Date; }
+export interface RateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  resetAt: Date;
+}
 
-export function rateLimit(opts: { key: string; limit: number; windowMs: number }): Promise<RateLimitResult>;
+export function rateLimit(opts: {
+  key: string;
+  limit: number;
+  windowMs: number;
+}): Promise<RateLimitResult>;
 ```
 
 ### 2.6 Adapters — `src/adapters/`
@@ -473,23 +517,25 @@ Each adapter implements one port. Public surface is the port interface verbatim.
 
 ```ts
 export class FooAdapter implements IFoo {
-  readonly name = 'foo';
+  readonly name = "foo";
   private client: VendorClient;
 
-  constructor(opts: { apiKey: string; /* other vendor-specific config */ }) {
+  constructor(opts: { apiKey: string /* other vendor-specific config */ }) {
     this.client = new VendorClient(opts);
   }
 
   async someMethod(args: PortArgs): Promise<PortResult> {
     try {
       const raw = await this.client.callVendor(/* translated args */);
-      return this.toPortResult(raw);     // map vendor response to port type
+      return this.toPortResult(raw); // map vendor response to port type
     } catch (err) {
-      throw new ExternalError('FOO_FAILED', String(err));
+      throw new ExternalError("FOO_FAILED", String(err));
     }
   }
 
-  private toPortResult(raw: VendorResponse): PortResult { /* ... */ }
+  private toPortResult(raw: VendorResponse): PortResult {
+    /* ... */
+  }
 }
 ```
 
@@ -568,34 +614,34 @@ For each .md file in knowledge-base/{en,hi}/:
 
 `src/infrastructure/env.ts` validates the following keys:
 
-| Key | Required | Example | Notes |
-|---|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | yes | `https://abc.supabase.co` | client-side safe |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | `eyJ...` | client-side safe |
-| `SUPABASE_SERVICE_ROLE_KEY` | yes | `eyJ...` | **server-only** |
-| `LLM_PROVIDER` | no (def `gemini`) | `gemini` \| `groq` \| `mock` | |
-| `LLM_FALLBACK_PROVIDER` | no | `groq` | empty → no fallback |
-| `EMBEDDING_PROVIDER` | no (def `gemini`) | `gemini` | |
-| `DB_PROVIDER` | no (def `supabase`) | `supabase` | |
-| `VECTOR_PROVIDER` | no (def `supabase`) | `supabase` | |
-| `EMAIL_PROVIDER` | no (def `resend`) | `resend` \| `console` | `console` for dev |
-| `STORAGE_PROVIDER` | no (def `supabase`) | `supabase` | |
-| `AUTH_PROVIDER` | no (def `supabase`) | `supabase` | |
-| `GEMINI_API_KEY` | if using gemini | `AIza...` | |
-| `GROQ_API_KEY` | if using groq | `gsk_...` | |
-| `RESEND_API_KEY` | if using resend | `re_...` | |
-| `OWNER_EMAIL` | yes | `owner@shop.com` | notification target |
-| `FROM_EMAIL` | yes | `noreply@shop.com` | |
-| `OWNER_PHONE` | yes | `+919876543210` | |
-| `OWNER_WHATSAPP` | yes | `+919876543210` | |
-| `SHOP_NAME` | yes | `Infotech Prime` | |
-| `SHOP_ADDRESS` | yes | `..., Kalyan` | |
-| `SHOP_HOURS` | yes | `Mon-Sat 10am-9pm` | |
-| `RATE_LIMIT_CHAT_PER_SESSION_HOUR` | no (def `30`) | `30` | |
-| `RATE_LIMIT_CHAT_PER_IP_HOUR` | no (def `200`) | `200` | |
-| `AGENT_MAX_HOPS` | no (def `4`) | `4` | |
-| `AGENT_TEMPERATURE` | no (def `0.7`) | `0.7` | |
-| `LOG_LEVEL` | no (def `info`) | `debug`\|`info`\|`warn`\|`error` | |
+| Key                                | Required            | Example                          | Notes               |
+| ---------------------------------- | ------------------- | -------------------------------- | ------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`         | yes                 | `https://abc.supabase.co`        | client-side safe    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`    | yes                 | `eyJ...`                         | client-side safe    |
+| `SUPABASE_SERVICE_ROLE_KEY`        | yes                 | `eyJ...`                         | **server-only**     |
+| `LLM_PROVIDER`                     | no (def `gemini`)   | `gemini` \| `groq` \| `mock`     |                     |
+| `LLM_FALLBACK_PROVIDER`            | no                  | `groq`                           | empty → no fallback |
+| `EMBEDDING_PROVIDER`               | no (def `gemini`)   | `gemini`                         |                     |
+| `DB_PROVIDER`                      | no (def `supabase`) | `supabase`                       |                     |
+| `VECTOR_PROVIDER`                  | no (def `supabase`) | `supabase`                       |                     |
+| `EMAIL_PROVIDER`                   | no (def `resend`)   | `resend` \| `console`            | `console` for dev   |
+| `STORAGE_PROVIDER`                 | no (def `supabase`) | `supabase`                       |                     |
+| `AUTH_PROVIDER`                    | no (def `supabase`) | `supabase`                       |                     |
+| `GEMINI_API_KEY`                   | if using gemini     | `AIza...`                        |                     |
+| `GROQ_API_KEY`                     | if using groq       | `gsk_...`                        |                     |
+| `RESEND_API_KEY`                   | if using resend     | `re_...`                         |                     |
+| `OWNER_EMAIL`                      | yes                 | `owner@shop.com`                 | notification target |
+| `FROM_EMAIL`                       | yes                 | `noreply@shop.com`               |                     |
+| `OWNER_PHONE`                      | yes                 | `+919876543210`                  |                     |
+| `OWNER_WHATSAPP`                   | yes                 | `+919876543210`                  |                     |
+| `SHOP_NAME`                        | yes                 | `Infotech Prime`                 |                     |
+| `SHOP_ADDRESS`                     | yes                 | `..., Kalyan`                    |                     |
+| `SHOP_HOURS`                       | yes                 | `Mon-Sat 10am-9pm`               |                     |
+| `RATE_LIMIT_CHAT_PER_SESSION_HOUR` | no (def `30`)       | `30`                             |                     |
+| `RATE_LIMIT_CHAT_PER_IP_HOUR`      | no (def `200`)      | `200`                            |                     |
+| `AGENT_MAX_HOPS`                   | no (def `4`)        | `4`                              |                     |
+| `AGENT_TEMPERATURE`                | no (def `0.7`)      | `0.7`                            |                     |
+| `LOG_LEVEL`                        | no (def `info`)     | `debug`\|`info`\|`warn`\|`error` |                     |
 
 A failed `env.ts` validation crashes the server at startup — fast and loud, by design.
 
@@ -612,6 +658,7 @@ A failed `env.ts` validation crashes the server at startup — fast and loud, by
 ### 5.2 Error handling
 
 Layered approach:
+
 - **Adapters**: catch vendor errors, throw `ExternalError`
 - **Services**: catch domain-level issues, throw `ValidationError`/`NotFoundError`/`ConflictError`
 - **API routes**: catch all domain errors, map to HTTP via a single `toHttpResponse(err)` helper
@@ -620,6 +667,7 @@ Layered approach:
 ### 5.3 Logging
 
 Every API route logs:
+
 - `info`: route name, latency, status code, sanitized request summary
 - `warn`: 4xx responses
 - `error`: 5xx responses with stack
@@ -629,11 +677,11 @@ PII (phone, email) is hashed in logs unless `LOG_LEVEL=debug`.
 
 ### 5.4 Rate limiting
 
-| Resource | Limit | Key |
-|---|---|---|
-| `/api/chat` | 30/hr per session | sessionId |
-| `/api/chat` | 200/hr per IP | client IP |
-| `/api/admin/*` login attempts | 5/10min per email | email |
+| Resource                      | Limit             | Key       |
+| ----------------------------- | ----------------- | --------- |
+| `/api/chat`                   | 30/hr per session | sessionId |
+| `/api/chat`                   | 200/hr per IP     | client IP |
+| `/api/admin/*` login attempts | 5/10min per email | email     |
 
 v1 uses in-memory token bucket per process. Fine for single Vercel instance. Swap to Upstash if multi-instance ever needed.
 
@@ -654,13 +702,13 @@ v1 uses in-memory token bucket per process. Fine for single Vercel instance. Swa
 
 ## 6. Testing Strategy
 
-| Test type | Tool | Lives in | What it tests |
-|---|---|---|---|
-| Unit | Vitest | `*.test.ts` next to source | Pure functions, services with mocked adapters |
-| Adapter | Vitest | `adapters/**/tests/` | Each adapter against real provider (CI uses test keys) |
-| API | Vitest + supertest | `app/api/**/route.test.ts` | HTTP behavior, validation, auth |
-| Agent eval | Custom runner | `evals/` | Scripted conversations against gold answers |
-| E2E | Playwright | `e2e/` | Critical user flows end-to-end |
+| Test type  | Tool               | Lives in                   | What it tests                                          |
+| ---------- | ------------------ | -------------------------- | ------------------------------------------------------ |
+| Unit       | Vitest             | `*.test.ts` next to source | Pure functions, services with mocked adapters          |
+| Adapter    | Vitest             | `adapters/**/tests/`       | Each adapter against real provider (CI uses test keys) |
+| API        | Vitest + supertest | `app/api/**/route.test.ts` | HTTP behavior, validation, auth                        |
+| Agent eval | Custom runner      | `evals/`                   | Scripted conversations against gold answers            |
+| E2E        | Playwright         | `e2e/`                     | Critical user flows end-to-end                         |
 
 **Coverage targets:** core/services 80%, adapters 70% (lots of vendor surface is hard to unit test), API routes 90%.
 
@@ -679,19 +727,19 @@ pnpm dev                         # http://localhost:3000
 
 ### Scripts
 
-| Script | Purpose |
-|---|---|
-| `pnpm dev` | Next.js dev server |
-| `pnpm build` | Production build |
-| `pnpm start` | Run production build locally |
-| `pnpm test` | Vitest unit + adapter tests |
-| `pnpm test:e2e` | Playwright |
-| `pnpm test:eval` | Agent eval suite |
-| `pnpm lint` | ESLint + Prettier check |
-| `pnpm typecheck` | tsc --noEmit |
-| `pnpm db:migrate` | Apply SQL migrations |
+| Script                  | Purpose                        |
+| ----------------------- | ------------------------------ |
+| `pnpm dev`              | Next.js dev server             |
+| `pnpm build`            | Production build               |
+| `pnpm start`            | Run production build locally   |
+| `pnpm test`             | Vitest unit + adapter tests    |
+| `pnpm test:e2e`         | Playwright                     |
+| `pnpm test:eval`        | Agent eval suite               |
+| `pnpm lint`             | ESLint + Prettier check        |
+| `pnpm typecheck`        | tsc --noEmit                   |
+| `pnpm db:migrate`       | Apply SQL migrations           |
 | `pnpm ingest:knowledge` | Run knowledge ingestion script |
-| `pnpm embed:products` | Re-embed all products |
+| `pnpm embed:products`   | Re-embed all products          |
 
 ### Deployment
 

@@ -6,6 +6,7 @@
 ## Context
 
 The project needs:
+
 - Relational database (products, leads, tickets, etc.)
 - Vector store for semantic search and RAG
 - Authentication (single owner login for admin)
@@ -16,6 +17,7 @@ These can be acquired as four separate services or consolidated into one platfor
 ## Decision
 
 Use **Supabase** for all four needs in v1:
+
 - Postgres (managed, free tier: 500 MB database, 50K monthly active users)
 - pgvector extension (already supported on Supabase) for embeddings
 - Supabase Auth for owner login
@@ -48,6 +50,7 @@ All access goes through `IRepository`, `IVectorStore`, `IAuthProvider`, and `ISt
 ## Consequences
 
 **Positive**
+
 - One platform, one dashboard, one set of credentials for v1
 - pgvector is performant and well-understood
 - Postgres skills transfer to any future hosting choice
@@ -56,12 +59,14 @@ All access goes through `IRepository`, `IVectorStore`, `IAuthProvider`, and `ISt
 - Open source — can self-host the entire Supabase stack if needed
 
 **Negative**
+
 - Free tier database pauses after 7 days of no API calls (mitigated by keepalive ping)
 - Free tier has limits on edge function invocations, bandwidth
 - Migrating off Supabase requires four adapter swaps (offset by the abstraction itself)
 - Storage in Supabase has egress limits that could matter if traffic grows
 
 **Mitigation**
+
 - Cron-job.org ping every 6 days to keep DB warm (free)
 - Monitor free tier usage monthly
 - Architecture allows migrating storage and auth independently if those become bottlenecks first

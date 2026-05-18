@@ -18,9 +18,9 @@ This branch delivers **1 task** related to qa work in Phase 6 (Agent & Chatbot).
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-080 | Agent eval suite | Critical | 4 | INF-075 |
+| Task ID | Title            | Priority | Est. Hours | Depends On |
+| ------- | ---------------- | -------- | ---------- | ---------- |
+| INF-080 | Agent eval suite | Critical | 4          | INF-075    |
 
 ---
 

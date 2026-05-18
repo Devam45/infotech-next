@@ -18,9 +18,9 @@ Real-provider tests for each adapter.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-045 | Adapter integration tests | High | 3 | INF-036,INF-040,INF-041,INF-042 |
+| Task ID | Title                     | Priority | Est. Hours | Depends On                      |
+| ------- | ------------------------- | -------- | ---------- | ------------------------------- |
+| INF-045 | Adapter integration tests | High     | 3          | INF-036,INF-040,INF-041,INF-042 |
 
 ---
 

@@ -18,9 +18,9 @@ Shop story, owner intro.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-060 | About page | Medium | 1 | INF-056 |
+| Task ID | Title      | Priority | Est. Hours | Depends On |
+| ------- | ---------- | -------- | ---------- | ---------- |
+| INF-060 | About page | Medium   | 1          | INF-056    |
 
 ---
 
