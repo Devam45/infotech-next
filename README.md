@@ -44,6 +44,23 @@ A mobile-first website with an AI assistant that mirrors the in-shop experience:
 [ ] Phase 8: Testing & Handover
 ```
 
+## Project Structure
+
+The codebase follows **hexagonal architecture** (ports & adapters):
+
+src/
+├── app/              # Next.js pages, API routes
+├── components/       # React components (ui, public, admin)
+├── core/             # Business logic — vendor-agnostic
+├── ports/            # TypeScript interfaces (the architectural boundary)
+├── adapters/         # Vendor implementations (Gemini, Supabase, Resend)
+├── infrastructure/   # Cross-cutting (env, container, logger)
+└── lib/              # Generic utilities
+
+Each layer has its own README explaining the rules and allowed imports.
+
+**Key principle:** `core/` never imports vendor SDKs or `adapters/`. Swapping a vendor means writing one new adapter file — never refactoring business logic. See [docs/03-design/](./docs/03-design/) and [ADR-001](./docs/04-adr/) for details.
+
 ## Tech Stack
 
 - **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind, shadcn/ui
