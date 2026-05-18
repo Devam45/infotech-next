@@ -9,17 +9,17 @@ Every requirement is tagged `FR-<area>-<number>` for traceability into tasks, co
 
 ## 1. Module Overview
 
-| Module | Code | Owner-facing? | Customer-facing? |
-|---|---|---|---|
-| Public Site | PUB | No | Yes |
-| Inventory Catalog | INV | Read | Yes |
-| Agentic Chatbot | BOT | No | Yes |
-| Admin Dashboard | ADM | Yes | No |
-| Lead & Ticket Inbox | LDT | Yes | No |
-| Knowledge Base (RAG) | KB | Maintain | Indirect |
-| Notifications | NTF | Receive | No |
-| Repair Gallery | GAL | Maintain | Yes |
-| Reviews | REV | Moderate | Yes |
+| Module               | Code | Owner-facing? | Customer-facing? |
+| -------------------- | ---- | ------------- | ---------------- |
+| Public Site          | PUB  | No            | Yes              |
+| Inventory Catalog    | INV  | Read          | Yes              |
+| Agentic Chatbot      | BOT  | No            | Yes              |
+| Admin Dashboard      | ADM  | Yes           | No               |
+| Lead & Ticket Inbox  | LDT  | Yes           | No               |
+| Knowledge Base (RAG) | KB   | Maintain      | Indirect         |
+| Notifications        | NTF  | Receive       | No               |
+| Repair Gallery       | GAL  | Maintain      | Yes              |
+| Reviews              | REV  | Moderate      | Yes              |
 
 ---
 

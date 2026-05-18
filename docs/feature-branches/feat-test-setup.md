@@ -18,9 +18,9 @@ Configure vitest.config, write a smoke test.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-026 | Vitest setup with one passing test | High | 1 | INF-014 |
+| Task ID | Title                              | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------------- | -------- | ---------- | ---------- |
+| INF-026 | Vitest setup with one passing test | High     | 1          | INF-014    |
 
 ---
 

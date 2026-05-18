@@ -18,9 +18,9 @@ Category/brand filters, search, product cards.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-058 | Inventory page | Critical | 4 | INF-029,INF-056 |
+| Task ID | Title          | Priority | Est. Hours | Depends On      |
+| ------- | -------------- | -------- | ---------- | --------------- |
+| INF-058 | Inventory page | Critical | 4          | INF-029,INF-056 |
 
 ---
 

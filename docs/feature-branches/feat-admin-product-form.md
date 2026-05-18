@@ -18,9 +18,9 @@ All fields per data model, dynamic specs key-value.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-049 | Admin: Add/Edit product form | Critical | 4 | INF-048 |
+| Task ID | Title                        | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------- | -------- | ---------- | ---------- |
+| INF-049 | Admin: Add/Edit product form | Critical | 4          | INF-048    |
 
 ---
 

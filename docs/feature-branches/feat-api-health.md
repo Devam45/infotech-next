@@ -18,9 +18,9 @@ Pings each provider; returns status JSON.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-044 | /api/health endpoint | High | 1 | INF-029,INF-036,INF-042 |
+| Task ID | Title                | Priority | Est. Hours | Depends On              |
+| ------- | -------------------- | -------- | ---------- | ----------------------- |
+| INF-044 | /api/health endpoint | High     | 1          | INF-029,INF-036,INF-042 |
 
 ---
 

@@ -34,17 +34,20 @@ Use **RAG** over Gemini 2.0 Flash with a curated knowledge base of 20+ markdown 
 ## Consequences
 
 **Positive**
+
 - Knowledge updates are simple Markdown edits + re-ingest
 - Owner (or you) can author content in plain language
 - Auditable: every answer is traceable to a source chunk
 - Multilingual: separate docs per language
 
 **Negative**
+
 - Adds vector store dependency (already needed for product search anyway)
 - Retrieval quality depends on chunk and query embedding quality
 - Authoring 20+ docs is real work
 
 **Mitigation**
+
 - Standardize on a chunking strategy (~500 tokens, paragraph-aware, 50-char overlap)
 - Eval suite tests retrieval relevance for common questions
 - Start with a small KB (10 docs) and expand based on bot transcripts showing knowledge gaps

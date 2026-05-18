@@ -18,9 +18,9 @@ Accordion of common questions.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-063 | FAQ page | Medium | 1 | INF-056 |
+| Task ID | Title    | Priority | Est. Hours | Depends On |
+| ------- | -------- | -------- | ---------- | ---------- |
+| INF-063 | FAQ page | Medium   | 1          | INF-056    |
 
 ---
 

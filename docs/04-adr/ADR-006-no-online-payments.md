@@ -25,16 +25,19 @@ A natural assumption for any retail website is online checkout. However, the sho
 ## Consequences
 
 **Positive**
+
 - Massive scope reduction
 - Aligned with owner's actual workflow
 - Avoids payment compliance burden (PCI, RBI rules, refund processes)
 - Keeps the human relationship at the center
 
 **Negative**
+
 - Customers expecting instant gratification (Amazon-trained) may bounce
 - "Add to cart" mental model is not available
 
 **Mitigation**
+
 - Clear, friendly framing: "Chat with us to confirm availability and best price"
 - Multiple contact options surfaced (chat, WhatsApp, phone)
 - Fast lead response promised in marketing copy

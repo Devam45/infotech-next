@@ -18,9 +18,9 @@ Implement IEmbeddingProvider for text-embedding-004.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-037 | GeminiEmbeddingAdapter | Critical | 1 | INF-020,INF-013 |
+| Task ID | Title                  | Priority | Est. Hours | Depends On      |
+| ------- | ---------------------- | -------- | ---------- | --------------- |
+| INF-037 | GeminiEmbeddingAdapter | Critical | 1          | INF-020,INF-013 |
 
 ---
 

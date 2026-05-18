@@ -18,9 +18,9 @@ LLM call -> tool dispatch -> LLM with max 4 hops; fallback.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-075 | AgentOrchestrator (loop) | Critical | 6 | INF-036,INF-038,INF-073,INF-074 |
+| Task ID | Title                    | Priority | Est. Hours | Depends On                      |
+| ------- | ------------------------ | -------- | ---------- | ------------------------------- |
+| INF-075 | AgentOrchestrator (loop) | Critical | 6          | INF-036,INF-038,INF-073,INF-074 |
 
 ---
 

@@ -23,19 +23,19 @@ This document is the single source of truth for **which things are abstracted** 
 
 ## 2. What's Abstracted (and Why)
 
-| Concern | Why abstract | Default v1 | Alternates |
-|---|---|---|---|
-| LLM | Free tier limits change; quality varies | Gemini 2.0 Flash | Groq (Llama 3.3 70B), Anthropic Claude, OpenAI, local Ollama |
-| Embeddings | Different providers have different dims/costs | Gemini text-embedding-004 (768d) | OpenAI ada-002 (1536d), Cohere, local SentenceTransformers |
-| Relational DB | Hosted DB pricing/terms shift | Supabase Postgres | Neon, Railway Postgres, self-hosted Postgres |
-| Vector Store | Could move out of DB for scale | Supabase pgvector | Qdrant, Pinecone, Weaviate, ChromaDB |
-| Email | Free tier limits, deliverability | Resend | Brevo, AWS SES, Mailgun, SendGrid |
-| File Storage | Egress/storage pricing differs | Supabase Storage | Cloudflare R2, AWS S3, Bunny.net |
-| Auth | May want SSO later | Supabase Auth | Clerk, Auth0, custom JWT |
-| Hosting | Platform terms can change | Vercel | Cloudflare Pages, Railway, Render, Fly.io, self-hosted |
-| Maps embed | Free tier policies | Google Maps embed | OpenStreetMap, Mapbox |
-| Analytics (future) | Privacy + cost | None v1 | Plausible, Umami, GA4 |
-| Image CDN (future) | Egress | None v1 (Supabase native) | Cloudflare Images, ImageKit, Cloudinary |
+| Concern            | Why abstract                                  | Default v1                       | Alternates                                                   |
+| ------------------ | --------------------------------------------- | -------------------------------- | ------------------------------------------------------------ |
+| LLM                | Free tier limits change; quality varies       | Gemini 2.0 Flash                 | Groq (Llama 3.3 70B), Anthropic Claude, OpenAI, local Ollama |
+| Embeddings         | Different providers have different dims/costs | Gemini text-embedding-004 (768d) | OpenAI ada-002 (1536d), Cohere, local SentenceTransformers   |
+| Relational DB      | Hosted DB pricing/terms shift                 | Supabase Postgres                | Neon, Railway Postgres, self-hosted Postgres                 |
+| Vector Store       | Could move out of DB for scale                | Supabase pgvector                | Qdrant, Pinecone, Weaviate, ChromaDB                         |
+| Email              | Free tier limits, deliverability              | Resend                           | Brevo, AWS SES, Mailgun, SendGrid                            |
+| File Storage       | Egress/storage pricing differs                | Supabase Storage                 | Cloudflare R2, AWS S3, Bunny.net                             |
+| Auth               | May want SSO later                            | Supabase Auth                    | Clerk, Auth0, custom JWT                                     |
+| Hosting            | Platform terms can change                     | Vercel                           | Cloudflare Pages, Railway, Render, Fly.io, self-hosted       |
+| Maps embed         | Free tier policies                            | Google Maps embed                | OpenStreetMap, Mapbox                                        |
+| Analytics (future) | Privacy + cost                                | None v1                          | Plausible, Umami, GA4                                        |
+| Image CDN (future) | Egress                                        | None v1 (Supabase native)        | Cloudflare Images, ImageKit, Cloudinary                      |
 
 ---
 
@@ -49,14 +49,14 @@ This document is the single source of truth for **which things are abstracted** 
 export interface ChatMessage {
   role: "user" | "assistant" | "system" | "tool";
   content: string;
-  toolCallId?: string;       // for tool responses
-  toolCalls?: ToolCall[];    // for assistant messages
+  toolCallId?: string; // for tool responses
+  toolCalls?: ToolCall[]; // for assistant messages
 }
 
 export interface ToolDefinition {
   name: string;
   description: string;
-  parameters: JsonSchema;    // OpenAI/Gemini compatible JSON Schema
+  parameters: JsonSchema; // OpenAI/Gemini compatible JSON Schema
 }
 
 export interface ToolCall {
@@ -108,27 +108,47 @@ export interface IEmbeddingProvider {
 // src/ports/IVectorStore.ts
 
 export interface ProductMatch {
-  id: string; name: string; brand: string; model: string | null;
-  categoryName: string; specs: Record<string, unknown>;
-  description: string | null; priceMin: number | null; priceMax: number | null;
-  quantity: number; condition: string; similarity: number;
+  id: string;
+  name: string;
+  brand: string;
+  model: string | null;
+  categoryName: string;
+  specs: Record<string, unknown>;
+  description: string | null;
+  priceMin: number | null;
+  priceMax: number | null;
+  quantity: number;
+  condition: string;
+  similarity: number;
 }
 
 export interface KnowledgeMatch {
-  chunkId: string; docId: string; docTitle: string;
-  docCategory: string; content: string; similarity: number;
+  chunkId: string;
+  docId: string;
+  docTitle: string;
+  docCategory: string;
+  content: string;
+  similarity: number;
 }
 
 export interface IVectorStore {
   searchProducts(opts: {
-    embedding: number[]; threshold?: number; limit?: number;
-    categorySlug?: string; brand?: string;
-    minPrice?: number; maxPrice?: number; inStockOnly?: boolean;
+    embedding: number[];
+    threshold?: number;
+    limit?: number;
+    categorySlug?: string;
+    brand?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    inStockOnly?: boolean;
   }): Promise<ProductMatch[]>;
 
   searchKnowledge(opts: {
-    embedding: number[]; threshold?: number; limit?: number;
-    language?: "en" | "hi"; category?: string;
+    embedding: number[];
+    threshold?: number;
+    limit?: number;
+    language?: "en" | "hi";
+    category?: string;
   }): Promise<KnowledgeMatch[]>;
 
   upsertProductEmbedding(productId: string, embedding: number[]): Promise<void>;
@@ -183,7 +203,11 @@ export interface IEmailProvider {
 
 export interface IStorageProvider {
   readonly name: string;
-  upload(opts: { path: string; data: Buffer | Blob; contentType: string }): Promise<{ path: string }>;
+  upload(opts: {
+    path: string;
+    data: Buffer | Blob;
+    contentType: string;
+  }): Promise<{ path: string }>;
   getPublicUrl(path: string): string;
   delete(path: string): Promise<void>;
 }
@@ -194,7 +218,11 @@ export interface IStorageProvider {
 ```ts
 // src/ports/IAuthProvider.ts
 
-export interface Session { userId: string; email: string; expiresAt: Date; }
+export interface Session {
+  userId: string;
+  email: string;
+  expiresAt: Date;
+}
 
 export interface IAuthProvider {
   readonly name: string;
@@ -308,15 +336,15 @@ Rate limit errors and 5xx errors trigger fallback. 4xx (bad request) does not â€
 
 Different deployment profiles can be set entirely through environment variables:
 
-| Profile | LLM | Embeddings | DB | Email | Storage | Hosting |
-|---|---|---|---|---|---|---|
-| **default v1** | gemini | gemini | supabase | resend | supabase | vercel |
-| **all-Anthropic** | anthropic | openai | supabase | resend | supabase | vercel |
-| **fully local dev** | ollama | gemini* | supabase | brevo | supabase | localhost |
-| **self-hosted** | ollama | ollama | postgres | brevo | s3 | docker |
-| **paranoid free tier** | groq | gemini | supabase | brevo | r2 | cloudflare-pages |
+| Profile                | LLM       | Embeddings | DB       | Email  | Storage  | Hosting          |
+| ---------------------- | --------- | ---------- | -------- | ------ | -------- | ---------------- |
+| **default v1**         | gemini    | gemini     | supabase | resend | supabase | vercel           |
+| **all-Anthropic**      | anthropic | openai     | supabase | resend | supabase | vercel           |
+| **fully local dev**    | ollama    | gemini\*   | supabase | brevo  | supabase | localhost        |
+| **self-hosted**        | ollama    | ollama     | postgres | brevo  | s3       | docker           |
+| **paranoid free tier** | groq      | gemini     | supabase | brevo  | r2       | cloudflare-pages |
 
-*Ollama doesn't have a strong free embedding model; mixing is acceptable.
+\*Ollama doesn't have a strong free embedding model; mixing is acceptable.
 
 ---
 
@@ -359,12 +387,12 @@ These would break the abstraction; reject in code review:
 
 ## 9. Cost of Abstraction (Honest Take)
 
-| Cost | Benefit |
-|---|---|
-| ~15% more code upfront | Vendor independence forever |
-| One more layer to think through | Trivial to swap providers in production emergencies |
-| Slight learning curve | Maps directly to senior-engineer concepts (hexagonal, DI) |
-| Risk of over-abstracting (leaky abstractions) | If interface is well-designed, this is contained |
+| Cost                                          | Benefit                                                   |
+| --------------------------------------------- | --------------------------------------------------------- |
+| ~15% more code upfront                        | Vendor independence forever                               |
+| One more layer to think through               | Trivial to swap providers in production emergencies       |
+| Slight learning curve                         | Maps directly to senior-engineer concepts (hexagonal, DI) |
+| Risk of over-abstracting (leaky abstractions) | If interface is well-designed, this is contained          |
 
 For a portfolio project this is **net positive** â€” the abstraction is itself the demonstration of senior-level thinking. For a one-off prototype, it would be overkill.
 

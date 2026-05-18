@@ -18,9 +18,9 @@ Multi-select rows, bulk set quantity to 0 or N.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-051 | Admin: Bulk stock toggle | Medium | 2 | INF-048 |
+| Task ID | Title                    | Priority | Est. Hours | Depends On |
+| ------- | ------------------------ | -------- | ---------- | ---------- |
+| INF-051 | Admin: Bulk stock toggle | Medium   | 2          | INF-048    |
 
 ---
 

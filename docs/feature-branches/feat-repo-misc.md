@@ -18,9 +18,9 @@ Remaining sub-repos.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-034 | SupabaseRepository: Reviews + Gallery + Categories | Medium | 2 | INF-029 |
+| Task ID | Title                                              | Priority | Est. Hours | Depends On |
+| ------- | -------------------------------------------------- | -------- | ---------- | ---------- |
+| INF-034 | SupabaseRepository: Reviews + Gallery + Categories | Medium   | 2          | INF-029    |
 
 ---
 

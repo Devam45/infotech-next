@@ -7,19 +7,19 @@
 
 ## 1. Entity Catalog
 
-| Entity | Purpose | Owner Edits? | Customer Reads? |
-|---|---|---|---|
-| Category | Product categorization | Yes | Yes |
-| Product | Items for sale | Yes | Yes (active only) |
-| ProductImage | Photos linked to products | Yes | Yes |
-| Conversation | Chatbot session record | No (auto) | Indirect |
-| Lead | Buying intent captured | Read/update | No |
-| Ticket | Repair/install request | Read/update | No |
-| KnowledgeDoc | RAG source document | Yes | Indirect (via bot) |
-| KnowledgeChunk | Chunked, embedded slice of a doc | Auto from doc | Indirect |
-| Review | Customer testimonial | Yes (moderate) | Yes (approved) |
-| RepairGalleryItem | Before/after repair photos | Yes | Yes (published) |
-| User | Owner login | Self | No |
+| Entity            | Purpose                          | Owner Edits?   | Customer Reads?    |
+| ----------------- | -------------------------------- | -------------- | ------------------ |
+| Category          | Product categorization           | Yes            | Yes                |
+| Product           | Items for sale                   | Yes            | Yes (active only)  |
+| ProductImage      | Photos linked to products        | Yes            | Yes                |
+| Conversation      | Chatbot session record           | No (auto)      | Indirect           |
+| Lead              | Buying intent captured           | Read/update    | No                 |
+| Ticket            | Repair/install request           | Read/update    | No                 |
+| KnowledgeDoc      | RAG source document              | Yes            | Indirect (via bot) |
+| KnowledgeChunk    | Chunked, embedded slice of a doc | Auto from doc  | Indirect           |
+| Review            | Customer testimonial             | Yes (moderate) | Yes (approved)     |
+| RepairGalleryItem | Before/after repair photos       | Yes            | Yes (published)    |
+| User              | Owner login                      | Self           | No                 |
 
 ---
 
@@ -43,6 +43,7 @@ User (owner) ── manages ── everything
 ## 3. Entity Definitions
 
 ### 3.1 Category
+
 - `id` (UUID, PK)
 - `name` (string, unique)
 - `slug` (string, unique, URL-safe)
@@ -53,6 +54,7 @@ User (owner) ── manages ── everything
 **Seed data:** Laptops, Desktops & PCs, Printers, CCTV Systems, Cameras, NVR/DVR, Keyboards, Mice, Speakers, Headphones, Cables, RAM, Storage, Graphics Cards, Networking, Other Accessories.
 
 ### 3.2 Product
+
 - `id` (UUID, PK)
 - `name` (string)
 - `category_id` (FK → Category)
@@ -71,17 +73,20 @@ User (owner) ── manages ── everything
 - `created_at`, `updated_at` (timestamp)
 
 **Indexes:**
+
 - B-tree on `category_id`
 - B-tree on `brand`
 - Partial index on `is_active = true`
 - HNSW on `embedding` (cosine ops)
 
 ### 3.3 ProductImage
+
 - `id`, `product_id` (FK), `storage_path` (string), `alt_text` (string), `is_primary` (bool), `sort_order` (int), `created_at`
 
 **Constraint:** unique partial index on `(product_id) WHERE is_primary = true` → only one primary image per product.
 
 ### 3.4 Conversation
+
 - `id` (UUID, PK)
 - `session_id` (string — client-generated, in localStorage)
 - `messages` (JSON array — full chat history)
@@ -92,6 +97,7 @@ User (owner) ── manages ── everything
 - `created_at`, `updated_at`
 
 ### 3.5 Lead
+
 - `id`, `conversation_id` (FK, nullable)
 - `customer_name`, `phone` (string, required)
 - `intent` (string — short summary)
@@ -103,6 +109,7 @@ User (owner) ── manages ── everything
 - `created_at`, `updated_at`
 
 ### 3.6 Ticket
+
 - `id`, `conversation_id` (FK, nullable)
 - `customer_name`, `phone`
 - `device_type` (enum: laptop | desktop | printer | cctv)
@@ -117,12 +124,14 @@ User (owner) ── manages ── everything
 - `created_at`, `updated_at`
 
 ### 3.7 KnowledgeDoc
+
 - `id`, `title`, `category` (string: policy | buying_guide | specs_explainer | repair_diagnosis | cctv_guide)
 - `language` (enum)
 - `source_path` (string — original markdown file path)
 - `created_at`, `updated_at`
 
 ### 3.8 KnowledgeChunk
+
 - `id`, `doc_id` (FK), `chunk_index` (int)
 - `content` (text — the chunk's text)
 - `embedding` (vector)
@@ -132,12 +141,14 @@ User (owner) ── manages ── everything
 **Index:** HNSW on `embedding`.
 
 ### 3.9 Review
+
 - `id`, `customer_name`, `rating` (int 1-5), `comment` (text)
 - `is_approved` (bool, default false)
 - `is_featured` (bool, default false)
 - `created_at`
 
 ### 3.10 RepairGalleryItem
+
 - `id`, `title`, `description`
 - `device_type` (enum)
 - `before_image_path`, `after_image_path` (string)
@@ -146,6 +157,7 @@ User (owner) ── manages ── everything
 - `created_at`
 
 ### 3.11 User
+
 Managed by the auth provider's user table. Application has a single role (`owner`) for v1 — multi-role is v2+.
 
 ---
@@ -163,39 +175,39 @@ Managed by the auth provider's user table. Application has a single role (`owner
 
 ## 5. Index Strategy
 
-| Table | Index | Purpose |
-|---|---|---|
-| products | `(category_id)` | Filter by category |
-| products | `(brand)` | Filter by brand |
-| products | `is_active` partial | Public listing perf |
-| products | `is_featured` partial | Homepage perf |
-| products | HNSW on `embedding` | Vector search |
-| product_images | `(product_id)` | Join in listings |
-| conversations | `(session_id)` | Resume sessions |
-| conversations | `(created_at DESC)` | Recency queries |
-| leads | `(status)` | Inbox filtering |
-| leads | `(created_at DESC)` | Inbox ordering |
-| tickets | `(status)`, `(device_type)`, `(created_at DESC)` | Inbox |
-| knowledge_chunks | `(doc_id)`, HNSW on `embedding` | RAG retrieval |
-| reviews | `is_approved` partial | Public reviews |
-| repair_gallery | `is_published` partial | Public gallery |
+| Table            | Index                                            | Purpose             |
+| ---------------- | ------------------------------------------------ | ------------------- |
+| products         | `(category_id)`                                  | Filter by category  |
+| products         | `(brand)`                                        | Filter by brand     |
+| products         | `is_active` partial                              | Public listing perf |
+| products         | `is_featured` partial                            | Homepage perf       |
+| products         | HNSW on `embedding`                              | Vector search       |
+| product_images   | `(product_id)`                                   | Join in listings    |
+| conversations    | `(session_id)`                                   | Resume sessions     |
+| conversations    | `(created_at DESC)`                              | Recency queries     |
+| leads            | `(status)`                                       | Inbox filtering     |
+| leads            | `(created_at DESC)`                              | Inbox ordering      |
+| tickets          | `(status)`, `(device_type)`, `(created_at DESC)` | Inbox               |
+| knowledge_chunks | `(doc_id)`, HNSW on `embedding`                  | RAG retrieval       |
+| reviews          | `is_approved` partial                            | Public reviews      |
+| repair_gallery   | `is_published` partial                           | Public gallery      |
 
 ---
 
 ## 6. Row Level Security Strategy
 
-| Table | Public SELECT | Public INSERT/UPDATE/DELETE | Owner (authenticated) |
-|---|---|---|---|
-| products | active = true | None | All |
-| categories | All | None | All |
-| product_images | All | None | All |
-| conversations | None | None (via API service-role) | All |
-| leads | None | None (via API service-role) | All |
-| tickets | None | None (via API service-role) | All |
-| knowledge_docs | None | None | All |
-| knowledge_chunks | None | None | All |
-| reviews | approved = true | None | All |
-| repair_gallery | published = true | None | All |
+| Table            | Public SELECT    | Public INSERT/UPDATE/DELETE | Owner (authenticated) |
+| ---------------- | ---------------- | --------------------------- | --------------------- |
+| products         | active = true    | None                        | All                   |
+| categories       | All              | None                        | All                   |
+| product_images   | All              | None                        | All                   |
+| conversations    | None             | None (via API service-role) | All                   |
+| leads            | None             | None (via API service-role) | All                   |
+| tickets          | None             | None (via API service-role) | All                   |
+| knowledge_docs   | None             | None                        | All                   |
+| knowledge_chunks | None             | None                        | All                   |
+| reviews          | approved = true  | None                        | All                   |
+| repair_gallery   | published = true | None                        | All                   |
 
 Public inserts (leads, tickets, conversations) happen server-side using the service role key — RLS doesn't block them but the API enforces validation.
 
@@ -226,12 +238,12 @@ Public inserts (leads, tickets, conversations) happen server-side using the serv
 
 ## 9. Future Schema Considerations (not v1)
 
-| Concern | When | Plan |
-|---|---|---|
-| Multi-tenant (multiple shops) | v3+ | Add `shop_id` to most tables, RLS per shop |
-| Order/Quote tracking | v2 | New `quotes` table; remains separate from leads |
-| Customer accounts | v2 | New `customers` table; link to leads/tickets retroactively |
-| Audit log | v1.5 | Event-sourced log table for compliance |
-| Marathi content | v1.5 | Already enum-supported; add docs in `mr` |
-| Inventory adjustments / log | v2 | `inventory_movements` table |
-| Search analytics | v2 | `search_queries` table for query log |
+| Concern                       | When | Plan                                                       |
+| ----------------------------- | ---- | ---------------------------------------------------------- |
+| Multi-tenant (multiple shops) | v3+  | Add `shop_id` to most tables, RLS per shop                 |
+| Order/Quote tracking          | v2   | New `quotes` table; remains separate from leads            |
+| Customer accounts             | v2   | New `customers` table; link to leads/tickets retroactively |
+| Audit log                     | v1.5 | Event-sourced log table for compliance                     |
+| Marathi content               | v1.5 | Already enum-supported; add docs in `mr`                   |
+| Inventory adjustments / log   | v2   | `inventory_movements` table                                |
+| Search analytics              | v2   | `search_queries` table for query log                       |

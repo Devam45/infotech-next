@@ -18,9 +18,9 @@ Pair upload with publish toggle.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-054 | Admin: Gallery upload (before/after) | Medium | 2 | INF-041,INF-047 |
+| Task ID | Title                                | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------------------ | -------- | ---------- | --------------- |
+| INF-054 | Admin: Gallery upload (before/after) | Medium   | 2          | INF-041,INF-047 |
 
 ---
 

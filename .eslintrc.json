@@ -8,21 +8,60 @@
           "error",
           {
             "paths": [
-              { "name": "@google/generative-ai", "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead." },
-              { "name": "@google/genai", "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead." },
-              { "name": "@supabase/supabase-js", "message": "Layering violation: vendor SDKs are forbidden in core. Use IRepository / IVectorStore / IAuthProvider from @/ports instead." },
-              { "name": "resend", "message": "Layering violation: vendor SDKs are forbidden in core. Use IEmailProvider from @/ports instead." },
-              { "name": "groq-sdk", "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead." },
-              { "name": "openai", "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead." },
-              { "name": "@anthropic-ai/sdk", "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead." },
-              { "name": "next", "message": "Layering violation: Next.js is not allowed in core. Keep business logic framework-agnostic." },
-              { "name": "react", "message": "Layering violation: React is not allowed in core. Keep business logic framework-agnostic." },
-              { "name": "react-dom", "message": "Layering violation: React DOM is not allowed in core." }
+              {
+                "name": "@google/generative-ai",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead."
+              },
+              {
+                "name": "@google/genai",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead."
+              },
+              {
+                "name": "@supabase/supabase-js",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use IRepository / IVectorStore / IAuthProvider from @/ports instead."
+              },
+              {
+                "name": "resend",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use IEmailProvider from @/ports instead."
+              },
+              {
+                "name": "groq-sdk",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead."
+              },
+              {
+                "name": "openai",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead."
+              },
+              {
+                "name": "@anthropic-ai/sdk",
+                "message": "Layering violation: vendor SDKs are forbidden in core. Use ILlmProvider from @/ports instead."
+              },
+              {
+                "name": "next",
+                "message": "Layering violation: Next.js is not allowed in core. Keep business logic framework-agnostic."
+              },
+              {
+                "name": "react",
+                "message": "Layering violation: React is not allowed in core. Keep business logic framework-agnostic."
+              },
+              {
+                "name": "react-dom",
+                "message": "Layering violation: React DOM is not allowed in core."
+              }
             ],
             "patterns": [
-              { "group": ["next/*"], "message": "Layering violation: Next.js submodules forbidden in core." },
-              { "group": ["react/*"], "message": "Layering violation: React submodules forbidden in core." },
-              { "group": ["@/adapters/*"], "message": "Layering violation: core must not import from adapters. Use a port interface instead." }
+              {
+                "group": ["next/*"],
+                "message": "Layering violation: Next.js submodules forbidden in core."
+              },
+              {
+                "group": ["react/*"],
+                "message": "Layering violation: React submodules forbidden in core."
+              },
+              {
+                "group": ["@/adapters/*"],
+                "message": "Layering violation: core must not import from adapters. Use a port interface instead."
+              }
             ]
           }
         ]
@@ -35,23 +74,62 @@
           "error",
           {
             "paths": [
-              { "name": "@google/generative-ai", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
-              { "name": "@google/genai", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
-              { "name": "@supabase/supabase-js", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
-              { "name": "resend", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
-              { "name": "groq-sdk", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
-              { "name": "openai", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
-              { "name": "@anthropic-ai/sdk", "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces." },
+              {
+                "name": "@google/generative-ai",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
+              {
+                "name": "@google/genai",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
+              {
+                "name": "@supabase/supabase-js",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
+              {
+                "name": "resend",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
+              {
+                "name": "groq-sdk",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
+              {
+                "name": "openai",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
+              {
+                "name": "@anthropic-ai/sdk",
+                "message": "Layering violation: vendor SDKs are forbidden in ports. Ports are pure interfaces."
+              },
               { "name": "next", "message": "Layering violation: Next.js is not allowed in ports." },
               { "name": "react", "message": "Layering violation: React is not allowed in ports." },
-              { "name": "react-dom", "message": "Layering violation: React DOM is not allowed in ports." }
+              {
+                "name": "react-dom",
+                "message": "Layering violation: React DOM is not allowed in ports."
+              }
             ],
             "patterns": [
-              { "group": ["next/*"], "message": "Layering violation: Next.js submodules forbidden in ports." },
-              { "group": ["react/*"], "message": "Layering violation: React submodules forbidden in ports." },
-              { "group": ["@/core/*"], "message": "Layering violation: ports must not import from core. Ports are pure interfaces." },
-              { "group": ["@/adapters/*"], "message": "Layering violation: ports must not import from adapters." },
-              { "group": ["@/infrastructure/*"], "message": "Layering violation: ports must not import from infrastructure." }
+              {
+                "group": ["next/*"],
+                "message": "Layering violation: Next.js submodules forbidden in ports."
+              },
+              {
+                "group": ["react/*"],
+                "message": "Layering violation: React submodules forbidden in ports."
+              },
+              {
+                "group": ["@/core/*"],
+                "message": "Layering violation: ports must not import from core. Ports are pure interfaces."
+              },
+              {
+                "group": ["@/adapters/*"],
+                "message": "Layering violation: ports must not import from adapters."
+              },
+              {
+                "group": ["@/infrastructure/*"],
+                "message": "Layering violation: ports must not import from infrastructure."
+              }
             ]
           }
         ]
@@ -64,7 +142,10 @@
           "error",
           {
             "patterns": [
-              { "group": ["@/core/*"], "message": "Layering violation: adapters must not import from core. Adapters implement port interfaces only." }
+              {
+                "group": ["@/core/*"],
+                "message": "Layering violation: adapters must not import from core. Adapters implement port interfaces only."
+              }
             ]
           }
         ]
@@ -78,7 +159,14 @@
           {
             "patterns": [
               {
-                "group": ["@/core/*", "@/adapters/*", "@/ports/*", "@/infrastructure/*", "@/app/*", "@/components/*"],
+                "group": [
+                  "@/core/*",
+                  "@/adapters/*",
+                  "@/ports/*",
+                  "@/infrastructure/*",
+                  "@/app/*",
+                  "@/components/*"
+                ],
                 "message": "Layering violation: lib/ is a leaf — utilities only, no other layers."
               }
             ]

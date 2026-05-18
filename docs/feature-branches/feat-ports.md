@@ -18,9 +18,9 @@ ILlmProvider, IEmbedding, IVectorStore, IRepository, IEmail, IStorage, IAuth.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-020 | Author all port interfaces | Critical | 3 | INF-016 |
+| Task ID | Title                      | Priority | Est. Hours | Depends On |
+| ------- | -------------------------- | -------- | ---------- | ---------- |
+| INF-020 | Author all port interfaces | Critical | 3          | INF-016    |
 
 ---
 

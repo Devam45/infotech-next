@@ -18,9 +18,9 @@ Phone, WhatsApp, email, Google Map embed, hours, FAQ.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-061 | Contact page | Critical | 2 | INF-056 |
+| Task ID | Title        | Priority | Est. Hours | Depends On |
+| ------- | ------------ | -------- | ---------- | ---------- |
+| INF-061 | Contact page | Critical | 2          | INF-056    |
 
 ---
 

@@ -18,9 +18,9 @@ Implement ILlmProvider for Gemini 2.0 Flash with function calling.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-036 | GeminiLlmAdapter | Critical | 4 | INF-020,INF-013 |
+| Task ID | Title            | Priority | Est. Hours | Depends On      |
+| ------- | ---------------- | -------- | ---------- | --------------- |
+| INF-036 | GeminiLlmAdapter | Critical | 4          | INF-020,INF-013 |
 
 ---
 

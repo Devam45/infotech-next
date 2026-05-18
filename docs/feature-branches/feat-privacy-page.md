@@ -18,9 +18,9 @@ Data collection, retention, contact for deletion.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-065 | Privacy policy page (static) | High | 1 | INF-056 |
+| Task ID | Title                        | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------- | -------- | ---------- | ---------- |
+| INF-065 | Privacy policy page (static) | High     | 1          | INF-056    |
 
 ---
 

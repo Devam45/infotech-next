@@ -18,9 +18,9 @@ Sidebar on desktop, bottom nav on mobile.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-047 | Admin layout with mobile bottom-nav | Critical | 3 | INF-046 |
+| Task ID | Title                               | Priority | Est. Hours | Depends On |
+| ------- | ----------------------------------- | -------- | ---------- | ---------- |
+| INF-047 | Admin layout with mobile bottom-nav | Critical | 3          | INF-046    |
 
 ---
 

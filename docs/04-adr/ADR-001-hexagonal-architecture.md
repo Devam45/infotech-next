@@ -39,17 +39,20 @@ We will use **hexagonal architecture** (a.k.a. ports and adapters):
 ## Consequences
 
 **Positive**
+
 - Provider swaps are local changes (one file + env var)
 - Business logic is independently testable
 - Architecture clearly demonstrates senior-level pattern knowledge
 - Forces clean separation of concerns
 
 **Negative**
+
 - ~15% more files and interfaces upfront
 - Some indirection when reading code (must follow interface → adapter)
 - Risk of leaky abstractions if interfaces are designed poorly
 
 **Mitigation**
+
 - Each port interface is reviewed against at least two potential adapter implementations to ensure it doesn't accidentally leak vendor specifics
 - A linter rule (or code review checklist) bans vendor SDK imports outside `adapters/`
 

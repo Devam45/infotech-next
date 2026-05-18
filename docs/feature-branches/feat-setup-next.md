@@ -18,10 +18,10 @@ See the task list below for the full breakdown (2 tasks under this branch).
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-014 | Init Next.js 14 project with TS+Tailwind | Critical | 1 | INF-011 |
-| INF-015 | Install shadcn/ui and configure | High | 0.5 | INF-014 |
+| Task ID | Title                                    | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------------------- | -------- | ---------- | ---------- |
+| INF-014 | Init Next.js 14 project with TS+Tailwind | Critical | 1          | INF-011    |
+| INF-015 | Install shadcn/ui and configure          | High     | 0.5        | INF-014    |
 
 ---
 

@@ -18,9 +18,9 @@ Calls search_products and search_knowledge RPCs.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-035 | SupabaseVectorAdapter | Critical | 2 | INF-028 |
+| Task ID | Title                 | Priority | Est. Hours | Depends On |
+| ------- | --------------------- | -------- | ---------- | ---------- |
+| INF-035 | SupabaseVectorAdapter | Critical | 2          | INF-028    |
 
 ---
 

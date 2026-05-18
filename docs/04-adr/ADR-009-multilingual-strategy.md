@@ -28,10 +28,12 @@ The shop's customer base in Kalyan, Maharashtra is bilingual in English and Hind
 ## Consequences
 
 **Positive**
+
 - Realistic scope for v1
 - Quality stays high in supported languages
 - Marathi is a clear v1.5 addition, not a "maybe someday"
 
 **Negative**
+
 - Marathi-only-speaking customers (rare in Kalyan, but exist) underserved at launch
 - Two languages still doubles testing

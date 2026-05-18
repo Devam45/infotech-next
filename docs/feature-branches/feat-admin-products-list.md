@@ -18,9 +18,9 @@ Table with search, category filter, brand filter.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-048 | Admin: Products list page | Critical | 3 | INF-029,INF-047 |
+| Task ID | Title                     | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------- | -------- | ---------- | --------------- |
+| INF-048 | Admin: Products list page | Critical | 3          | INF-029,INF-047 |
 
 ---
 

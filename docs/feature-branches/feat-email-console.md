@@ -18,9 +18,9 @@ Logs emails to stdout.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-043 | ConsoleEmailAdapter for dev | Medium | 0.5 | INF-024 |
+| Task ID | Title                       | Priority | Est. Hours | Depends On |
+| ------- | --------------------------- | -------- | ---------- | ---------- |
+| INF-043 | ConsoleEmailAdapter for dev | Medium   | 0.5        | INF-024    |
 
 ---
 

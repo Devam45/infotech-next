@@ -18,9 +18,9 @@ Expandable panel, message bubbles, input field.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-078 | Chat widget UI (floating button + panel) | Critical | 4 | INF-076 |
+| Task ID | Title                                    | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------------------- | -------- | ---------- | ---------- |
+| INF-078 | Chat widget UI (floating button + panel) | Critical | 4          | INF-076    |
 
 ---
 

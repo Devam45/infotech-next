@@ -18,9 +18,9 @@ Centralized t() helper.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-081 | i18n: extract all strings to translation files | High | 3 | INF-057 |
+| Task ID | Title                                          | Priority | Est. Hours | Depends On |
+| ------- | ---------------------------------------------- | -------- | ---------- | ---------- |
+| INF-081 | i18n: extract all strings to translation files | High     | 3          | INF-057    |
 
 ---
 

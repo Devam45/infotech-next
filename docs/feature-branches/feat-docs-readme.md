@@ -18,9 +18,9 @@ README.md, CONTRIBUTING.md with setup steps.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-027 | Write top-level README and CONTRIBUTING | High | 1 | INF-014 |
+| Task ID | Title                                   | Priority | Est. Hours | Depends On |
+| ------- | --------------------------------------- | -------- | ---------- | ---------- |
+| INF-027 | Write top-level README and CONTRIBUTING | High     | 1          | INF-014    |
 
 ---
 

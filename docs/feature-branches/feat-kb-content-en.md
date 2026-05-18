@@ -18,9 +18,9 @@ Per project plan list.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-067 | Author 20 English KB docs | Critical | 6 | INF-066 |
+| Task ID | Title                     | Priority | Est. Hours | Depends On |
+| ------- | ------------------------- | -------- | ---------- | ---------- |
+| INF-067 | Author 20 English KB docs | Critical | 6          | INF-066    |
 
 ---
 

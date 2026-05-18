@@ -23,7 +23,6 @@ Each feature branch has a single Markdown file that defines:
 
 ## Index by phase
 
-
 ### Phase 1 — Foundation & Infrastructure
 
 - [`feat/container`](./feat-container.md) — Backend · 1 task · ~2.0h

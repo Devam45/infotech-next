@@ -18,9 +18,9 @@ Meta tags, OG, structured data.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-064 | SEO metadata + LocalBusiness JSON-LD | High | 1.5 | INF-057 |
+| Task ID | Title                                | Priority | Est. Hours | Depends On |
+| ------- | ------------------------------------ | -------- | ---------- | ---------- |
+| INF-064 | SEO metadata + LocalBusiness JSON-LD | High     | 1.5        | INF-057    |
 
 ---
 

@@ -18,9 +18,9 @@ Persona, language directives, rules, intent playbooks.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-071 | Author system prompt v1 | Critical | 3 | INF-008 |
+| Task ID | Title                   | Priority | Est. Hours | Depends On |
+| ------- | ----------------------- | -------- | ---------- | ---------- |
+| INF-071 | Author system prompt v1 | Critical | 3          | INF-008    |
 
 ---
 

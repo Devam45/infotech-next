@@ -18,9 +18,9 @@ This branch delivers **1 task** related to ai work in Phase 6 (Agent & Chatbot).
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-072 | Tool definitions and Zod schemas | Critical | 1.5 | INF-021 |
+| Task ID | Title                            | Priority | Est. Hours | Depends On |
+| ------- | -------------------------------- | -------- | ---------- | ---------- |
+| INF-072 | Tool definitions and Zod schemas | Critical | 1.5        | INF-021    |
 
 ---
 

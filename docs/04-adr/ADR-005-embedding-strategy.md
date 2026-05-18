@@ -7,14 +7,14 @@
 
 Embedding vector dimensions are a hardcoded schema decision. Different providers produce different dimensions:
 
-| Provider / Model | Dimensions |
-|---|---|
-| Gemini text-embedding-004 | 768 |
-| OpenAI text-embedding-ada-002 | 1536 |
-| OpenAI text-embedding-3-small | 1536 |
-| Cohere embed-multilingual-v3 | 1024 |
-| BGE-small (local) | 384 |
-| sentence-transformers/all-MiniLM-L6-v2 (local) | 384 |
+| Provider / Model                               | Dimensions |
+| ---------------------------------------------- | ---------- |
+| Gemini text-embedding-004                      | 768        |
+| OpenAI text-embedding-ada-002                  | 1536       |
+| OpenAI text-embedding-3-small                  | 1536       |
+| Cohere embed-multilingual-v3                   | 1024       |
+| BGE-small (local)                              | 384        |
+| sentence-transformers/all-MiniLM-L6-v2 (local) | 384        |
 
 Postgres `vector` columns require a fixed dimension at table creation time. Mismatched dimensions cannot be inserted.
 
@@ -50,11 +50,13 @@ Postgres `vector` columns require a fixed dimension at table creation time. Mism
 ## Consequences
 
 **Positive**
+
 - 768 dim is supported by Gemini (free), is small enough for fast HNSW search, and works well for semantic similarity in retail product search
 - Storage cost is modest (~3 KB per product embedding)
 - pgvector with HNSW provides sub-100ms search at expected scales
 
 **Negative**
+
 - Switching to a 1536-dim provider requires a schema migration
 - Cannot mix providers without changes
 

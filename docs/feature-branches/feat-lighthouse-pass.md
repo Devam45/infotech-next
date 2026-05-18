@@ -18,9 +18,9 @@ Performance >=90 on all public pages.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-087 | Lighthouse pass on mobile | High | 2 | INF-057,INF-064 |
+| Task ID | Title                     | Priority | Est. Hours | Depends On      |
+| ------- | ------------------------- | -------- | ---------- | --------------- |
+| INF-087 | Lighthouse pass on mobile | High     | 2          | INF-057,INF-064 |
 
 ---
 
@@ -54,7 +54,7 @@ The branch is ready to merge only when **all** of the following pass:
 
 The following testing is required for this branch:
 
-- >=90 all 4 axes (INF-087)
+- > =90 all 4 axes (INF-087)
 
 ---
 

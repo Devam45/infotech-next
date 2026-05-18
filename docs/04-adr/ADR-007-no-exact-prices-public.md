@@ -27,14 +27,17 @@ The owner negotiates prices. Publishing exact prices online undermines this and 
 ## Consequences
 
 **Positive**
+
 - Owner retains pricing flexibility per customer
 - Customer gets enough info to qualify themselves out (or in)
 - Honest signaling — ranges are accurate to actual deals
 
 **Negative**
+
 - Some customers want exact pricing before contact and may bounce
 - Marketing must communicate this approach naturally
 
 **Mitigation**
+
 - Chat is one tap away; bot can describe what's in stock without prices first if needed
 - WhatsApp escape hatch for customers preferring human contact

@@ -6,6 +6,7 @@
 ## Context
 
 The agentic chatbot requires an LLM that:
+
 - Has a viable free tier supporting low traffic (target ~5,000 visits/month)
 - Supports **function calling** natively (critical for tool-using agents)
 - Handles **English + Hindi** with reasonable quality (Hindi is a stated v1 requirement)
@@ -51,6 +52,7 @@ Both providers are wired through the `ILlmProvider` port (per ADR-001), so this 
 ## Consequences
 
 **Positive**
+
 - Free tier sufficient for v1 scale
 - Both providers have native function calling
 - Gemini's multilingual quality is strong for Indic languages
@@ -58,11 +60,13 @@ Both providers are wired through the `ILlmProvider` port (per ADR-001), so this 
 - Embeddings come from the same provider as primary LLM (one less moving piece)
 
 **Negative**
+
 - Two providers means two API keys, two SDK adapters
 - Gemini's free tier rate limits (15 RPM, 1,500 RPD) are tight if the shop becomes unexpectedly popular — fallback handles this gracefully
 - Gemini's safety filters occasionally flag benign Hindi queries; will need testing
 
 **Mitigation**
+
 - Hexagonal architecture (ADR-001) allows pivoting to any new provider with minimal effort
 - Telemetry on tokens used per day; alerts before hitting free tier limits
 - Eval suite (covered in testing plan) tests both English and Hindi conversations against gold answers

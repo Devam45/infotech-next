@@ -18,9 +18,9 @@ Email/password form with shadcn.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-046 | Login page (admin) | Critical | 2 | INF-040 |
+| Task ID | Title              | Priority | Est. Hours | Depends On |
+| ------- | ------------------ | -------- | ---------- | ---------- |
+| INF-046 | Login page (admin) | Critical | 2          | INF-040    |
 
 ---
 

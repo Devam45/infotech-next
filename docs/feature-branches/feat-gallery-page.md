@@ -18,9 +18,9 @@ Published before/after items with toggle/slider.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-062 | Gallery page | Medium | 2 | INF-054,INF-056 |
+| Task ID | Title        | Priority | Est. Hours | Depends On      |
+| ------- | ------------ | -------- | ---------- | --------------- |
+| INF-062 | Gallery page | Medium   | 2          | INF-054,INF-056 |
 
 ---
 

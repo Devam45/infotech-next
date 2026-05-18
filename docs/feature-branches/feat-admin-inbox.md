@@ -18,9 +18,9 @@ Tabs, status pills, tap-to-call, tap-to-WhatsApp.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-052 | Admin: Inbox (leads + tickets) | Critical | 4 | INF-030,INF-031,INF-047 |
+| Task ID | Title                          | Priority | Est. Hours | Depends On              |
+| ------- | ------------------------------ | -------- | ---------- | ----------------------- |
+| INF-052 | Admin: Inbox (leads + tickets) | Critical | 4          | INF-030,INF-031,INF-047 |
 
 ---
 

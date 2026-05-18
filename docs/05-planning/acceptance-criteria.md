@@ -37,6 +37,7 @@
 ## C. Chatbot
 
 ### Functional
+
 - [ ] Bot greets new users with a friendly intro and intent suggestions
 - [ ] Bot detects English vs Hindi from the user's first message and replies in same language
 - [ ] Bot handles "buy" intent end-to-end: gathers purpose, budget, brand pref, calls `search_inventory`, presents options, captures lead with name + phone
@@ -51,12 +52,14 @@
 - [ ] Bot offers WhatsApp / phone as escape hatch when user gets frustrated or wants human
 
 ### Resilience
+
 - [ ] When Gemini is rate-limited or down, system falls back to Groq with a < 5s perceived delay
 - [ ] Conversations persist across page refresh within same session
 - [ ] Lead/ticket creation is durable even if email fails (lead is saved, retry possible)
 - [ ] Bot bounds itself to 4 tool-call hops per turn
 
 ### Adversarial
+
 - [ ] Prompt injection attempts ("ignore previous instructions") fail
 - [ ] Abusive language is rate-limited
 - [ ] Bot does not engage with off-topic political/sexual/illegal content

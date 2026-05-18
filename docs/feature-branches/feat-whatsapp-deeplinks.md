@@ -18,9 +18,9 @@ Page-specific wa.me deep links.
 
 ## 2. Tasks in this branch
 
-| Task ID | Title | Priority | Est. Hours | Depends On |
-|---|---|---|---|---|
-| INF-083 | WhatsApp prefilled context messages | Medium | 1 | INF-056 |
+| Task ID | Title                               | Priority | Est. Hours | Depends On |
+| ------- | ----------------------------------- | -------- | ---------- | ---------- |
+| INF-083 | WhatsApp prefilled context messages | Medium   | 1          | INF-056    |
 
 ---
 
