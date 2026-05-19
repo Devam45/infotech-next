@@ -1,5 +1,13 @@
 # InfoTech-Next
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://infotech-next.vercel.app)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
+
+> **🔗 Live Demo:** https://infotech-next.vercel.app
+
 > A full-stack agentic AI commerce assistant for **Infotech Prime**, a local computer retail and repair shop in Kalyan, Maharashtra.
 
 [![Status](https://img.shields.io/badge/status-planning_complete-blue)]()
