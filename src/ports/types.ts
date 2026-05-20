@@ -1,0 +1,185 @@
+﻿/**
+ * Shared types referenced by port interfaces.
+ *
+ * These are minimal, vendor-agnostic type definitions for the entities
+ * that flow through repository interfaces. They define the SHAPE that
+ * adapters must produce and consumers can rely on.
+ *
+ * In INF-021 we will add Zod schemas in src/core/domain/ for RUNTIME
+ * validation and business rules. Those schemas will produce these
+ * same types via z.infer<>. For now, these structural types are
+ * enough for the port interfaces to compile.
+ *
+ * Why these live in src/ports/ (not src/core/domain/):
+ * Ports must be self-contained per our hexagonal boundaries. The
+ * types that flow through a port are part of the port contract,
+ * so they live alongside the interfaces that use them.
+ */
+
+// ---------- shared primitives ----------
+
+export type UUID = string;
+export type ISODateString = string;
+
+// ---------- product ----------
+
+export interface Product {
+  id: UUID;
+  category_id: UUID | null;
+  name: string;
+  brand: string | null;
+  model: string | null;
+  specs: Record<string, unknown>;
+  description: string | null;
+  price_min: number | null;
+  price_max: number | null;
+  quantity: number;
+  condition: "new" | "refurbished";
+  is_featured: boolean;
+  is_active: boolean;
+  embedding_text: string | null;
+  created_at: ISODateString;
+  updated_at: ISODateString;
+}
+
+export type ProductInput = Omit<Product, "id" | "created_at" | "updated_at">;
+
+export interface ProductFilter {
+  category_id?: UUID;
+  brand?: string;
+  condition?: "new" | "refurbished";
+  is_active?: boolean;
+  is_featured?: boolean;
+  in_stock?: boolean;
+  price_min?: number;
+  price_max?: number;
+  limit?: number;
+  offset?: number;
+}
+
+// ---------- category ----------
+
+export interface Category {
+  id: UUID;
+  name: string;
+  slug: string;
+  icon: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
+// ---------- conversation ----------
+
+export interface Conversation {
+  id: UUID;
+  session_id: string;
+  messages: unknown[];
+  language: "en" | "hi" | "mr";
+  detected_intent: string | null;
+  message_count: number;
+  customer_name: string | null;
+  customer_phone: string | null;
+  created_at: ISODateString;
+  updated_at: ISODateString;
+}
+
+export type ConversationInput = Omit<Conversation, "id" | "created_at" | "updated_at">;
+
+// ---------- lead ----------
+
+export type LeadStatus = "new" | "contacted" | "qualified" | "lost" | "won";
+
+export interface Lead {
+  id: UUID;
+  conversation_id: UUID | null;
+  suggested_product_id: UUID | null;
+  customer_name: string;
+  customer_phone: string;
+  intent: string;
+  requirements: Record<string, unknown>;
+  notes: string | null;
+  owner_notes: string | null;
+  status: LeadStatus;
+  created_at: ISODateString;
+  updated_at: ISODateString;
+}
+
+export type LeadInput = Omit<Lead, "id" | "created_at" | "updated_at">;
+
+// ---------- ticket ----------
+
+export type DeviceType = "laptop" | "desktop" | "printer" | "cctv";
+export type TicketStatus = "new" | "in_progress" | "completed" | "cancelled";
+
+export interface Ticket {
+  id: UUID;
+  conversation_id: UUID | null;
+  customer_name: string;
+  customer_phone: string;
+  device_type: DeviceType;
+  brand_model: string | null;
+  problem_description: string;
+  urgency: "low" | "medium" | "high";
+  preferred_time: string | null;
+  is_installation: boolean;
+  status: TicketStatus;
+  created_at: ISODateString;
+  updated_at: ISODateString;
+}
+
+export type TicketInput = Omit<Ticket, "id" | "created_at" | "updated_at">;
+
+// ---------- review ----------
+
+export interface Review {
+  id: UUID;
+  customer_name: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  comment: string;
+  is_approved: boolean;
+  is_featured: boolean;
+  created_at: ISODateString;
+}
+
+export type ReviewInput = Omit<Review, "id" | "created_at">;
+
+// ---------- gallery item ----------
+
+export interface GalleryItem {
+  id: UUID;
+  title: string;
+  description: string | null;
+  device_type: DeviceType;
+  before_image_path: string;
+  after_image_path: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: ISODateString;
+}
+
+export type GalleryItemInput = Omit<GalleryItem, "id" | "created_at">;
+
+// ---------- knowledge base ----------
+
+export interface KnowledgeDoc {
+  id: UUID;
+  title: string;
+  category: string;
+  language: "en" | "hi" | "mr";
+  source_path: string;
+  created_at: ISODateString;
+  updated_at: ISODateString;
+}
+
+export type KnowledgeDocInput = Omit<KnowledgeDoc, "id" | "created_at" | "updated_at">;
+
+export interface KnowledgeChunk {
+  id: UUID;
+  doc_id: UUID;
+  chunk_index: number;
+  content: string;
+  token_count: number;
+  created_at: ISODateString;
+}
+
+export type KnowledgeChunkInput = Omit<KnowledgeChunk, "id" | "created_at">;
