@@ -24,6 +24,7 @@ import type { IAuthProvider } from "@/ports/IAuthProvider";
 import type { IEmbeddingProvider } from "@/ports/IEmbeddingProvider";
 import type { IVectorStore } from "@/ports/IVectorStore";
 import type { ILlmProvider } from "@/ports/ILlmProvider";
+import { logger, type ILogger } from "@/lib/logger";
 import type {
   IProductRepository,
   ICategoryRepository,
@@ -59,6 +60,9 @@ import {
  * Every dependency the app needs, typed as its port interface.
  */
 export interface Container {
+  // Observability
+  logger: ILogger;
+
   // AI
   llmProvider: ILlmProvider;
   embeddingProvider: IEmbeddingProvider;
@@ -164,6 +168,7 @@ function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
  */
 function buildContainer(): Container {
   return {
+    logger,
     llmProvider: createLlmProvider(),
     embeddingProvider: createEmbeddingProvider(),
     vectorStore: createVectorStore(),
