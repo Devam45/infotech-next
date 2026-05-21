@@ -1,0 +1,189 @@
+/**
+ * Dependency Injection Container — the composition root.
+ *
+ * This is the ONE place in the application where concrete implementations
+ * are chosen and assembled. Everywhere else depends only on port interfaces.
+ *
+ * To swap a provider (e.g., Gemini -> Groq, Supabase -> Neon), you change
+ * the factory here — never the business logic that consumes the ports.
+ *
+ * Currently every factory returns a PLACEHOLDER that throws "not implemented".
+ * Phase 2 replaces each placeholder with a real adapter. Because consumers
+ * depend on interfaces, swapping a placeholder for a real adapter requires
+ * NO changes outside this file.
+ *
+ * Usage:
+ *   import { container } from "@/infrastructure/container";
+ *   const products = container.productRepository;
+ *   await products.findFeatured();
+ */
+
+import type { IEmailProvider } from "@/ports/IEmailProvider";
+import type { IStorageProvider } from "@/ports/IStorageProvider";
+import type { IAuthProvider } from "@/ports/IAuthProvider";
+import type { IEmbeddingProvider } from "@/ports/IEmbeddingProvider";
+import type { IVectorStore } from "@/ports/IVectorStore";
+import type { ILlmProvider } from "@/ports/ILlmProvider";
+import type {
+  IProductRepository,
+  ICategoryRepository,
+  IConversationRepository,
+  ILeadRepository,
+  ITicketRepository,
+  IReviewRepository,
+  IGalleryRepository,
+  IKnowledgeDocRepository,
+  IKnowledgeChunkRepository,
+} from "@/ports/IRepository";
+
+import {
+  PlaceholderEmailProvider,
+  PlaceholderStorageProvider,
+  PlaceholderAuthProvider,
+  PlaceholderEmbeddingProvider,
+  PlaceholderVectorStore,
+  PlaceholderLlmProvider,
+  PlaceholderProductRepository,
+  PlaceholderCategoryRepository,
+  PlaceholderConversationRepository,
+  PlaceholderLeadRepository,
+  PlaceholderTicketRepository,
+  PlaceholderReviewRepository,
+  PlaceholderGalleryRepository,
+  PlaceholderKnowledgeDocRepository,
+  PlaceholderKnowledgeChunkRepository,
+} from "./factories/placeholders";
+
+/**
+ * The shape of the fully-wired application container.
+ * Every dependency the app needs, typed as its port interface.
+ */
+export interface Container {
+  // AI
+  llmProvider: ILlmProvider;
+  embeddingProvider: IEmbeddingProvider;
+  vectorStore: IVectorStore;
+
+  // Infrastructure
+  emailProvider: IEmailProvider;
+  storageProvider: IStorageProvider;
+  authProvider: IAuthProvider;
+
+  // Repositories
+  productRepository: IProductRepository;
+  categoryRepository: ICategoryRepository;
+  conversationRepository: IConversationRepository;
+  leadRepository: ILeadRepository;
+  ticketRepository: ITicketRepository;
+  reviewRepository: IReviewRepository;
+  galleryRepository: IGalleryRepository;
+  knowledgeDocRepository: IKnowledgeDocRepository;
+  knowledgeChunkRepository: IKnowledgeChunkRepository;
+}
+
+// ============================================================================
+// FACTORY FUNCTIONS
+// Each factory decides which concrete implementation to construct.
+// Phase 2: replace the placeholder with the real adapter + provider switching.
+// ============================================================================
+
+function createLlmProvider(): ILlmProvider {
+  // Phase 2: switch on env.LLM_PROVIDER -> GeminiLlmAdapter | GroqLlmAdapter
+  return new PlaceholderLlmProvider();
+}
+
+function createEmbeddingProvider(): IEmbeddingProvider {
+  // Phase 2: GeminiEmbeddingAdapter
+  return new PlaceholderEmbeddingProvider();
+}
+
+function createVectorStore(): IVectorStore {
+  // Phase 2: SupabaseVectorAdapter
+  return new PlaceholderVectorStore();
+}
+
+function createEmailProvider(): IEmailProvider {
+  // Phase 2: switch on env -> ResendEmailAdapter | ConsoleEmailAdapter
+  return new PlaceholderEmailProvider();
+}
+
+function createStorageProvider(): IStorageProvider {
+  // Phase 2: SupabaseStorageAdapter
+  return new PlaceholderStorageProvider();
+}
+
+function createAuthProvider(): IAuthProvider {
+  // Phase 2: SupabaseAuthAdapter
+  return new PlaceholderAuthProvider();
+}
+
+function createProductRepository(): IProductRepository {
+  // Phase 2: SupabaseProductRepository
+  return new PlaceholderProductRepository();
+}
+
+function createCategoryRepository(): ICategoryRepository {
+  return new PlaceholderCategoryRepository();
+}
+
+function createConversationRepository(): IConversationRepository {
+  return new PlaceholderConversationRepository();
+}
+
+function createLeadRepository(): ILeadRepository {
+  return new PlaceholderLeadRepository();
+}
+
+function createTicketRepository(): ITicketRepository {
+  return new PlaceholderTicketRepository();
+}
+
+function createReviewRepository(): IReviewRepository {
+  return new PlaceholderReviewRepository();
+}
+
+function createGalleryRepository(): IGalleryRepository {
+  return new PlaceholderGalleryRepository();
+}
+
+function createKnowledgeDocRepository(): IKnowledgeDocRepository {
+  return new PlaceholderKnowledgeDocRepository();
+}
+
+function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
+  return new PlaceholderKnowledgeChunkRepository();
+}
+
+// ============================================================================
+// CONTAINER ASSEMBLY
+// ============================================================================
+
+/**
+ * Build the application container by invoking every factory.
+ * Called once and cached as the `container` singleton below.
+ */
+function buildContainer(): Container {
+  return {
+    llmProvider: createLlmProvider(),
+    embeddingProvider: createEmbeddingProvider(),
+    vectorStore: createVectorStore(),
+    emailProvider: createEmailProvider(),
+    storageProvider: createStorageProvider(),
+    authProvider: createAuthProvider(),
+    productRepository: createProductRepository(),
+    categoryRepository: createCategoryRepository(),
+    conversationRepository: createConversationRepository(),
+    leadRepository: createLeadRepository(),
+    ticketRepository: createTicketRepository(),
+    reviewRepository: createReviewRepository(),
+    galleryRepository: createGalleryRepository(),
+    knowledgeDocRepository: createKnowledgeDocRepository(),
+    knowledgeChunkRepository: createKnowledgeChunkRepository(),
+  };
+}
+
+/**
+ * The application container singleton.
+ * Import this to access any dependency.
+ */
+export const container: Container = buildContainer();
