@@ -5,102 +5,150 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
 [![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
+[![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev)
 
-> **🔗 Live Demo:** https://infotech-next.vercel.app
+> An agentic AI commerce assistant for **Infotech Prime**, a computer hardware & repair shop in Kalyan, Maharashtra. Customers chat in natural language (English / Hindi / Marathi) to find products, book repairs, and get answers — backed by a Retrieval-Augmented Generation (RAG) knowledge base.
 
-> A full-stack agentic AI commerce assistant for **Infotech Prime**, a local computer retail and repair shop in Kalyan, Maharashtra.
-
-[![Status](https://img.shields.io/badge/status-planning_complete-blue)]()
-[![Stack](https://img.shields.io/badge/stack-Next.js%20%7C%20Supabase%20%7C%20Gemini-informational)]()
-[![Cost](https://img.shields.io/badge/cost-%E2%82%B90%2Fmonth-success)]()
-[![Architecture](https://img.shields.io/badge/architecture-hexagonal-blueviolet)]()
+**🔗 Live:** https://infotech-next.vercel.app
 
 ---
 
 ## What it does
 
-A mobile-first website with an AI assistant that mirrors the in-shop experience:
+- **Conversational product discovery** — customers describe what they need ("a laptop for college under ₹50k") and the AI agent searches inventory semantically.
+- **Lead & ticket capture** — the agent collects buying intent and repair requests, notifying the shop owner.
+- **RAG knowledge base** — answers grounded in the shop's real policies, services, and FAQs.
+- **Multilingual** — English, Hindi, Marathi.
+- **Owner admin dashboard** — manage products, leads, tickets, reviews, and the repair gallery.
 
-- **Live inventory** — customers browse stock with filter, search, and semantic similarity
-- **Agentic chatbot** — handles four intents (buy, repair, CCTV install, general info) in English and Hindi
-- **Owner dashboard** — mobile-optimized admin panel for the non-technical shop owner
-- **Lead capture** — every qualified inquiry is emailed to the owner with full context
+> **Status:** Phase 1 (foundation) complete. Building feature adapters in Phase 2.
 
-## What makes it interesting
+---
 
-| Aspect       | Choice                                                                   |
-| ------------ | ------------------------------------------------------------------------ |
-| Architecture | Hexagonal (ports & adapters) — every vendor is swappable via env var     |
-| Cost         | ₹0/month on free tiers (Vercel + Supabase + Gemini + Resend)             |
-| Languages    | English + Hindi (Marathi planned for v1.5)                               |
-| Pattern      | RAG over fine-tuning; native function calling with strict tool contracts |
-| Resilience   | Automatic LLM fallback from Gemini → Groq on rate limit/failure          |
+## Tech stack
 
-## Status
+| Layer           | Choice                                         | Why                                  |
+| --------------- | ---------------------------------------------- | ------------------------------------ |
+| Framework       | Next.js 14 (App Router)                        | SSR, API routes, one deploy target   |
+| Language        | TypeScript (strict)                            | Type safety end to end               |
+| Styling         | Tailwind CSS v3 + shadcn/ui                    | Fast, consistent, accessible UI      |
+| LLM             | Gemini 2.5 Flash (prod) / Groq Llama 3.3 (dev) | Free tiers; swappable via one config |
+| Embeddings      | Gemini text-embedding-004 (768-dim)            | Semantic search                      |
+| Database        | Supabase Postgres + pgvector                   | Relational + vector search in one    |
+| Email           | Resend                                         | Transactional owner notifications    |
+| Auth & Storage  | Supabase                                       | Owner login + image hosting          |
+| Validation      | Zod                                            | Runtime validation + inferred types  |
+| Testing         | Vitest                                         | Fast, TS-native                      |
+| Hosting         | Vercel                                         | Zero-config Next.js, free tier       |
+| Package manager | pnpm                                           | Fast, disk-efficient, strict         |
 
-**Phase 0 (Documentation) is complete.** All architectural decisions documented; database migration ready; build plan locked.
+---
+
+## Architecture
+
+InfoTech-Next uses **hexagonal architecture** (ports & adapters). Business logic depends only on interfaces, never on vendor SDKs. Swapping a provider means writing one adapter and changing one config value — no business-logic changes.
 
 ```
-[x] Phase 0: Discovery & Documentation
-[ ] Phase 1: Foundation & Infrastructure
-[ ] Phase 2: Core Backend (DB + Adapters)
-[ ] Phase 3: Admin Dashboard
-[ ] Phase 4: Public Site Shell
-[ ] Phase 5: RAG & Knowledge Base
-[ ] Phase 6: Agent & Chatbot
-[ ] Phase 7: Polish & Multilingual
-[ ] Phase 8: Testing & Handover
+┌──────────────────────────────────────────────────┐
+│  app/ (Next.js routes)   components/ (React UI)   │
+└───────────────────────┬──────────────────────────┘
+                        │ depends on
+┌───────────────────────▼──────────────────────────┐
+│  core/  — business logic (vendor-agnostic)        │
+│  agent · services · domain (Zod) · errors         │
+└───────────────────────┬──────────────────────────┘
+                        │ depends on
+┌───────────────────────▼──────────────────────────┐
+│  ports/ — TypeScript interfaces (the contract)    │
+│  ILlmProvider · IRepository · IVectorStore · …    │
+└───────────────────────▲──────────────────────────┘
+                        │ implemented by
+┌───────────────────────┴──────────────────────────┐
+│  adapters/ — vendor implementations               │
+│  Gemini · Groq · Supabase · Resend · …            │
+│         (wired by infrastructure/container.ts)    │
+└────────────────────────────────────────────────────┘
 ```
 
-## Project Structure
+**Enforced, not aspirational:** ESLint `no-restricted-imports` rules block vendor SDKs from `core/` and `ports/`, block `core/` from importing `adapters/`, and keep `lib/` a leaf. Violations fail lint and pre-commit.
 
-The codebase follows **hexagonal architecture** (ports & adapters):
+### Folder structure
 
+```
 src/
-├── app/ # Next.js pages, API routes
-├── components/ # React components (ui, public, admin)
-├── core/ # Business logic — vendor-agnostic
-├── ports/ # TypeScript interfaces (the architectural boundary)
-├── adapters/ # Vendor implementations (Gemini, Supabase, Resend)
-├── infrastructure/ # Cross-cutting (env, container, logger)
-└── lib/ # Generic utilities
+├── app/              # Next.js pages & API routes
+├── components/       # React components (ui, public, admin)
+├── core/             # Business logic — vendor-agnostic
+│   ├── agent/        # AgentOrchestrator, prompts, tools
+│   ├── domain/       # Zod schemas + types (Product, Lead, …)
+│   ├── services/     # Application services
+│   └── errors/       # DomainError hierarchy
+├── ports/            # TypeScript interfaces — the architectural boundary
+├── adapters/         # Vendor implementations (LLM, vector, repo, email, …)
+├── infrastructure/   # env validation, DI container, factories
+└── lib/              # Generic utilities (cn, logger)
+```
 
-Each layer has its own README explaining the rules and allowed imports.
+Each layer has its own README documenting allowed imports.
 
-**Key principle:** `core/` never imports vendor SDKs or `adapters/`. Swapping a vendor means writing one new adapter file — never refactoring business logic. See [docs/03-design/](./docs/03-design/) and [ADR-001](./docs/04-adr/) for details.
+---
 
-## Tech Stack
+## Quick start
 
-- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind, shadcn/ui
-- **Backend:** Next.js API routes, hexagonal architecture
-- **Database:** Supabase Postgres (Mumbai region) with pgvector
-- **AI:** Google Gemini 2.0 Flash (primary) + Groq Llama 3.3 70B (fallback)
-- **Embeddings:** Gemini text-embedding-004 (768 dim)
-- **Email:** Resend
-- **Hosting:** Vercel
+> Full setup details — including how to obtain each API key — are in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-Every vendor above is replaceable via one environment variable. See [provider-abstraction.md](./docs/03-design/provider-abstraction.md).
+### Prerequisites
+
+- Node.js ≥ 20
+- pnpm ≥ 9 (`npm install -g pnpm`)
+
+### Setup
+
+```bash
+# 1. Clone
+git clone https://github.com/Devam45/infotech-next.git
+cd infotech-next
+
+# 2. Install dependencies
+pnpm install
+
+# 3. Configure environment
+cp .env.example .env.local
+# then edit .env.local with your real keys (see CONTRIBUTING.md)
+
+# 4. Run the dev server
+pnpm dev
+# open http://localhost:3000
+```
+
+---
+
+## Commands
+
+| Command             | What it does                                            |
+| ------------------- | ------------------------------------------------------- |
+| `pnpm dev`          | Start the dev server (http://localhost:3000)            |
+| `pnpm build`        | Production build                                        |
+| `pnpm start`        | Serve the production build                              |
+| `pnpm lint`         | ESLint with architecture-boundary rules (warnings fail) |
+| `pnpm lint:fix`     | Auto-fix lint issues                                    |
+| `pnpm format`       | Format all files with Prettier                          |
+| `pnpm format:check` | Check formatting without writing                        |
+| `pnpm typecheck`    | TypeScript type-check (no emit)                         |
+| `pnpm test`         | Run all tests once (Vitest)                             |
+| `pnpm test:watch`   | Run tests in watch mode                                 |
+
+---
 
 ## Documentation
 
-The full design lives in [`docs/`](./docs):
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — setup, workflow, conventions
+- [docs/03-design/](./docs/03-design/) — high- & low-level design
+- [docs/04-adr/](./docs/04-adr/) — architecture decision records
+- [docs/PHASE-1-SUMMARY.md](./docs/PHASE-1-SUMMARY.md) — Phase 1 build log
 
-- [Executive Summary](./docs/EXECUTIVE-SUMMARY.md) — start here
-- [Project Charter](./docs/01-charter/project-charter.md)
-- [Requirements](./docs/02-requirements) — BRD, FRD, NFR
-- [Design](./docs/03-design) — HLD, LLD, Data Model, Provider Abstraction, Tech Stack, Agent Design
-- [Architecture Decision Records](./docs/04-adr) — 10 ADRs covering every major choice
-- [Planning](./docs/05-planning) — Project Plan, Risk Register, Acceptance Criteria
-- [Word documents](./docs/word) — printable / shareable versions
-
-## Database
-
-The full Postgres schema (Supabase + pgvector) is at [`infrastructure/db/migrations/0001_initial_schema.sql`](./infrastructure/db/migrations/0001_initial_schema.sql).
+---
 
 ## License
 
-Private project. Not licensed for public reuse without permission.
-
-## Author
-
-Built solo as a portfolio-grade project that also serves a real local business.
+Private project. © Devam Dixit.
