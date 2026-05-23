@@ -44,6 +44,20 @@ export interface Product {
 
 export type ProductInput = Omit<Product, "id" | "created_at" | "updated_at">;
 
+// ---------- product image ----------
+
+export interface ProductImage {
+  id: UUID;
+  product_id: UUID;
+  storage_path: string;
+  alt_text: string | null;
+  is_primary: boolean;
+  sort_order: number;
+  created_at: ISODateString;
+}
+
+export type ProductImageInput = Omit<ProductImage, "id" | "created_at">;
+
 export interface ProductFilter {
   category_id?: UUID;
   brand?: string;
@@ -120,9 +134,12 @@ export interface Ticket {
   brand_model: string | null;
   problem_description: string;
   urgency: "low" | "medium" | "high";
+  estimated_price_min: number | null;
+  estimated_price_max: number | null;
   preferred_time: string | null;
   is_installation: boolean;
   status: TicketStatus;
+  owner_notes: string | null;
   created_at: ISODateString;
   updated_at: ISODateString;
 }

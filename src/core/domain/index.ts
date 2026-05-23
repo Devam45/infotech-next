@@ -11,3 +11,4 @@ export * from "./Conversation";
 export * from "./Review";
 export * from "./GalleryItem";
 export * from "./Knowledge";
+export * from "./ProductImage";

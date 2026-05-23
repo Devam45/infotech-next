@@ -1,5 +1,5 @@
 -- ============================================================================
--- InfoTech-Next — Initial Schema Migration
+-- InfoTech-Next — Initial Schema Migration (domain-aligned)
 -- ============================================================================
 -- Target: Supabase Postgres 15+ with pgvector extension
 -- Region recommendation: ap-south-1 (Mumbai)
@@ -30,16 +30,16 @@ create extension if not exists pg_trgm;       -- for trigram-based fuzzy text se
 -- Note: enum values cannot be removed without recreating the type.
 
 do $$ begin
-  create type product_condition as enum ('new', 'refurbished', 'used');
+  create type product_condition as enum ('new', 'refurbished');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type lead_status as enum ('new', 'contacted', 'converted', 'lost');
+  create type lead_status as enum ('new', 'contacted', 'qualified', 'lost', 'won');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
   create type ticket_status as enum (
-    'new', 'in_progress', 'awaiting_customer', 'resolved', 'closed'
+    'new', 'in_progress', 'completed', 'cancelled'
   );
 exception when duplicate_object then null; end $$;
 
@@ -222,7 +222,7 @@ create table if not exists leads (
   id                    uuid primary key default uuid_generate_v4(),
   conversation_id       uuid references conversations(id) on delete set null,
   customer_name         text not null,
-  phone                 text not null,
+  customer_phone        text not null,
   intent                text,                              -- 'gaming laptop', etc.
   requirements          jsonb not null default '{}'::jsonb,
   suggested_product_id  uuid references products(id) on delete set null,
@@ -253,10 +253,10 @@ create table if not exists tickets (
   id                     uuid primary key default uuid_generate_v4(),
   conversation_id        uuid references conversations(id) on delete set null,
   customer_name          text not null,
-  phone                  text not null,
+  customer_phone         text not null,
   device_type            device_type not null,
   brand_model            text,
-  problem_description    text not null check (length(problem_description) >= 10),
+  problem_description    text not null check (length(problem_description) >= 1),
   urgency                ticket_urgency not null default 'medium',
   estimated_price_min    int,
   estimated_price_max    int,

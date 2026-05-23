@@ -25,9 +25,12 @@ export const TicketSchema = z.object({
   brand_model: z.string().max(100).nullable(),
   problem_description: z.string().min(1).max(2000),
   urgency: UrgencySchema,
+  estimated_price_min: z.number().int().nonnegative().nullable(),
+  estimated_price_max: z.number().int().nonnegative().nullable(),
   preferred_time: z.string().max(100).nullable(),
   is_installation: z.boolean(),
   status: TicketStatusSchema,
+  owner_notes: z.string().max(2000).nullable(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -40,9 +43,12 @@ export const TicketInputSchema = z.object({
   brand_model: z.string().max(100).nullable().default(null),
   problem_description: z.string().min(1).max(2000),
   urgency: UrgencySchema.default("medium"),
+  estimated_price_min: z.number().int().nonnegative().nullable().default(null),
+  estimated_price_max: z.number().int().nonnegative().nullable().default(null),
   preferred_time: z.string().max(100).nullable().default(null),
   is_installation: z.boolean().default(false),
   status: TicketStatusSchema.default("new"),
+  owner_notes: z.string().max(2000).nullable().default(null),
 });
 
 export type DeviceType = z.infer<typeof DeviceTypeSchema>;
