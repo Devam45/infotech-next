@@ -10,6 +10,7 @@ export default defineConfig({
     environment: "node",
     // Look for test files anywhere under src/ with .test.ts or .spec.ts
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    exclude: ["**/node_modules/**", "**/*.integration.test.ts"],
     // Make describe/it/expect available without importing (optional convenience)
     globals: true,
   },

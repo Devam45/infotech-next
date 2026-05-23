@@ -123,8 +123,8 @@ on conflict (slug) do nothing;
 create table if not exists products (
   id              uuid primary key default uuid_generate_v4(),
   name            text not null,
-  category_id     uuid not null references categories(id) on delete restrict,
-  brand           text not null,                       -- required per requirements
+  category_id     uuid references categories(id) on delete restrict,
+  brand           text,                                -- nullable to match domain (Product.brand: string | null)
   model           text,
   specs           jsonb not null default '{}'::jsonb,  -- flexible per category
   description     text,

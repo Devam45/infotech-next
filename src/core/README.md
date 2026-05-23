@@ -19,4 +19,4 @@ This folder contains the **business logic** of InfoTech-Next.
 - `agent/` — AgentOrchestrator, system prompts, tool definitions
 - `domain/` — Domain types (Product, Lead, Ticket), domain rules
 - `services/` — Application services (InventoryService, LeadService)
-- `errors/` — DomainError hierarchy
+- `errors/` — the DomainError hierarchy (shared vocabulary for all layers)
