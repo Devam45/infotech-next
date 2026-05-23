@@ -18,6 +18,7 @@
  *   await products.findFeatured();
  */
 
+import { SupabaseProductRepository } from "@/adapters/repository/supabase/SupabaseProductRepository";
 import type { IEmailProvider } from "@/ports/IEmailProvider";
 import type { IStorageProvider } from "@/ports/IStorageProvider";
 import type { IAuthProvider } from "@/ports/IAuthProvider";
@@ -122,8 +123,7 @@ function createAuthProvider(): IAuthProvider {
 }
 
 function createProductRepository(): IProductRepository {
-  // Phase 2: SupabaseProductRepository
-  return new PlaceholderProductRepository();
+  return new SupabaseProductRepository();
 }
 
 function createCategoryRepository(): ICategoryRepository {
