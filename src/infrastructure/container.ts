@@ -33,6 +33,11 @@ import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
 } from "@/adapters/repository/supabase/SupabaseKnowledgeRepository";
+import {
+  SupabaseCategoryRepository,
+  SupabaseReviewRepository,
+  SupabaseGalleryRepository,
+} from "@/adapters/repository/supabase/SupabaseMiscRepositories";
 import type {
   IProductRepository,
   ICategoryRepository,
@@ -134,7 +139,7 @@ function createProductRepository(): IProductRepository {
 }
 
 function createCategoryRepository(): ICategoryRepository {
-  return new PlaceholderCategoryRepository();
+  return new SupabaseCategoryRepository();
 }
 
 function createConversationRepository(): IConversationRepository {
@@ -150,11 +155,11 @@ function createTicketRepository(): ITicketRepository {
 }
 
 function createReviewRepository(): IReviewRepository {
-  return new PlaceholderReviewRepository();
+  return new SupabaseReviewRepository();
 }
 
 function createGalleryRepository(): IGalleryRepository {
-  return new PlaceholderGalleryRepository();
+  return new SupabaseGalleryRepository();
 }
 
 function createKnowledgeDocRepository(): IKnowledgeDocRepository {
