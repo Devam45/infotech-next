@@ -29,6 +29,10 @@ import { SupabaseLeadRepository } from "@/adapters/repository/supabase/SupabaseL
 import { SupabaseTicketRepository } from "@/adapters/repository/supabase/SupabaseTicketRepository";
 import { SupabaseConversationRepository } from "@/adapters/repository/supabase/SupabaseConversationRepository";
 import { logger, type ILogger } from "@/lib/logger";
+import {
+  SupabaseKnowledgeDocRepository,
+  SupabaseKnowledgeChunkRepository,
+} from "@/adapters/repository/supabase/SupabaseKnowledgeRepository";
 import type {
   IProductRepository,
   ICategoryRepository,
@@ -154,11 +158,11 @@ function createGalleryRepository(): IGalleryRepository {
 }
 
 function createKnowledgeDocRepository(): IKnowledgeDocRepository {
-  return new PlaceholderKnowledgeDocRepository();
+  return new SupabaseKnowledgeDocRepository();
 }
 
 function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
-  return new PlaceholderKnowledgeChunkRepository();
+  return new SupabaseKnowledgeChunkRepository();
 }
 
 // ============================================================================
