@@ -25,6 +25,7 @@ import type { IAuthProvider } from "@/ports/IAuthProvider";
 import type { IEmbeddingProvider } from "@/ports/IEmbeddingProvider";
 import type { IVectorStore } from "@/ports/IVectorStore";
 import type { ILlmProvider } from "@/ports/ILlmProvider";
+import { SupabaseLeadRepository } from "@/adapters/repository/supabase/SupabaseLeadRepository";
 import { logger, type ILogger } from "@/lib/logger";
 import type {
   IProductRepository,
@@ -135,7 +136,7 @@ function createConversationRepository(): IConversationRepository {
 }
 
 function createLeadRepository(): ILeadRepository {
-  return new PlaceholderLeadRepository();
+  return new SupabaseLeadRepository();
 }
 
 function createTicketRepository(): ITicketRepository {
