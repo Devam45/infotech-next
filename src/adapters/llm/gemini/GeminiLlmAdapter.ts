@@ -62,6 +62,15 @@ export class GeminiLlmAdapter implements ILlmProvider {
         return { role: "user", parts: [{ text: m.content }] };
       }
       if (m.role === "assistant") {
+        if (m.content === null) {
+          // Assistant turn that requested tools — replay as functionCall parts.
+          return {
+            role: "model",
+            parts: m.toolCalls.map((tc) => ({
+              functionCall: { name: tc.name, args: tc.args },
+            })),
+          };
+        }
         return { role: "model", parts: [{ text: m.content }] };
       }
       // tool result -> sent back as a functionResponse part (role "user")

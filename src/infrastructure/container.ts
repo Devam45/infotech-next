@@ -33,6 +33,7 @@ import { SupabaseVectorAdapter } from "@/adapters/vector/supabase/SupabaseVector
 import { GeminiLlmAdapter } from "@/adapters/llm/gemini/GeminiLlmAdapter";
 import { GeminiEmbeddingAdapter } from "@/adapters/embedding/gemini/GeminiEmbeddingAdapter";
 import { env } from "@/infrastructure/env";
+import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -109,9 +110,9 @@ export interface Container {
 // ============================================================================
 
 function createLlmProvider(): ILlmProvider {
-  // Phase 2: Gemini is the only real provider so far. Groq (INF-038) and
-  // Mock (INF-039) will be selected here based on env.LLM_PROVIDER.
   switch (env.LLM_PROVIDER) {
+    case "groq":
+      return new GroqLlmAdapter(env.GROQ_API_KEY);
     case "gemini":
     default:
       return new GeminiLlmAdapter(env.GEMINI_API_KEY);
