@@ -27,6 +27,7 @@ import type { IVectorStore } from "@/ports/IVectorStore";
 import type { ILlmProvider } from "@/ports/ILlmProvider";
 import { SupabaseLeadRepository } from "@/adapters/repository/supabase/SupabaseLeadRepository";
 import { SupabaseTicketRepository } from "@/adapters/repository/supabase/SupabaseTicketRepository";
+import { SupabaseConversationRepository } from "@/adapters/repository/supabase/SupabaseConversationRepository";
 import { logger, type ILogger } from "@/lib/logger";
 import type {
   IProductRepository,
@@ -133,7 +134,7 @@ function createCategoryRepository(): ICategoryRepository {
 }
 
 function createConversationRepository(): IConversationRepository {
-  return new PlaceholderConversationRepository();
+  return new SupabaseConversationRepository();
 }
 
 function createLeadRepository(): ILeadRepository {
