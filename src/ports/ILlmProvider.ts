@@ -97,6 +97,7 @@ export interface CompletionRequest {
 export type ChatMessage =
   | { role: "user"; content: string }
   | { role: "assistant"; content: string }
+  | { role: "assistant"; content: null; toolCalls: ToolCall[] }
   | { role: "tool"; toolCallId: string; toolName: string; content: string };
 // Note: 'system' messages are passed via CompletionRequest.systemPrompt, not in this array.
 
