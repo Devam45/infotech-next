@@ -29,6 +29,7 @@ import { SupabaseLeadRepository } from "@/adapters/repository/supabase/SupabaseL
 import { SupabaseTicketRepository } from "@/adapters/repository/supabase/SupabaseTicketRepository";
 import { SupabaseConversationRepository } from "@/adapters/repository/supabase/SupabaseConversationRepository";
 import { logger, type ILogger } from "@/lib/logger";
+import { SupabaseVectorAdapter } from "@/adapters/vector/supabase/SupabaseVectorAdapter";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -115,8 +116,7 @@ function createEmbeddingProvider(): IEmbeddingProvider {
 }
 
 function createVectorStore(): IVectorStore {
-  // Phase 2: SupabaseVectorAdapter
-  return new PlaceholderVectorStore();
+  return new SupabaseVectorAdapter();
 }
 
 function createEmailProvider(): IEmailProvider {
