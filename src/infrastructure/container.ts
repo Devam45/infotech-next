@@ -31,6 +31,7 @@ import { SupabaseConversationRepository } from "@/adapters/repository/supabase/S
 import { logger, type ILogger } from "@/lib/logger";
 import { SupabaseVectorAdapter } from "@/adapters/vector/supabase/SupabaseVectorAdapter";
 import { GeminiLlmAdapter } from "@/adapters/llm/gemini/GeminiLlmAdapter";
+import { GeminiEmbeddingAdapter } from "@/adapters/embedding/gemini/GeminiEmbeddingAdapter";
 import { env } from "@/infrastructure/env";
 import {
   SupabaseKnowledgeDocRepository,
@@ -118,8 +119,7 @@ function createLlmProvider(): ILlmProvider {
 }
 
 function createEmbeddingProvider(): IEmbeddingProvider {
-  // Phase 2: GeminiEmbeddingAdapter
-  return new PlaceholderEmbeddingProvider();
+  return new GeminiEmbeddingAdapter(env.GEMINI_API_KEY);
 }
 
 function createVectorStore(): IVectorStore {
