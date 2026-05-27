@@ -41,7 +41,7 @@ const serverSchema = z.object({
 
   // Which LLM provider to use. Defaults to groq in dev, gemini in prod
   // (the default is applied below based on NODE_ENV).
-  LLM_PROVIDER: z.enum(["gemini", "groq"]).optional(),
+  LLM_PROVIDER: z.enum(["gemini", "groq", "mock"]).optional(),
 
   // Node environment — set automatically by Next.js / Vercel
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
