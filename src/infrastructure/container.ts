@@ -34,6 +34,7 @@ import { GeminiLlmAdapter } from "@/adapters/llm/gemini/GeminiLlmAdapter";
 import { GeminiEmbeddingAdapter } from "@/adapters/embedding/gemini/GeminiEmbeddingAdapter";
 import { env } from "@/infrastructure/env";
 import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
+import { MockLlmAdapter } from "@/adapters/llm/mock/MockLlmAdapter";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -113,6 +114,8 @@ function createLlmProvider(): ILlmProvider {
   switch (env.LLM_PROVIDER) {
     case "groq":
       return new GroqLlmAdapter(env.GROQ_API_KEY);
+    case "mock":
+      return new MockLlmAdapter(); // empty script; tests construct their own
     case "gemini":
     default:
       return new GeminiLlmAdapter(env.GEMINI_API_KEY);
