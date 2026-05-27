@@ -35,6 +35,7 @@ import { GeminiEmbeddingAdapter } from "@/adapters/embedding/gemini/GeminiEmbedd
 import { env } from "@/infrastructure/env";
 import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
 import { MockLlmAdapter } from "@/adapters/llm/mock/MockLlmAdapter";
+import { SupabaseAuthAdapter } from "@/adapters/auth/supabase/SupabaseAuthAdapter";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -141,8 +142,7 @@ function createStorageProvider(): IStorageProvider {
 }
 
 function createAuthProvider(): IAuthProvider {
-  // Phase 2: SupabaseAuthAdapter
-  return new PlaceholderAuthProvider();
+  return new SupabaseAuthAdapter();
 }
 
 function createProductRepository(): IProductRepository {

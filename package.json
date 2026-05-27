@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts --exclude '**/GeminiLlmAdapter.integration.test.ts'",
+    "test:gemini": "vitest run --config vitest.integration.config.ts GeminiLlmAdapter.integration.test.ts",
     "prepare": "husky"
   },
   "lint-staged": {
