@@ -26,9 +26,6 @@
       "prettier --write"
     ]
   },
-  "pnpm": {
-    "onlyBuiltDependencies": []
-  },
   "dependencies": {
     "@google/genai": "^2.6.0",
     "@supabase/supabase-js": "^2.106.1",
