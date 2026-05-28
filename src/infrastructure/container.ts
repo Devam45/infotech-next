@@ -37,6 +37,7 @@ import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
 import { MockLlmAdapter } from "@/adapters/llm/mock/MockLlmAdapter";
 import { SupabaseAuthAdapter } from "@/adapters/auth/supabase/SupabaseAuthAdapter";
 import { SupabaseStorageAdapter } from "@/adapters/storage/supabase/SupabaseStorageAdapter";
+import { ResendEmailAdapter } from "@/adapters/email/resend/ResendEmailAdapter";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -133,8 +134,7 @@ function createVectorStore(): IVectorStore {
 }
 
 function createEmailProvider(): IEmailProvider {
-  // Phase 2: switch on env -> ResendEmailAdapter | ConsoleEmailAdapter
-  return new PlaceholderEmailProvider();
+  return new ResendEmailAdapter(env.RESEND_API_KEY);
 }
 
 function createStorageProvider(): IStorageProvider {
