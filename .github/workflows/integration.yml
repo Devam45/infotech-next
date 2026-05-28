@@ -1,0 +1,52 @@
+name: Integration tests
+
+on:
+  # Run manually from the Actions tab on demand
+  workflow_dispatch:
+  # And weekly to catch silent regressions in external services / API drift
+  schedule:
+    - cron: "0 6 * * 1" # Monday 06:00 UTC
+
+jobs:
+  integration:
+    name: Real-provider integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Write .env.local from secrets
+        # Integration adapters load .env.local via dotenv setup; recreate it here.
+        run: |
+          cat > .env.local <<'ENV'
+          NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
+          RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL=${{ secrets.OWNER_EMAIL }}
+          TEST_OWNER_EMAIL=${{ secrets.TEST_OWNER_EMAIL }}
+          TEST_OWNER_PASSWORD=${{ secrets.TEST_OWNER_PASSWORD }}
+          ENV
+
+      - name: Integration tests (Gemini excluded)
+        # Uses your test:integration script, which already excludes the Gemini
+        # suite (its 20/day free-tier quota is too narrow for CI).
+        run: pnpm test:integration
