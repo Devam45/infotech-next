@@ -36,6 +36,7 @@ import { env } from "@/infrastructure/env";
 import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
 import { MockLlmAdapter } from "@/adapters/llm/mock/MockLlmAdapter";
 import { SupabaseAuthAdapter } from "@/adapters/auth/supabase/SupabaseAuthAdapter";
+import { SupabaseStorageAdapter } from "@/adapters/storage/supabase/SupabaseStorageAdapter";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -137,8 +138,7 @@ function createEmailProvider(): IEmailProvider {
 }
 
 function createStorageProvider(): IStorageProvider {
-  // Phase 2: SupabaseStorageAdapter
-  return new PlaceholderStorageProvider();
+  return new SupabaseStorageAdapter();
 }
 
 function createAuthProvider(): IAuthProvider {
