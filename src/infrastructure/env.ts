@@ -43,6 +43,10 @@ const serverSchema = z.object({
   // (the default is applied below based on NODE_ENV).
   LLM_PROVIDER: z.enum(["gemini", "groq", "mock"]).optional(),
 
+  // Which email provider to use. Defaults to console in dev, resend in prod
+  // (the default is applied below based on NODE_ENV).
+  EMAIL_PROVIDER: z.enum(["resend", "console"]).optional(),
+
   // Node environment — set automatically by Next.js / Vercel
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 });
@@ -79,6 +83,7 @@ function buildEnv() {
         RESEND_API_KEY: process.env.RESEND_API_KEY,
         OWNER_EMAIL: process.env.OWNER_EMAIL,
         LLM_PROVIDER: process.env.LLM_PROVIDER,
+        EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
         NODE_ENV: process.env.NODE_ENV,
       })
     : { success: true as const, data: {} as z.infer<typeof serverSchema> };
@@ -111,10 +116,15 @@ function buildEnv() {
   // groq in dev (generous free tier), gemini in prod (best quality).
   const llmProvider = server.LLM_PROVIDER ?? (server.NODE_ENV === "production" ? "gemini" : "groq");
 
+  // resend in prod (real delivery), console in dev (no quota, no real mail).
+  const emailProvider =
+    server.EMAIL_PROVIDER ?? (server.NODE_ENV === "production" ? "resend" : "console");
+
   return {
     ...client,
     ...server,
     LLM_PROVIDER: llmProvider,
+    EMAIL_PROVIDER: emailProvider,
   };
 }
 
