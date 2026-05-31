@@ -67,6 +67,7 @@ export interface ProductFilter {
   in_stock?: boolean;
   price_min?: number;
   price_max?: number;
+  search?: string; // ← NEW: case-insensitive substring across name/brand/model
   limit?: number;
   offset?: number;
 }

@@ -15,6 +15,15 @@ import { translateSupabaseError } from "./errors";
 
 const TABLE = "products";
 
+/**
+ * Escape Postgres LIKE wildcards (% and _) in user-supplied search input so
+ * a query for "50%" doesn't become a wildcard match. Defensive even in
+ * admin-only contexts.
+ */
+function escapeLike(s: string): string {
+  return s.replace(/[%_]/g, "\\$&");
+}
+
 export class SupabaseProductRepository implements IProductRepository {
   private readonly db: SupabaseClient;
 
@@ -71,6 +80,11 @@ export class SupabaseProductRepository implements IProductRepository {
     if (filter.price_max !== undefined) {
       query = query.lte("price_max", filter.price_max);
     }
+    // INF-048: case-insensitive substring search across name/brand/model
+    if (filter.search && filter.search.trim().length > 0) {
+      const term = escapeLike(filter.search.trim());
+      query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,model.ilike.%${term}%`);
+    }
 
     // Default ordering: newest first
     query = query.order("created_at", { ascending: false });
@@ -83,6 +97,51 @@ export class SupabaseProductRepository implements IProductRepository {
     const { data, error } = await query;
     if (error) translateSupabaseError(error, "find products");
     return (data ?? []).map((row) => this.toDomain(row));
+  }
+
+  /**
+   * INF-048: count products matching the same filter shape as find().
+   * Uses { count: 'exact', head: true } so Postgres returns only COUNT(*)
+   * with zero rows transferred — cheap pagination companion to find().
+   *
+   * limit/offset are intentionally ignored here: pagination needs the
+   * total across all pages, not the size of the current page.
+   */
+  async count(filter: ProductFilter): Promise<number> {
+    let query = this.db.from(TABLE).select("*", { count: "exact", head: true });
+
+    if (filter.category_id !== undefined) {
+      query = query.eq("category_id", filter.category_id);
+    }
+    if (filter.brand !== undefined) {
+      query = query.eq("brand", filter.brand);
+    }
+    if (filter.condition !== undefined) {
+      query = query.eq("condition", filter.condition);
+    }
+    if (filter.is_active !== undefined) {
+      query = query.eq("is_active", filter.is_active);
+    }
+    if (filter.is_featured !== undefined) {
+      query = query.eq("is_featured", filter.is_featured);
+    }
+    if (filter.in_stock === true) {
+      query = query.gt("quantity", 0);
+    }
+    if (filter.price_min !== undefined) {
+      query = query.gte("price_min", filter.price_min);
+    }
+    if (filter.price_max !== undefined) {
+      query = query.lte("price_max", filter.price_max);
+    }
+    if (filter.search && filter.search.trim().length > 0) {
+      const term = escapeLike(filter.search.trim());
+      query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,model.ilike.%${term}%`);
+    }
+
+    const { count, error } = await query;
+    if (error) translateSupabaseError(error, "count products");
+    return count ?? 0;
   }
 
   async findFeatured(limit = 6): Promise<Product[]> {

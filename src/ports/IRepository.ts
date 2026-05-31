@@ -97,10 +97,20 @@ export interface IProductRepository extends IRepository<Product> {
   find(filter: ProductFilter): Promise<Product[]>;
 
   /**
+   * Count products matching filter criteria (without pagination).
+   * Used to compute total pages for the admin list view.
+   *
+   * @param filter - Same filter shape as find(); limit/offset are ignored
+   * @returns Total number of matching products
+   */
+  count(filter: ProductFilter): Promise<number>;
+
+  /**
    * List products marked as featured (homepage carousel).
    *
    * @param limit - Maximum number to return (default: 6)
    */
+
   findFeatured(limit?: number): Promise<Product[]>;
 
   /**
