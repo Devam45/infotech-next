@@ -135,6 +135,9 @@ export class PlaceholderProductRepository implements IProductRepository {
   find(): never {
     notImplemented("IProductRepository.find");
   }
+  count(): never {
+    notImplemented("IProductRepository.count");
+  }
   findFeatured(): never {
     notImplemented("IProductRepository.findFeatured");
   }
