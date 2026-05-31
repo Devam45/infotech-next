@@ -2,9 +2,11 @@ import { container } from "@/infrastructure/container";
 import { ProductsFilters } from "./ProductsFilters";
 import { ProductsTable } from "./ProductsTable";
 import { Pagination } from "./Pagination";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { ProductFilter } from "@/ports/types";
 
-const PAGE_SIZE = 2;
+const PAGE_SIZE = 20;
 
 interface PageProps {
   searchParams: {
@@ -12,6 +14,8 @@ interface PageProps {
     category?: string;
     brand?: string;
     page?: string;
+    saved?: string;
+    embed_failed?: string;
   };
 }
 
@@ -50,7 +54,27 @@ export default async function ProductsPage({ searchParams }: PageProps) {
             {totalCount} {totalCount === 1 ? "product" : "products"}
           </p>
         </div>
+        <Button asChild>
+          <Link href="/admin/products/new">Add product</Link>
+        </Button>
       </div>
+
+      {searchParams.saved === "1" && (
+        <div
+          role="status"
+          className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+        >
+          Product saved.
+        </div>
+      )}
+      {searchParams.embed_failed && (
+        <div
+          role="alert"
+          className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+        >
+          Product saved, but search indexing failed. Open the product and re-save to retry.
+        </div>
+      )}
 
       <ProductsFilters categories={categories} brands={brands} />
 
