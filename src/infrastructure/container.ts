@@ -39,6 +39,7 @@ import { SupabaseAuthAdapter } from "@/adapters/auth/supabase/SupabaseAuthAdapte
 import { SupabaseStorageAdapter } from "@/adapters/storage/supabase/SupabaseStorageAdapter";
 import { ResendEmailAdapter } from "@/adapters/email/resend/ResendEmailAdapter";
 import { ConsoleEmailAdapter } from "@/adapters/email/console/ConsoleEmailAdapter";
+import { ProductService } from "@/core/services/ProductService";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -106,6 +107,9 @@ export interface Container {
   galleryRepository: IGalleryRepository;
   knowledgeDocRepository: IKnowledgeDocRepository;
   knowledgeChunkRepository: IKnowledgeChunkRepository;
+
+  // Services (compose multiple ports for higher-level operations)
+  productService: ProductService;
 }
 
 // ============================================================================
@@ -197,15 +201,20 @@ function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
  * Called once and cached as the `container` singleton below.
  */
 function buildContainer(): Container {
+  // Construct primitives first so services can compose them.
+  const productRepository = createProductRepository();
+  const embeddingProvider = createEmbeddingProvider();
+  const vectorStore = createVectorStore();
+
   return {
     logger,
     llmProvider: createLlmProvider(),
-    embeddingProvider: createEmbeddingProvider(),
-    vectorStore: createVectorStore(),
+    embeddingProvider,
+    vectorStore,
     emailProvider: createEmailProvider(),
     storageProvider: createStorageProvider(),
     authProvider: createAuthProvider(),
-    productRepository: createProductRepository(),
+    productRepository,
     categoryRepository: createCategoryRepository(),
     conversationRepository: createConversationRepository(),
     leadRepository: createLeadRepository(),
@@ -214,6 +223,9 @@ function buildContainer(): Container {
     galleryRepository: createGalleryRepository(),
     knowledgeDocRepository: createKnowledgeDocRepository(),
     knowledgeChunkRepository: createKnowledgeChunkRepository(),
+
+    // Services compose the primitives constructed above.
+    productService: new ProductService(productRepository, embeddingProvider, vectorStore),
   };
 }
 

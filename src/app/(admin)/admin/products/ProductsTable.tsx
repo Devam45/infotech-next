@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -42,7 +43,9 @@ export function ProductsTable({ products, categories }: Props) {
             {products.map((p) => (
               <TableRow key={p.id}>
                 <TableCell className="font-medium">
-                  {p.name}
+                  <Link href={`/admin/products/${p.id}/edit`} className="hover:underline">
+                    {p.name}
+                  </Link>
                   {p.model && <div className="text-xs text-gray-500">{p.model}</div>}
                 </TableCell>
                 <TableCell>{categoryName(p.category_id)}</TableCell>
@@ -71,7 +74,11 @@ export function ProductsTable({ products, categories }: Props) {
       {/* Mobile: card list */}
       <div className="space-y-3 md:hidden">
         {products.map((p) => (
-          <div key={p.id} className="rounded-md border border-gray-200 bg-white p-4">
+          <Link
+            key={p.id}
+            href={`/admin/products/${p.id}/edit`}
+            className="block rounded-md border border-gray-200 bg-white p-4 hover:bg-gray-50"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate font-medium">{p.name}</p>
@@ -105,7 +112,7 @@ export function ProductsTable({ products, categories }: Props) {
                 <p className={p.quantity === 0 ? "text-red-600" : ""}>{p.quantity}</p>
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </>
