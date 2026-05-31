@@ -1,18 +1,44 @@
-import { redirect } from "next/navigation";
-import { createServerSupabaseClient } from "@/adapters/auth/supabase/ssr";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default async function AdminPage() {
-  const supabase = await createServerSupabaseClient();
-  // getUser() verifies the JWT with Supabase's server — trusted identity.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
+export default function DashboardPage() {
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Welcome, {user.email}</h1>
-      <p className="text-muted-foreground">Admin dashboard placeholder — built in INF-047.</p>
-    </main>
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <p className="text-sm text-gray-500">Welcome back. Quick overview of your shop.</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500">Products</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold">—</p>
+            <p className="text-xs text-gray-500">Live counts arrive with INF-048.</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500">Open inbox</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold">—</p>
+            <p className="text-xs text-gray-500">Leads + tickets arrive with INF-052.</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500">Reviews to moderate</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold">—</p>
+            <p className="text-xs text-gray-500">Live counts arrive with INF-055.</p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
