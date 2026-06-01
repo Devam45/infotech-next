@@ -27,6 +27,8 @@ import type {
   Product,
   ProductInput,
   ProductFilter,
+  ProductImage,
+  ProductImageInput,
   Category,
   Conversation,
   ConversationInput,
@@ -150,6 +152,28 @@ export interface IProductRepository extends IRepository<Product> {
    * @returns Count of products updated
    */
   bulkToggleStock(ids: string[], inStock: boolean): Promise<number>;
+}
+
+// ============================================================================
+// PRODUCT IMAGES
+// ============================================================================
+
+/**
+ * Repository for product images. Each row references a file in the
+ * product-images storage bucket via storage_path.
+ *
+ * Image bytes live in storage; this table is the metadata + ordering.
+ */
+export interface IProductImageRepository extends IRepository<ProductImage> {
+  /**
+   * Find all images for a product, ordered by sort_order then created_at.
+   */
+  findByProductId(productId: string): Promise<ProductImage[]>;
+
+  /**
+   * Create a new image row.
+   */
+  create(data: ProductImageInput): Promise<ProductImage>;
 }
 
 // ============================================================================

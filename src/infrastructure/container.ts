@@ -40,6 +40,9 @@ import { SupabaseStorageAdapter } from "@/adapters/storage/supabase/SupabaseStor
 import { ResendEmailAdapter } from "@/adapters/email/resend/ResendEmailAdapter";
 import { ConsoleEmailAdapter } from "@/adapters/email/console/ConsoleEmailAdapter";
 import { ProductService } from "@/core/services/ProductService";
+import { SupabaseProductImageRepository } from "@/adapters/repository/supabase/SupabaseProductImageRepository";
+import { ProductImageService } from "@/core/services/ProductImageService";
+import type { IProductImageRepository } from "@/ports/IRepository";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -98,6 +101,7 @@ export interface Container {
   authProvider: IAuthProvider;
 
   // Repositories
+  productImageRepository: IProductImageRepository;
   productRepository: IProductRepository;
   categoryRepository: ICategoryRepository;
   conversationRepository: IConversationRepository;
@@ -110,6 +114,7 @@ export interface Container {
 
   // Services (compose multiple ports for higher-level operations)
   productService: ProductService;
+  productImageService: ProductImageService;
 }
 
 // ============================================================================
@@ -136,6 +141,10 @@ function createEmbeddingProvider(): IEmbeddingProvider {
 
 function createVectorStore(): IVectorStore {
   return new SupabaseVectorAdapter();
+}
+
+function createProductImageRepository(): IProductImageRepository {
+  return new SupabaseProductImageRepository();
 }
 
 function createEmailProvider(): IEmailProvider {
@@ -203,8 +212,10 @@ function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
 function buildContainer(): Container {
   // Construct primitives first so services can compose them.
   const productRepository = createProductRepository();
+  const productImageRepository = createProductImageRepository();
   const embeddingProvider = createEmbeddingProvider();
   const vectorStore = createVectorStore();
+  const storageProvider = createStorageProvider();
 
   return {
     logger,
@@ -215,6 +226,7 @@ function buildContainer(): Container {
     storageProvider: createStorageProvider(),
     authProvider: createAuthProvider(),
     productRepository,
+    productImageRepository,
     categoryRepository: createCategoryRepository(),
     conversationRepository: createConversationRepository(),
     leadRepository: createLeadRepository(),
@@ -226,6 +238,7 @@ function buildContainer(): Container {
 
     // Services compose the primitives constructed above.
     productService: new ProductService(productRepository, embeddingProvider, vectorStore),
+    productImageService: new ProductImageService(productImageRepository, storageProvider),
   };
 }
 

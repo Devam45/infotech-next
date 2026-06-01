@@ -155,6 +155,25 @@ export class PlaceholderProductRepository implements IProductRepository {
   }
 }
 
+import type { IProductImageRepository } from "@/ports/IRepository";
+
+// ... after PlaceholderProductRepository ...
+
+export class PlaceholderProductImageRepository implements IProductImageRepository {
+  findById(): never {
+    notImplemented("IProductImageRepository.findById");
+  }
+  delete(): never {
+    notImplemented("IProductImageRepository.delete");
+  }
+  findByProductId(): never {
+    notImplemented("IProductImageRepository.findByProductId");
+  }
+  create(): never {
+    notImplemented("IProductImageRepository.create");
+  }
+}
+
 export class PlaceholderCategoryRepository implements ICategoryRepository {
   findById(): never {
     notImplemented("ICategoryRepository.findById");
