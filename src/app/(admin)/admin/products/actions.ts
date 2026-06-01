@@ -6,6 +6,7 @@ import { container } from "@/infrastructure/container";
 import { logger } from "@/lib/logger";
 import { ProductFormSchema, type ProductFormValues } from "@/core/services/product-schema";
 import type { ProductInput } from "@/ports/types";
+import { z } from "zod";
 
 export interface SaveProductState {
   error: string | null;
@@ -75,5 +76,44 @@ export async function saveProductAction(
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     logger.error("[saveProductAction] failed", { err });
     return { ...INITIAL, error: err instanceof Error ? err.message : "Save failed" };
+  }
+}
+
+const BulkStockSchema = z.object({
+  ids: z.array(z.string().uuid()).min(1, "Pick at least one product"),
+  inStock: z.boolean(),
+});
+
+export interface BulkStockState {
+  error: string | null;
+  message: string | null;
+}
+
+export async function bulkStockAction(
+  _prev: BulkStockState,
+  formData: FormData,
+): Promise<BulkStockState> {
+  const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
+  const parsed = BulkStockSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input", message: null };
+  }
+
+  try {
+    const updated = await container.productRepository.bulkToggleStock(
+      parsed.data.ids,
+      parsed.data.inStock,
+    );
+    revalidatePath("/admin/products");
+    return {
+      error: null,
+      message: `${updated} ${updated === 1 ? "product" : "products"} marked ${
+        parsed.data.inStock ? "in stock" : "out of stock"
+      }.`,
+    };
+  } catch (err) {
+    if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
+    logger.error("[bulkStockAction] failed", { err });
+    return { error: err instanceof Error ? err.message : "Bulk update failed", message: null };
   }
 }
