@@ -321,6 +321,13 @@ export interface IReviewRepository extends IRepository<Review> {
   findPending(): Promise<Review[]>;
 
   /**
+   * Get ALL reviews regardless of moderation state (admin "All" tab).
+   * Ordered newest-first. The public API uses findAllApproved or
+   * findFeatured — never this method.
+   */
+  findAll(): Promise<Review[]>;
+
+  /**
    * Create a new review (starts as pending).
    */
   create(data: ReviewInput): Promise<Review>;
