@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useFormState } from "react-dom";
-import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, MessageSquare } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -13,11 +13,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { PhoneLinks } from "./PhoneLinks";
+import { TranscriptDialog } from "./TranscriptDialog";
 import { updateTicketAction, type UpdateState } from "./actions";
-import type { Ticket, TicketStatus } from "@/ports/types";
+import type { Conversation, Ticket, TicketStatus } from "@/ports/types";
 
 interface Props {
   ticket: Ticket;
+  conversation: Conversation | null;
 }
 
 const STATUSES: { value: TicketStatus; label: string; tone: string }[] = [
@@ -43,8 +45,9 @@ function statusTone(s: TicketStatus): string {
 
 const INITIAL_STATE: UpdateState = { error: null, message: null };
 
-export function TicketCard({ ticket }: Props) {
+export function TicketCard({ ticket, conversation }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [notes, setNotes] = useState(ticket.owner_notes ?? "");
   const [pending, setPending] = useState(false);
   const [state, formAction] = useFormState<UpdateState, FormData>(
@@ -113,7 +116,7 @@ export function TicketCard({ ticket }: Props) {
         />
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <Select
           value={ticket.status}
           onValueChange={(v) => submitChange(v as TicketStatus, null)}
@@ -130,17 +133,25 @@ export function TicketCard({ ticket }: Props) {
             ))}
           </SelectContent>
         </Select>
-        <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? (
-            <>
-              <ChevronUp className="mr-1 h-4 w-4" /> Hide notes
-            </>
-          ) : (
-            <>
-              <ChevronDown className="mr-1 h-4 w-4" /> Notes
-            </>
+        <div className="flex flex-wrap gap-2">
+          {ticket.conversation_id && (
+            <Button variant="outline" size="sm" onClick={() => setTranscriptOpen(true)}>
+              <MessageSquare className="mr-1 h-4 w-4" />
+              Transcript
+            </Button>
           )}
-        </Button>
+          <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? (
+              <>
+                <ChevronUp className="mr-1 h-4 w-4" /> Hide notes
+              </>
+            ) : (
+              <>
+                <ChevronDown className="mr-1 h-4 w-4" /> Notes
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       {expanded && (
@@ -165,6 +176,13 @@ export function TicketCard({ ticket }: Props) {
 
       {state.message && <p className="mt-2 text-xs text-green-700">{state.message}</p>}
       {state.error && <p className="mt-2 text-xs text-red-700">{state.error}</p>}
+
+      <TranscriptDialog
+        open={transcriptOpen}
+        onOpenChange={setTranscriptOpen}
+        conversation={conversation}
+        customerName={ticket.customer_name}
+      />
     </div>
   );
 }
