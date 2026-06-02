@@ -2,7 +2,7 @@ import { container } from "@/infrastructure/container";
 import { TabSwitcher } from "./TabSwitcher";
 import { LeadCard } from "./LeadCard";
 import { TicketCard } from "./TicketCard";
-import type { LeadStatus, TicketStatus } from "@/ports/types";
+import type { Conversation, LeadStatus, TicketStatus } from "@/ports/types";
 
 interface PageProps {
   searchParams: {
@@ -14,10 +14,6 @@ interface PageProps {
 export default async function InboxPage({ searchParams }: PageProps) {
   const tab = searchParams.tab === "tickets" ? "tickets" : "leads";
 
-  // Fetch counts for both tabs (so the count badges always show).
-  // For 'leads', we want all statuses; same for 'tickets'.
-  // The repos have findByStatus; for "show all" we just fetch each and combine,
-  // or default to showing only "new" if no status filter.
   const allLeadStatuses: LeadStatus[] = ["new", "contacted", "qualified", "won", "lost"];
   const allTicketStatuses: TicketStatus[] = ["new", "in_progress", "completed", "cancelled"];
 
@@ -33,12 +29,27 @@ export default async function InboxPage({ searchParams }: PageProps) {
     .flat()
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-  // Show "open" items (anything not closed) by default — owner cares about the
-  // active queue, not historical wins/losses.
   const openLeads = allLeads.filter(
     (l) => l.status === "new" || l.status === "contacted" || l.status === "qualified",
   );
   const openTickets = allTickets.filter((t) => t.status === "new" || t.status === "in_progress");
+
+  // Collect all unique conversation IDs visible on this page, then fetch them
+  // in parallel. Map by id for O(1) lookup when rendering each card.
+  const conversationIds = Array.from(
+    new Set(
+      [...openLeads, ...openTickets]
+        .map((x) => x.conversation_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const conversations = await Promise.all(
+    conversationIds.map((id) => container.conversationRepository.findById(id)),
+  );
+  const conversationById = new Map<string, Conversation>();
+  for (const c of conversations) {
+    if (c) conversationById.set(c.id, c);
+  }
 
   return (
     <div className="space-y-4">
@@ -59,7 +70,13 @@ export default async function InboxPage({ searchParams }: PageProps) {
         ) : (
           <div className="space-y-3">
             {openLeads.map((lead) => (
-              <LeadCard key={lead.id} lead={lead} />
+              <LeadCard
+                key={lead.id}
+                lead={lead}
+                conversation={
+                  lead.conversation_id ? (conversationById.get(lead.conversation_id) ?? null) : null
+                }
+              />
             ))}
           </div>
         )
@@ -70,7 +87,15 @@ export default async function InboxPage({ searchParams }: PageProps) {
       ) : (
         <div className="space-y-3">
           {openTickets.map((ticket) => (
-            <TicketCard key={ticket.id} ticket={ticket} />
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              conversation={
+                ticket.conversation_id
+                  ? (conversationById.get(ticket.conversation_id) ?? null)
+                  : null
+              }
+            />
           ))}
         </div>
       )}

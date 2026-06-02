@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useFormState } from "react-dom";
-import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, MessageSquare } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -13,11 +13,14 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { PhoneLinks } from "./PhoneLinks";
+import { TranscriptDialog } from "./TranscriptDialog";
 import { updateLeadAction, type UpdateState } from "./actions";
-import type { Lead, LeadStatus } from "@/ports/types";
+import type { Conversation, Lead, LeadStatus } from "@/ports/types";
 
 interface Props {
   lead: Lead;
+  /** Pre-fetched conversation, or null if none. */
+  conversation: Conversation | null;
 }
 
 const STATUSES: { value: LeadStatus; label: string; tone: string }[] = [
@@ -38,13 +41,13 @@ function statusTone(s: LeadStatus): string {
 
 const INITIAL_STATE: UpdateState = { error: null, message: null };
 
-export function LeadCard({ lead }: Props) {
+export function LeadCard({ lead, conversation }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [notes, setNotes] = useState(lead.owner_notes ?? "");
   const [pending, setPending] = useState(false);
   const [state, formAction] = useFormState<UpdateState, FormData>(updateLeadAction, INITIAL_STATE);
 
-  // When state changes (response arrived), pending is over.
   const lastResponseRef = useRef(state);
   useEffect(() => {
     if (state !== lastResponseRef.current) {
@@ -93,7 +96,7 @@ export function LeadCard({ lead }: Props) {
         <PhoneLinks phone={lead.customer_phone} customerName={lead.customer_name} />
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <Select
           value={lead.status}
           onValueChange={(v) => submitChange(v as LeadStatus, null)}
@@ -110,17 +113,25 @@ export function LeadCard({ lead }: Props) {
             ))}
           </SelectContent>
         </Select>
-        <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? (
-            <>
-              <ChevronUp className="mr-1 h-4 w-4" /> Hide notes
-            </>
-          ) : (
-            <>
-              <ChevronDown className="mr-1 h-4 w-4" /> Notes
-            </>
+        <div className="flex flex-wrap gap-2">
+          {lead.conversation_id && (
+            <Button variant="outline" size="sm" onClick={() => setTranscriptOpen(true)}>
+              <MessageSquare className="mr-1 h-4 w-4" />
+              Transcript
+            </Button>
           )}
-        </Button>
+          <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? (
+              <>
+                <ChevronUp className="mr-1 h-4 w-4" /> Hide notes
+              </>
+            ) : (
+              <>
+                <ChevronDown className="mr-1 h-4 w-4" /> Notes
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       {expanded && (
@@ -145,6 +156,13 @@ export function LeadCard({ lead }: Props) {
 
       {state.message && <p className="mt-2 text-xs text-green-700">{state.message}</p>}
       {state.error && <p className="mt-2 text-xs text-red-700">{state.error}</p>}
+
+      <TranscriptDialog
+        open={transcriptOpen}
+        onOpenChange={setTranscriptOpen}
+        conversation={conversation}
+        customerName={lead.customer_name}
+      />
     </div>
   );
 }
