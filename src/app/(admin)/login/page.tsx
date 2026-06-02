@@ -2,7 +2,7 @@ import { LoginForm } from "./LoginForm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Sign in — Infotech Prime Admin",
+  title: "Sign in — Infotech Systems and Solutions Admin",
 };
 
 export default function LoginPage() {
@@ -11,7 +11,9 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
-          <p className="text-sm text-muted-foreground">Infotech Prime — owner access</p>
+          <p className="text-sm text-muted-foreground">
+            Infotech Systems and Solutions — owner access
+          </p>
         </CardHeader>
         <CardContent>
           <LoginForm />

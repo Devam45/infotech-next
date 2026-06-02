@@ -47,6 +47,7 @@ export async function updateReviewAction(
 
     await container.reviewRepository.update(parsed.data.id, patch);
     revalidatePath("/admin/reviews");
+    revalidatePath("/admin", "layout");
     return { error: null, message: "Review updated." };
   } catch (err) {
     logger.error("[updateReviewAction] failed", { err });
@@ -73,6 +74,7 @@ export async function createReviewAction(
       is_featured: parsed.data.is_featured && parsed.data.is_approved,
     });
     revalidatePath("/admin/reviews");
+    revalidatePath("/admin", "layout");
     return { error: null, message: "Review added." };
   } catch (err) {
     logger.error("[createReviewAction] failed", { err });
@@ -86,6 +88,7 @@ export async function deleteReviewAction(formData: FormData): Promise<void> {
   try {
     await container.reviewRepository.delete(id);
     revalidatePath("/admin/reviews");
+    revalidatePath("/admin", "layout");
   } catch (err) {
     logger.error("[deleteReviewAction] failed", { err });
   }

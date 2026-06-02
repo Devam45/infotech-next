@@ -63,6 +63,7 @@ export async function saveProductAction(
   try {
     const result = await container.productService.saveProduct(input, id);
     revalidatePath("/admin/products");
+    revalidatePath("/admin", "layout");
     revalidatePath(`/admin/products/${result.product.id}/edit`);
 
     if (!result.embedded) {
@@ -105,6 +106,7 @@ export async function bulkStockAction(
       parsed.data.inStock,
     );
     revalidatePath("/admin/products");
+    revalidatePath("/admin", "layout");
     return {
       error: null,
       message: `${updated} ${updated === 1 ? "product" : "products"} marked ${

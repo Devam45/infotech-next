@@ -38,6 +38,7 @@ export async function updateLeadAction(
       owner_notes: parsed.data.notes ?? null,
     });
     revalidatePath("/admin/inbox");
+    revalidatePath("/admin", "layout");
     return { error: null, message: "Lead updated." };
   } catch (err) {
     logger.error("[updateLeadAction] failed", { err });
@@ -60,6 +61,7 @@ export async function updateTicketAction(
       owner_notes: parsed.data.notes ?? null,
     });
     revalidatePath("/admin/inbox");
+    revalidatePath("/admin", "layout");
     return { error: null, message: "Ticket updated." };
   } catch (err) {
     logger.error("[updateTicketAction] failed", { err });
