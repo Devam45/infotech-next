@@ -71,6 +71,9 @@ export class SupabaseCategoryRepository implements ICategoryRepository {
 // Reviews — customer reviews with owner moderation (approve / feature).
 // ---------------------------------------------------------------------------
 
+/** Single source of truth for the reviews table name. */
+const REVIEWS_TABLE = "reviews";
+
 export class SupabaseReviewRepository implements IReviewRepository {
   private readonly db: SupabaseClient;
 
@@ -83,7 +86,11 @@ export class SupabaseReviewRepository implements IReviewRepository {
   }
 
   async findById(id: string): Promise<Review | null> {
-    const { data, error } = await this.db.from("reviews").select("*").eq("id", id).maybeSingle();
+    const { data, error } = await this.db
+      .from(REVIEWS_TABLE)
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
     if (error) translateSupabaseError(error, "find review by id");
     if (!data) return null;
     return this.toDomain(data);
@@ -91,7 +98,7 @@ export class SupabaseReviewRepository implements IReviewRepository {
 
   async findFeatured(limit = 6): Promise<Review[]> {
     const { data, error } = await this.db
-      .from("reviews")
+      .from(REVIEWS_TABLE)
       .select("*")
       .eq("is_approved", true)
       .eq("is_featured", true)
@@ -103,7 +110,7 @@ export class SupabaseReviewRepository implements IReviewRepository {
 
   async findAllApproved(): Promise<Review[]> {
     const { data, error } = await this.db
-      .from("reviews")
+      .from(REVIEWS_TABLE)
       .select("*")
       .eq("is_approved", true)
       .order("created_at", { ascending: false });
@@ -111,9 +118,18 @@ export class SupabaseReviewRepository implements IReviewRepository {
     return (data ?? []).map((row) => this.toDomain(row));
   }
 
+  async findAll(): Promise<Review[]> {
+    const { data, error } = await this.db
+      .from(REVIEWS_TABLE)
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) translateSupabaseError(error, "find all reviews");
+    return (data ?? []).map((row) => this.toDomain(row));
+  }
+
   async findPending(): Promise<Review[]> {
     const { data, error } = await this.db
-      .from("reviews")
+      .from(REVIEWS_TABLE)
       .select("*")
       .eq("is_approved", false)
       .order("created_at", { ascending: true });
@@ -122,14 +138,18 @@ export class SupabaseReviewRepository implements IReviewRepository {
   }
 
   async create(data: ReviewInput): Promise<Review> {
-    const { data: row, error } = await this.db.from("reviews").insert(data).select("*").single();
+    const { data: row, error } = await this.db
+      .from(REVIEWS_TABLE)
+      .insert(data)
+      .select("*")
+      .single();
     if (error) translateSupabaseError(error, "create review");
     return this.toDomain(row);
   }
 
   async update(id: string, patch: Partial<ReviewInput>): Promise<Review> {
     const { data: row, error } = await this.db
-      .from("reviews")
+      .from(REVIEWS_TABLE)
       .update(patch)
       .eq("id", id)
       .select("*")
@@ -140,7 +160,7 @@ export class SupabaseReviewRepository implements IReviewRepository {
   }
 
   async delete(id: string): Promise<void> {
-    const { error } = await this.db.from("reviews").delete().eq("id", id);
+    const { error } = await this.db.from(REVIEWS_TABLE).delete().eq("id", id);
     if (error) translateSupabaseError(error, "delete review");
   }
 }

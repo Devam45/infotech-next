@@ -265,6 +265,9 @@ export class PlaceholderReviewRepository implements IReviewRepository {
   findPending(): never {
     notImplemented("IReviewRepository.findPending");
   }
+  findAll(): never {
+    notImplemented("IReviewRepository.findAll");
+  }
   create(): never {
     notImplemented("IReviewRepository.create");
   }
