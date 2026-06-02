@@ -149,6 +149,9 @@ export class SupabaseReviewRepository implements IReviewRepository {
 // Gallery — before/after repair showcase entries.
 // ---------------------------------------------------------------------------
 
+/** Single source of truth for the gallery table name. */
+const GALLERY_TABLE = "repair_gallery";
+
 export class SupabaseGalleryRepository implements IGalleryRepository {
   private readonly db: SupabaseClient;
 
@@ -162,7 +165,7 @@ export class SupabaseGalleryRepository implements IGalleryRepository {
 
   async findById(id: string): Promise<GalleryItem | null> {
     const { data, error } = await this.db
-      .from("repair_gallery")
+      .from(GALLERY_TABLE)
       .select("*")
       .eq("id", id)
       .maybeSingle();
@@ -173,7 +176,7 @@ export class SupabaseGalleryRepository implements IGalleryRepository {
 
   async findAllPublished(): Promise<GalleryItem[]> {
     const { data, error } = await this.db
-      .from("repair_gallery")
+      .from(GALLERY_TABLE)
       .select("*")
       .eq("is_published", true)
       .order("sort_order", { ascending: true });
@@ -181,9 +184,20 @@ export class SupabaseGalleryRepository implements IGalleryRepository {
     return (data ?? []).map((row) => this.toDomain(row));
   }
 
+  async findAll(): Promise<GalleryItem[]> {
+    const { data, error } = await this.db
+      .from(GALLERY_TABLE)
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error) translateSupabaseError(error, "find all gallery items");
+    return (data ?? []).map((row) => this.toDomain(row));
+  }
+
   async create(data: GalleryItemInput): Promise<GalleryItem> {
     const { data: row, error } = await this.db
-      .from("repair_gallery")
+      .from(GALLERY_TABLE)
       .insert(data)
       .select("*")
       .single();
@@ -193,7 +207,7 @@ export class SupabaseGalleryRepository implements IGalleryRepository {
 
   async update(id: string, patch: Partial<GalleryItemInput>): Promise<GalleryItem> {
     const { data: row, error } = await this.db
-      .from("repair_gallery")
+      .from(GALLERY_TABLE)
       .update(patch)
       .eq("id", id)
       .select("*")
@@ -204,7 +218,7 @@ export class SupabaseGalleryRepository implements IGalleryRepository {
   }
 
   async delete(id: string): Promise<void> {
-    const { error } = await this.db.from("repair_gallery").delete().eq("id", id);
+    const { error } = await this.db.from(GALLERY_TABLE).delete().eq("id", id);
     if (error) translateSupabaseError(error, "delete gallery item");
   }
 }

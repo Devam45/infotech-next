@@ -345,6 +345,13 @@ export interface IGalleryRepository extends IRepository<GalleryItem> {
   findAllPublished(): Promise<GalleryItem[]>;
 
   /**
+   * Get ALL gallery items (published + unpublished) in display order.
+   * Used by the admin gallery page so the owner can see and toggle
+   * unpublished items.
+   */
+  findAll(): Promise<GalleryItem[]>;
+
+  /**
    * Create a new gallery item.
    */
   create(data: GalleryItemInput): Promise<GalleryItem>;
