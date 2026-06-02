@@ -43,6 +43,7 @@ import { ProductService } from "@/core/services/ProductService";
 import { SupabaseProductImageRepository } from "@/adapters/repository/supabase/SupabaseProductImageRepository";
 import { ProductImageService } from "@/core/services/ProductImageService";
 import type { IProductImageRepository } from "@/ports/IRepository";
+import { GalleryService } from "@/core/services/GalleryService";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -115,6 +116,7 @@ export interface Container {
   // Services (compose multiple ports for higher-level operations)
   productService: ProductService;
   productImageService: ProductImageService;
+  galleryService: GalleryService;
 }
 
 // ============================================================================
@@ -213,6 +215,7 @@ function buildContainer(): Container {
   // Construct primitives first so services can compose them.
   const productRepository = createProductRepository();
   const productImageRepository = createProductImageRepository();
+  const galleryRepository = createGalleryRepository();
   const embeddingProvider = createEmbeddingProvider();
   const vectorStore = createVectorStore();
   const storageProvider = createStorageProvider();
@@ -239,6 +242,7 @@ function buildContainer(): Container {
     // Services compose the primitives constructed above.
     productService: new ProductService(productRepository, embeddingProvider, vectorStore),
     productImageService: new ProductImageService(productImageRepository, storageProvider),
+    galleryService: new GalleryService(galleryRepository, storageProvider),
   };
 }
 

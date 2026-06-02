@@ -283,6 +283,9 @@ export class PlaceholderGalleryRepository implements IGalleryRepository {
   findAllPublished(): never {
     notImplemented("IGalleryRepository.findAllPublished");
   }
+  findAll(): never {
+    notImplemented("IGalleryRepository.findAll");
+  }
   create(): never {
     notImplemented("IGalleryRepository.create");
   }
