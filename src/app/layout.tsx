@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "InfoTech-Next",
-  description: "Agentic AI commerce assistant for Infotech Prime, Kalyan",
+  description: "Agentic AI commerce assistant for Infotech Systems and Solutions, Kalyan",
 };
 
 export default function RootLayout({
