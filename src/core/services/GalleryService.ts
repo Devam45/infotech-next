@@ -15,7 +15,7 @@ import type { IStorageProvider } from "@/ports/IStorageProvider";
 import type { GalleryItem, GalleryItemInput, DeviceType } from "@/ports/types";
 import { logger } from "@/lib/logger";
 
-const BUCKET = "gallery";
+const BUCKET = "repair-gallery";
 /** Server-side ceiling — defense in depth. Browser compresses to ≤500KB. */
 const MAX_BYTES = 1_000_000;
 
