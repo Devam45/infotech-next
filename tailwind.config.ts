@@ -65,6 +65,18 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Public-site brand palette (INF-056) — NOT the shadcn 'accent' above,
+        // which is reserved for component theming. These are direct values,
+        // not CSS vars, because they don't shift between light/dark modes —
+        // the brand-blue and coral stay constant.
+        brand: {
+          DEFAULT: "#1E40AF",
+          light: "#60A5FA",
+        },
+        "brand-accent": {
+          DEFAULT: "#F97316",
+          light: "#FB923C",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -91,10 +103,50 @@ const config: Config = {
             height: "0",
           },
         },
+        // INF-056 atmosphere animations
+        "mesh-drift-1": {
+          "0%, 100%": { transform: "translate(0%, 0%) scale(1)" },
+          "33%": { transform: "translate(8%, -5%) scale(1.1)" },
+          "66%": { transform: "translate(-4%, 8%) scale(0.95)" },
+        },
+        "mesh-drift-2": {
+          "0%, 100%": { transform: "translate(0%, 0%) scale(1)" },
+          "50%": { transform: "translate(-7%, 6%) scale(1.05)" },
+        },
+        "mesh-drift-3": {
+          "0%, 100%": { transform: "translate(0%, 0%) scale(0.9)" },
+          "40%": { transform: "translate(5%, 4%) scale(1.1)" },
+          "80%": { transform: "translate(-3%, -6%) scale(1)" },
+        },
+        "pulse-soft": {
+          "0%, 100%": { opacity: "1", transform: "scale(1)" },
+          "50%": { opacity: "0.7", transform: "scale(1.15)" },
+        },
+        "drift-up": {
+          "0%": { transform: "translateY(100vh) translateX(0)", opacity: "0" },
+          "10%": { opacity: "0.12" },
+          "90%": { opacity: "0.12" },
+          "100%": { transform: "translateY(-20vh) translateX(20px)", opacity: "0" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+        "bounce-attention": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "40%": { transform: "translateY(-12px)" },
+          "60%": { transform: "translateY(-6px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "mesh-drift-1": "mesh-drift-1 22s ease-in-out infinite",
+        "mesh-drift-2": "mesh-drift-2 28s ease-in-out infinite",
+        "mesh-drift-3": "mesh-drift-3 35s ease-in-out infinite",
+        "pulse-soft": "pulse-soft 2s ease-in-out infinite",
+        shimmer: "shimmer 3s linear infinite",
+        "bounce-attention": "bounce-attention 0.8s ease-in-out",
       },
     },
   },

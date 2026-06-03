@@ -113,3 +113,72 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer base {
+  :root {
+    /* Light mode palette */
+    --bg-base: 250 251 252; /* #FAFBFC */
+    --bg-surface: 255 255 255;
+    --text-primary: 15 23 42; /* #0F172A */
+    --text-secondary: 71 85 105;
+    --border-subtle: 226 232 240;
+
+    /* Mesh-gradient blob colors (light mode) */
+    --mesh-1: 249 115 22;
+    --mesh-2: 30 64 175;
+    --mesh-3: 168 85 247;
+    --mesh-opacity: 0.35; /* was 0.15 — crank up so color actually shows */
+  }
+
+  .dark {
+    --bg-base: 15 23 42; /* #0F172A */
+    --bg-surface: 30 41 59;
+    --text-primary: 241 245 249;
+    --text-secondary: 148 163 184;
+    --border-subtle: 51 65 85;
+
+    --mesh-1: 251 146 60;
+    --mesh-2: 96 165 250;
+    --mesh-3: 192 132 252;
+    --mesh-opacity: 0.25; /* was 0.12 — dark mode needs less but still visible */
+  }
+
+  /* View Transition for theme toggle — clicking morphs colors across the page */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    z-index: 1;
+  }
+  ::view-transition-new(root) {
+    z-index: 9999;
+  }
+}
+
+/* Grid overlay — used in the atmosphere layer */
+.atmosphere-grid {
+  background-image: radial-gradient(circle, rgb(var(--text-primary) / 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(circle at center, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);
+}
+
+/* Smooth scrolling but respect reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Disable all animations for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
