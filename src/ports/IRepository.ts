@@ -134,6 +134,15 @@ export interface IProductRepository extends IRepository<Product> {
   create(data: ProductInput): Promise<Product>;
 
   /**
+   * Get the unique list of brands across all active products.
+   * Used to populate the brand filter dropdown on the public inventory page.
+   * Returns sorted alphabetical, lowercased duplicates merged.
+   *
+   * @returns Array of distinct brand strings; empty if no products have a brand
+   */
+  findDistinctBrands(): Promise<string[]>;
+
+  /**
    * Update an existing product.
    *
    * @param id - Product UUID
