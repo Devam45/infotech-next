@@ -170,6 +170,29 @@ export class SupabaseProductRepository implements IProductRepository {
     return (data ?? []).map((row) => this.toDomain(row));
   }
 
+  async findDistinctBrands(): Promise<string[]> {
+    const { data, error } = await this.db
+      .from("products")
+      .select("brand")
+      .eq("is_active", true)
+      .not("brand", "is", null)
+      .order("brand", { ascending: true });
+
+    if (error) translateSupabaseError(error, "find distinct brands");
+
+    // Dedupe (Supabase doesn't support DISTINCT directly on .select; we filter in JS)
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const row of data ?? []) {
+      const brand = (row as { brand: string | null }).brand;
+      if (brand && !seen.has(brand)) {
+        seen.add(brand);
+        result.push(brand);
+      }
+    }
+    return result;
+  }
+
   async create(data: ProductInput): Promise<Product> {
     const { data: row, error } = await this.db.from(TABLE).insert(data).select("*").single();
 

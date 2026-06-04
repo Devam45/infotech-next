@@ -144,6 +144,9 @@ export class PlaceholderProductRepository implements IProductRepository {
   findByCategory(): never {
     notImplemented("IProductRepository.findByCategory");
   }
+  findDistinctBrands(): never {
+    notImplemented("IProductRepository.findDistinctBrands");
+  }
   create(): never {
     notImplemented("IProductRepository.create");
   }
