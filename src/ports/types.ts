@@ -201,3 +201,28 @@ export interface KnowledgeChunk {
 }
 
 export type KnowledgeChunkInput = Omit<KnowledgeChunk, "id" | "created_at">;
+
+// ---------- faq ----------
+
+export type FaqCategoryId = "hours" | "repairs" | "products" | "cctv" | "payments";
+
+export const FAQ_CATEGORY_IDS: readonly FaqCategoryId[] = [
+  "hours",
+  "repairs",
+  "products",
+  "cctv",
+  "payments",
+] as const;
+
+export interface FaqEntry {
+  id: UUID;
+  category: FaqCategoryId;
+  question: string;
+  answer: string;
+  sort_order: number;
+  is_published: boolean;
+  created_at: ISODateString;
+  updated_at: ISODateString;
+}
+
+export type FaqEntryInput = Omit<FaqEntry, "id" | "created_at" | "updated_at">;

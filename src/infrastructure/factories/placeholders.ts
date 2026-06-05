@@ -25,6 +25,7 @@ import type {
   IGalleryRepository,
   IKnowledgeDocRepository,
   IKnowledgeChunkRepository,
+  IFaqRepository,
 } from "@/ports/IRepository";
 
 /**
@@ -336,5 +337,29 @@ export class PlaceholderKnowledgeChunkRepository implements IKnowledgeChunkRepos
   }
   deleteByDocId(): never {
     notImplemented("IKnowledgeChunkRepository.deleteByDocId");
+  }
+}
+
+export class PlaceholderFaqRepository implements IFaqRepository {
+  findById(): never {
+    notImplemented("IFaqRepository.findById");
+  }
+  delete(): never {
+    notImplemented("IFaqRepository.delete");
+  }
+  findAllPublished(): never {
+    notImplemented("IFaqRepository.findAllPublished");
+  }
+  findAll(): never {
+    notImplemented("IFaqRepository.findAll");
+  }
+  getMaxSortOrderInCategory(): never {
+    notImplemented("IFaqRepository.getMaxSortOrderInCategory");
+  }
+  create(): never {
+    notImplemented("IFaqRepository.create");
+  }
+  update(): never {
+    notImplemented("IFaqRepository.update");
   }
 }

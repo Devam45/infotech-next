@@ -15,7 +15,8 @@ export type IconName =
   | "Inbox"
   | "MessageSquare"
   | "Images"
-  | "Star";
+  | "Star"
+  | "HelpCircle";
 
 export interface NavItem {
   href: string;
@@ -30,4 +31,5 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/transcripts", label: "Transcripts", icon: "MessageSquare" },
   { href: "/admin/gallery", label: "Gallery", icon: "Images" },
   { href: "/admin/reviews", label: "Reviews", icon: "Star" },
+  { href: "/admin/faq", label: "FAQ", icon: "HelpCircle" },
 ];

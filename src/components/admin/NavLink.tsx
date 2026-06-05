@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Images,
   Star,
+  HelpCircle,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ const ICONS: Record<IconName, LucideIcon> = {
   MessageSquare,
   Images,
   Star,
+  HelpCircle,
 };
 
 interface Props {

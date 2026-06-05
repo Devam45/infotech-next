@@ -47,6 +47,9 @@ import type {
   KnowledgeDocInput,
   KnowledgeChunk,
   KnowledgeChunkInput,
+  FaqEntry,
+  FaqEntryInput,
+  FaqCategoryId,
 } from "./types";
 
 /**
@@ -435,4 +438,71 @@ export interface IKnowledgeChunkRepository extends IRepository<KnowledgeChunk> {
    * @returns Count of chunks deleted
    */
   deleteByDocId(docId: string): Promise<number>;
+}
+
+// ============================================================================
+// FAQS
+// ============================================================================
+
+/**
+ * Repository for the customer-facing FAQ.
+ *
+ * FAQs are categorized (hours, repairs, products, cctv, payments) and
+ * owner-editable via the /admin/faq dashboard. The public /faq route
+ * renders only published items; the admin route can see and toggle
+ * unpublished ones.
+ *
+ * Categories are fixed at the application level (matching the icon +
+ * label lookup in faq-data.ts). The database CHECK constraint enforces
+ * this at the data layer too. Adding a new category requires a code
+ * change in both places — a deliberate trade-off for simpler admin UX.
+ */
+export interface IFaqRepository extends IRepository<FaqEntry> {
+  /**
+   * Get published FAQs across all categories, ordered by category then
+   * sort_order. Used by the public /faq route.
+   *
+   * @returns Array of published FAQ entries; empty if none published yet
+   */
+  findAllPublished(): Promise<FaqEntry[]>;
+
+  /**
+   * Get ALL FAQs regardless of publish state, ordered by category then
+   * sort_order. Used by the admin /admin/faq page so the owner can see
+   * and toggle unpublished entries.
+   *
+   * @returns Array of all FAQ entries; empty if the table is empty
+   */
+  findAll(): Promise<FaqEntry[]>;
+
+  /**
+   * Returns the highest sort_order value within a category, or 0 if the
+   * category has no entries yet. The admin create-form uses this to
+   * default new entries to the end of their category (max + 1).
+   *
+   * @param category - One of the 5 fixed category IDs
+   * @returns Highest sort_order in that category, or 0 if empty
+   */
+  getMaxSortOrderInCategory(category: FaqCategoryId): Promise<number>;
+
+  /**
+   * Create a new FAQ entry. Caller is responsible for choosing a
+   * sort_order (typically via getMaxSortOrderInCategory + 1).
+   *
+   * @param data - FAQ fields (id and timestamps auto-generated)
+   * @returns The created FAQ including its new id
+   * @throws ValidationError if data fails schema validation
+   */
+  create(data: FaqEntryInput): Promise<FaqEntry>;
+
+  /**
+   * Update an existing FAQ entry. Used to edit question/answer text,
+   * change category, reorder via sort_order, or toggle is_published.
+   *
+   * @param id - FAQ UUID
+   * @param patch - Fields to update (omit fields that should remain unchanged)
+   * @returns The updated FAQ entry
+   * @throws NotFoundError if the entry does not exist
+   */
+  update(id: string, patch: Partial<FaqEntryInput>): Promise<FaqEntry>;
 }

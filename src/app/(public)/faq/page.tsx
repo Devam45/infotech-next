@@ -1,7 +1,9 @@
+import { container } from "@/infrastructure/container";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { FAQ } from "./faq-data";
 import { FaqContent } from "./FaqContent";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
   title: "FAQ — Hours, Repairs, Pricing & CCTV",
@@ -11,20 +13,19 @@ export const metadata = buildMetadata({
 });
 
 /**
- * FAQPage JSON-LD: flattens the categorized FAQ data into a single
- * mainEntity array per schema.org/FAQPage convention. Each item is
- * a Question with an acceptedAnswer of type Answer.
- *
- * Google may use this to show an "expandable Q&A" rich result for
- * the FAQ page in search.
+ * FAQPage JSON-LD: Schema.org structured data so Google can show
+ * expandable Q&A as a rich result. Built fresh on every request
+ * from the live database content (force-dynamic), so edits made
+ * in /admin/faq propagate to Google on the next crawl without
+ * a redeploy.
  */
-function getFaqPageJsonLd() {
-  const allQuestions = FAQ.flatMap((category) => category.items);
-
+function getFaqPageJsonLd(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: allQuestions.map((item) => ({
+    mainEntity: faqs.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -35,11 +36,13 @@ function getFaqPageJsonLd() {
   };
 }
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const faqs = await container.faqRepository.findAllPublished();
+
   return (
     <>
-      <JsonLd data={getFaqPageJsonLd()} />
-      <FaqContent />
+      {faqs.length > 0 && <JsonLd data={getFaqPageJsonLd(faqs)} />}
+      <FaqContent faqs={faqs} />
     </>
   );
 }
