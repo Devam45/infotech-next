@@ -111,7 +111,13 @@ export function PublicFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200/50 pt-6 text-xs text-slate-500 dark:border-slate-800/50 dark:text-slate-500 sm:flex-row">
           <p>© {new Date().getFullYear()} Infotech Systems and Solutions. All rights reserved.</p>
-          <p>Built with care in <span className="font-medium text-brand-accent">Dombivli</span> 🛠️</p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="text-slate-500 transition-colors hover:text-brand-accent dark:text-slate-500">
+              Privacy
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <p>Built with care in <span className="font-medium text-brand-accent">Dombivli</span> 🛠️</p>
+          </div>
         </div>
       </div>
     </footer>
