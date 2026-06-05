@@ -3,6 +3,14 @@ import type { GalleryItem, DeviceType } from "@/ports/types";
 import { GalleryFilters } from "./GalleryFilters";
 import { GalleryItemCard } from "./GalleryItemCard";
 import { EmptyState } from "./EmptyState";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata = buildMetadata({
+  title: "Repair Gallery — Before & After",
+  description:
+    "Real before/after photos of laptops, desktops, printers, and CCTV installations we've fixed. The work speaks for itself.",
+  path: "/gallery",
+});
 
 export const dynamic = "force-dynamic";
 
