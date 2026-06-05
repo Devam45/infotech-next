@@ -4,30 +4,89 @@ import { useState, useMemo, useDeferredValue } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Search, X, ChevronDown, MessageCircle, HelpCircle } from "lucide-react";
-import { FAQ } from "./faq-data";
+import type { FaqEntry, FaqCategoryId } from "@/ports/types";
+import { FAQ_CATEGORY_IDS } from "@/ports/types";
+import { CATEGORY_META } from "./faq-data";
 
-export function FaqContent() {
+interface Props {
+  faqs: FaqEntry[];
+}
+
+export function FaqContent({ faqs }: Props) {
   const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
   const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent("Hi! I have a question that's not in your FAQ.")}`;
 
   const [searchInput, setSearchInput] = useState("");
   const deferredSearch = useDeferredValue(searchInput);
 
+  // Group flat FAQ list by category, preserving the canonical category order.
+  // Server returns items already sorted by (category, sort_order) so within
+  // each group, items are already in display order.
+  const grouped = useMemo(() => {
+    const buckets: Record<FaqCategoryId, FaqEntry[]> = {
+      hours: [],
+      repairs: [],
+      products: [],
+      cctv: [],
+      payments: [],
+    };
+    for (const faq of faqs) {
+      buckets[faq.category].push(faq);
+    }
+    return buckets;
+  }, [faqs]);
+
+  // Filter by search query (matches question OR answer text).
   const filteredCategories = useMemo(() => {
     const query = deferredSearch.trim().toLowerCase();
-    if (!query) return FAQ;
-    return FAQ.map((cat) => ({
-      ...cat,
-      items: cat.items.filter(
-        (item) =>
-          item.question.toLowerCase().includes(query) || item.answer.toLowerCase().includes(query),
-      ),
-    })).filter((cat) => cat.items.length > 0);
-  }, [deferredSearch]);
+
+    return FAQ_CATEGORY_IDS.map((catId) => {
+      const items = grouped[catId];
+      const filtered = query
+        ? items.filter(
+            (item) =>
+              item.question.toLowerCase().includes(query) ||
+              item.answer.toLowerCase().includes(query),
+          )
+        : items;
+      return { catId, items: filtered };
+    }).filter((cat) => cat.items.length > 0);
+  }, [deferredSearch, grouped]);
 
   const totalResults = filteredCategories.reduce((sum, cat) => sum + cat.items.length, 0);
-  const totalQuestions = FAQ.reduce((sum, cat) => sum + cat.items.length, 0);
+  const totalQuestions = faqs.length;
   const isSearching = deferredSearch.trim().length > 0;
+
+  // No FAQs published yet — graceful empty state.
+  if (faqs.length === 0) {
+    return (
+      <div className="relative">
+        <section className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+          <div className="text-center">
+            <div className="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent/20 to-brand/20">
+              <HelpCircle className="h-8 w-8 text-brand-accent" />
+            </div>
+            <h1 className="mt-6 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              FAQ coming soon
+            </h1>
+            <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              We&apos;re putting together answers to the most common questions. In the meantime,
+              message us on WhatsApp &mdash; we&apos;ll answer directly.
+            </p>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-green-600/30 transition-all hover:scale-[1.03]"
+            >
+              <MessageCircle className="h-5 w-5" />
+              WhatsApp us
+            </a>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="relative">
@@ -105,16 +164,17 @@ export function FaqContent() {
       {!isSearching && (
         <section className="mx-auto max-w-4xl px-4 pb-8 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-2">
-            {FAQ.map((cat) => {
-              const Icon = cat.icon;
+            {filteredCategories.map(({ catId }) => {
+              const meta = CATEGORY_META[catId];
+              const Icon = meta.icon;
               return (
                 <a
-                  key={cat.id}
-                  href={`#${cat.id}`}
+                  key={catId}
+                  href={`#${catId}`}
                   className="group inline-flex items-center gap-2 rounded-full border border-slate-200/60 bg-white/70 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md transition-all hover:border-brand-accent/40 hover:text-brand-accent dark:border-slate-700/60 dark:bg-slate-800/40 dark:text-slate-200"
                 >
                   <Icon className="h-4 w-4 text-brand-accent" />
-                  {cat.label}
+                  {meta.label}
                 </a>
               );
             })}
@@ -146,12 +206,13 @@ export function FaqContent() {
             </a>
           </div>
         ) : (
-          filteredCategories.map((cat) => {
-            const CatIcon = cat.icon;
+          filteredCategories.map(({ catId, items }) => {
+            const meta = CATEGORY_META[catId];
+            const CatIcon = meta.icon;
             return (
               <motion.section
-                key={cat.id}
-                id={cat.id}
+                key={catId}
+                id={catId}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
@@ -163,14 +224,14 @@ export function FaqContent() {
                     <CatIcon className="h-5 w-5 text-brand-accent" />
                   </div>
                   <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                    {cat.label}
+                    {meta.label}
                   </h2>
                 </div>
 
                 <div className="mt-6 space-y-3">
-                  {cat.items.map((item) => (
+                  {items.map((item) => (
                     <details
-                      key={item.question}
+                      key={item.id}
                       className="group rounded-2xl border border-slate-200/60 bg-white/70 backdrop-blur-md transition-colors hover:border-brand-accent/40 dark:border-slate-700/60 dark:bg-slate-800/40"
                       open={isSearching}
                     >
@@ -178,7 +239,7 @@ export function FaqContent() {
                         {item.question}
                         <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180" />
                       </summary>
-                      <div className="px-5 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      <div className="whitespace-pre-wrap px-5 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                         {item.answer}
                       </div>
                     </details>

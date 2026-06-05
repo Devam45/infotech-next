@@ -44,6 +44,7 @@ import { SupabaseProductImageRepository } from "@/adapters/repository/supabase/S
 import { ProductImageService } from "@/core/services/ProductImageService";
 import type { IProductImageRepository } from "@/ports/IRepository";
 import { GalleryService } from "@/core/services/GalleryService";
+import { SupabaseFaqRepository } from "@/adapters/repository/supabase/SupabaseFaqRepository";
 import {
   SupabaseKnowledgeDocRepository,
   SupabaseKnowledgeChunkRepository,
@@ -63,6 +64,7 @@ import type {
   IGalleryRepository,
   IKnowledgeDocRepository,
   IKnowledgeChunkRepository,
+  IFaqRepository,
 } from "@/ports/IRepository";
 
 import {
@@ -81,6 +83,7 @@ import {
   PlaceholderGalleryRepository,
   PlaceholderKnowledgeDocRepository,
   PlaceholderKnowledgeChunkRepository,
+  PlaceholderFaqRepository,
 } from "./factories/placeholders";
 
 /**
@@ -112,6 +115,7 @@ export interface Container {
   galleryRepository: IGalleryRepository;
   knowledgeDocRepository: IKnowledgeDocRepository;
   knowledgeChunkRepository: IKnowledgeChunkRepository;
+  faqRepository: IFaqRepository;
 
   // Services (compose multiple ports for higher-level operations)
   productService: ProductService;
@@ -203,6 +207,10 @@ function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
   return new SupabaseKnowledgeChunkRepository();
 }
 
+function createFaqRepository(): IFaqRepository {
+  return new SupabaseFaqRepository();
+}
+
 // ============================================================================
 // CONTAINER ASSEMBLY
 // ============================================================================
@@ -238,6 +246,7 @@ function buildContainer(): Container {
     galleryRepository: createGalleryRepository(),
     knowledgeDocRepository: createKnowledgeDocRepository(),
     knowledgeChunkRepository: createKnowledgeChunkRepository(),
+    faqRepository: createFaqRepository(),
 
     // Services compose the primitives constructed above.
     productService: new ProductService(productRepository, embeddingProvider, vectorStore),
