@@ -4,6 +4,14 @@ import { InventoryFilters } from "./InventoryFilters";
 import { ProductCard } from "./ProductCard";
 import { InventoryPagination } from "./InventoryPagination";
 import { EmptyState } from "./EmptyState";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata = buildMetadata({
+  title: "Inventory — Laptops, Desktops, Printers & CCTV",
+  description:
+    "Browse our current inventory of new and refurbished laptops, desktops, printers, CCTV systems, and accessories. Filter by category, brand, or price.",
+  path: "/inventory",
+});
 
 export const dynamic = "force-dynamic";
 
