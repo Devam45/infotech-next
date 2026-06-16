@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail, Wrench } from "lucide-react";
-import { BUSINESS_EMAIL, BUSINESS_PHONE_LANDLINE } from "@/lib/seo";
+import Image from "next/image";
+import { MapPin, Phone, Mail } from "lucide-react";
+import { BUSINESS_EMAIL, BUSINESS_PHONE_LANDLINE, SITE_TAGLINE } from "@/lib/seo";
 
 const ADDRESS_LINES = [
   "Shop No. 1/A, Parshuram Bhuvan,",
@@ -70,12 +71,22 @@ export function PublicFooter() {
         <div className="grid gap-10 md:grid-cols-3">
           {/* Col 1: Brand */}
           <div>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"
-            >
-              <Wrench className="h-5 w-5 text-brand-accent transition-transform duration-500 hover:rotate-12" />
-              Infotech Systems
+            <Link href="/" className="inline-flex items-center gap-3">
+              <Image
+                src="/logo-iss.png"
+                alt="Infotech Systems and Solutions logo"
+                width={120}
+                height={68}
+                className="h-10 w-auto"
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="text-lg font-bold text-slate-900 dark:text-white">
+                  Infotech Systems
+                </span>
+                <span className="text-[10px] font-medium uppercase tracking-widest text-brand-accent">
+                  {SITE_TAGLINE}
+                </span>
+              </div>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Family-run computer shop in Dombivli. Authorized dealer for Dell, Acer, Asus, HP,
