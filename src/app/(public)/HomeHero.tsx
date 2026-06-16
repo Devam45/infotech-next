@@ -2,9 +2,9 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, Wrench, Cpu, Camera } from "lucide-react";
+import { ArrowRight, Wrench, Cpu, Printer } from "lucide-react";
 
-const HEADLINE_WORDS = ["Computers.", "Repairs.", "CCTV."];
+const HEADLINE_WORDS = ["Computers.", "Repairs.", "Solutions."];
 
 const containerVariants = {
   hidden: { opacity: 1 },
@@ -42,7 +42,7 @@ const badgeVariants = {
 const SERVICES = [
   { icon: Cpu, label: "Laptops & Desktops" },
   { icon: Wrench, label: "Repairs & Service" },
-  { icon: Camera, label: "CCTV Installation" },
+  { icon: Printer, label: "Printers & Peripherals" },
 ];
 
 export function HomeHero() {
@@ -87,8 +87,8 @@ export function HomeHero() {
         variants={subtitleVariants}
         className="mt-8 max-w-2xl text-center text-lg leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl"
       >
-        Family-run shop in Dombivli East. Quality products, honest pricing, and on-site repairs you
-        can trust.
+        Family-run shop in Dombivli East. Authorized dealer for Dell, Acer, Asus, HP, Lenovo and
+        Intel — with on-site repairs you can trust.
       </motion.p>
 
       {/* CTAs */}

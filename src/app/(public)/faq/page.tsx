@@ -6,9 +6,9 @@ import { FaqContent } from "./FaqContent";
 export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
-  title: "FAQ — Hours, Repairs, Pricing & CCTV",
+  title: "FAQ — Hours, Repairs, Pricing & Payments",
   description:
-    "Common questions about our shop hours, repair turnaround, warranty, payment methods, and CCTV installations — answered.",
+    "Common questions about our shop hours, repair turnaround, warranty, and payment methods — answered.",
   path: "/faq",
 });
 

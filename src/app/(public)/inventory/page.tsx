@@ -7,9 +7,9 @@ import { EmptyState } from "./EmptyState";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Inventory — Laptops, Desktops, Printers & CCTV",
+  title: "Inventory — Laptops, Desktops, Printers & Peripherals",
   description:
-    "Browse our current inventory of new and refurbished laptops, desktops, printers, CCTV systems, and accessories. Filter by category, brand, or price.",
+    "Browse our current inventory of new and refurbished laptops, desktops, printers, and peripherals. Filter by category, brand, or price.",
   path: "/inventory",
 });
 
@@ -92,8 +92,8 @@ export default async function InventoryPage({ searchParams }: PageProps) {
           Find your next computer
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-          Laptops, desktops, printers, CCTV, accessories — search by name, brand, or category.
-          Honest pricing and on-site setup included.
+          Laptops, desktops, printers, accessories — search by name, brand, or category. Honest
+          pricing and on-site setup included.
         </p>
       </div>
 

@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Laptop, Monitor, Printer, Camera, Wrench, Network, ArrowUpRight } from "lucide-react";
+import { Laptop, Monitor, Printer, Wrench, Network, ArrowUpRight } from "lucide-react";
 
 const SERVICES = [
   {
@@ -25,13 +25,6 @@ const SERVICES = [
     description: "On-site diagnostics, screen replacements, motherboard work, data recovery.",
     href: "/contact",
     color: "from-amber-500/20 to-amber-500/5",
-  },
-  {
-    icon: Camera,
-    title: "CCTV Systems",
-    description: "Home and shop installations. Full setup including cameras, NVR, and cabling.",
-    href: "/inventory?category=cctv",
-    color: "from-emerald-500/20 to-emerald-500/5",
   },
   {
     icon: Printer,

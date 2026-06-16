@@ -14,7 +14,9 @@ import {
   Users,
   Clock,
   Package,
+  Award,
 } from "lucide-react";
+import { BUSINESS_QUALITY_POLICY } from "@/lib/seo";
 
 const wordVariants = {
   hidden: { opacity: 0, y: 40, filter: "blur(8px)" },
@@ -54,14 +56,14 @@ const VALUES = [
     icon: Clock,
     title: "Quick turnarounds",
     description:
-      "Most repairs done same-day. CCTV installations completed in a single visit. We respect your time.",
+      "Most repairs done same-day. Setup of new laptops or printers completed before you leave the shop. We respect your time.",
   },
 ];
 
 const STATS = [
   { value: "15+", label: "Years in Dombivli" },
   { value: "1000+", label: "Happy customers" },
-  { value: "6", label: "Service categories" },
+  { value: "5", label: "Service categories" },
   { value: "5 min", label: "Avg. WhatsApp reply" },
 ];
 
@@ -114,8 +116,9 @@ export function AboutContent() {
           className="mt-8 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300"
         >
           Infotech Systems and Solutions is a family-run computer shop in Dombivli East,
-          Maharashtra. We&apos;ve served families, students, and small businesses across the
-          neighborhood for over fifteen years &mdash; one honest conversation at a time.
+          Maharashtra. As an authorized dealer for Dell, Acer, Asus, HP, Lenovo and Intel,
+          we&apos;ve served families, students, and small businesses across the neighborhood for
+          over fifteen years &mdash; one honest conversation at a time.
         </motion.p>
       </section>
 
@@ -146,16 +149,16 @@ export function AboutContent() {
               </span>
             </p>
             <p>
-              Fifteen years later, we&apos;ve repaired thousands of laptops, sourced CCTV systems
-              for hundreds of shops, and helped neighborhood kids pick their first gaming PC for
-              board exam celebrations. Most of our customers come back not because they have to
+              Fifteen years later, we&apos;ve repaired thousands of laptops, sourced desktops for
+              hundreds of small businesses, and helped neighborhood kids pick their first gaming PC
+              for board exam celebrations. Most of our customers come back not because they have to
               &mdash; but because they know us by name. We know theirs too.
             </p>
             <p>
               Computers are personal. The laptop on your child&apos;s desk during a board exam, the
-              CCTV that watches over your shop overnight, the printer that has to work the morning
-              of a deadline &mdash; these aren&apos;t just devices. They carry weight. We don&apos;t
-              take that lightly.
+              billing desktop that runs your shop&apos;s register, the printer that has to work the
+              morning of a deadline &mdash; these aren&apos;t just devices. They carry weight. We
+              don&apos;t take that lightly.
             </p>
           </div>
         </motion.div>
@@ -212,6 +215,35 @@ export function AboutContent() {
             );
           })}
         </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* QUALITY POLICY                                                */}
+      {/* From the back of the shop's business card. Imported from      */}
+      {/* @/lib/seo (BUSINESS_QUALITY_POLICY) so it stays canonical.    */}
+      {/* ============================================================ */}
+      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="rounded-3xl border border-brand-accent/20 bg-brand-accent/5 p-8 sm:p-12"
+        >
+          <div className="flex items-start gap-4">
+            <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10">
+              <Award className="h-6 w-6 text-brand-accent" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
+                Our quality policy
+              </p>
+              <blockquote className="mt-3 text-lg italic leading-relaxed text-slate-700 dark:text-slate-200 sm:text-xl">
+                &ldquo;{BUSINESS_QUALITY_POLICY}&rdquo;
+              </blockquote>
+            </div>
+          </div>
+        </motion.div>
       </section>
 
       {/* ============================================================ */}
@@ -325,7 +357,7 @@ export function AboutContent() {
               </p>
             </div>
             <p className="mt-6 text-sm font-medium text-slate-900 dark:text-white">
-              &mdash; Devam Dixit &amp; family
+              &mdash; Rahul Dixit
             </p>
           </motion.div>
         </div>
@@ -361,11 +393,11 @@ export function AboutContent() {
                     Address
                   </p>
                   <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                    Shop No. 1/A, Parshuram Bhawan,
+                    Shop No. 1/A, Parshuram Bhuvan,
                     <br />
-                    Patkarwada, Shahid Bhagat Singh Road,
+                    Patkarwada, Bhagat Singh Road,
                     <br />
-                    Near P.P. Chambers,
+                    Near Bank of India,
                     <br />
                     Dombivli East, Maharashtra 421201
                   </p>
@@ -429,8 +461,8 @@ export function AboutContent() {
               Let&apos;s talk about what you need.
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-              Whether it&apos;s a new laptop, a quick repair, or a complete CCTV setup &mdash; reach
-              out and we&apos;ll walk through your options together.
+              Whether it&apos;s a new laptop, a quick repair, or a desktop for the family &mdash;
+              reach out and we&apos;ll walk through your options together.
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">

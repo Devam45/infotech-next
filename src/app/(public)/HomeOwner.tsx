@@ -81,8 +81,9 @@ export function HomeOwner() {
               <p>
                 Infotech Systems and Solutions has served families and small businesses across
                 Dombivli for over fifteen years. We grew up alongside our customers — recommending
-                the right laptop for a school project, sourcing CCTV cameras for a neighborhood
-                shop, fixing the printer that always breaks the night before a deadline.
+                the right laptop for a school project, sourcing the right desktop for a small
+                business running on tight margins, fixing the printer that always breaks the night
+                before a deadline.
               </p>
               <p>
                 Computers are personal. Whatever you buy from us, we&apos;ll set it up the right way
@@ -90,9 +91,7 @@ export function HomeOwner() {
                 a service.
               </p>
             </div>
-            <p className="mt-6 text-sm font-medium text-slate-900 dark:text-white">
-              — Devam Dixit &amp; family
-            </p>
+            <p className="mt-6 text-sm font-medium text-slate-900 dark:text-white">— Rahul Dixit</p>
 
             {/* Inline contact strip */}
             <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-slate-200/60 pt-6 text-sm dark:border-slate-700/60">

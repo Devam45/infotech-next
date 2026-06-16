@@ -6,6 +6,7 @@ import {
   SITE_NAME,
   SITE_DESCRIPTION,
   SITE_URL,
+  SITE_KEYWORDS,
   DEFAULT_OG_IMAGE,
   getLocalBusinessJsonLd,
 } from "@/lib/seo";
@@ -21,6 +22,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
  *
  * The title template `%s — Infotech Systems and Solutions` applies when
  * a child page sets a string title; Next will substitute %s with that.
+ *
+ * Keywords come from SITE_KEYWORDS in @/lib/seo so service-line changes
+ * only need editing in one place.
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,14 +36,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   generator: "Next.js",
-  keywords: [
-    "computer shop Dombivli",
-    "laptop repair Dombivli East",
-    "CCTV installation Dombivli",
-    "computer store Maharashtra",
-    "laptop sales Dombivli",
-    "printer repair Kalyan",
-  ],
+  keywords: [...SITE_KEYWORDS],
   referrer: "origin-when-cross-origin",
   creator: SITE_NAME,
   publisher: SITE_NAME,

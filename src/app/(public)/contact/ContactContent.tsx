@@ -13,11 +13,12 @@ import {
   Send,
 } from "lucide-react";
 import { OpenNowBadge } from "@/components/public/OpenNowBadge";
+import { BUSINESS_EMAIL, BUSINESS_PHONE_LANDLINE } from "@/lib/seo";
 
 const ADDRESS_LINES = [
-  "Shop No. 1/A, Parshuram Bhawan,",
-  "Patkarwada, Shahid Bhagat Singh Road,",
-  "Near P.P. Chambers,",
+  "Shop No. 1/A, Parshuram Bhuvan,",
+  "Patkarwada, Bhagat Singh Road,",
+  "Near Bank of India,",
   "Dombivli East, Maharashtra 421201",
 ];
 
@@ -42,7 +43,7 @@ const FAQS = [
   {
     question: "How long do repairs usually take?",
     answer:
-      "Most laptop and printer repairs are done same-day or next-day, depending on parts availability. CCTV installations are typically a single-day job after we confirm scope. We'll always give you a clear timeline before starting — and call if anything changes.",
+      "Most laptop and printer repairs are done same-day or next-day, depending on parts availability. We'll always give you a clear timeline before starting — and call if anything changes.",
   },
   {
     question: "Do you accept UPI, cards, and cash?",
@@ -72,7 +73,7 @@ export function ContactContent() {
     {
       icon: Phone,
       title: "Call",
-      description: "Tap to dial. Best for time-sensitive questions or quick clarifications.",
+      description: `Mobile: ${phoneDisplay}. Shop landline: ${BUSINESS_PHONE_LANDLINE}. Best for time-sensitive questions.`,
       cta: phoneDisplay,
       href: `tel:${phone}`,
       external: false,
@@ -83,8 +84,8 @@ export function ContactContent() {
       icon: Mail,
       title: "Email",
       description: "Good for detailed quotes or sending us photos of a device that needs service.",
-      cta: "devamdixit16@gmail.com",
-      href: "mailto:devamdixit16@gmail.com",
+      cta: BUSINESS_EMAIL,
+      href: `mailto:${BUSINESS_EMAIL}`,
       external: false,
       accent: "from-brand-accent/20 to-brand-accent/5",
       iconColor: "text-brand-accent",
@@ -134,8 +135,8 @@ export function ContactContent() {
           className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300"
         >
           Whether it&apos;s a question about a product, a repair you need quoted, or help picking
-          the right CCTV setup &mdash; we&apos;re ready when you are. Pick whichever channel works
-          best for you.
+          the right laptop for your needs &mdash; we&apos;re ready when you are. Pick whichever
+          channel works best for you.
         </motion.p>
 
         <motion.div
@@ -223,6 +224,15 @@ export function ContactContent() {
                 </span>
               ))}
             </address>
+            <div className="mt-3 space-y-1 text-sm text-slate-600 dark:text-slate-400">
+              <a
+                href={`tel:${BUSINESS_PHONE_LANDLINE.replace(/\D/g, "")}`}
+                className="inline-flex items-center gap-1.5 hover:text-brand-accent"
+              >
+                <Phone className="h-3.5 w-3.5 text-brand-accent" />
+                Landline: {BUSINESS_PHONE_LANDLINE}
+              </a>
+            </div>
             <a
               href={mapsUrl}
               target="_blank"

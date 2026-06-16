@@ -19,15 +19,51 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://infotech-next.vercel.app";
 export const SITE_NAME = "Infotech Systems and Solutions";
 export const SITE_SHORT_NAME = "Infotech Systems";
+export const SITE_TAGLINE = "The Computer Shop";
 export const SITE_DESCRIPTION =
-  "Family-run computer shop in Dombivli East. Laptops, desktops, repairs, CCTV systems, and printers — honest pricing, on-site service, and over 15 years of trust.";
+  "Family-run computer shop in Dombivli East — authorized dealer for Dell, Acer, Asus, HP, Lenovo and Intel. Laptops, desktops, peripherals, and on-site repairs with over 15 years of trust.";
 
-export const BUSINESS_PHONE_DISPLAY = "+91 98202 61344";
-export const BUSINESS_EMAIL = "devamdixit16@gmail.com";
+/**
+ * Single source of truth for SEO keywords (used by root layout metadata).
+ * Update here when adding/removing service or product lines.
+ *
+ * Note: CCTV-related keywords intentionally omitted — the shop no longer
+ * focuses on CCTV installations. If that changes, add them back here.
+ */
+export const SITE_KEYWORDS = [
+  "computer shop Dombivli East",
+  "laptop dealer Dombivli",
+  "desktop dealer Dombivli East",
+  "computer peripherals Dombivli",
+  "laptop repair Dombivli",
+  "printer repair Dombivli",
+  "authorized Dell dealer Dombivli",
+  "authorized HP dealer Dombivli",
+  "Lenovo dealer Dombivli East",
+  "Acer Asus dealer Dombivli",
+];
+
+// ============================================================================
+// BUSINESS IDENTITY
+// ============================================================================
+
+export const BUSINESS_OWNER_NAME = "Rahul Dixit";
+export const BUSINESS_FOUNDED_YEAR = 2010;
+
+export const BUSINESS_PHONE_DISPLAY = "+91 98202 61344"; // mobile (Rahul Dixit, primary)
+export const BUSINESS_PHONE_LANDLINE = "0251-2801545"; // shop landline (secondary, per business card)
+
+/**
+ * Owner-facing email shown on the public site (mailto links, contact page).
+ *
+ * Note: system-generated emails (Resend sender, error alerts) use a
+ * different internal address configured via env. This constant is only
+ * for what visitors see on the public site.
+ */
+export const BUSINESS_EMAIL = "rjdixit@yahoo.com";
 
 export const BUSINESS_ADDRESS = {
-  street:
-    "Shop No. 1/A, Parshuram Bhawan, Patkarwada, Shahid Bhagat Singh Road, Near P.P. Chambers",
+  street: "Shop No. 1/A, Parshuram Bhuvan, Patkarwada, Bhagat Singh Road, Near Bank of India",
   locality: "Dombivli East",
   region: "Maharashtra",
   postalCode: "421201",
@@ -40,6 +76,25 @@ export const BUSINESS_GEO = {
   latitude: 19.2183,
   longitude: 73.0864,
 };
+
+/**
+ * Quality policy lifted from the shop's business card.
+ *
+ * The card actually reads "detect-free" — clearly a typo for "defect-free".
+ * The corrected version is used on the website (the card itself stays as-is
+ * as a physical artifact; the web copy is the brand's actual voice).
+ *
+ * Used as the LocalBusiness slogan in JSON-LD and on the About page.
+ */
+export const BUSINESS_QUALITY_POLICY =
+  "We shall deliver defect-free products, services and solutions to meet the requirements of our external customers — the first time, every time.";
+
+/**
+ * Authorized brand partners shown on the back of the shop's business card.
+ * Used in the HomePartners section and in LocalBusiness JSON-LD as brand
+ * relationships. Order matches the card layout (top row, then bottom row).
+ */
+export const BUSINESS_BRAND_PARTNERS = ["Dell", "Acer", "Asus", "Intel", "Lenovo", "HP"] as const;
 
 // Default Open Graph image (1200x630 recommended). Replace public/og-image.png
 // with a real branded image — until then, the SVG fallback in step 6 ships.
@@ -128,12 +183,18 @@ export function getLocalBusinessJsonLd() {
     "@id": `${SITE_URL}#business`,
     name: SITE_NAME,
     alternateName: SITE_SHORT_NAME,
+    slogan: BUSINESS_QUALITY_POLICY,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     telephone: phone || BUSINESS_PHONE_DISPLAY,
     email: BUSINESS_EMAIL,
     image: DEFAULT_OG_IMAGE,
     priceRange: "₹₹",
+    foundingDate: `${BUSINESS_FOUNDED_YEAR}-01-01`,
+    founder: {
+      "@type": "Person",
+      name: BUSINESS_OWNER_NAME,
+    },
     address: {
       "@type": "PostalAddress",
       streetAddress: BUSINESS_ADDRESS.street,
@@ -173,6 +234,12 @@ export function getLocalBusinessJsonLd() {
       "@type": "City",
       name: "Dombivli",
     },
+    /**
+     * Brand partners from the business card back. Helps Google understand
+     * which OEMs we're authorized for, which can surface in the knowledge
+     * panel and in shopping-related searches.
+     */
+    brand: BUSINESS_BRAND_PARTNERS.map((b) => ({ "@type": "Brand", name: b })),
     sameAs: [
       // Add Instagram / Facebook URLs here when you have them
     ],

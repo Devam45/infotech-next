@@ -7,9 +7,9 @@ import { HomeCTA } from "./HomeCTA";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Computers, Repairs & CCTV in Dombivli East",
+  title: "Computers, Repairs & Authorized Dealer in Dombivli East",
   description:
-    "Family-run computer shop in Dombivli East since 2010. Laptops, desktops, on-site repairs, CCTV installations, printers, and networking — honest pricing and real service.",
+    "Family-run computer shop in Dombivli East since 2010 — authorized dealer for Dell, Acer, Asus, HP, Lenovo and Intel. Laptops, desktops, peripherals, on-site repairs, and printer service.",
   path: "/",
 });
 

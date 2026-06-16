@@ -22,6 +22,11 @@ export function FaqContent({ faqs }: Props) {
   // Group flat FAQ list by category, preserving the canonical category order.
   // Server returns items already sorted by (category, sort_order) so within
   // each group, items are already in display order.
+  //
+  // Note: `cctv` bucket is retained even though CCTV is no longer a headline
+  // service — the category id stays in FaqCategoryId so legacy/occasional
+  // CCTV FAQs can still be authored and rendered. Empty buckets are filtered
+  // out from display by the `filter((cat) => cat.items.length > 0)` below.
   const grouped = useMemo(() => {
     const buckets: Record<FaqCategoryId, FaqEntry[]> = {
       hours: [],
@@ -120,7 +125,7 @@ export function FaqContent({ faqs }: Props) {
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300"
         >
-          Everything customers most often ask us &mdash; about hours, repairs, pricing, CCTV, and
+          Everything customers most often ask us &mdash; about hours, repairs, pricing, and
           payments. If yours isn&apos;t here, ping us on WhatsApp and we&apos;ll add it.
         </motion.p>
 
