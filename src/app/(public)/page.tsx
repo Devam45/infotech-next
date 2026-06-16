@@ -1,5 +1,6 @@
 import { HomeHero } from "./HomeHero";
 import { HomeServices } from "./HomeServices";
+import { HomePartners } from "./HomePartners";
 import { HomeFeaturedProducts } from "./HomeFeaturedProducts";
 import { HomeReviews } from "./HomeReviews";
 import { HomeOwner } from "./HomeOwner";
@@ -20,6 +21,7 @@ export default function HomePage() {
     <>
       <HomeHero />
       <HomeServices />
+      <HomePartners />
       <HomeFeaturedProducts />
       <HomeReviews />
       <HomeOwner />
