@@ -3,3 +3,4 @@ allowBuilds:
   protobufjs: false
   msw: false
   unrs-resolver: false
+  esbuild: true
