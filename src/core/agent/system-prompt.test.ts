@@ -77,13 +77,13 @@ describe("SYSTEM_PROMPT — tool references", () => {
   it("documents all four expected tools", () => {
     // Each tool name must appear by name so the prompt's tool-discipline
     // section matches the actual tools we'll register in INF-072.
-    for (const tool of ["searchKnowledge", "searchProducts", "captureLead", "createTicket"]) {
+    for (const tool of ["query_knowledge", "search_inventory", "create_lead", "create_ticket"]) {
       expect(SYSTEM_PROMPT).toContain(tool);
     }
   });
 
   it("contains the search-first directive (the hallucination guard)", () => {
-    expect(SYSTEM_PROMPT).toContain("MUST call searchKnowledge");
+    expect(SYSTEM_PROMPT).toContain("MUST call query_knowledge");
   });
 });
 

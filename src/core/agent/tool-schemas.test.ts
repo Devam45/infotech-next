@@ -10,9 +10,9 @@
  *   - Optional fields can be missing
  *   - The agentTools export contains the expected four tools
  *
- * We also verify that tool names in the system prompt match the keys
- * here — preventing drift between prompt-level tool references and
- * actual registered tools.
+ * Tool names are snake_case per the agent-design spec (query_knowledge,
+ * search_inventory, create_lead, create_ticket). System-prompt tests
+ * verify these same names appear in the prompt, preventing drift.
  */
 
 import { describe, it, expect } from "vitest";
@@ -27,11 +27,11 @@ describe("agentTools registry", () => {
     expect(Object.keys(agentTools)).toHaveLength(4);
   });
 
-  it("uses the canonical tool names referenced in the system prompt", () => {
-    expect(agentTools).toHaveProperty("searchKnowledge");
-    expect(agentTools).toHaveProperty("searchProducts");
-    expect(agentTools).toHaveProperty("captureLead");
-    expect(agentTools).toHaveProperty("createTicket");
+  it("uses the canonical snake_case tool names from the agent-design spec", () => {
+    expect(agentTools).toHaveProperty("query_knowledge");
+    expect(agentTools).toHaveProperty("search_inventory");
+    expect(agentTools).toHaveProperty("create_lead");
+    expect(agentTools).toHaveProperty("create_ticket");
   });
 
   it("exposes parameter and result schemas under matching keys", () => {
@@ -44,11 +44,11 @@ describe("agentTools registry", () => {
 });
 
 // ---------------------------------------------------------------------------
-// searchKnowledge parameters
+// query_knowledge parameters
 // ---------------------------------------------------------------------------
 
-describe("searchKnowledge parameters", () => {
-  const schema = toolParameterSchemas.searchKnowledge;
+describe("query_knowledge parameters", () => {
+  const schema = toolParameterSchemas.query_knowledge;
 
   it("accepts a basic query with default language", () => {
     const result = schema.parse({ query: "what is RAM" });
@@ -75,11 +75,11 @@ describe("searchKnowledge parameters", () => {
 });
 
 // ---------------------------------------------------------------------------
-// searchProducts parameters
+// search_inventory parameters
 // ---------------------------------------------------------------------------
 
-describe("searchProducts parameters", () => {
-  const schema = toolParameterSchemas.searchProducts;
+describe("search_inventory parameters", () => {
+  const schema = toolParameterSchemas.search_inventory;
 
   it("accepts a basic query with defaults", () => {
     const result = schema.parse({ query: "gaming laptop" });
@@ -112,11 +112,11 @@ describe("searchProducts parameters", () => {
 });
 
 // ---------------------------------------------------------------------------
-// captureLead parameters
+// create_lead parameters
 // ---------------------------------------------------------------------------
 
-describe("captureLead parameters — phone validation", () => {
-  const schema = toolParameterSchemas.captureLead;
+describe("create_lead parameters — phone validation", () => {
+  const schema = toolParameterSchemas.create_lead;
   const validBase = {
     customerName: "Devam Dixit",
     intent: "gaming laptop for college",
@@ -155,8 +155,8 @@ describe("captureLead parameters — phone validation", () => {
   });
 });
 
-describe("captureLead parameters — required and optional fields", () => {
-  const schema = toolParameterSchemas.captureLead;
+describe("create_lead parameters — required and optional fields", () => {
+  const schema = toolParameterSchemas.create_lead;
   const validBase = {
     customerName: "Devam Dixit",
     customerPhone: "9820261344",
@@ -218,11 +218,11 @@ describe("captureLead parameters — required and optional fields", () => {
 });
 
 // ---------------------------------------------------------------------------
-// createTicket parameters
+// create_ticket parameters
 // ---------------------------------------------------------------------------
 
-describe("createTicket parameters", () => {
-  const schema = toolParameterSchemas.createTicket;
+describe("create_ticket parameters", () => {
+  const schema = toolParameterSchemas.create_ticket;
   const validBase = {
     customerName: "Devam Dixit",
     customerPhone: "9820261344",
@@ -310,8 +310,8 @@ describe("tool execute() stubs", () => {
 // ---------------------------------------------------------------------------
 
 describe("tool result schemas", () => {
-  it("searchKnowledge result accepts a chunks array", () => {
-    const result = toolResultSchemas.searchKnowledge.parse({
+  it("query_knowledge result accepts a chunks array", () => {
+    const result = toolResultSchemas.query_knowledge.parse({
       chunks: [
         {
           docTitle: "RAM Explained",
@@ -324,8 +324,8 @@ describe("tool result schemas", () => {
     expect(result.chunks).toHaveLength(1);
   });
 
-  it("searchProducts result accepts products with nullable price fields", () => {
-    const result = toolResultSchemas.searchProducts.parse({
+  it("search_inventory result accepts products with nullable price fields", () => {
+    const result = toolResultSchemas.search_inventory.parse({
       products: [
         {
           id: "550e8400-e29b-41d4-a716-446655440000",
@@ -344,9 +344,9 @@ describe("tool result schemas", () => {
     expect(result.products[0].name).toBe("Dell Inspiron 14");
   });
 
-  it("searchProducts result accepts null brand and model (per domain type)", () => {
+  it("search_inventory result accepts null brand and model (per domain type)", () => {
     expect(() =>
-      toolResultSchemas.searchProducts.parse({
+      toolResultSchemas.search_inventory.parse({
         products: [
           {
             id: "550e8400-e29b-41d4-a716-446655440000",
@@ -365,8 +365,8 @@ describe("tool result schemas", () => {
     ).not.toThrow();
   });
 
-  it("captureLead result includes leadId on success", () => {
-    const result = toolResultSchemas.captureLead.parse({
+  it("create_lead result includes leadId on success", () => {
+    const result = toolResultSchemas.create_lead.parse({
       success: true,
       leadId: "550e8400-e29b-41d4-a716-446655440000",
       message: "Thanks Devam, Rahul will be in touch soon.",
@@ -374,8 +374,8 @@ describe("tool result schemas", () => {
     expect(result.success).toBe(true);
   });
 
-  it("captureLead result accepts failure without leadId", () => {
-    const result = toolResultSchemas.captureLead.parse({
+  it("create_lead result accepts failure without leadId", () => {
+    const result = toolResultSchemas.create_lead.parse({
       success: false,
       message: "Could not save right now; please try again or contact Rahul directly.",
     });
@@ -383,8 +383,8 @@ describe("tool result schemas", () => {
     expect(result.leadId).toBeUndefined();
   });
 
-  it("createTicket result matches captureLead shape", () => {
-    const result = toolResultSchemas.createTicket.parse({
+  it("create_ticket result matches create_lead shape", () => {
+    const result = toolResultSchemas.create_ticket.parse({
       success: true,
       ticketId: "550e8400-e29b-41d4-a716-446655440000",
       message: "Repair ticket created; see you Saturday afternoon.",
