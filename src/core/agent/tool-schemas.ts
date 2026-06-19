@@ -7,6 +7,10 @@
  * back). The execute() functions are STUBBED in this file — INF-073
  * wires them to real handlers via the dispatcher.
  *
+ * Tool names follow the agent-design spec: snake_case (query_knowledge,
+ * search_inventory, create_lead, create_ticket). TypeScript identifiers
+ * use the JS-friendly camelCase/PascalCase forms of those names.
+ *
  * Why we keep tool schemas separate from domain schemas:
  *  Tool parameter schemas capture INTENT — only what Gemini needs to
  *  express to invoke an action. Domain schemas (Lead, Ticket, etc.)
@@ -61,10 +65,10 @@ const CustomerPhoneSchema = z
 const CustomerNameSchema = z.string().trim().min(1).max(100);
 
 // ============================================================================
-// TOOL: searchKnowledge
+// TOOL: query_knowledge
 // ============================================================================
 
-const SearchKnowledgeParamsSchema = z.object({
+const QueryKnowledgeParamsSchema = z.object({
   query: z
     .string()
     .min(1)
@@ -78,7 +82,7 @@ const SearchKnowledgeParamsSchema = z.object({
     .describe("Which language version of the KB to search. Defaults to English."),
 });
 
-const SearchKnowledgeResultSchema = z.object({
+const QueryKnowledgeResultSchema = z.object({
   chunks: z.array(
     z.object({
       docTitle: z.string(),
@@ -89,7 +93,7 @@ const SearchKnowledgeResultSchema = z.object({
   ),
 });
 
-export const searchKnowledgeTool = tool({
+export const queryKnowledgeTool = tool({
   description: `Search the shop's knowledge base for grounded answers about computer specifications, buying guidance, common device problems, security and backup advice, and general computing literacy.
 
 Call this whenever a customer asks a factual or how-to question — spec explanations, buying recommendations, problem diagnosis, comparisons between products or technologies.
@@ -97,20 +101,20 @@ Call this whenever a customer asks a factual or how-to question — spec explana
 Do NOT call this for shop-specific policies (warranty terms, repair pricing, turnaround commitments, return policies). Those are not in the KB — deflect them to Rahul.
 
 Do NOT call this for greetings, acknowledgments, clarifying questions, or shop information already provided in the system prompt (hours, address, phone).`,
-  inputSchema: SearchKnowledgeParamsSchema,
-  outputSchema: SearchKnowledgeResultSchema,
+  inputSchema: QueryKnowledgeParamsSchema,
+  outputSchema: QueryKnowledgeResultSchema,
   execute: async () => {
     throw new Error(
-      "searchKnowledge.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
+      "query_knowledge.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
     );
   },
 });
 
 // ============================================================================
-// TOOL: searchProducts
+// TOOL: search_inventory
 // ============================================================================
 
-const SearchProductsParamsSchema = z.object({
+const SearchInventoryParamsSchema = z.object({
   query: z
     .string()
     .min(1)
@@ -141,7 +145,7 @@ const SearchProductsParamsSchema = z.object({
     ),
 });
 
-const SearchProductsResultSchema = z.object({
+const SearchInventoryResultSchema = z.object({
   products: z.array(
     z.object({
       id: z.string(),
@@ -158,26 +162,26 @@ const SearchProductsResultSchema = z.object({
   ),
 });
 
-export const searchProductsTool = tool({
+export const searchInventoryTool = tool({
   description: `Search the shop's actual product catalog. Use when the customer's conversation moves from "what should I get" to "what do you have" — i.e. when you're ready to recommend specific items we might stock.
 
 Always run this BEFORE telling a customer about specific products, prices, or availability. Never invent product details from memory.
 
 If the search returns nothing relevant, say so directly and offer to have Rahul source the item.`,
-  inputSchema: SearchProductsParamsSchema,
-  outputSchema: SearchProductsResultSchema,
+  inputSchema: SearchInventoryParamsSchema,
+  outputSchema: SearchInventoryResultSchema,
   execute: async () => {
     throw new Error(
-      "searchProducts.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
+      "search_inventory.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
     );
   },
 });
 
 // ============================================================================
-// TOOL: captureLead
+// TOOL: create_lead
 // ============================================================================
 
-const CaptureLeadParamsSchema = z.object({
+const CreateLeadParamsSchema = z.object({
   customerName: CustomerNameSchema.describe("Customer's name as they shared it."),
   customerPhone: CustomerPhoneSchema.describe(
     "Customer's phone number. Accept whatever format they provided; normalization happens server-side.",
@@ -200,7 +204,7 @@ const CaptureLeadParamsSchema = z.object({
     .uuid()
     .optional()
     .describe(
-      "If you recommended a specific product (UUID from searchProducts results), include it here so Rahul knows what to follow up on.",
+      "If you recommended a specific product (UUID from search_inventory results), include it here so Rahul knows what to follow up on.",
     ),
   notes: z
     .string()
@@ -211,7 +215,7 @@ const CaptureLeadParamsSchema = z.object({
     ),
 });
 
-const CaptureLeadResultSchema = z.object({
+const CreateLeadResultSchema = z.object({
   success: z.boolean(),
   leadId: z.string().uuid().optional(),
   message: z
@@ -219,7 +223,7 @@ const CaptureLeadResultSchema = z.object({
     .describe("Human-readable confirmation or error message to pass back to the customer."),
 });
 
-export const captureLeadTool = tool({
+export const createLeadTool = tool({
   description: `Record a customer's buying interest so Rahul can follow up with current pricing, availability, and a real conversation.
 
 Call this ONLY when ALL of the following are true:
@@ -230,17 +234,17 @@ Call this ONLY when ALL of the following are true:
 Frame the capture naturally in conversation — not as a form submission. Example phrasing: "Let me jot this down so Rahul can follow up with specific pricing — what's the best number to reach you on?"
 
 Do NOT call this for casual inquiries, spec questions without buying intent, or before you have the required information.`,
-  inputSchema: CaptureLeadParamsSchema,
-  outputSchema: CaptureLeadResultSchema,
+  inputSchema: CreateLeadParamsSchema,
+  outputSchema: CreateLeadResultSchema,
   execute: async () => {
     throw new Error(
-      "captureLead.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
+      "create_lead.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
     );
   },
 });
 
 // ============================================================================
-// TOOL: createTicket
+// TOOL: create_ticket
 // ============================================================================
 
 const CreateTicketParamsSchema = z.object({
@@ -310,7 +314,7 @@ Do NOT call this for general "how do I fix X" questions where the customer isn't
   outputSchema: CreateTicketResultSchema,
   execute: async () => {
     throw new Error(
-      "createTicket.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
+      "create_ticket.execute is not yet implemented. Wire it in the dispatcher (INF-073).",
     );
   },
 });
@@ -324,14 +328,14 @@ Do NOT call this for general "how do I fix X" questions where the customer isn't
  *
  * Passed to the Vercel AI SDK's streamText() call via the `tools`
  * parameter. The keys here MUST match the tool names referenced in the
- * system prompt (searchKnowledge, searchProducts, captureLead,
- * createTicket) — the system-prompt.test.ts file enforces this.
+ * system prompt (query_knowledge, search_inventory, create_lead,
+ * create_ticket) — the system-prompt.test.ts file enforces this.
  */
 export const agentTools = {
-  searchKnowledge: searchKnowledgeTool,
-  searchProducts: searchProductsTool,
-  captureLead: captureLeadTool,
-  createTicket: createTicketTool,
+  query_knowledge: queryKnowledgeTool,
+  search_inventory: searchInventoryTool,
+  create_lead: createLeadTool,
+  create_ticket: createTicketTool,
 } as const;
 
 /**
@@ -345,15 +349,15 @@ export type AgentTools = typeof agentTools;
  * each tool's schemas without unpacking the object.
  */
 export const toolParameterSchemas = {
-  searchKnowledge: SearchKnowledgeParamsSchema,
-  searchProducts: SearchProductsParamsSchema,
-  captureLead: CaptureLeadParamsSchema,
-  createTicket: CreateTicketParamsSchema,
+  query_knowledge: QueryKnowledgeParamsSchema,
+  search_inventory: SearchInventoryParamsSchema,
+  create_lead: CreateLeadParamsSchema,
+  create_ticket: CreateTicketParamsSchema,
 } as const;
 
 export const toolResultSchemas = {
-  searchKnowledge: SearchKnowledgeResultSchema,
-  searchProducts: SearchProductsResultSchema,
-  captureLead: CaptureLeadResultSchema,
-  createTicket: CreateTicketResultSchema,
+  query_knowledge: QueryKnowledgeResultSchema,
+  search_inventory: SearchInventoryResultSchema,
+  create_lead: CreateLeadResultSchema,
+  create_ticket: CreateTicketResultSchema,
 } as const;
