@@ -22,6 +22,10 @@ function sampleDoc(overrides?: Partial<KnowledgeDocInput>): KnowledgeDocInput {
     category: "policy",
     language: "en",
     source_path: `en/policies/return-${Date.now()}-${Math.random().toString(36).slice(2)}.md`,
+    // Pre-migration shape; null lets the script treat re-ingestion as
+    // "mismatch, re-embed" — safe default for tests that don't care
+    // about hash-based skip behaviour.
+    content_hash: null,
     ...overrides,
   };
 }

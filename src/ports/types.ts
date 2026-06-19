@@ -16,6 +16,8 @@
  * so they live alongside the interfaces that use them.
  */
 
+import type { EmbeddingVector } from "./IEmbeddingProvider";
+
 // ---------- shared primitives ----------
 
 export type UUID = string;
@@ -179,18 +181,39 @@ export type GalleryItemInput = Omit<GalleryItem, "id" | "created_at">;
 
 // ---------- knowledge base ----------
 
+/**
+ * A knowledge-base source document (one markdown file = one row).
+ *
+ * `content_hash` is a SHA-256 hex digest of the document body (added in
+ * migration 0003 to support idempotent re-ingestion). The ingestion
+ * script (INF-069) compares the on-disk file's hash against this value
+ * and skips re-chunking + re-embedding when they match. Nullable
+ * because pre-migration rows have no hash; the script treats null as
+ * "mismatch, re-embed" which is the safe default.
+ */
 export interface KnowledgeDoc {
   id: UUID;
   title: string;
   category: string;
   language: "en" | "hi" | "mr";
   source_path: string;
+  content_hash: string | null;
   created_at: ISODateString;
   updated_at: ISODateString;
 }
 
 export type KnowledgeDocInput = Omit<KnowledgeDoc, "id" | "created_at" | "updated_at">;
 
+/**
+ * A single embeddable, retrievable piece of a knowledge-base document.
+ *
+ * Note: the actual 768-dim vector is intentionally NOT on this read
+ * type. Reading vectors back to application code is wasteful — 768
+ * floats per chunk would balloon any list query — and the vectors
+ * are queried via the SQL RPC `search_knowledge`, never by direct
+ * row reads. This mirrors the convention used by Product (which
+ * also omits its `embedding` column from the application type).
+ */
 export interface KnowledgeChunk {
   id: UUID;
   doc_id: UUID;
@@ -200,7 +223,19 @@ export interface KnowledgeChunk {
   created_at: ISODateString;
 }
 
-export type KnowledgeChunkInput = Omit<KnowledgeChunk, "id" | "created_at">;
+/**
+ * Input shape for inserting a knowledge chunk.
+ *
+ * `embedding` is optional at the type level (the DB column is also
+ * nullable) but the ingestion script always provides one — chunks
+ * inserted without an embedding are silently excluded from
+ * `search_knowledge` retrieval, which would defeat the point of
+ * ingesting them. The KnowledgeIngestionService (INF-069) enforces
+ * this invariant at runtime with a defensive check before insert.
+ */
+export type KnowledgeChunkInput = Omit<KnowledgeChunk, "id" | "created_at"> & {
+  embedding?: EmbeddingVector;
+};
 
 // ---------- faq ----------
 

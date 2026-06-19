@@ -109,6 +109,7 @@ describe("SupabaseVectorAdapter — knowledge (integration)", () => {
       category: "policy",
       language: "en",
       source_path: `vectortest/${Date.now()}.md`,
+      content_hash: null,
     });
     createdDocIds.push(doc.id);
     const [chunk] = await chunks.createBatch([
