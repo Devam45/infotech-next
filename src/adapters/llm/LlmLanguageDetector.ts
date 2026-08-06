@@ -1,0 +1,141 @@
+/**
+ * LLM-based language detector.
+ *
+ * Uses the Vercel AI SDK's generateObject() to ask Gemini to classify
+ * the message language. Returns a strongly-typed { language, confidence }
+ * object validated against a Zod schema.
+ *
+ * Why LLM over a heuristic:
+ *  Real customer messages have spelling variations ("chaiye", "chahiye",
+ *  "chaiyee"), code-mixing ("laptop chahiye, budget 60k"), typos, and
+ *  emoji. A hand-curated word list would need constant maintenance and
+ *  would still miss novel cases. An LLM understands all of this natively
+ *  with no rule maintenance.
+ *
+ * Cost / latency:
+ *  ~50 output tokens per call against Gemini 2.5 Flash. Roughly $0.0001
+ *  per detection and ~200-300ms latency. At any reasonable customer
+ *  volume this is negligible and the latency is invisible inside the
+ *  larger orchestration flow.
+ *
+ * Reliability:
+ *  Every error path (timeout, schema parse failure, model returns
+ *  garbage) is caught and converted to { language: "en", confidence: 0 }.
+ *  This adapter NEVER throws — the orchestrator can rely on getting a
+ *  usable result on every call.
+ *
+ * Testability:
+ *  The generateObject call is injected via constructor so tests can
+ *  pass an in-memory fake. Same DI pattern used by
+ *  KnowledgeIngestionService for readFile.
+ */
+
+import { generateObject, type LanguageModel } from "ai";
+import { z } from "zod";
+import type { ILanguageDetector, DetectedLanguage } from "@/ports/ILanguageDetector";
+import { logger } from "@/lib/logger";
+
+// ----------------------------------------------------------------------------
+// Schema and prompt
+// ----------------------------------------------------------------------------
+
+/**
+ * Strict shape the LLM must return. Zod validates this against the
+ * raw response; anything else (e.g. an unexpected language code, a
+ * confidence > 1) is rejected and we fall back to the safe default.
+ */
+const LanguageResponseSchema = z.object({
+  language: z.enum(["en", "hi", "mr"]),
+  confidence: z.number().min(0).max(1),
+});
+
+/**
+ * Classification prompt. Deliberately concrete — examples of each
+ * language category give the model better calibration than abstract
+ * descriptions would. The examples are illustrative for the model;
+ * they aren't a lexicon we're maintaining.
+ */
+const CLASSIFICATION_PROMPT = `You classify the dominant language of customer messages sent to an Indian computer-repair shop.
+
+Return one of:
+- "en" — English ("Looking for a gaming laptop", "screen is broken")
+- "hi" — Hindi, including romanized Hinglish ("mujhe laptop chahiye", "kitne ka hai", "मुझे एक लैपटॉप चाहिए"). Hinglish is Hindi written in Latin script and counts as Hindi.
+- "mr" — Marathi, in either Devanagari or romanized form
+
+For mixed messages, return the language the customer would most naturally continue the conversation in. A message with a few English nouns embedded in Hindi grammar is "hi", not "en".
+
+confidence is your certainty in [0, 1]:
+- 1.0: clearly one language, no mixing
+- 0.7-0.9: clearly one language with minor mixing
+- 0.5-0.7: heavily mixed; you're picking the dominant one
+- 0.3-0.5: very short or ambiguous input
+
+For empty, numeric-only, or single-emoji input return { language: "en", confidence: 0 }.
+
+Return ONLY the JSON object. No explanation, no preamble.`;
+
+// ----------------------------------------------------------------------------
+// Injectable type
+// ----------------------------------------------------------------------------
+
+/**
+ * Signature of the Vercel AI SDK's generateObject as we use it.
+ * Narrowed to the subset of params and return shape we care about
+ * so tests can provide a fake without simulating the full SDK surface.
+ */
+export type GenerateLanguageObjectFn = (params: {
+  model: LanguageModel;
+  schema: typeof LanguageResponseSchema;
+  system: string;
+  prompt: string;
+  temperature: number;
+}) => Promise<{ object: DetectedLanguage }>;
+
+// We cast through unknown because the SDK's exported generateObject
+// has a broader overload set than the narrow signature above.
+const defaultGenerate: GenerateLanguageObjectFn =
+  generateObject as unknown as GenerateLanguageObjectFn;
+
+// ----------------------------------------------------------------------------
+// Adapter
+// ----------------------------------------------------------------------------
+
+export class LlmLanguageDetector implements ILanguageDetector {
+  constructor(
+    private readonly model: LanguageModel,
+    /**
+     * Override the LLM call for tests. Production uses the real
+     * Vercel AI SDK; tests pass an in-memory function so they
+     * neither hit the network nor depend on the SDK's runtime.
+     */
+    private readonly generate: GenerateLanguageObjectFn = defaultGenerate,
+  ) {}
+
+  async detect(text: string): Promise<DetectedLanguage> {
+    // Empty input fast path: skip the LLM call entirely.
+    if (typeof text !== "string" || text.trim() === "") {
+      return { language: "en", confidence: 0 };
+    }
+
+    try {
+      const { object } = await this.generate({
+        model: this.model,
+        schema: LanguageResponseSchema,
+        system: CLASSIFICATION_PROMPT,
+        prompt: text,
+        // temperature 0 because we want deterministic, repeatable
+        // classifications for the same input. No creativity needed.
+        temperature: 0,
+      });
+      return object;
+    } catch (err) {
+      // Any failure (timeout, schema parse error, model unavailable)
+      // falls back to a safe default. The orchestrator's KB and prompt
+      // are English-first so this is always usable.
+      logger.warn("language detection failed; defaulting to en/0", {
+        err: err instanceof Error ? err.message : String(err),
+      });
+      return { language: "en", confidence: 0 };
+    }
+  }
+}
