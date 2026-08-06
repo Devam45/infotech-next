@@ -1,0 +1,270 @@
+/**
+ * Unit tests for LlmLanguageDetector.
+ *
+ * Strategy: inject a fake generateObject function via the constructor's
+ * second parameter (the same DI pattern KnowledgeIngestionService uses
+ * for readFile). No network calls, no mocking of the `ai` module
+ * itself.
+ *
+ * Tests cover:
+ *  - Empty/whitespace input bypasses the LLM call entirely
+ *  - The LLM's output is passed through verbatim when it's valid
+ *  - All three supported languages (en, hi, mr) round-trip correctly
+ *  - LLM failures (throws) produce { en, 0 } instead of throwing
+ *  - The classification prompt and parameters are configured correctly
+ *  - Non-string inputs are handled gracefully
+ */
+
+import { describe, it, expect, vi } from "vitest";
+import { LlmLanguageDetector } from "./LlmLanguageDetector";
+import type { GenerateLanguageObjectFn } from "./LlmLanguageDetector";
+import type { LanguageModel } from "ai";
+import type { DetectedLanguage } from "@/ports/ILanguageDetector";
+
+// ----------------------------------------------------------------------------
+// Test helpers
+// ----------------------------------------------------------------------------
+
+const fakeModel = {} as LanguageModel;
+
+/**
+ * Build a fake generateObject that returns the given result, OR throws
+ * the given error.
+ */
+function makeFakeGenerate(outcome: DetectedLanguage | Error): ReturnType<typeof vi.fn> {
+  return vi.fn(async () => {
+    if (outcome instanceof Error) throw outcome;
+    return { object: outcome };
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Fast path: empty input
+// ----------------------------------------------------------------------------
+
+describe("LlmLanguageDetector — empty input fast path", () => {
+  it("returns en/0 for empty string WITHOUT calling the LLM", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("");
+
+    expect(result).toEqual({ language: "en", confidence: 0 });
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it("returns en/0 for whitespace-only string WITHOUT calling the LLM", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("   \n\t  ");
+
+    expect(result).toEqual({ language: "en", confidence: 0 });
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it("handles non-string input gracefully (returns en/0, no throw)", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    // @ts-expect-error: testing runtime behaviour with bad types
+    const result = await detector.detect(null);
+    expect(result).toEqual({ language: "en", confidence: 0 });
+    expect(generate).not.toHaveBeenCalled();
+  });
+});
+
+// ----------------------------------------------------------------------------
+// Happy path: LLM classifies correctly
+// ----------------------------------------------------------------------------
+
+describe("LlmLanguageDetector — happy path", () => {
+  it("passes the LLM's English classification through", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 0.95 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("Looking for a gaming laptop");
+
+    expect(result).toEqual({ language: "en", confidence: 0.95 });
+  });
+
+  it("passes the LLM's Hindi classification through (Devanagari)", async () => {
+    const generate = makeFakeGenerate({ language: "hi", confidence: 0.98 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("मुझे एक लैपटॉप चाहिए");
+
+    expect(result).toEqual({ language: "hi", confidence: 0.98 });
+  });
+
+  it("passes the LLM's Hindi classification through (Hinglish / romanized)", async () => {
+    const generate = makeFakeGenerate({ language: "hi", confidence: 0.85 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("mujhe ek laptop chahiye");
+
+    expect(result).toEqual({ language: "hi", confidence: 0.85 });
+  });
+
+  it("passes the LLM's Marathi classification through", async () => {
+    const generate = makeFakeGenerate({ language: "mr", confidence: 0.91 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("मला एक लॅपटॉप पाहिजे");
+
+    expect(result).toEqual({ language: "mr", confidence: 0.91 });
+  });
+
+  it("supports code-mixed messages (LLM picks dominant language)", async () => {
+    const generate = makeFakeGenerate({ language: "hi", confidence: 0.7 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("My budget 60k hai aur gaming ke liye chahiye");
+
+    expect(result).toEqual({ language: "hi", confidence: 0.7 });
+  });
+});
+
+// ----------------------------------------------------------------------------
+// Failure path: LLM throws / unavailable
+// ----------------------------------------------------------------------------
+
+describe("LlmLanguageDetector — failure handling", () => {
+  it("returns en/0 when the LLM call throws (does not propagate)", async () => {
+    const generate = makeFakeGenerate(new Error("Gemini timeout"));
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("any text");
+
+    expect(result).toEqual({ language: "en", confidence: 0 });
+  });
+
+  it("returns en/0 when the LLM rejects with a string error", async () => {
+    const generate = vi.fn(async () => {
+      // eslint-disable-next-line no-throw-literal
+      throw "rate limit";
+    });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("any text");
+
+    expect(result).toEqual({ language: "en", confidence: 0 });
+  });
+
+  it("returns en/0 when schema validation fails (e.g. confidence > 1)", async () => {
+    // generateObject normally validates and throws ZodError on invalid
+    // shape. We simulate that here.
+    const generate = vi.fn(async () => {
+      const { ZodError } = await import("zod");
+      throw new ZodError([
+        {
+          code: "too_big",
+          maximum: 1,
+          type: "number",
+          inclusive: true,
+          path: ["confidence"],
+          message: "Number must be less than or equal to 1",
+        } as unknown as never,
+      ]);
+    });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    const result = await detector.detect("any text");
+    expect(result).toEqual({ language: "en", confidence: 0 });
+  });
+});
+
+// ----------------------------------------------------------------------------
+// Call configuration
+// ----------------------------------------------------------------------------
+
+describe("LlmLanguageDetector — call configuration", () => {
+  it("sends the user text as the prompt", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    await detector.detect("Hello world");
+
+    const callArgs = generate.mock.calls[0][0] as { prompt: string };
+    expect(callArgs.prompt).toBe("Hello world");
+  });
+
+  it("uses temperature 0 for deterministic classification", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    await detector.detect("test");
+
+    const callArgs = generate.mock.calls[0][0] as { temperature: number };
+    expect(callArgs.temperature).toBe(0);
+  });
+
+  it("includes a system prompt that mentions all three supported languages", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    await detector.detect("test");
+
+    const callArgs = generate.mock.calls[0][0] as { system: string };
+    expect(callArgs.system).toContain('"en"');
+    expect(callArgs.system).toContain('"hi"');
+    expect(callArgs.system).toContain('"mr"');
+    expect(callArgs.system).toContain("Hinglish");
+  });
+
+  it("uses the model that was injected at construction", async () => {
+    const myModel = { name: "test-model" } as unknown as LanguageModel;
+    const generate = makeFakeGenerate({ language: "en", confidence: 1 });
+    const detector = new LlmLanguageDetector(
+      myModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    await detector.detect("test");
+
+    const callArgs = generate.mock.calls[0][0] as { model: LanguageModel };
+    expect(callArgs.model).toBe(myModel);
+  });
+});
