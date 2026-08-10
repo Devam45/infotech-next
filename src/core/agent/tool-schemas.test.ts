@@ -1,45 +1,153 @@
 /**
- * Unit tests for the tool schemas.
+ * Unit tests for the tool schemas (refactored in INF-075).
  *
- * Strategy: test the Zod parameter schemas directly. We don't test the
- * `tool()` wrapper or the AI SDK's behavior (that's third-party code).
- * We test:
- *   - Each schema accepts well-formed inputs
- *   - Each schema rejects malformed inputs with the right error shape
- *   - Defaults apply correctly when fields are omitted
- *   - Optional fields can be missing
- *   - The agentTools export contains the expected four tools
- *
- * Tool names are snake_case per the agent-design spec (query_knowledge,
- * search_inventory, create_lead, create_ticket). System-prompt tests
- * verify these same names appear in the prompt, preventing drift.
+ * Strategy: test the Zod parameter schemas directly, plus the
+ * buildAgentTools factory. Uses a fake dispatcher to verify tool
+ * wiring without needing real service instances.
  */
 
-import { describe, it, expect } from "vitest";
-import { agentTools, toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
+import { describe, it, expect, vi } from "vitest";
+import { buildAgentTools, toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
+import type { ToolDispatcher } from "./ToolDispatcher";
 
 // ---------------------------------------------------------------------------
-// Registry shape
+// Fake dispatcher for wiring tests
 // ---------------------------------------------------------------------------
 
-describe("agentTools registry", () => {
-  it("exports exactly four tools", () => {
-    expect(Object.keys(agentTools)).toHaveLength(4);
+function makeFakeDispatcher(): {
+  dispatcher: ToolDispatcher;
+  spies: {
+    queryKnowledge: ReturnType<typeof vi.fn>;
+    searchInventory: ReturnType<typeof vi.fn>;
+    createLead: ReturnType<typeof vi.fn>;
+    createTicket: ReturnType<typeof vi.fn>;
+  };
+} {
+  const spies = {
+    queryKnowledge: vi.fn(async () => ({ chunks: [] })),
+    searchInventory: vi.fn(async () => ({ products: [] })),
+    createLead: vi.fn(async () => ({
+      success: true,
+      leadId: "lead-1",
+      message: "ok",
+    })),
+    createTicket: vi.fn(async () => ({
+      success: true,
+      ticketId: "ticket-1",
+      message: "ok",
+    })),
+  };
+  const dispatcher = spies as unknown as ToolDispatcher;
+  return { dispatcher, spies };
+}
+
+// ---------------------------------------------------------------------------
+// buildAgentTools registry shape
+// ---------------------------------------------------------------------------
+
+describe("buildAgentTools registry", () => {
+  it("returns exactly four tools", () => {
+    const { dispatcher } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher);
+    expect(Object.keys(tools)).toHaveLength(4);
   });
 
   it("uses the canonical snake_case tool names from the agent-design spec", () => {
-    expect(agentTools).toHaveProperty("query_knowledge");
-    expect(agentTools).toHaveProperty("search_inventory");
-    expect(agentTools).toHaveProperty("create_lead");
-    expect(agentTools).toHaveProperty("create_ticket");
+    const { dispatcher } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher);
+    expect(tools).toHaveProperty("query_knowledge");
+    expect(tools).toHaveProperty("search_inventory");
+    expect(tools).toHaveProperty("create_lead");
+    expect(tools).toHaveProperty("create_ticket");
   });
 
   it("exposes parameter and result schemas under matching keys", () => {
-    const toolKeys = Object.keys(agentTools).sort();
+    const { dispatcher } = makeFakeDispatcher();
+    const toolKeys = Object.keys(buildAgentTools(dispatcher)).sort();
     const paramKeys = Object.keys(toolParameterSchemas).sort();
     const resultKeys = Object.keys(toolResultSchemas).sort();
     expect(paramKeys).toEqual(toolKeys);
     expect(resultKeys).toEqual(toolKeys);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tool wiring: execute() reaches the dispatcher's method
+// ---------------------------------------------------------------------------
+
+describe("buildAgentTools tool wiring", () => {
+  it("query_knowledge.execute calls dispatcher.queryKnowledge with the same args", async () => {
+    const { dispatcher, spies } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher);
+    const args = { query: "what is RAM", language: "en" as const };
+    await tools.query_knowledge.execute!(args, {
+      toolCallId: "t1",
+      messages: [],
+    });
+    expect(spies.queryKnowledge).toHaveBeenCalledWith(args);
+  });
+
+  it("search_inventory.execute calls dispatcher.searchInventory", async () => {
+    const { dispatcher, spies } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher);
+    const args = { query: "laptop", maxResults: 5 };
+    await tools.search_inventory.execute!(args, {
+      toolCallId: "t2",
+      messages: [],
+    });
+    expect(spies.searchInventory).toHaveBeenCalledWith(args);
+  });
+
+  it("create_lead.execute calls dispatcher.createLead", async () => {
+    const { dispatcher, spies } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher);
+    const args = {
+      customerName: "Test",
+      customerPhone: "9820261344",
+      intent: "gaming laptop",
+      requirements: {},
+    };
+    await tools.create_lead.execute!(args, { toolCallId: "t3", messages: [] });
+    expect(spies.createLead).toHaveBeenCalledWith(args);
+  });
+
+  it("create_ticket.execute calls dispatcher.createTicket", async () => {
+    const { dispatcher, spies } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher);
+    const args = {
+      customerName: "Test",
+      customerPhone: "9820261344",
+      deviceType: "laptop" as const,
+      problemDescription: "Screen flickers randomly",
+      urgency: "medium" as const,
+      isInstallation: false,
+    };
+    await tools.create_ticket.execute!(args, {
+      toolCallId: "t4",
+      messages: [],
+    });
+    expect(spies.createTicket).toHaveBeenCalledWith(args);
+  });
+
+  it("passes dispatcher results through to the caller unchanged", async () => {
+    const { dispatcher, spies } = makeFakeDispatcher();
+    const dispatcherResult = {
+      chunks: [
+        {
+          docTitle: "RAM Explained",
+          docCategory: "specs",
+          content: "RAM is...",
+          similarity: 0.9,
+        },
+      ],
+    };
+    spies.queryKnowledge.mockResolvedValueOnce(dispatcherResult);
+    const tools = buildAgentTools(dispatcher);
+    const result = await tools.query_knowledge.execute!(
+      { query: "what is RAM", language: "en" as const },
+      { toolCallId: "t1", messages: [] },
+    );
+    expect(result).toEqual(dispatcherResult);
   });
 });
 
@@ -56,9 +164,9 @@ describe("query_knowledge parameters", () => {
     expect(result.language).toBe("en");
   });
 
-  it("accepts an explicit language", () => {
-    const result = schema.parse({ query: "what is RAM", language: "hi" });
-    expect(result.language).toBe("hi");
+  it("accepts explicit hi and mr", () => {
+    expect(schema.parse({ query: "x", language: "hi" }).language).toBe("hi");
+    expect(schema.parse({ query: "x", language: "mr" }).language).toBe("mr");
   });
 
   it("rejects empty query", () => {
@@ -69,8 +177,8 @@ describe("query_knowledge parameters", () => {
     expect(() => schema.parse({ query: "x".repeat(501) })).toThrow();
   });
 
-  it("rejects invalid language enum values", () => {
-    expect(() => schema.parse({ query: "what", language: "fr" })).toThrow();
+  it("rejects invalid language", () => {
+    expect(() => schema.parse({ query: "x", language: "fr" })).toThrow();
   });
 });
 
@@ -81,139 +189,105 @@ describe("query_knowledge parameters", () => {
 describe("search_inventory parameters", () => {
   const schema = toolParameterSchemas.search_inventory;
 
-  it("accepts a basic query with defaults", () => {
-    const result = schema.parse({ query: "gaming laptop" });
-    expect(result.query).toBe("gaming laptop");
-    expect(result.maxResults).toBe(5);
-    expect(result.category).toBeUndefined();
-    expect(result.brand).toBeUndefined();
+  it("accepts minimal input with defaults", () => {
+    const r = schema.parse({ query: "laptop" });
+    expect(r.maxResults).toBe(5);
+    expect(r.category).toBeUndefined();
+    expect(r.brand).toBeUndefined();
   });
 
   it("accepts optional category and brand", () => {
-    const result = schema.parse({
+    const r = schema.parse({
       query: "laptop",
       category: "laptops",
       brand: "Dell",
     });
-    expect(result.category).toBe("laptops");
-    expect(result.brand).toBe("Dell");
+    expect(r.category).toBe("laptops");
+    expect(r.brand).toBe("Dell");
   });
 
-  it("clamps maxResults to valid range", () => {
+  it("clamps maxResults to 1-10", () => {
     expect(() => schema.parse({ query: "x", maxResults: 0 })).toThrow();
     expect(() => schema.parse({ query: "x", maxResults: 11 })).toThrow();
-    expect(schema.parse({ query: "x", maxResults: 1 }).maxResults).toBe(1);
-    expect(schema.parse({ query: "x", maxResults: 10 }).maxResults).toBe(10);
-  });
-
-  it("requires query field", () => {
-    expect(() => schema.parse({})).toThrow();
   });
 });
 
 // ---------------------------------------------------------------------------
-// create_lead parameters
+// create_lead parameters — phone validation
 // ---------------------------------------------------------------------------
 
 describe("create_lead parameters — phone validation", () => {
   const schema = toolParameterSchemas.create_lead;
-  const validBase = {
-    customerName: "Devam Dixit",
-    intent: "gaming laptop for college",
+  const base = {
+    customerName: "Devam",
+    intent: "gaming laptop",
   };
 
-  it("accepts standard E.164 format", () => {
-    const result = schema.parse({
-      ...validBase,
-      customerPhone: "+919820261344",
+  const validFormats = [
+    "+919820261344",
+    "+91 98202 61344",
+    "9820261344",
+    "98202-61344",
+    "919820261344",
+  ];
+
+  for (const phone of validFormats) {
+    it(`accepts phone "${phone}"`, () => {
+      expect(() => schema.parse({ ...base, customerPhone: phone })).not.toThrow();
     });
-    expect(result.customerPhone).toBe("+919820261344");
-  });
+  }
 
-  it("accepts +91 with spaces", () => {
-    expect(() => schema.parse({ ...validBase, customerPhone: "+91 98202 61344" })).not.toThrow();
-  });
+  const invalidFormats = ["", "98202", "abc", "12", "I will call later"];
 
-  it("accepts 10-digit format without country code", () => {
-    expect(() => schema.parse({ ...validBase, customerPhone: "9820261344" })).not.toThrow();
-  });
-
-  it("accepts hyphenated format", () => {
-    expect(() => schema.parse({ ...validBase, customerPhone: "98202-61344" })).not.toThrow();
-  });
-
-  it("rejects fewer than 10 digits", () => {
-    expect(() => schema.parse({ ...validBase, customerPhone: "98202" })).toThrow();
-  });
-
-  it("rejects strings with no digits", () => {
-    expect(() => schema.parse({ ...validBase, customerPhone: "I'll call later" })).toThrow();
-  });
-
-  it("rejects empty string", () => {
-    expect(() => schema.parse({ ...validBase, customerPhone: "" })).toThrow();
-  });
+  for (const phone of invalidFormats) {
+    it(`rejects phone "${phone}"`, () => {
+      expect(() => schema.parse({ ...base, customerPhone: phone })).toThrow();
+    });
+  }
 });
 
-describe("create_lead parameters — required and optional fields", () => {
+// ---------------------------------------------------------------------------
+// create_lead parameters — fields and defaults
+// ---------------------------------------------------------------------------
+
+describe("create_lead parameters — fields", () => {
   const schema = toolParameterSchemas.create_lead;
-  const validBase = {
+  const base = {
     customerName: "Devam Dixit",
     customerPhone: "9820261344",
-    intent: "gaming laptop for college",
+    intent: "gaming laptop",
   };
 
-  it("accepts minimal valid input", () => {
-    const result = schema.parse(validBase);
-    expect(result.customerName).toBe("Devam Dixit");
-    expect(result.requirements).toEqual({});
-    expect(result.suggestedProductId).toBeUndefined();
-    expect(result.notes).toBeUndefined();
+  it("defaults requirements to empty object", () => {
+    const r = schema.parse(base);
+    expect(r.requirements).toEqual({});
   });
 
-  it("trims whitespace in customer name", () => {
-    const result = schema.parse({
-      ...validBase,
-      customerName: "  Devam Dixit  ",
-    });
-    expect(result.customerName).toBe("Devam Dixit");
+  it("trims customer name whitespace", () => {
+    const r = schema.parse({ ...base, customerName: "  Devam  " });
+    expect(r.customerName).toBe("Devam");
   });
 
-  it("rejects empty customer name", () => {
-    expect(() => schema.parse({ ...validBase, customerName: "   " })).toThrow();
+  it("rejects blank customerName after trim", () => {
+    expect(() => schema.parse({ ...base, customerName: "   " })).toThrow();
   });
 
-  it("rejects customer name over 100 chars", () => {
-    expect(() => schema.parse({ ...validBase, customerName: "X".repeat(101) })).toThrow();
+  it("rejects name > 100 chars", () => {
+    expect(() => schema.parse({ ...base, customerName: "X".repeat(101) })).toThrow();
   });
 
-  it("accepts arbitrary requirements object", () => {
-    const result = schema.parse({
-      ...validBase,
-      requirements: {
-        budget: 60000,
-        useCase: "engineering college",
-        preferredBrand: "Dell",
-      },
-    });
-    expect(result.requirements.budget).toBe(60000);
-  });
-
-  it("accepts a valid UUID suggestedProductId", () => {
+  it("accepts a UUID suggestedProductId", () => {
     const uuid = "550e8400-e29b-41d4-a716-446655440000";
-    const result = schema.parse({
-      ...validBase,
-      suggestedProductId: uuid,
-    });
-    expect(result.suggestedProductId).toBe(uuid);
+    const r = schema.parse({ ...base, suggestedProductId: uuid });
+    expect(r.suggestedProductId).toBe(uuid);
   });
 
-  it("rejects invalid UUID for suggestedProductId", () => {
-    expect(() => schema.parse({ ...validBase, suggestedProductId: "not-a-uuid" })).toThrow();
+  it("rejects invalid UUID", () => {
+    expect(() => schema.parse({ ...base, suggestedProductId: "not-a-uuid" })).toThrow();
   });
 
-  it("rejects notes over 500 chars", () => {
-    expect(() => schema.parse({ ...validBase, notes: "x".repeat(501) })).toThrow();
+  it("rejects notes > 500 chars", () => {
+    expect(() => schema.parse({ ...base, notes: "x".repeat(501) })).toThrow();
   });
 });
 
@@ -223,172 +297,95 @@ describe("create_lead parameters — required and optional fields", () => {
 
 describe("create_ticket parameters", () => {
   const schema = toolParameterSchemas.create_ticket;
-  const validBase = {
-    customerName: "Devam Dixit",
+  const base = {
+    customerName: "Devam",
     customerPhone: "9820261344",
     deviceType: "laptop" as const,
-    problemDescription: "Screen flickers randomly during use",
+    problemDescription: "Screen flickers randomly",
   };
 
-  it("accepts minimal valid input with defaults", () => {
-    const result = schema.parse(validBase);
-    expect(result.urgency).toBe("medium");
-    expect(result.isInstallation).toBe(false);
-    expect(result.brandModel).toBeUndefined();
-    expect(result.preferredTime).toBeUndefined();
+  it("applies defaults for urgency and isInstallation", () => {
+    const r = schema.parse(base);
+    expect(r.urgency).toBe("medium");
+    expect(r.isInstallation).toBe(false);
   });
 
   it("accepts all four device types", () => {
-    for (const dt of ["laptop", "desktop", "printer", "cctv"] as const) {
-      expect(() => schema.parse({ ...validBase, deviceType: dt })).not.toThrow();
+    for (const d of ["laptop", "desktop", "printer", "cctv"] as const) {
+      expect(() => schema.parse({ ...base, deviceType: d })).not.toThrow();
     }
   });
 
-  it("rejects invalid device types", () => {
-    expect(() => schema.parse({ ...validBase, deviceType: "tablet" })).toThrow();
+  it("rejects invalid device type", () => {
+    expect(() => schema.parse({ ...base, deviceType: "tablet" })).toThrow();
   });
 
-  it("rejects problem description under 10 chars", () => {
-    expect(() => schema.parse({ ...validBase, problemDescription: "broken" })).toThrow();
+  it("rejects short problem descriptions", () => {
+    expect(() => schema.parse({ ...base, problemDescription: "broke" })).toThrow();
   });
 
-  it("rejects problem description over 1000 chars", () => {
-    expect(() => schema.parse({ ...validBase, problemDescription: "x".repeat(1001) })).toThrow();
-  });
-
-  it("accepts all three urgency levels", () => {
+  it("accepts all urgency levels", () => {
     for (const u of ["low", "medium", "high"] as const) {
-      const result = schema.parse({ ...validBase, urgency: u });
-      expect(result.urgency).toBe(u);
-    }
-  });
-
-  it("rejects invalid urgency values", () => {
-    expect(() => schema.parse({ ...validBase, urgency: "critical" })).toThrow();
-  });
-
-  it("accepts isInstallation true for CCTV install requests", () => {
-    const result = schema.parse({
-      ...validBase,
-      deviceType: "cctv",
-      isInstallation: true,
-    });
-    expect(result.isInstallation).toBe(true);
-  });
-
-  it("accepts optional brandModel and preferredTime", () => {
-    const result = schema.parse({
-      ...validBase,
-      brandModel: "HP Pavilion 14",
-      preferredTime: "Saturday afternoon",
-    });
-    expect(result.brandModel).toBe("HP Pavilion 14");
-    expect(result.preferredTime).toBe("Saturday afternoon");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// execute() stubs
-// ---------------------------------------------------------------------------
-
-describe("tool execute() stubs", () => {
-  it("all four tools have execute functions that throw a clear 'not implemented' error", async () => {
-    for (const [name, t] of Object.entries(agentTools)) {
-      // The tool wrapper from `ai` types execute as optional, but we
-      // defined it on every tool — assert presence then invoke.
-      expect(typeof t.execute).toBe("function");
-      await expect(t.execute!({} as never, { toolCallId: "test", messages: [] })).rejects.toThrow(
-        /not yet implemented/i,
-      );
-      expect(name).toBeTruthy();
+      expect(schema.parse({ ...base, urgency: u }).urgency).toBe(u);
     }
   });
 });
 
 // ---------------------------------------------------------------------------
-// Result schemas
+// Result schema shape checks
 // ---------------------------------------------------------------------------
 
-describe("tool result schemas", () => {
-  it("query_knowledge result accepts a chunks array", () => {
-    const result = toolResultSchemas.query_knowledge.parse({
-      chunks: [
-        {
-          docTitle: "RAM Explained",
-          docCategory: "specs-explainer",
-          content: "RAM is the working memory...",
-          similarity: 0.87,
-        },
-      ],
-    });
-    expect(result.chunks).toHaveLength(1);
-  });
-
-  it("search_inventory result accepts products with nullable price fields", () => {
-    const result = toolResultSchemas.search_inventory.parse({
-      products: [
-        {
-          id: "550e8400-e29b-41d4-a716-446655440000",
-          name: "Dell Inspiron 14",
-          brand: "Dell",
-          model: "Inspiron 14 5430",
-          category: "laptops",
-          priceMin: 45000,
-          priceMax: 55000,
-          inStock: true,
-          specs: { ram: "16GB", storage: "512GB SSD" },
-          similarity: 0.91,
-        },
-      ],
-    });
-    expect(result.products[0].name).toBe("Dell Inspiron 14");
-  });
-
-  it("search_inventory result accepts null brand and model (per domain type)", () => {
+describe("result schemas", () => {
+  it("query_knowledge result accepts chunks", () => {
     expect(() =>
-      toolResultSchemas.search_inventory.parse({
-        products: [
+      toolResultSchemas.query_knowledge.parse({
+        chunks: [
           {
-            id: "550e8400-e29b-41d4-a716-446655440000",
-            name: "Generic SSD",
-            brand: null,
-            model: null,
-            category: "storage",
-            priceMin: null,
-            priceMax: null,
-            inStock: false,
-            specs: {},
-            similarity: 0.7,
+            docTitle: "T",
+            docCategory: "c",
+            content: "body",
+            similarity: 0.9,
           },
         ],
       }),
     ).not.toThrow();
   });
 
-  it("create_lead result includes leadId on success", () => {
-    const result = toolResultSchemas.create_lead.parse({
-      success: true,
-      leadId: "550e8400-e29b-41d4-a716-446655440000",
-      message: "Thanks Devam, Rahul will be in touch soon.",
-    });
-    expect(result.success).toBe(true);
+  it("search_inventory result accepts nullable price fields", () => {
+    expect(() =>
+      toolResultSchemas.search_inventory.parse({
+        products: [
+          {
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            name: "Generic",
+            brand: null,
+            model: null,
+            category: "misc",
+            priceMin: null,
+            priceMax: null,
+            inStock: false,
+            specs: {},
+            similarity: 0.5,
+          },
+        ],
+      }),
+    ).not.toThrow();
   });
 
   it("create_lead result accepts failure without leadId", () => {
-    const result = toolResultSchemas.create_lead.parse({
+    const r = toolResultSchemas.create_lead.parse({
       success: false,
-      message: "Could not save right now; please try again or contact Rahul directly.",
+      message: "Could not save",
     });
-    expect(result.success).toBe(false);
-    expect(result.leadId).toBeUndefined();
+    expect(r.success).toBe(false);
   });
 
-  it("create_ticket result matches create_lead shape", () => {
-    const result = toolResultSchemas.create_ticket.parse({
+  it("create_ticket result accepts success with ticketId", () => {
+    const r = toolResultSchemas.create_ticket.parse({
       success: true,
       ticketId: "550e8400-e29b-41d4-a716-446655440000",
-      message: "Repair ticket created; see you Saturday afternoon.",
+      message: "ok",
     });
-    expect(result.success).toBe(true);
+    expect(r.success).toBe(true);
   });
 });

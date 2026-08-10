@@ -18,6 +18,15 @@
  *   await products.findFeatured();
  */
 
+import { google } from "@ai-sdk/google";
+import { groq } from "@ai-sdk/groq";
+import type { LanguageModel } from "ai";
+
+import { LlmLanguageDetector } from "@/adapters/language/llm/LlmLanguageDetector";
+import { ToolDispatcher } from "@/core/agent/ToolDispatcher";
+import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
+import type { ILanguageDetector } from "@/ports/ILanguageDetector";
+
 import { SupabaseProductRepository } from "@/adapters/repository/supabase/SupabaseProductRepository";
 import type { IEmailProvider } from "@/ports/IEmailProvider";
 import type { IStorageProvider } from "@/ports/IStorageProvider";
@@ -87,6 +96,18 @@ import {
 } from "./factories/placeholders";
 
 /**
+ * Model identifiers used by the agent (INF-075).
+ * Both are chosen for speed + cost balance. Change here to tune globally.
+ *
+ *   - Primary:  Gemini 2.5 Flash. Native tool-use, excellent multilingual,
+ *               ~500-800 tok/s output. Handles Hinglish natively.
+ *   - Fallback: Groq Llama-3.3-70B. Tool-use capable, sub-second first-token,
+ *               reached only when the primary hits 429/5xx.
+ */
+const AGENT_PRIMARY_MODEL_ID = "gemini-2.5-flash";
+const AGENT_FALLBACK_MODEL_ID = "llama-3.3-70b-versatile";
+
+/**
  * The shape of the fully-wired application container.
  * Every dependency the app needs, typed as its port interface.
  */
@@ -121,6 +142,11 @@ export interface Container {
   productService: ProductService;
   productImageService: ProductImageService;
   galleryService: GalleryService;
+
+  // Agent (INF-071 through INF-075)
+  languageDetector: ILanguageDetector;
+  toolDispatcher: ToolDispatcher;
+  agentOrchestrator: AgentOrchestrator;
 }
 
 // ============================================================================
@@ -211,6 +237,89 @@ function createFaqRepository(): IFaqRepository {
   return new SupabaseFaqRepository();
 }
 
+// ---------- Agent factories (INF-071 - INF-075) --------------------------
+
+/**
+ * Create the LanguageModel Gemini uses for the agent's chat + tool-use.
+ * Uses the Vercel AI SDK's google() factory which reads GOOGLE_GENERATIVE_AI_API_KEY
+ * or GEMINI_API_KEY from process.env. We ensure env.GEMINI_API_KEY is present via
+ * the env schema, so this is safe at runtime.
+ */
+function createPrimaryChatModel(): LanguageModel {
+  // `@ai-sdk/google` currently returns LanguageModelV4 while ai@6.0.x's
+  // LanguageModel union tops out at V3. Provider packages are shipping
+  // v4 ahead of the core `ai` package accepting it. The runtime shape
+  // is compatible; only the TypeScript version tag differs. This cast
+  // documents that mismatch so it's easy to remove once `ai` accepts V4
+  // (or once we downgrade providers to a V3-compatible line).
+  //
+  // TODO(chore): align ai and @ai-sdk/* versions and remove this cast.
+  return google(AGENT_PRIMARY_MODEL_ID) as unknown as LanguageModel;
+}
+
+/**
+ * Create the Groq fallback LanguageModel, or null if no key is configured.
+ *
+ * When the primary Gemini call rejects with a transient error (429, 5xx,
+ * timeout), the AgentOrchestrator retries the call on this fallback.
+ * If GROQ_API_KEY isn't set, the orchestrator degrades gracefully:
+ * both-fail becomes primary-only-fail, and the API route (INF-076)
+ * returns a customer-facing "shop is having technical trouble" message.
+ *
+ * The `env.GROQ_API_KEY` value is already schema-validated. We treat
+ * empty string / undefined as "no fallback configured" so a partial
+ * environment doesn't crash the container at boot.
+ */
+function createFallbackChatModel(): LanguageModel | null {
+  const key = env.GROQ_API_KEY;
+  if (typeof key !== "string" || key.trim() === "") {
+    return null;
+  }
+  // See comment on createPrimaryChatModel for the cast rationale.
+  return groq(AGENT_FALLBACK_MODEL_ID) as unknown as LanguageModel;
+}
+
+/**
+ * Language detector used by the orchestrator per turn (INF-074).
+ * Reuses the primary chat model — Gemini 2.5 Flash is fast enough for
+ * classification, and dedicating a separate small model here would add
+ * config surface for negligible savings.
+ */
+function createLanguageDetector(): ILanguageDetector {
+  return new LlmLanguageDetector(createPrimaryChatModel());
+}
+
+/**
+ * Tool dispatcher (INF-073). Wraps the four services the agent's tools
+ * need: embeddings for query vectorization, vector store for KB and
+ * product search, and the lead / ticket repositories for capture flows.
+ */
+function createToolDispatcher(
+  embeddingProvider: IEmbeddingProvider,
+  vectorStore: IVectorStore,
+  leadRepository: ILeadRepository,
+  ticketRepository: ITicketRepository,
+): ToolDispatcher {
+  return new ToolDispatcher(embeddingProvider, vectorStore, leadRepository, ticketRepository);
+}
+
+/**
+ * Agent orchestrator (INF-075). The main request loop — receives a
+ * user message, detects language, calls streamText with the system
+ * prompt + tools, streams response back. Falls back to Groq on 429/5xx.
+ */
+function createAgentOrchestrator(
+  languageDetector: ILanguageDetector,
+  toolDispatcher: ToolDispatcher,
+): AgentOrchestrator {
+  return new AgentOrchestrator({
+    primaryModel: createPrimaryChatModel(),
+    fallbackModel: createFallbackChatModel(),
+    languageDetector,
+    toolDispatcher,
+  });
+}
+
 // ============================================================================
 // CONTAINER ASSEMBLY
 // ============================================================================
@@ -220,13 +329,28 @@ function createFaqRepository(): IFaqRepository {
  * Called once and cached as the `container` singleton below.
  */
 function buildContainer(): Container {
-  // Construct primitives first so services can compose them.
+  // Construct primitives first so services and the agent can compose them.
   const productRepository = createProductRepository();
   const productImageRepository = createProductImageRepository();
   const galleryRepository = createGalleryRepository();
   const embeddingProvider = createEmbeddingProvider();
   const vectorStore = createVectorStore();
   const storageProvider = createStorageProvider();
+  const leadRepository = createLeadRepository();
+  const ticketRepository = createTicketRepository();
+
+  // Agent wiring (INF-071 - INF-075).
+  // languageDetector and toolDispatcher are consumed by the orchestrator
+  // AND exposed on the container so tests / admin flows can use them
+  // directly without going through the orchestrator.
+  const languageDetector = createLanguageDetector();
+  const toolDispatcher = createToolDispatcher(
+    embeddingProvider,
+    vectorStore,
+    leadRepository,
+    ticketRepository,
+  );
+  const agentOrchestrator = createAgentOrchestrator(languageDetector, toolDispatcher);
 
   return {
     logger,
@@ -234,16 +358,19 @@ function buildContainer(): Container {
     embeddingProvider,
     vectorStore,
     emailProvider: createEmailProvider(),
-    storageProvider: createStorageProvider(),
+    // NOTE: uses the storageProvider constructed above rather than a
+    // second createStorageProvider() call so services and the container
+    // reference the same instance.
+    storageProvider,
     authProvider: createAuthProvider(),
     productRepository,
     productImageRepository,
     categoryRepository: createCategoryRepository(),
     conversationRepository: createConversationRepository(),
-    leadRepository: createLeadRepository(),
-    ticketRepository: createTicketRepository(),
+    leadRepository,
+    ticketRepository,
     reviewRepository: createReviewRepository(),
-    galleryRepository: createGalleryRepository(),
+    galleryRepository,
     knowledgeDocRepository: createKnowledgeDocRepository(),
     knowledgeChunkRepository: createKnowledgeChunkRepository(),
     faqRepository: createFaqRepository(),
@@ -252,6 +379,11 @@ function buildContainer(): Container {
     productService: new ProductService(productRepository, embeddingProvider, vectorStore),
     productImageService: new ProductImageService(productImageRepository, storageProvider),
     galleryService: new GalleryService(galleryRepository, storageProvider),
+
+    // Agent
+    languageDetector,
+    toolDispatcher,
+    agentOrchestrator,
   };
 }
 
