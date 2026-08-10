@@ -47,6 +47,14 @@ const serverSchema = z.object({
   // (the default is applied below based on NODE_ENV).
   EMAIL_PROVIDER: z.enum(["resend", "console"]).optional(),
 
+  // Chat rate limiting (INF-077). Both optional with defaults applied
+  // at the container factory. Env vars are always strings; z.coerce.number()
+  // parses them so consumers see typed numbers.
+  //   CHAT_RATE_LIMIT_MAX       — max requests per identifier per window (default 20)
+  //   CHAT_RATE_LIMIT_WINDOW_MS — window duration in ms (default 60000 = 1 minute)
+  CHAT_RATE_LIMIT_MAX: z.coerce.number().int().positive().optional(),
+  CHAT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().optional(),
+
   // Node environment — set automatically by Next.js / Vercel
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 });
@@ -84,6 +92,8 @@ function buildEnv() {
         OWNER_EMAIL: process.env.OWNER_EMAIL,
         LLM_PROVIDER: process.env.LLM_PROVIDER,
         EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
+        CHAT_RATE_LIMIT_MAX: process.env.CHAT_RATE_LIMIT_MAX,
+        CHAT_RATE_LIMIT_WINDOW_MS: process.env.CHAT_RATE_LIMIT_WINDOW_MS,
         NODE_ENV: process.env.NODE_ENV,
       })
     : { success: true as const, data: {} as z.infer<typeof serverSchema> };

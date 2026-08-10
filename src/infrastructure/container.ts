@@ -22,6 +22,9 @@ import { google } from "@ai-sdk/google";
 import { groq } from "@ai-sdk/groq";
 import type { LanguageModel } from "ai";
 
+import type { IRateLimiter } from "@/ports/IRateLimiter";
+import { InMemoryRateLimiter } from "@/adapters/rate-limit/memory/InMemoryRateLimiter";
+
 import { LlmLanguageDetector } from "@/adapters/language/llm/LlmLanguageDetector";
 import { ToolDispatcher } from "@/core/agent/ToolDispatcher";
 import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
@@ -147,6 +150,9 @@ export interface Container {
   languageDetector: ILanguageDetector;
   toolDispatcher: ToolDispatcher;
   agentOrchestrator: AgentOrchestrator;
+
+  // Rate limiting (INF-077)
+  chatRateLimiter: IRateLimiter;
 }
 
 // ============================================================================
@@ -258,6 +264,25 @@ function createPrimaryChatModel(): LanguageModel {
 }
 
 /**
+ * Chat endpoint rate limiter (INF-077).
+ *
+ * Sliding window per client IP. Env-configurable via
+ * CHAT_RATE_LIMIT_MAX (default 20) and CHAT_RATE_LIMIT_WINDOW_MS
+ * (default 60000 ms = 1 minute).
+ *
+ * Uses an in-memory implementation. On Vercel serverless this means
+ * limits are per-instance, not shared. Upgrade path: swap for a
+ * Redis-backed adapter behind the same IRateLimiter port with no
+ * changes to callers.
+ */
+function createChatRateLimiter(): IRateLimiter {
+  return new InMemoryRateLimiter({
+    maxRequests: env.CHAT_RATE_LIMIT_MAX ?? 20,
+    windowMs: env.CHAT_RATE_LIMIT_WINDOW_MS ?? 60_000,
+  });
+}
+
+/**
  * Create the Groq fallback LanguageModel, or null if no key is configured.
  *
  * When the primary Gemini call rejects with a transient error (429, 5xx,
@@ -351,6 +376,7 @@ function buildContainer(): Container {
     ticketRepository,
   );
   const agentOrchestrator = createAgentOrchestrator(languageDetector, toolDispatcher);
+  const chatRateLimiter = createChatRateLimiter();
 
   return {
     logger,
@@ -384,6 +410,9 @@ function buildContainer(): Container {
     languageDetector,
     toolDispatcher,
     agentOrchestrator,
+
+    // Rate Limiting
+    chatRateLimiter,
   };
 }
 
