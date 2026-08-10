@@ -3,10 +3,12 @@
  *
  * Strategy: import the POST function directly, invoke with a
  * NextRequest-shaped mock, assert on the returned Response. Uses
- * vi.mock to substitute the container's agentOrchestrator so we
- * don't hit real LLM providers.
+ * vi.mock to substitute the container's agentOrchestrator AND
+ * chatRateLimiter so we don't hit real services.
  *
  * Tests cover:
+ *   - Rate limit denied -> 429 with Retry-After header
+ *   - Rate limit allowed -> proceeds normally
  *   - Happy path returns a streaming response from the orchestrator
  *   - Invalid JSON returns 400
  *   - Missing messages field returns 400 (Zod validation)
@@ -14,26 +16,40 @@
  *   - Wrong role enum returns 400
  *   - OrchestratorUnavailableError produces the offline stream response
  *   - Any other error returns 500
- *   - Wrong HTTP method (not tested — Next.js routes only export what they export)
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock the container BEFORE importing the route. vi.mock calls are
 // hoisted above regular top-level code, so we can't just reference
-// module-level `mockProcess` from inside the factory (it doesn't
+// module-level variables from inside the factory (they don't
 // exist yet at hoist time). Use vi.hoisted() to create the mocks
 // in the same hoisted phase.
-const { mockProcess, mockOrchestratorResult } = vi.hoisted(() => {
+const { mockProcess, mockOrchestratorResult, mockRateLimitCheck } = vi.hoisted(() => {
   const mockOrchestratorResult = {
     toUIMessageStreamResponse: vi.fn(() => new Response("mocked-stream", { status: 200 })),
   };
-  // Explicit signature so mock.calls has a proper tuple shape we can
-  // index safely under strict TypeScript (noUncheckedIndexedAccess).
   const mockProcess = vi.fn<
     (request: { messages: unknown[] }) => Promise<typeof mockOrchestratorResult>
   >(async () => mockOrchestratorResult);
-  return { mockProcess, mockOrchestratorResult };
+
+  // Default: rate limit allows every request. Individual tests
+  // override this via .mockResolvedValueOnce when testing the 429 path.
+  const mockRateLimitCheck = vi.fn<
+    (identifier: string) => Promise<{
+      allowed: boolean;
+      limit: number;
+      remaining: number;
+      retryAfterMs: number;
+    }>
+  >(async () => ({
+    allowed: true,
+    limit: 20,
+    remaining: 19,
+    retryAfterMs: 0,
+  }));
+
+  return { mockProcess, mockOrchestratorResult, mockRateLimitCheck };
 });
 
 vi.mock("@/infrastructure/container", () => ({
@@ -41,10 +57,12 @@ vi.mock("@/infrastructure/container", () => ({
     agentOrchestrator: {
       process: mockProcess,
     },
+    chatRateLimiter: {
+      check: mockRateLimitCheck,
+    },
   },
 }));
 
-// Mock logger to prevent noise
 vi.mock("@/lib/logger", () => ({
   logger: {
     debug: vi.fn(),
@@ -62,11 +80,17 @@ import { OrchestratorUnavailableError } from "@/core/agent/AgentOrchestrator";
 // Test helpers
 // ---------------------------------------------------------------------------
 
-function makeRequest(body: unknown, options: { badJson?: boolean } = {}) {
+function makeRequest(body: unknown, options: { badJson?: boolean; ip?: string } = {}) {
   const bodyString = options.badJson ? "not valid json{{{" : JSON.stringify(body);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (options.ip) {
+    headers["x-forwarded-for"] = options.ip;
+  }
   return new Request("http://localhost/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: bodyString,
   }) as unknown as import("next/server").NextRequest;
 }
@@ -86,11 +110,110 @@ function makeValidBody() {
 beforeEach(() => {
   mockProcess.mockClear();
   mockOrchestratorResult.toUIMessageStreamResponse.mockClear();
-  // Reset the default success behavior
+  mockRateLimitCheck.mockClear();
+  // Reset default success behaviors
   mockProcess.mockResolvedValue(mockOrchestratorResult);
   mockOrchestratorResult.toUIMessageStreamResponse.mockReturnValue(
     new Response("mocked-stream", { status: 200 }),
   );
+  mockRateLimitCheck.mockResolvedValue({
+    allowed: true,
+    limit: 20,
+    remaining: 19,
+    retryAfterMs: 0,
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Rate limiting
+// ---------------------------------------------------------------------------
+
+describe("POST /api/chat — rate limiting", () => {
+  it("returns 429 when the rate limiter denies the request", async () => {
+    mockRateLimitCheck.mockResolvedValueOnce({
+      allowed: false,
+      limit: 20,
+      remaining: 0,
+      retryAfterMs: 42_000,
+    });
+
+    const res = await POST(makeRequest(makeValidBody()));
+    expect(res.status).toBe(429);
+  });
+
+  it("sets Retry-After header (in seconds) when denied", async () => {
+    mockRateLimitCheck.mockResolvedValueOnce({
+      allowed: false,
+      limit: 20,
+      remaining: 0,
+      retryAfterMs: 42_000,
+    });
+
+    const res = await POST(makeRequest(makeValidBody()));
+    expect(res.headers.get("Retry-After")).toBe("42");
+  });
+
+  it("sets X-RateLimit-Limit and X-RateLimit-Remaining headers on 429", async () => {
+    mockRateLimitCheck.mockResolvedValueOnce({
+      allowed: false,
+      limit: 20,
+      remaining: 0,
+      retryAfterMs: 30_000,
+    });
+
+    const res = await POST(makeRequest(makeValidBody()));
+    expect(res.headers.get("X-RateLimit-Limit")).toBe("20");
+    expect(res.headers.get("X-RateLimit-Remaining")).toBe("0");
+  });
+
+  it("returns retryAfterSeconds in the JSON body", async () => {
+    mockRateLimitCheck.mockResolvedValueOnce({
+      allowed: false,
+      limit: 20,
+      remaining: 0,
+      retryAfterMs: 30_500,
+    });
+
+    const res = await POST(makeRequest(makeValidBody()));
+    const body = (await res.json()) as {
+      error: string;
+      retryAfterSeconds: number;
+    };
+    expect(body.error.toLowerCase()).toContain("too many");
+    // 30500ms rounds up to 31s
+    expect(body.retryAfterSeconds).toBe(31);
+  });
+
+  it("checks rate limit BEFORE body parsing (denies even malformed requests)", async () => {
+    mockRateLimitCheck.mockResolvedValueOnce({
+      allowed: false,
+      limit: 20,
+      remaining: 0,
+      retryAfterMs: 1000,
+    });
+
+    // Send malformed JSON — should still 429, not 400
+    const res = await POST(makeRequest({}, { badJson: true }));
+    expect(res.status).toBe(429);
+    // Verify body parsing didn't happen (orchestrator not called)
+    expect(mockProcess).not.toHaveBeenCalled();
+  });
+
+  it("passes the extracted IP to the rate limiter", async () => {
+    await POST(makeRequest(makeValidBody(), { ip: "1.2.3.4" }));
+    expect(mockRateLimitCheck).toHaveBeenCalledWith("1.2.3.4");
+  });
+
+  it("uses 'unknown' when no IP headers are present", async () => {
+    await POST(makeRequest(makeValidBody()));
+    expect(mockRateLimitCheck).toHaveBeenCalledWith("unknown");
+  });
+
+  it("proceeds to the orchestrator when rate limit allows", async () => {
+    // Default rate limit mock allows; verify orchestrator IS called
+    await POST(makeRequest(makeValidBody()));
+    expect(mockProcess).toHaveBeenCalledOnce();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -132,7 +255,6 @@ describe("POST /api/chat — happy path", () => {
           id: "m1",
           role: "user",
           parts: [{ type: "text", text: "hi" }],
-          // Extra fields from a newer AI SDK version
           createdAt: "2026-06-19T00:00:00Z",
           experimental_attachments: [],
         },
@@ -230,11 +352,7 @@ describe("POST /api/chat — orchestrator unavailable", () => {
     );
 
     const res = await POST(makeRequest(makeValidBody()));
-
-    // Returns 200 (successful stream) even though LLMs are down —
-    // customer sees a normal-looking assistant reply.
     expect(res.status).toBe(200);
-    // The response IS a stream — content-type indicates it
     const contentType = res.headers.get("content-type") ?? "";
     expect(contentType.toLowerCase()).toContain("stream");
   });
@@ -245,9 +363,6 @@ describe("POST /api/chat — orchestrator unavailable", () => {
     );
 
     await POST(makeRequest(makeValidBody()));
-
-    // The offline stream is constructed separately; the orchestrator's
-    // stream conversion method should not be reached in the failure path.
     expect(mockOrchestratorResult.toUIMessageStreamResponse).not.toHaveBeenCalled();
   });
 });

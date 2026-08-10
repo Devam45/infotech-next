@@ -1,30 +1,29 @@
 /**
- * POST /api/chat — the customer-facing chat endpoint (INF-076).
+ * POST /api/chat — the customer-facing chat endpoint.
  *
- * Wire-up:
- *   Frontend (useChat hook) -> this route -> AgentOrchestrator ->
- *   streamText -> Gemini (or Groq fallback) -> streamed back.
+ * Wire-up (INF-076, updated in INF-077 to add rate limiting):
+ *   Frontend (useChat hook) -> this route -> [rate limit] ->
+ *   [body validation] -> AgentOrchestrator -> streamText ->
+ *   Gemini (or Groq fallback) -> streamed back.
  *
- * Contract:
- *   Request body: { messages: UIMessage[] }
- *   Response: streaming Response consumable by the AI SDK's useChat hook.
+ * Request lifecycle order matters:
+ *   1. Rate limit check (INF-077) — cheap, always runs, protects
+ *      downstream from spam even when the body is malformed
+ *   2. Body validation (Zod)      — cheap
+ *   3. Orchestrator call          — expensive; only reached when
+ *                                   the client is legitimate
  *
  * Failure modes and their handling:
+ *   - Rate-limit exceeded         -> 429 JSON with Retry-After header
  *   - Malformed body (Zod fails)  -> 400 JSON error
  *   - Orchestrator throws OrchestratorUnavailableError (both LLMs down)
  *                                 -> streamed "shop is having trouble" message
  *                                    pointing customer to WhatsApp. Looks
  *                                    natural in the chat UI, doesn't break UX.
- *   - Any other unexpected error -> 500 JSON error (surfaces in ops)
- *
- * What's out of scope for this task (deferred):
- *   - Rate limiting per IP / session (INF-077)
- *   - Conversation persistence to the DB (INF-079)
- *   - Auth / user identification (project has no login flow yet)
+ *   - Any other unexpected error  -> 500 JSON error (surfaces in ops)
  *
  * Runtime: Node.js (not Edge). Chosen because Supabase adapters used
- * downstream have full Node compatibility. Edge migration is a
- * separate optimization if latency ever becomes a bottleneck.
+ * downstream have full Node compatibility.
  */
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -34,6 +33,7 @@ import { container } from "@/infrastructure/container";
 import { OrchestratorUnavailableError } from "@/core/agent/AgentOrchestrator";
 import { BUSINESS_PHONE_DISPLAY } from "@/lib/seo";
 import { logger } from "@/lib/logger";
+import { extractClientIp } from "@/lib/http-utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,16 +42,6 @@ export const dynamic = "force-dynamic";
 // REQUEST VALIDATION
 // ============================================================================
 
-/**
- * We validate the SHAPE of the incoming body loosely — enough to
- * confirm this is a real chat request from the AI SDK, not enough to
- * re-parse every UIMessage field. The orchestrator + streamText
- * handle deeper validation of individual message parts.
- *
- * `.passthrough()` on the message shape means we accept new fields
- * from newer AI SDK versions without rejection. Zod strictness here
- * would create a fragile version-coupled endpoint.
- */
 const RequestBodySchema = z.object({
   messages: z
     .array(
@@ -59,14 +49,11 @@ const RequestBodySchema = z.object({
         .object({
           id: z.string(),
           role: z.enum(["user", "assistant", "system"]),
-          // parts is required in modern AI SDK versions but we don't
-          // enforce shape — the orchestrator's convertToModelMessages
-          // handles that.
           parts: z.array(z.unknown()).optional(),
         })
         .passthrough(),
     )
-    .max(100), // sanity cap — no legitimate conversation is >100 turns
+    .max(100),
 });
 
 // ============================================================================
@@ -75,11 +62,6 @@ const RequestBodySchema = z.object({
 
 const OFFLINE_MESSAGE = `Sorry, the shop's chat is having some technical trouble right now. Please WhatsApp Rahul directly at ${BUSINESS_PHONE_DISPLAY} — he'll respond as soon as he's available.`;
 
-/**
- * Build a synthetic streaming response containing the offline message.
- * The customer's chat UI receives a normal-looking assistant reply
- * even when both LLM providers are down.
- */
 function createOfflineStreamResponse(): Response {
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
@@ -106,7 +88,34 @@ function createOfflineStreamResponse(): Response {
 // ============================================================================
 
 export async function POST(req: NextRequest): Promise<Response> {
-  // 1. Parse and validate the body.
+  // 1. Rate limit check — happens FIRST, before body parsing.
+  //    Protects against malformed-request spam and DDOS attempts.
+  const identifier = extractClientIp(req);
+  const rateLimitResult = await container.chatRateLimiter.check(identifier);
+
+  if (!rateLimitResult.allowed) {
+    const retryAfterSeconds = Math.ceil(rateLimitResult.retryAfterMs / 1000);
+    logger.info("chat rate limit hit", {
+      identifier,
+      retryAfterSeconds,
+    });
+    return NextResponse.json(
+      {
+        error: "Too many requests",
+        retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(retryAfterSeconds),
+          "X-RateLimit-Limit": String(rateLimitResult.limit),
+          "X-RateLimit-Remaining": "0",
+        },
+      },
+    );
+  }
+
+  // 2. Parse and validate the body.
   let body: unknown;
   try {
     body = await req.json();
@@ -125,26 +134,14 @@ export async function POST(req: NextRequest): Promise<Response> {
     );
   }
 
-  // 2. Delegate to the orchestrator.
-  //    The orchestrator handles: language detection, system prompt,
-  //    tool wiring, streamText, Groq fallback on 429/5xx.
+  // 3. Delegate to the orchestrator.
   try {
     const result = await container.agentOrchestrator.process({
-      // Cast is safe: we validated shape above and the orchestrator's
-      // downstream code (convertToModelMessages) handles field-level
-      // validation. Zod's passthrough on messages preserves fields
-      // beyond what our schema declares.
       messages: parsed.data.messages as unknown as UIMessage[],
     });
-
-    // The orchestrator returns the streamText result directly. Its
-    // .toUIMessageStreamResponse() produces the SDK-compatible
-    // streaming Response the frontend expects.
     return result.toUIMessageStreamResponse();
   } catch (err) {
     if (err instanceof OrchestratorUnavailableError) {
-      // Both LLM providers failed. Give the customer a friendly
-      // deflection to WhatsApp instead of a 500.
       logger.error("orchestrator unavailable; returning offline message", {
         primaryError:
           err.primaryError instanceof Error ? err.primaryError.message : String(err.primaryError),
@@ -156,8 +153,6 @@ export async function POST(req: NextRequest): Promise<Response> {
       return createOfflineStreamResponse();
     }
 
-    // Anything else is an unexpected server-side bug. Surface with
-    // a 500 so it's visible in monitoring; don't leak details.
     logger.error("chat route: unexpected error", {
       err: err instanceof Error ? err.message : String(err),
     });
