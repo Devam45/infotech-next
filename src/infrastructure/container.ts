@@ -18,8 +18,8 @@
  *   await products.findFeatured();
  */
 
-import { google } from "@ai-sdk/google";
-import { groq } from "@ai-sdk/groq";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
 import type { LanguageModel } from "ai";
 
 import type { IRateLimiter } from "@/ports/IRateLimiter";
@@ -247,19 +247,20 @@ function createFaqRepository(): IFaqRepository {
 
 /**
  * Create the LanguageModel Gemini uses for the agent's chat + tool-use.
- * Uses the Vercel AI SDK's google() factory which reads GOOGLE_GENERATIVE_AI_API_KEY
- * or GEMINI_API_KEY from process.env. We ensure env.GEMINI_API_KEY is present via
- * the env schema, so this is safe at runtime.
+ *
+ * We use createGoogleGenerativeAI({ apiKey }) rather than the SDK's
+ * bare google() factory because the bare factory only auto-reads
+ * GOOGLE_GENERATIVE_AI_API_KEY from process.env, and our project
+ * standardizes on GEMINI_API_KEY (used by GeminiEmbeddingAdapter and
+ * GeminiLlmAdapter). Passing the key explicitly aligns both worlds
+ * without duplicating the env variable.
+ *
+ * TODO(chore): align ai and @ai-sdk/* versions and remove the
+ * LanguageModel cast — the runtime shape is compatible; only the
+ * TypeScript version tag (V2/V3/V4) differs across packages.
  */
 function createPrimaryChatModel(): LanguageModel {
-  // `@ai-sdk/google` currently returns LanguageModelV4 while ai@6.0.x's
-  // LanguageModel union tops out at V3. Provider packages are shipping
-  // v4 ahead of the core `ai` package accepting it. The runtime shape
-  // is compatible; only the TypeScript version tag differs. This cast
-  // documents that mismatch so it's easy to remove once `ai` accepts V4
-  // (or once we downgrade providers to a V3-compatible line).
-  //
-  // TODO(chore): align ai and @ai-sdk/* versions and remove this cast.
+  const google = createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY });
   return google(AGENT_PRIMARY_MODEL_ID) as unknown as LanguageModel;
 }
 
@@ -294,13 +295,18 @@ function createChatRateLimiter(): IRateLimiter {
  * The `env.GROQ_API_KEY` value is already schema-validated. We treat
  * empty string / undefined as "no fallback configured" so a partial
  * environment doesn't crash the container at boot.
+ *
+ * As with createPrimaryChatModel, we pass the API key explicitly via
+ * createGroq({ apiKey }) rather than relying on the SDK's env auto-
+ * discovery — more predictable, and consistent with how the rest of
+ * our container reads env values.
  */
 function createFallbackChatModel(): LanguageModel | null {
   const key = env.GROQ_API_KEY;
   if (typeof key !== "string" || key.trim() === "") {
     return null;
   }
-  // See comment on createPrimaryChatModel for the cast rationale.
+  const groq = createGroq({ apiKey: key });
   return groq(AGENT_FALLBACK_MODEL_ID) as unknown as LanguageModel;
 }
 
