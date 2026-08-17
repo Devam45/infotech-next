@@ -10,6 +10,21 @@ import { describe, it, expect, vi } from "vitest";
 import { buildAgentTools, toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
 import type { ToolDispatcher } from "./ToolDispatcher";
 
+/**
+ * Minimum options object we need to pass to tool.execute() calls in
+ * tests. The AI SDK's real ToolExecutionOptions shape has evolved
+ * across versions (v6 -> v7 added a required `context` field). Rather
+ * than track the SDK's internal shape, we cast a minimal object with
+ * just the fields we care about testing. Runtime code inside execute()
+ * doesn't touch these fields in our dispatcher — they matter only to
+ * the SDK's own tool-call orchestration, which we're mocking out here.
+ */
+function opts(toolCallId: string) {
+  return { toolCallId, messages: [] } as unknown as Parameters<
+    NonNullable<ReturnType<typeof buildAgentTools>["query_knowledge"]["execute"]>
+  >[1];
+}
+
 // ---------------------------------------------------------------------------
 // Fake dispatcher for wiring tests
 // ---------------------------------------------------------------------------
@@ -80,10 +95,7 @@ describe("buildAgentTools tool wiring", () => {
     const { dispatcher, spies } = makeFakeDispatcher();
     const tools = buildAgentTools(dispatcher);
     const args = { query: "what is RAM", language: "en" as const };
-    await tools.query_knowledge.execute!(args, {
-      toolCallId: "t1",
-      messages: [],
-    });
+    await tools.query_knowledge.execute!(args, opts("t1"));
     expect(spies.queryKnowledge).toHaveBeenCalledWith(args);
   });
 
@@ -91,10 +103,7 @@ describe("buildAgentTools tool wiring", () => {
     const { dispatcher, spies } = makeFakeDispatcher();
     const tools = buildAgentTools(dispatcher);
     const args = { query: "laptop", maxResults: 5 };
-    await tools.search_inventory.execute!(args, {
-      toolCallId: "t2",
-      messages: [],
-    });
+    await tools.search_inventory.execute!(args, opts("t2"));
     expect(spies.searchInventory).toHaveBeenCalledWith(args);
   });
 
@@ -107,7 +116,7 @@ describe("buildAgentTools tool wiring", () => {
       intent: "gaming laptop",
       requirements: {},
     };
-    await tools.create_lead.execute!(args, { toolCallId: "t3", messages: [] });
+    await tools.create_lead.execute!(args, opts("t3"));
     expect(spies.createLead).toHaveBeenCalledWith(args);
   });
 
@@ -122,10 +131,7 @@ describe("buildAgentTools tool wiring", () => {
       urgency: "medium" as const,
       isInstallation: false,
     };
-    await tools.create_ticket.execute!(args, {
-      toolCallId: "t4",
-      messages: [],
-    });
+    await tools.create_ticket.execute!(args, opts("t4"));
     expect(spies.createTicket).toHaveBeenCalledWith(args);
   });
 
@@ -145,7 +151,7 @@ describe("buildAgentTools tool wiring", () => {
     const tools = buildAgentTools(dispatcher);
     const result = await tools.query_knowledge.execute!(
       { query: "what is RAM", language: "en" as const },
-      { toolCallId: "t1", messages: [] },
+      opts("t1"),
     );
     expect(result).toEqual(dispatcherResult);
   });
