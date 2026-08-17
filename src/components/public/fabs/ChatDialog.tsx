@@ -1,31 +1,22 @@
 "use client";
 
 /**
- * ChatDialog — the AI chat panel (INF-078).
+ * ChatDialog — the AI chat panel (INF-078 + INF-079).
  *
- * Radix Dialog hosting a warm, conversational chat interface:
- *   - Header: ISS monogram + "AI Assistant" + live status indicator
- *   - Empty state: welcome message + 3 tappable prompt suggestions
- *   - Messages: assistant avatar on left, user right-aligned; both animated
- *   - Typing indicator: animated dots while assistant is thinking
- *   - Composer: pill-shaped input with embedded send button
- *   - Footer: WhatsApp fallback link
- *
- * Design language:
- *   - Softer, more conversational than a stock modal — rounded-3xl bubbles,
- *     subtle backgrounds instead of loud brand-blue blocks
- *   - Motion: framer-motion spring physics on message arrival
- *   - Assistant messages feel like they come from a specific entity
- *     (the shop, represented by the ISS monogram) rather than a
- *     generic AI
- *   - Suggestion chips in empty state solve the "blank prompt" problem —
- *     customers don't have to think about what to type first
+ * Session persistence (INF-079):
+ *   - sessionId in localStorage survives page refresh
+ *   - Messages rehydrated via setMessages() AFTER useChat mounts
+ *     (not via the initialMessages/messages option, which locks at mount time)
+ *   - Background Supabase sync after each AI response
+ *   - "Start a new conversation" link at the bottom of the message list
+ *     for intentional session reset (clearly labelled, not a header icon)
  */
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
+import type { UIMessage } from "ai";
 import { AlertCircle, MessageCircle, RotateCw, Send, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -37,6 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useChatSession } from "@/hooks/use-chat-session";
 
 interface Props {
   open: boolean;
@@ -49,12 +41,6 @@ interface RenderableMessage {
   parts?: ReadonlyArray<{ type: string; text?: string }>;
 }
 
-/**
- * Suggested prompts shown in the empty state. Cover the three major
- * customer intents — buying, repair, and quick info — so a first-time
- * customer has an obvious next action instead of a blank input.
- * Phrased as the customer would speak them, short enough to fit as chips.
- */
 const SUGGESTED_PROMPTS = [
   "Suggest a laptop under ₹60,000",
   "My printer isn't working",
@@ -62,11 +48,25 @@ const SUGGESTED_PROMPTS = [
 ] as const;
 
 export function ChatDialog({ open, onOpenChange }: Props) {
-  const { messages, sendMessage, status, error, regenerate } = useChat();
+  const { sessionId, isRehydrated, rehydratedMessages, onMessagesUpdate, resetSession } =
+    useChatSession();
+
+  const { messages, sendMessage, status, error, regenerate, setMessages } = useChat({
+    // No `messages` option here — we seed after mount via setMessages()
+    // once the session hook has finished reading from localStorage.
+    // Passing messages at construction locks in the empty array from
+    // the initial render before localStorage is read (async useEffect).
+    onFinish: () => {
+      // onFinish fires after the full AI turn is committed.
+      onMessagesUpdate(messages as unknown as UIMessage[]);
+    },
+  });
 
   const [text, setText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // Guard so we only seed useChat once per session.
+  const hasSeeded = useRef(false);
 
   const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
   const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(
@@ -76,15 +76,32 @@ export function ChatDialog({ open, onOpenChange }: Props) {
   const isBusy = status === "streaming" || status === "submitted";
   const hasError = status === "error" && error !== undefined;
 
-  // Are we waiting for the assistant to START responding? True when the
-  // user just sent, but no assistant message has appeared yet — this
-  // is when the typing-dots bubble should show.
+  // ── Seed useChat with rehydrated messages ─────────────────────────────────
+  //
+  // When rehydration completes AND we have messages to restore, call
+  // setMessages() once. This is the correct pattern for seeding useChat
+  // after mount — the messages option at construction is locked to the
+  // initial render's value (which is always [] because localStorage is
+  // read asynchronously).
+  useEffect(() => {
+    if (isRehydrated && rehydratedMessages.length > 0 && !hasSeeded.current) {
+      hasSeeded.current = true;
+      setMessages(rehydratedMessages);
+    }
+  }, [isRehydrated, rehydratedMessages, setMessages]);
+
+  // Reset the seed guard when the session is reset so a new session
+  // can also be seeded if needed.
+  const handleReset = useCallback(() => {
+    hasSeeded.current = false;
+    resetSession(setMessages);
+  }, [resetSession, setMessages]);
+
   const typedMessages = messages as unknown as RenderableMessage[];
   const lastMessage = typedMessages[typedMessages.length - 1];
-  const showTypingIndicator =
-    isBusy && (!lastMessage || lastMessage.role === "user");
+  const showTypingIndicator = isBusy && (!lastMessage || lastMessage.role === "user");
 
-  // Auto-scroll to bottom whenever a message arrives or streams.
+  // Auto-scroll to bottom when messages arrive or stream.
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -99,15 +116,15 @@ export function ChatDialog({ open, onOpenChange }: Props) {
     }
   }, [open]);
 
-  const sendText = (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed || isBusy) return;
-    sendMessage({
-      role: "user",
-      parts: [{ type: "text", text: trimmed }],
-    });
-    setText("");
-  };
+  const sendText = useCallback(
+    (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed || isBusy) return;
+      sendMessage({ role: "user", parts: [{ type: "text", text: trimmed }] });
+      setText("");
+    },
+    [isBusy, sendMessage],
+  );
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -115,6 +132,10 @@ export function ChatDialog({ open, onOpenChange }: Props) {
       sendText(text);
     }
   };
+
+  // Show a skeleton while we're reading from localStorage (typically <10ms).
+  // This prevents the flash of empty state before messages appear.
+  const showSkeleton = !isRehydrated;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -124,14 +145,12 @@ export function ChatDialog({ open, onOpenChange }: Props) {
           "sm:max-w-[440px] h-[620px] max-h-[85vh]",
           "bg-white dark:bg-slate-900",
           "border-slate-200/70 dark:border-slate-800",
-          // Softer, warmer shadow than the default modal
           "shadow-2xl shadow-brand/10",
         )}
       >
         {/* ---------- Header ---------- */}
         <DialogHeader className="border-b border-slate-100 dark:border-slate-800 p-4 space-y-0 text-left">
           <div className="flex items-center gap-3">
-            {/* ISS monogram — grounds the assistant in the shop's identity */}
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent/15 to-brand/15 ring-1 ring-brand-accent/30">
               <Image
                 src="/logo-iss.png"
@@ -154,18 +173,37 @@ export function ChatDialog({ open, onOpenChange }: Props) {
         {/* ---------- Messages ---------- */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto px-4 py-5 space-y-3 bg-gradient-to-b from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-950"
+          className="flex-1 overflow-y-auto px-4 py-5 bg-gradient-to-b from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-950"
           data-testid="chat-messages"
         >
-          {typedMessages.length === 0 && !isBusy ? (
+          {showSkeleton ? (
+            <RehydrationSkeleton />
+          ) : typedMessages.length === 0 ? (
             <EmptyState onSuggestionClick={sendText} />
           ) : (
-            <AnimatePresence initial={false}>
-              {typedMessages.map((m) => (
-                <MessageBubble key={m.id} message={m} />
-              ))}
-              {showTypingIndicator && <TypingBubble key="typing" />}
-            </AnimatePresence>
+            <div className="flex flex-col gap-3">
+              <AnimatePresence initial={false}>
+                {typedMessages.map((m) => (
+                  <MessageBubble key={m.id} message={m} />
+                ))}
+                {showTypingIndicator && <TypingBubble key="typing" />}
+              </AnimatePresence>
+
+              {/* New conversation link — only visible when there are messages
+                  and the assistant is idle. Placed at the bottom of the scroll
+                  area so it's clearly intentional (not an accidental tap). */}
+              {!isBusy && typedMessages.length > 0 && (
+                <div className="pt-2 pb-1 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="text-[11px] text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2 decoration-dotted"
+                  >
+                    Start a new conversation
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -261,23 +299,14 @@ export function ChatDialog({ open, onOpenChange }: Props) {
 // Sub-components
 // ============================================================================
 
-/**
- * Live status line under the title. Green pulsing dot when idle-and-ready,
- * amber pulsing dot when the assistant is thinking or streaming.
- */
 function StatusLine({ isBusy }: { isBusy: boolean }) {
   return (
     <div className="flex items-center gap-1.5 mt-0.5">
-      <span
-        className={cn(
-          "relative flex h-1.5 w-1.5",
-          isBusy ? "text-amber-500" : "text-emerald-500",
-        )}
-      >
+      <span className="relative flex h-1.5 w-1.5">
         <span
           className={cn(
-            "absolute inline-flex h-full w-full rounded-full opacity-75",
-            isBusy ? "bg-amber-400 animate-ping" : "bg-emerald-400 animate-ping",
+            "absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping",
+            isBusy ? "bg-amber-400" : "bg-emerald-400",
           )}
         />
         <span
@@ -294,12 +323,6 @@ function StatusLine({ isBusy }: { isBusy: boolean }) {
   );
 }
 
-/**
- * Empty state shown to first-time visitors. Includes tap-to-send
- * suggestion chips that cover the three big customer intents —
- * buying, repair, quick info — so the customer has an obvious next
- * action instead of staring at a blank input.
- */
 function EmptyState({
   onSuggestionClick,
 }: {
@@ -319,10 +342,8 @@ function EmptyState({
         Hi! I&apos;m your Infotech assistant.
       </p>
       <p className="mb-5 max-w-[240px] text-xs text-muted-foreground leading-relaxed">
-        Ask about laptops, book a repair, or get quick answers about our
-        shop.
+        Ask about laptops, book a repair, or get quick answers about our shop.
       </p>
-
       <div className="flex w-full flex-col gap-2">
         {SUGGESTED_PROMPTS.map((prompt) => (
           <motion.button
@@ -345,15 +366,26 @@ function EmptyState({
   );
 }
 
-/**
- * A single message bubble. Assistant messages have a small avatar mark
- * on the left; user messages are right-aligned without avatar (universal
- * chat convention). Both slide up from below on arrival for a
- * conversational feel.
- */
+function RehydrationSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-3 animate-pulse"
+      aria-busy="true"
+      aria-label="Loading conversation…"
+    >
+      <div className="flex items-end gap-2">
+        <div className="h-7 w-7 shrink-0 rounded-full bg-slate-200 dark:bg-slate-700" />
+        <div className="h-12 w-48 rounded-3xl rounded-bl-md bg-slate-100 dark:bg-slate-800" />
+      </div>
+      <div className="flex justify-end">
+        <div className="h-10 w-36 rounded-3xl rounded-br-md bg-slate-100 dark:bg-slate-800" />
+      </div>
+    </div>
+  );
+}
+
 function MessageBubble({ message }: { message: RenderableMessage }) {
   if (message.role === "system") return null;
-
   const isUser = message.role === "user";
 
   const text = (message.parts ?? [])
@@ -374,20 +406,15 @@ function MessageBubble({ message }: { message: RenderableMessage }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
       className={cn("flex w-full items-end gap-2", isUser && "justify-end")}
+      data-testid={`chat-message-${message.role}`}
     >
       {!isUser && <AssistantAvatar />}
       <div
         className={cn(
           "max-w-[78%] whitespace-pre-wrap break-words rounded-3xl px-4 py-2.5 text-sm leading-relaxed",
           isUser
-            ? cn(
-                "rounded-br-md bg-brand text-white",
-                "dark:bg-brand-light dark:text-slate-900",
-              )
-            : cn(
-                "rounded-bl-md border border-slate-200 bg-white text-foreground shadow-sm",
-                "dark:border-slate-700 dark:bg-slate-800",
-              ),
+            ? "rounded-br-md bg-brand text-white dark:bg-brand-light dark:text-slate-900"
+            : "rounded-bl-md border border-slate-200 bg-white text-foreground shadow-sm dark:border-slate-700 dark:bg-slate-800",
         )}
       >
         {display}
@@ -396,11 +423,6 @@ function MessageBubble({ message }: { message: RenderableMessage }) {
   );
 }
 
-/**
- * Three-dot typing indicator shown while the assistant is thinking
- * but hasn't yet produced any output. Familiar pattern from iMessage,
- * WhatsApp, ChatGPT — signals "I'm working on it" without dead air.
- */
 function TypingBubble() {
   return (
     <motion.div
@@ -418,12 +440,7 @@ function TypingBubble() {
             key={delay}
             className="inline-block h-1.5 w-1.5 rounded-full bg-brand/60 dark:bg-brand-light/70"
             animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
-            transition={{
-              duration: 1,
-              repeat: Infinity,
-              delay,
-              ease: "easeInOut",
-            }}
+            transition={{ duration: 1, repeat: Infinity, delay, ease: "easeInOut" }}
           />
         ))}
       </div>
@@ -431,11 +448,6 @@ function TypingBubble() {
   );
 }
 
-/**
- * Small circular avatar with the ISS monogram. Anchors every assistant
- * message to the shop's identity — the customer isn't chatting with
- * a generic AI, they're chatting with Infotech Systems' assistant.
- */
 function AssistantAvatar() {
   return (
     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent/15 to-brand/15 ring-1 ring-brand-accent/30 mb-0.5">
@@ -450,9 +462,6 @@ function AssistantAvatar() {
   );
 }
 
-/**
- * Convert an error from the fetch/streaming layer into a friendly line.
- */
 function classifyError(err: Error): string {
   const msg = err.message.toLowerCase();
   if (msg.includes("429") || msg.includes("too many")) {
