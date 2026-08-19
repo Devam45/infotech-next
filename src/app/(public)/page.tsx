@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { HomeHero } from "./HomeHero";
 import { HomeServices } from "./HomeServices";
 import { HomePartners } from "./HomePartners";
@@ -5,6 +6,8 @@ import { HomeFeaturedProducts } from "./HomeFeaturedProducts";
 import { HomeReviews } from "./HomeReviews";
 import { HomeOwner } from "./HomeOwner";
 import { HomeCTA } from "./HomeCTA";
+import { HomeFeaturedProductsSkeleton } from "./HomeFeaturedProductsSkeleton";
+import { HomeReviewsSkeleton } from "./HomeReviewsSkeleton";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -22,8 +25,17 @@ export default function HomePage() {
       <HomeHero />
       <HomeServices />
       <HomePartners />
-      <HomeFeaturedProducts />
-      <HomeReviews />
+
+      {/* Suspense boundary: streams in featured products once DB responds */}
+      <Suspense fallback={<HomeFeaturedProductsSkeleton />}>
+        <HomeFeaturedProducts />
+      </Suspense>
+
+      {/* Suspense boundary: streams in reviews independently */}
+      <Suspense fallback={<HomeReviewsSkeleton />}>
+        <HomeReviews />
+      </Suspense>
+
       <HomeOwner />
       <HomeCTA />
     </>
