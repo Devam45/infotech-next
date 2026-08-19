@@ -16,7 +16,11 @@
     "test:integration": "vitest run --config vitest.integration.config.ts --exclude '**/GeminiLlmAdapter.integration.test.ts'",
     "test:gemini": "vitest run --config vitest.integration.config.ts GeminiLlmAdapter.integration.test.ts",
     "ingest:kb": "tsx --env-file=.env.local scripts/ingest-knowledge.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "eval:agent": "vitest run --config vitest.eval.config.ts",
+    "eval:retrieval": "vitest run --config vitest.eval.integration.config.ts",
+    "eval:smoke": "vitest run --config vitest.eval.smoke.config.ts",
+    "eval:all": "pnpm eval:agent && pnpm eval:retrieval"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
