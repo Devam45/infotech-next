@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { PackageSearch, RotateCcw } from "lucide-react";
+import { PackageSearch, RotateCcw, MessageCircle } from "lucide-react";
+import { waLink } from "@/lib/wa";
 
 interface Props {
   searchTerm?: string;
 }
 
 export function EmptyState({ searchTerm }: Props) {
+  const waUrl = waLink.inventoryNoResults(searchTerm);
   return (
     <div className="mx-auto mt-12 max-w-md text-center">
       <div className="relative mx-auto inline-flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent/20 to-brand/20 backdrop-blur-md">
@@ -32,12 +34,15 @@ export function EmptyState({ searchTerm }: Props) {
           <RotateCcw className="h-4 w-4" />
           Clear filters
         </Link>
-        <Link
-          href="/contact"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/70 px-5 py-2.5 text-sm font-medium text-slate-700 backdrop-blur-sm transition-colors hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/70 px-5 py-2.5 text-sm font-medium text-slate-700 backdrop-blur-sm transition-colors hover:border-green-500/40 hover:bg-white hover:text-green-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
         >
-          Ask us
-        </Link>
+          <MessageCircle className="h-4 w-4" />
+          Ask on WhatsApp
+        </a>
       </div>
     </div>
   );

@@ -3,10 +3,10 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { MessageCircle, MapPin, Sparkles } from "lucide-react";
+import { waLink } from "@/lib/wa";
 
 export function HomeCTA() {
-  const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
-  const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent("Hi, I have a question about your shop.")}`;
+  const waUrl = waLink.home();
 
   return (
     <section className="relative py-20">
