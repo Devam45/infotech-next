@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { waLink } from "@/lib/wa";
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 export function WhatsAppFab() {
-  const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
-  const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent("Hi, I have a question.")}`;
+  const waUrl = waLink.general();
 
   const [bouncing, setBouncing] = useState(false);
   const hasBounced = useRef(false);

@@ -1,5 +1,6 @@
 import { CheckCircle2, XCircle, MessageCircle, Phone, MapPin } from "lucide-react";
 import type { Product } from "@/ports/types";
+import { waLink } from "@/lib/wa";
 
 interface Props {
   product: Product;
@@ -13,8 +14,7 @@ function formatPrice(p: Product): string {
 
 export function ProductInfo({ product }: Props) {
   const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
-  const waMessage = `Hi! I'm interested in: ${product.name}${product.brand ? ` (${product.brand})` : ""}. Can you tell me more?`;
-  const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(waMessage)}`;
+  const waUrl = waLink.product(product.name, product.brand);
 
   const inStock = (product.quantity ?? 0) > 0;
 

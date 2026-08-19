@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { OpenNowBadge } from "@/components/public/OpenNowBadge";
 import { BUSINESS_EMAIL, BUSINESS_PHONE_LANDLINE } from "@/lib/seo";
+import { waLink } from "@/lib/wa";
 
 const ADDRESS_LINES = [
   "Shop No. 1/A, Parshuram Bhuvan,",
@@ -55,7 +56,7 @@ const FAQS = [
 export function ContactContent() {
   const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
   const phoneDisplay = phone || "+91 XXXXX XXXXX";
-  const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent("Hi! I'd like to get in touch.")}`;
+  const waUrl = waLink.contact();
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS_FULL)}`;
   const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(ADDRESS_FULL)}&output=embed`;
 
