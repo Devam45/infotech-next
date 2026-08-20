@@ -99,6 +99,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Preconnect to Supabase storage so product images start loading
+            as soon as the browser parses the HTML, before JS executes.
+            This directly improves LCP on inventory and product detail pages. */}
+        <link rel="preconnect" href="https://bjhiusuyptgporclltut.supabase.co" />
+        <link rel="dns-prefetch" href="https://bjhiusuyptgporclltut.supabase.co" />
+      </head>
       <body className={cn(inter.variable, inter.className, "font-sans antialiased")}>
         <JsonLd data={getLocalBusinessJsonLd()} />
         {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks).

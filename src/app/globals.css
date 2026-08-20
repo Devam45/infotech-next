@@ -3,6 +3,24 @@
 @tailwind utilities;
 
 /* ============================================================
+   PERFORMANCE — INF-087
+   ============================================================ */
+
+/* CSS containment for fixed background layers — tells the browser
+   these layers don't affect layout, enabling paint isolation.
+   Improves FCP and reduces repaint scope on scroll. */
+.atmosphere-layer {
+  contain: strict;
+}
+
+/* Framer-motion elements that animate transform/opacity are hinted
+   as composited layers so the browser can offload them to the GPU.
+   Applied only to elements that actually move — not everything. */
+.motion-safe {
+  will-change: transform, opacity;
+}
+
+/* ============================================================
    ACCESSIBILITY — INF-086
    ============================================================ */
 

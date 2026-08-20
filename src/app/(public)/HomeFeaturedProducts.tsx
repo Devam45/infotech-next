@@ -81,7 +81,7 @@ export async function HomeFeaturedProducts() {
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map(({ product, imageUrl }) => (
+          {products.map(({ product, imageUrl }, index) => (
             <Link
               key={product.id}
               href={`/inventory/${product.id}`}
@@ -96,6 +96,7 @@ export async function HomeFeaturedProducts() {
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    priority={index === 0}
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-slate-300 dark:text-slate-600">
