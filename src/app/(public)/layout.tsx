@@ -29,7 +29,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       {/* Content stack */}
       <div className="relative z-30 flex min-h-screen flex-col">
         <PublicHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1" tabIndex={-1}>
+          {children}
+        </main>
         <PublicFooter />
       </div>
 

@@ -101,6 +101,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={cn(inter.variable, inter.className, "font-sans antialiased")}>
         <JsonLd data={getLocalBusinessJsonLd()} />
+        {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks).
+            Visually hidden until focused by keyboard; jumps past the
+            sticky nav directly to the main content landmark. */}
+        <a href="#main-content" className="skip-to-content">
+          Skip to content
+        </a>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

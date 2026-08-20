@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Search, X, ChevronDown, MessageCircle, HelpCircle } from "lucide-react";
 import type { FaqEntry, FaqCategoryId } from "@/ports/types";
+import { waLink } from "@/lib/wa";
 import { FAQ_CATEGORY_IDS } from "@/ports/types";
 import { CATEGORY_META } from "./faq-data";
 
@@ -13,8 +14,7 @@ interface Props {
 }
 
 export function FaqContent({ faqs }: Props) {
-  const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE ?? "";
-  const waUrl = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent("Hi! I have a question that's not in your FAQ.")}`;
+  const waUrl = waLink.faqFallback();
 
   const [searchInput, setSearchInput] = useState("");
   const deferredSearch = useDeferredValue(searchInput);

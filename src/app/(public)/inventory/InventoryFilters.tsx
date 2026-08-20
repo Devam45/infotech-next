@@ -75,8 +75,12 @@ export function InventoryFilters({ categories, brands }: Props) {
     <div className="space-y-4">
       {/* Search input — large, primary */}
       <div className="relative">
+        <label htmlFor="inventory-search" className="sr-only">
+          Search products
+        </label>
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
         <Input
+          id="inventory-search"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Search laptops, brands, or models..."
