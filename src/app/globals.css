@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   ACCESSIBILITY — INF-086
+   ============================================================ */
+
+/* Skip-to-content link — visually hidden until focused.
+   Lets keyboard users jump past the sticky nav directly to
+   the main content area without tabbing through every nav item. */
+.skip-to-content {
+  @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none;
+}
+
+/* Global focus-visible ring — ensures keyboard focus is always
+   clearly visible across all interactive elements.
+   Using brand-accent so it's distinct from the blue brand color. */
+:focus-visible {
+  outline: 2px solid theme("colors.brand-accent.DEFAULT");
+  outline-offset: 2px;
+}
+
+/* Remove the ring from elements that already style their own focus
+   (shadcn inputs, selects etc. use focus-visible:ring-* utilities) */
+[data-radix-collection-item]:focus-visible,
+[role="option"]:focus-visible {
+  outline: none;
+}
+
 @layer base {
   :root {
     --background: oklch(1 0 0);

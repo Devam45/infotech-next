@@ -64,6 +64,7 @@ export function GalleryFilters({ counts }: Props) {
             type="button"
             onClick={() => !isDisabled && setFilter(f.key)}
             disabled={isDisabled}
+            aria-pressed={isActive}
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
               isActive
                 ? "border-brand-accent bg-brand-accent text-white shadow-md"

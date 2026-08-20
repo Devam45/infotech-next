@@ -64,13 +64,14 @@ export function PublicHeader() {
         </div>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           {PUBLIC_NAV.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white"
