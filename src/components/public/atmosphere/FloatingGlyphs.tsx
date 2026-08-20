@@ -18,6 +18,11 @@ export function FloatingGlyphs() {
   const [glyphs, setGlyphs] = useState<Glyph[]>([]);
 
   useEffect(() => {
+    // Respect prefers-reduced-motion — skip the animation entirely
+    // to avoid triggering vestibular disorders (WCAG 2.1 SC 2.3.3).
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
     setMounted(true);
     setGlyphs(
       Array.from({ length: 9 }, (_, i) => ({
@@ -30,8 +35,7 @@ export function FloatingGlyphs() {
     );
   }, []);
 
-  // Don't render ANYTHING server-side. The whole component is client-only,
-  // so there's nothing for server HTML to mismatch against.
+  // Don't render ANYTHING server-side or when motion is reduced.
   if (!mounted) return null;
 
   return (
