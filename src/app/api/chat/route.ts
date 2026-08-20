@@ -139,7 +139,19 @@ export async function POST(req: NextRequest): Promise<Response> {
     const result = await container.agentOrchestrator.process({
       messages: parsed.data.messages as unknown as UIMessage[],
     });
-    return result.toUIMessageStreamResponse();
+
+    // Pass onError so mid-stream errors (e.g. Gemini 429 that arrives
+    // asynchronously after the stream has already started) are caught and
+    // surfaced to the client as a readable error message rather than a
+    // silent stream termination that shows "Couldn't send that message."
+    return result.toUIMessageStreamResponse({
+      onError: (err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        logger.error("stream error after handoff", { err: msg });
+        // Return a user-friendly message — the real error is logged above.
+        return "Sorry, something went wrong on our end. Please try again in a moment.";
+      },
+    });
   } catch (err) {
     if (err instanceof OrchestratorUnavailableError) {
       logger.error("orchestrator unavailable; returning offline message", {
