@@ -160,9 +160,24 @@ export class AgentOrchestrator {
     const tools = buildAgentTools(this.toolDispatcher);
 
     // Convert UIMessage[] to the ModelMessage shape streamText expects.
-    // In ai@6 this is async — the SDK may fetch content parts (e.g.
+    // In ai@7 this is async — the SDK may fetch content parts (e.g.
     // attached documents) during conversion.
-    const modelMessages = await convertToModelMessages(request.messages);
+    // Wrap in try/catch so conversion errors surface clearly rather than
+    // silently producing an empty stream.
+    let modelMessages;
+    try {
+      modelMessages = await convertToModelMessages(request.messages);
+      logger.debug("message conversion succeeded", {
+        inputCount: request.messages.length,
+        outputCount: modelMessages.length,
+      });
+    } catch (convErr) {
+      logger.error("convertToModelMessages failed", {
+        err: convErr instanceof Error ? convErr.message : String(convErr),
+        messages: JSON.stringify(request.messages).slice(0, 500),
+      });
+      throw convErr;
+    }
 
     // Try the primary model first.
     try {
