@@ -110,8 +110,8 @@ import {
 // Groq (Llama-3.3-70B) is primary while Gemini free tier is active.
 // Groq has generous free limits and sub-second first-token latency.
 // Switch back to gemini-2.5-flash as primary once Gemini billing is enabled.
-const AGENT_PRIMARY_MODEL_ID = "qwen/qwen3.6-27b";
-const AGENT_FALLBACK_MODEL_ID = "gemini-2.5-flash";
+const AGENT_PRIMARY_MODEL_ID = "gemini-2.5-flash";
+const AGENT_FALLBACK_MODEL_ID = "llama-3.1-8b-instant";
 
 /**
  * The shape of the fully-wired application container.
@@ -263,11 +263,9 @@ function createFaqRepository(): IFaqRepository {
  * TypeScript version tag (V2/V3/V4) differs across packages.
  */
 function createPrimaryChatModel(): LanguageModel {
-  // Groq is primary while on Gemini free tier.
-  // AGENT_PRIMARY_MODEL_ID = "qwen/qwen3.6-27b"
-  const key = env.GROQ_API_KEY;
-  const groq = createGroq({ apiKey: key });
-  return groq(AGENT_PRIMARY_MODEL_ID) as unknown as LanguageModel;
+  // Gemini 2.5 Flash is primary — handles our large system prompt well.
+  const google = createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY });
+  return google(AGENT_PRIMARY_MODEL_ID) as unknown as LanguageModel;
 }
 
 /**
@@ -308,14 +306,14 @@ function createChatRateLimiter(): IRateLimiter {
  * our container reads env values.
  */
 function createFallbackChatModel(): LanguageModel | null {
-  // Gemini is fallback while on free tier.
-  // AGENT_FALLBACK_MODEL_ID = "gemini-2.5-flash"
-  const key = env.GEMINI_API_KEY;
+  // Groq llama-3.1-8b-instant as fallback — small model, low token usage,
+  // fits within free tier limits for simple fallback responses.
+  const key = env.GROQ_API_KEY;
   if (typeof key !== "string" || key.trim() === "") {
     return null;
   }
-  const google = createGoogleGenerativeAI({ apiKey: key });
-  return google(AGENT_FALLBACK_MODEL_ID) as unknown as LanguageModel;
+  const groq = createGroq({ apiKey: key });
+  return groq(AGENT_FALLBACK_MODEL_ID) as unknown as LanguageModel;
 }
 
 /**
