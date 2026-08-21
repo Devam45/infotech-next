@@ -42,19 +42,24 @@ export const dynamic = "force-dynamic";
 // REQUEST VALIDATION
 // ============================================================================
 
-const RequestBodySchema = z.object({
-  messages: z
-    .array(
-      z
-        .object({
-          id: z.string(),
-          role: z.enum(["user", "assistant", "system"]),
-          parts: z.array(z.unknown()).optional(),
-        })
-        .passthrough(),
-    )
-    .max(100),
-});
+const RequestBodySchema = z
+  .object({
+    // @ai-sdk/react v4 sends additional fields (id, trigger) alongside
+    // messages. Use .passthrough() so unknown top-level fields are ignored
+    // rather than causing a validation failure that silently kills the stream.
+    messages: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            role: z.enum(["user", "assistant", "system"]),
+            parts: z.array(z.unknown()).optional(),
+          })
+          .passthrough(),
+      )
+      .max(100),
+  })
+  .passthrough();
 
 // ============================================================================
 // FALLBACK MESSAGE
