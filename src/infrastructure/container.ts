@@ -110,7 +110,7 @@ import {
 // Groq (Llama-3.3-70B) is primary while Gemini free tier is active.
 // Groq has generous free limits and sub-second first-token latency.
 // Switch back to gemini-2.5-flash as primary once Gemini billing is enabled.
-const AGENT_PRIMARY_MODEL_ID = "llama-3.3-70b-versatile";
+const AGENT_PRIMARY_MODEL_ID = "llama3-70b-8192";
 const AGENT_FALLBACK_MODEL_ID = "gemini-2.5-flash";
 
 /**
@@ -264,7 +264,7 @@ function createFaqRepository(): IFaqRepository {
  */
 function createPrimaryChatModel(): LanguageModel {
   // Groq is primary while on Gemini free tier.
-  // AGENT_PRIMARY_MODEL_ID = "llama-3.3-70b-versatile"
+  // AGENT_PRIMARY_MODEL_ID = "llama3-70b-8192"
   const key = env.GROQ_API_KEY;
   const groq = createGroq({ apiKey: key });
   return groq(AGENT_PRIMARY_MODEL_ID) as unknown as LanguageModel;
