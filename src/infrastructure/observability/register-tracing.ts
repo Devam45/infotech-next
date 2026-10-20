@@ -6,9 +6,14 @@
  */
 
 import type { ShouldExportSpan } from "@langfuse/otel";
-import { maskPII } from "@/lib/pii-mask";
 import { logger } from "@/lib/logger";
-import { isChatTrace, isTracingEnabled, setSpanProcessor, shouldExportTrace } from "./tracing";
+import {
+  isChatTrace,
+  isTracingEnabled,
+  piiMaskingSpanProcessor,
+  setSpanProcessor,
+  shouldExportTrace,
+} from "./tracing";
 
 export interface TracingConfig {
   publicKey?: string;
@@ -47,7 +52,6 @@ export async function registerTracing(config: TracingConfig): Promise<void> {
     release: config.release,
     // Serverless functions are frozen after the response: export at once.
     exportMode: process.env.VERCEL ? "immediate" : "batched",
-    mask: ({ data }) => maskPII(data),
     shouldExportSpan: (({ otelSpan }) =>
       isDefaultExportSpan(otelSpan) &&
       shouldExportTrace(
@@ -57,7 +61,8 @@ export async function registerTracing(config: TracingConfig): Promise<void> {
       )) satisfies ShouldExportSpan,
   });
 
-  new NodeSDK({ spanProcessors: [processor] }).start();
+  // Order matters: personal data is masked before Langfuse exports the span.
+  new NodeSDK({ spanProcessors: [piiMaskingSpanProcessor, processor] }).start();
   registerTelemetry(new LangfuseVercelAiSdkIntegration());
   setSpanProcessor(processor);
   logger.info("Langfuse tracing enabled", { baseUrl: config.baseUrl });

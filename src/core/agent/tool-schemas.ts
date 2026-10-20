@@ -93,7 +93,9 @@ export const SearchInventoryParamsSchema = z.object({
 });
 
 export const CreateLeadParamsSchema = z.object({
-  customerName: CustomerNameSchema.describe("Customer's name as they shared it."),
+  customerName: CustomerNameSchema.describe(
+    'The name the customer told you. If they haven\'t given one, ask for it before calling — never a placeholder such as "Customer".',
+  ),
   customerPhone: CustomerPhoneSchema.describe(
     "Customer's phone number. Accept whatever format they provided; normalization happens server-side.",
   ),
@@ -123,7 +125,9 @@ export const CreateLeadParamsSchema = z.object({
 });
 
 export const CreateTicketParamsSchema = z.object({
-  customerName: CustomerNameSchema.describe("Customer's name."),
+  customerName: CustomerNameSchema.describe(
+    'The name the customer told you. If they haven\'t given one, ask for it before calling — never a placeholder such as "Customer".',
+  ),
   customerPhone: CustomerPhoneSchema.describe("Customer's phone for repair status updates."),
   deviceType: z
     .enum(["laptop", "desktop", "printer", "cctv"])

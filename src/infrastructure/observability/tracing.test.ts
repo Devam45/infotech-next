@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   flushTracesLater,
   isTracingEnabled,
+  maskSpanInPlace,
   shouldExportTrace,
   startTurnTrace,
   traceSampleValue,
@@ -42,5 +43,36 @@ describe("without Langfuse keys", () => {
     expect(trace.run(() => 42)).toBe(42);
     expect(() => trace.end({ ok: true })).not.toThrow();
     expect(() => flushTracesLater()).not.toThrow();
+  });
+});
+
+describe("PII masking of exported spans", () => {
+  it("masks AI SDK prompt, message and tool attributes but keeps ids", () => {
+    const span = {
+      attributes: {
+        "ai.toolCall.args": JSON.stringify({
+          customerPhone: "9876543210",
+          intent: "gaming laptop",
+        }),
+        "ai.prompt.messages": JSON.stringify([{ role: "user", content: "call me on 9876543210" }]),
+        "gen_ai.request.model": "openai/gpt-oss-120b",
+        "session.id": "s-9876543210",
+        "ai.usage.inputTokens": 4546,
+      } as Record<string, unknown>,
+      events: [
+        { attributes: { "gen_ai.output": "Sure, mail me at a@b.com" } as Record<string, unknown> },
+      ],
+    };
+    maskSpanInPlace(span);
+    expect(JSON.parse(span.attributes["ai.toolCall.args"] as string)).toEqual({
+      customerPhone: "[REDACTED]",
+      intent: "gaming laptop",
+    });
+    expect(span.attributes["ai.prompt.messages"]).toContain("[PHONE]");
+    expect(span.attributes["ai.prompt.messages"]).not.toContain("9876543210");
+    expect(span.attributes["gen_ai.request.model"]).toBe("openai/gpt-oss-120b");
+    expect(span.attributes["session.id"]).toBe("s-9876543210");
+    expect(span.attributes["ai.usage.inputTokens"]).toBe(4546);
+    expect(span.events[0]!.attributes["gen_ai.output"]).toBe("Sure, mail me at [EMAIL]");
   });
 });

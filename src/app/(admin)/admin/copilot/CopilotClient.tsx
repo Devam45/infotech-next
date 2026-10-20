@@ -5,7 +5,7 @@
  * keyboard) what changed; the agent answers and produces approval cards.
  */
 
-import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowUp, Loader2, Square } from "lucide-react";
@@ -24,6 +24,9 @@ interface ToolPart {
   output?: unknown;
 }
 
+/** Keeps the conversation while the owner visits other admin pages (this tab only). */
+const STORAGE_KEY = "iss_copilot_chat";
+
 const READ_TOOLS = ["search_products", "list_categories", "list_leads", "list_tickets"] as const;
 type ReadTool = (typeof READ_TOOLS)[number];
 
@@ -37,8 +40,26 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const transport = useMemo(() => new DefaultChatTransport({ api: "/api/admin/copilot" }), []);
-  const { messages, sendMessage, status, stop, error } = useChat({ transport });
+  const { messages, setMessages, sendMessage, status, stop, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) setMessages(JSON.parse(saved) as UIMessage[]);
+    } catch {
+      // Storage unavailable or corrupt: start a fresh conversation.
+    }
+  }, [setMessages]);
+
+  useEffect(() => {
+    if (busy || messages.length === 0) return;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // Storage full or blocked: the chat still works, it just won't be restored.
+    }
+  }, [messages, busy]);
 
   const send = (text: string) => {
     const trimmed = text.trim();
