@@ -1,25 +1,54 @@
 import Link from "next/link";
-import { MessageSquare } from "lucide-react";
+import { container } from "@/infrastructure/container";
+import { getI18n } from "@/i18n/server";
+import { Button } from "@/components/ui/button";
+import { TranscriptList } from "./TranscriptList";
 
-export default function TranscriptsPage() {
+export const dynamic = "force-dynamic";
+
+const PAGE_SIZE = 25;
+
+interface PageProps {
+  searchParams: { page?: string };
+}
+
+export default async function TranscriptsPage({ searchParams }: PageProps) {
+  const { t } = getI18n();
+  const page = Math.max(1, Number(searchParams.page) || 1);
+  // Fetch one extra row to know whether an older page exists.
+  const rows = await container.conversationRepository.findRecent(
+    PAGE_SIZE + 1,
+    (page - 1) * PAGE_SIZE,
+  );
+  const conversations = rows.slice(0, PAGE_SIZE);
+  const hasMore = rows.length > PAGE_SIZE;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold">Transcripts</h1>
-        <p className="text-sm text-gray-500">Chatbot conversation history.</p>
+        <h1 className="font-display text-2xl font-bold">{t.admin.transcripts.title}</h1>
+        <p className="text-sm text-muted-foreground">{t.admin.transcripts.subtitle}</p>
       </div>
-      <div className="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center">
-        <MessageSquare className="mx-auto h-10 w-10 text-gray-300" />
-        <p className="mt-2 text-sm text-gray-600">
-          Standalone transcripts browser isn&apos;t built yet.
-        </p>
-        <p className="mt-1 text-sm text-gray-500">
-          To view a specific conversation, open the related lead or ticket in the{" "}
-          <Link href="/admin/inbox" className="font-medium text-blue-600 hover:underline">
-            Inbox
-          </Link>{" "}
-          and click its &ldquo;Transcript&rdquo; button.
-        </p>
+      {conversations.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          {t.admin.transcripts.empty}
+        </div>
+      ) : (
+        <TranscriptList conversations={conversations} />
+      )}
+      <div className="flex justify-between">
+        {page > 1 ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/admin/transcripts?page=${page - 1}`}>{t.common.previous}</Link>
+          </Button>
+        ) : (
+          <span />
+        )}
+        {hasMore && (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/admin/transcripts?page=${page + 1}`}>{t.admin.transcripts.loadMore}</Link>
+          </Button>
+        )}
       </div>
     </div>
   );

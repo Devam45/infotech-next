@@ -1,16 +1,15 @@
+import { getI18n } from "@/i18n/server";
 import { FaqForm } from "../FaqForm";
 
 export default function NewFaqPage() {
+  const { t } = getI18n();
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">New FAQ entry</h1>
-        <p className="text-sm text-gray-500">
-          Add a question and answer for the public FAQ page. Goes live as soon as you save (if
-          published).
-        </p>
+        <h1 className="font-display text-2xl font-bold">{t.admin.faq.newTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.admin.faq.newSubtitle}</p>
       </div>
-      <div className="rounded-md border bg-white p-4 md:p-6">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
         <FaqForm />
       </div>
     </div>

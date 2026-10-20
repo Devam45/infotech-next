@@ -19,27 +19,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { StarRatingPicker } from "./StarRating";
 import { createReviewAction, type UpdateState } from "./actions";
+import { useI18n } from "@/i18n/client";
 
 type Rating = 1 | 2 | 3 | 4 | 5;
 
 const INITIAL: UpdateState = { error: null, message: null };
 
-function SubmitButton() {
+function SubmitButton({ idle, busy }: { idle: string; busy: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? (
-        <>
-          <Loader2 className="mr-1 h-4 w-4 animate-spin" /> Adding…
-        </>
-      ) : (
-        "Add review"
-      )}
+      {pending && <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" />}
+      {pending ? busy : idle}
     </Button>
   );
 }
 
 export function NewReviewDialog() {
+  const { t } = useI18n();
+  const r = t.admin.reviews;
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [rating, setRating] = useState<Rating>(5);
@@ -80,27 +78,24 @@ export function NewReviewDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <Plus className="mr-1 h-4 w-4" />
-          Add review
+          <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+          {r.add}
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-white">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add review</DialogTitle>
-          <DialogDescription>
-            For reviews collected outside the website (Google, WhatsApp, in-shop). The added review
-            is approved by default since you&apos;re vouching for it.
-          </DialogDescription>
+          <DialogTitle>{r.add}</DialogTitle>
+          <DialogDescription>{r.dialogDescription}</DialogDescription>
         </DialogHeader>
 
         <form action={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <Label htmlFor="customer_name">Customer name</Label>
+            <Label htmlFor="customer_name">{r.customerName}</Label>
             <Input
               id="customer_name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Rohit Kale"
+              placeholder={r.namePlaceholder}
               required
               minLength={2}
               maxLength={100}
@@ -108,20 +103,20 @@ export function NewReviewDialog() {
           </div>
 
           <div className="space-y-1">
-            <Label>Rating</Label>
+            <Label>{r.rating}</Label>
             <div>
               <StarRatingPicker value={rating} onChange={setRating} />
             </div>
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="comment">Comment</Label>
+            <Label htmlFor="comment">{r.comment}</Label>
             <Textarea
               id="comment"
               rows={4}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="What did the customer say about your service?"
+              placeholder={r.commentPlaceholder}
               required
               minLength={5}
               maxLength={2000}
@@ -129,17 +124,17 @@ export function NewReviewDialog() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded-md border p-3">
+            <div className="flex items-center justify-between rounded-xl border border-border p-3">
               <div>
-                <Label className="font-medium">Approved</Label>
-                <p className="text-xs text-gray-500">Visible on public site</p>
+                <Label className="font-medium">{t.admin.common.approved}</Label>
+                <p className="text-xs text-muted-foreground">{r.approvedHint}</p>
               </div>
               <Switch checked={approved} onCheckedChange={setApproved} />
             </div>
-            <div className="flex items-center justify-between rounded-md border p-3">
+            <div className="flex items-center justify-between rounded-xl border border-border p-3">
               <div>
-                <Label className="font-medium">Featured</Label>
-                <p className="text-xs text-gray-500">Shows on homepage carousel</p>
+                <Label className="font-medium">{t.admin.common.featured}</Label>
+                <p className="text-xs text-muted-foreground">{r.featuredHint}</p>
               </div>
               <Switch
                 checked={featured}
@@ -154,22 +149,17 @@ export function NewReviewDialog() {
           {state.error && (
             <p
               role="alert"
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
             >
               {state.error}
             </p>
           )}
 
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              className="border border-gray-300 bg-white text-gray-900 hover:bg-gray-50"
-            >
-              Cancel
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              {t.admin.common.cancel}
             </Button>
-            <SubmitButton />
+            <SubmitButton idle={r.add} busy={r.adding} />
           </DialogFooter>
         </form>
       </DialogContent>

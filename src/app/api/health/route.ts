@@ -49,6 +49,11 @@ export async function GET() {
     if (cats.length === 0) throw new Error("no categories returned");
   });
 
+  // Shop settings — every page and the assistant's prompt depend on this row.
+  checks.shopSettings = await runCheck(async () => {
+    await container.shopSettingsService.get();
+  });
+
   // Storage — a lightweight list on the product-images bucket.
   checks.storage = await runCheck(async () => {
     await container.storageProvider.list("product-images");
@@ -78,6 +83,7 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     providers: {
       llm: container.llmProvider.getModelName(),
+      agent: container.agentModels,
       email: env.EMAIL_PROVIDER,
     },
     checks,

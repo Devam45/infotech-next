@@ -17,22 +17,18 @@ import {
 import type { FaqEntry, FaqCategoryId } from "@/ports/types";
 import { FAQ_CATEGORY_IDS } from "@/ports/types";
 import { createFaqAction, updateFaqAction, type FaqActionState } from "./actions";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
 
 interface Props {
   initial?: FaqEntry;
 }
 
-const CATEGORY_LABELS: Record<FaqCategoryId, string> = {
-  hours: "Hours & Visiting",
-  repairs: "Repairs & Service",
-  products: "Products & Pricing",
-  cctv: "CCTV & Installation",
-  payments: "Payments & Receipts",
-};
-
 const INITIAL_STATE: FaqActionState = { error: null, message: null };
 
 export function FaqForm({ initial }: Props) {
+  const { t } = useI18n();
+  const f = t.admin.faq;
   const router = useRouter();
   const isEdit = Boolean(initial);
 
@@ -79,7 +75,7 @@ export function FaqForm({ initial }: Props) {
       {state.error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {state.error}
         </div>
@@ -87,15 +83,15 @@ export function FaqForm({ initial }: Props) {
 
       {/* Category */}
       <div className="space-y-1.5">
-        <Label htmlFor="category">Category</Label>
+        <Label htmlFor="category">{f.category}</Label>
         <Select value={category} onValueChange={(v) => setCategory(v as FaqCategoryId)}>
-          <SelectTrigger id="category" className="bg-white">
+          <SelectTrigger id="category">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {FAQ_CATEGORY_IDS.map((cat) => (
               <SelectItem key={cat} value={cat}>
-                {CATEGORY_LABELS[cat]}
+                {t.faq.categories[cat]}
               </SelectItem>
             ))}
           </SelectContent>
@@ -104,37 +100,41 @@ export function FaqForm({ initial }: Props) {
 
       {/* Question */}
       <div className="space-y-1.5">
-        <Label htmlFor="question">Question</Label>
+        <Label htmlFor="question">{f.question}</Label>
         <Input
           id="question"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="e.g. What are your shop hours?"
+          placeholder={f.questionPlaceholder}
           maxLength={500}
           required
         />
-        <p className="text-xs text-gray-500">{question.length}/500 characters</p>
+        <p className="text-xs text-muted-foreground">
+          {interpolate(f.characters, { count: question.length, max: 500 })}
+        </p>
       </div>
 
       {/* Answer */}
       <div className="space-y-1.5">
-        <Label htmlFor="answer">Answer</Label>
+        <Label htmlFor="answer">{f.answer}</Label>
         <Textarea
           id="answer"
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
-          placeholder="Write the answer in a conversational tone. Customers will see this on the public FAQ page."
+          placeholder={f.answerPlaceholder}
           rows={8}
           maxLength={5000}
           required
         />
-        <p className="text-xs text-gray-500">{answer.length}/5000 characters</p>
+        <p className="text-xs text-muted-foreground">
+          {interpolate(f.characters, { count: answer.length, max: 5000 })}
+        </p>
       </div>
 
       {/* Sort order + Publish */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="sort_order">Sort order</Label>
+          <Label htmlFor="sort_order">{f.sortOrder}</Label>
           <Input
             id="sort_order"
             type="number"
@@ -143,16 +143,12 @@ export function FaqForm({ initial }: Props) {
             value={sortOrder}
             onChange={(e) => setSortOrder(Number(e.target.value) || 0)}
           />
-          <p className="text-xs text-gray-500">
-            {isEdit
-              ? "Position within the category (lower = earlier)."
-              : "Leave at 0 to auto-place at the end of the category."}
-          </p>
+          <p className="text-xs text-muted-foreground">{isEdit ? f.sortHintEdit : f.sortHintNew}</p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="is_published">Status</Label>
-          <label className="flex h-10 items-center gap-2 rounded-md border border-input bg-white px-3 text-sm">
+          <Label htmlFor="is_published">{f.status}</Label>
+          <label className="flex h-10 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm">
             <input
               id="is_published"
               type="checkbox"
@@ -160,7 +156,7 @@ export function FaqForm({ initial }: Props) {
               onChange={(e) => setIsPublished(e.target.checked)}
               className="h-4 w-4"
             />
-            <span>Published (visible on public /faq)</span>
+            <span>{f.publishedLabel}</span>
           </label>
         </div>
       </div>
@@ -168,10 +164,10 @@ export function FaqForm({ initial }: Props) {
       {/* Actions */}
       <div className="flex items-center justify-end gap-2 border-t pt-4">
         <Button type="button" variant="outline" onClick={() => router.push("/admin/faq")}>
-          Cancel
+          {t.admin.common.cancel}
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving..." : isEdit ? "Save changes" : "Create FAQ"}
+          {isPending ? t.admin.common.saving : isEdit ? f.saveChanges : f.create}
         </Button>
       </div>
     </form>

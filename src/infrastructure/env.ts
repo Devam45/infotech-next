@@ -39,6 +39,66 @@ const serverSchema = z.object({
   RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY is required"),
   OWNER_EMAIL: z.string().email("OWNER_EMAIL must be a valid email address"),
 
+  // Sender for owner notifications. onboarding@resend.dev works without a
+  // verified domain (it can only deliver to the Resend account owner).
+  EMAIL_FROM: z.string().min(3).default("Infotech Assistant <onboarding@resend.dev>"),
+
+  // Comma-separated emails allowed into /admin. Defaults to OWNER_EMAIL.
+  // A Supabase session alone is NOT enough — the email must be listed here.
+  ADMIN_EMAILS: z.string().optional(),
+
+  // Model chain as "provider:model" specs (providers: google, groq,
+  // mistral — see infrastructure/model-specs.ts). Each free-tier model has
+  // its own quota, so a longer chain of different models adds capacity.
+  // Specs for a provider without an API key are skipped.
+  //   AGENT_PRIMARY_MODEL    — chat agent (bare id = google)
+  //   AGENT_FALLBACK_MODELS  — tried in order when a model fails before
+  //                            replying (bare id = groq)
+  //   LANGUAGE_MODEL         — small classifications: language, relevance,
+  //                            intent, cache checks (bare id = groq)
+  //   JUDGE_MODELS           — AI grading of answers (nightly, evals)
+  // Groq first: ~1 s answers; on its per-minute limit the chain moves on
+  // instantly. Free Gemini can queue for 30 s+, so it is the backup.
+  AGENT_PRIMARY_MODEL: z.string().min(1).default("groq:openai/gpt-oss-120b"),
+  AGENT_FALLBACK_MODELS: z
+    .string()
+    .default(
+      "google:gemini-3.5-flash-lite,mistral:mistral-small-latest,google:gemini-3.1-flash-lite,groq:qwen/qwen3.8-27b",
+    ),
+  // A model with no content within this budget is skipped (last one never).
+  MODEL_ATTEMPT_TIMEOUT_MS: z.coerce.number().int().min(0).default(8000),
+  LANGUAGE_MODEL: z.string().min(1).default("groq:qwen/qwen3.8-27b"),
+  JUDGE_MODELS: z.string().default("groq:openai/gpt-oss-120b,google:gemini-3.1-flash-lite"),
+  MISTRAL_API_KEY: z.string().min(1).optional(),
+
+  // Agent architecture: "single" (default), "multi" (router + specialists)
+  // or "ab" (each chat session is assigned one of the two — experiment).
+  AGENT_MODE: z.enum(["single", "multi", "ab"]).default("single"),
+  // Most recent chat messages sent to the model each turn.
+  AGENT_HISTORY_WINDOW: z.coerce.number().int().min(2).max(100).default(16),
+
+  // Semantic cache for repeat questions (first message of a chat only).
+  SEMANTIC_CACHE_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  SEMANTIC_CACHE_TTL_HOURS: z.coerce.number().positive().default(72),
+  SEMANTIC_CACHE_MIN_SIMILARITY: z.coerce.number().min(0.5).max(1).default(0.9),
+
+  // Langfuse (optional). Without keys, tracing is off and nothing changes.
+  LANGFUSE_PUBLIC_KEY: z.string().min(1).optional(),
+  LANGFUSE_SECRET_KEY: z.string().min(1).optional(),
+  LANGFUSE_BASE_URL: z.string().url().default("https://cloud.langfuse.com"),
+  // Share of background AI calls (translation, relevance, intent, judge)
+  // exported to Langfuse — keeps the free plan's monthly units in budget.
+  LANGFUSE_BACKGROUND_SAMPLE_RATE: z.coerce.number().min(0).max(1).default(0.25),
+
+  // Vercel Cron sends "Authorization: Bearer <CRON_SECRET>".
+  CRON_SECRET: z.string().min(16).optional(),
+  // Nightly job budgets (free-tier friendly).
+  NIGHTLY_INTENT_BATCH: z.coerce.number().int().min(0).max(500).default(40),
+  NIGHTLY_JUDGE_SAMPLE: z.coerce.number().int().min(0).max(200).default(15),
+
   // Which LLM provider to use. Defaults to groq in dev, gemini in prod
   // (the default is applied below based on NODE_ENV).
   LLM_PROVIDER: z.enum(["gemini", "groq", "mock"]).optional(),
@@ -54,6 +114,27 @@ const serverSchema = z.object({
   //   CHAT_RATE_LIMIT_WINDOW_MS — window duration in ms (default 60000 = 1 minute)
   CHAT_RATE_LIMIT_MAX: z.coerce.number().int().positive().optional(),
   CHAT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().optional(),
+
+  // Longer-horizon chat quotas from the acceptance criteria:
+  // 30 messages per chat session per hour, 200 per IP per hour.
+  CHAT_SESSION_HOURLY_MAX: z.coerce.number().int().positive().default(30),
+  CHAT_IP_HOURLY_MAX: z.coerce.number().int().positive().default(200),
+
+  // Admin login throttle: attempts per email+IP per window.
+  LOGIN_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
+  LOGIN_WINDOW_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15 * 60_000),
+
+  // Analytics beacons (/api/events): requests per IP per minute.
+  EVENTS_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(60),
+
+  // Canonical public URL (no trailing slash). Falls back to Vercel's
+  // production domain, then localhost for development.
+  SITE_URL: z.string().url().optional(),
+  VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
 
   // Node environment — set automatically by Next.js / Vercel
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
@@ -90,10 +171,37 @@ function buildEnv() {
         GROQ_API_KEY: process.env.GROQ_API_KEY,
         RESEND_API_KEY: process.env.RESEND_API_KEY,
         OWNER_EMAIL: process.env.OWNER_EMAIL,
+        ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+        EMAIL_FROM: process.env.EMAIL_FROM || undefined,
+        AGENT_PRIMARY_MODEL: process.env.AGENT_PRIMARY_MODEL || undefined,
+        AGENT_FALLBACK_MODELS: process.env.AGENT_FALLBACK_MODELS || undefined,
+        LANGUAGE_MODEL: process.env.LANGUAGE_MODEL || undefined,
+        JUDGE_MODELS: process.env.JUDGE_MODELS || undefined,
+        MODEL_ATTEMPT_TIMEOUT_MS: process.env.MODEL_ATTEMPT_TIMEOUT_MS || undefined,
+        MISTRAL_API_KEY: process.env.MISTRAL_API_KEY || undefined,
+        AGENT_MODE: process.env.AGENT_MODE || undefined,
+        AGENT_HISTORY_WINDOW: process.env.AGENT_HISTORY_WINDOW || undefined,
+        SEMANTIC_CACHE_ENABLED: process.env.SEMANTIC_CACHE_ENABLED || undefined,
+        SEMANTIC_CACHE_TTL_HOURS: process.env.SEMANTIC_CACHE_TTL_HOURS || undefined,
+        SEMANTIC_CACHE_MIN_SIMILARITY: process.env.SEMANTIC_CACHE_MIN_SIMILARITY || undefined,
+        LANGFUSE_PUBLIC_KEY: process.env.LANGFUSE_PUBLIC_KEY || undefined,
+        LANGFUSE_SECRET_KEY: process.env.LANGFUSE_SECRET_KEY || undefined,
+        LANGFUSE_BASE_URL: process.env.LANGFUSE_BASE_URL || undefined,
+        LANGFUSE_BACKGROUND_SAMPLE_RATE: process.env.LANGFUSE_BACKGROUND_SAMPLE_RATE || undefined,
+        CRON_SECRET: process.env.CRON_SECRET || undefined,
+        NIGHTLY_INTENT_BATCH: process.env.NIGHTLY_INTENT_BATCH || undefined,
+        NIGHTLY_JUDGE_SAMPLE: process.env.NIGHTLY_JUDGE_SAMPLE || undefined,
+        CHAT_SESSION_HOURLY_MAX: process.env.CHAT_SESSION_HOURLY_MAX || undefined,
+        CHAT_IP_HOURLY_MAX: process.env.CHAT_IP_HOURLY_MAX || undefined,
+        LOGIN_MAX_ATTEMPTS: process.env.LOGIN_MAX_ATTEMPTS || undefined,
+        LOGIN_WINDOW_MS: process.env.LOGIN_WINDOW_MS || undefined,
+        EVENTS_RATE_LIMIT_PER_MIN: process.env.EVENTS_RATE_LIMIT_PER_MIN || undefined,
         LLM_PROVIDER: process.env.LLM_PROVIDER,
         EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
         CHAT_RATE_LIMIT_MAX: process.env.CHAT_RATE_LIMIT_MAX,
         CHAT_RATE_LIMIT_WINDOW_MS: process.env.CHAT_RATE_LIMIT_WINDOW_MS,
+        SITE_URL: process.env.SITE_URL || undefined,
+        VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL || undefined,
         NODE_ENV: process.env.NODE_ENV,
       })
     : { success: true as const, data: {} as z.infer<typeof serverSchema> };
@@ -130,9 +238,17 @@ function buildEnv() {
   const emailProvider =
     server.EMAIL_PROVIDER ?? (server.NODE_ENV === "production" ? "resend" : "console");
 
+  const siteUrl = (
+    server.SITE_URL ??
+    (server.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${server.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000")
+  ).replace(/\/$/, "");
+
   return {
     ...client,
     ...server,
+    SITE_URL: siteUrl,
     LLM_PROVIDER: llmProvider,
     EMAIL_PROVIDER: emailProvider,
   };

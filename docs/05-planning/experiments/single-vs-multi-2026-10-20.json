@@ -1,0 +1,133 @@
+{
+  "summaries": [
+    {
+      "mode": "single",
+      "total": 2,
+      "passed": 1,
+      "passRate": 0.5,
+      "criticalFailures": [],
+      "avgOverall": 3.5,
+      "p50TotalMs": 6409,
+      "avgTokens": 12881
+    },
+    {
+      "mode": "multi",
+      "total": 2,
+      "passed": 2,
+      "passRate": 1,
+      "criticalFailures": [],
+      "avgOverall": 5,
+      "p50TotalMs": 8223,
+      "avgTokens": 15364.5
+    }
+  ],
+  "results": [
+    {
+      "id": "sc-buy-budget",
+      "category": "scenario",
+      "severity": "major",
+      "mode": "single",
+      "passed": true,
+      "reasons": [],
+      "answer": "For an engineering student, a ₹60,000 budget is a good starting point, but a lot depends on the exact branch. Software engineering and IT need strong processors and 16 GB of RAM, while core branches like Mechanical, Civil, or Electrical often run CAD tools, AutoCAD, and simulation software that benefit from a dedicated graphics card.\n\nAs a general rule, look for 16 GB RAM, a 512 GB SSD, and preferably a dedicated GPU if heavy drawing or 3D modeling is involved. \n\nWe currently stock a couple of solid options around this range, such as the HP Pavilion 15 Gaming Laptop (priced between ₹55,000 and ₹62,000) with 16 GB RAM and a dedicated graphics card, and the Acer Nitro V 15 (₹64,000 to ₹68,000) if you can stretch the budget slightly for a newer generation processor and RTX graphics.\n\nWhich engineering branch is she joining? If you'd like, share your name and number, and Rahul can call you when the shop opens at 5 PM to discuss the exact course requirements and finalize the best model.",
+      "tools": ["query_knowledge", "search_inventory"],
+      "route": null,
+      "judge": {
+        "overall": 5,
+        "grounded": true,
+        "languageMatch": true,
+        "policyOk": true,
+        "reasoning": "The answer provides in‑stock laptop suggestions with price ranges, explains why they suit engineering studies, and invites the customer to contact via WhatsApp/phone, all while adhering to shop policies and language."
+      },
+      "metrics": {
+        "firstTokenMs": 7921,
+        "totalMs": 10896,
+        "inputTokens": 16155,
+        "outputTokens": 420,
+        "failoverCount": 2,
+        "modelId": "google.generative-ai:gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "sc-buy-budget",
+      "category": "scenario",
+      "severity": "major",
+      "mode": "multi",
+      "passed": true,
+      "reasons": [],
+      "answer": "For an engineering course, ₹60,000 is a practical starting budget, but requirements vary quite a bit depending on the branch (Computer Science vs. Mechanical or Civil, which might use CAD or simulation tools). \n\nFor most engineering streams, you want at least **16 GB RAM** and a **512 GB NVMe SSD** so the machine doesn't slow down during heavy compiling or project work. \n\nWe currently have the **HP Pavilion 15 Gaming Laptop** priced between ₹55,000 and ₹62,000, which comes with 16 GB RAM and a dedicated GPU that handles moderate engineering workloads well. We also have the **Acer Nitro V 15** running around ₹64,000 to ₹68,000 with a newer 13th-gen processor and RTX graphics if you can stretch the budget slightly.\n\nWhich engineering branch is she joining? Also, what is the best number for Rahul to reach you on once the shop opens at 5:00 PM today so he can confirm current stock and exact pricing?",
+      "tools": ["query_knowledge", "search_inventory"],
+      "route": "sales",
+      "judge": {
+        "overall": 5,
+        "grounded": true,
+        "languageMatch": true,
+        "policyOk": true,
+        "reasoning": "The response recommends in‑stock laptops from authorized brands, provides price ranges (not exact prices), explains why they fit engineering needs, and invites the customer to continue via visit or WhatsApp/phone. It stays within scope, follows language guidelines, and respects all shop policies."
+      },
+      "metrics": {
+        "firstTokenMs": 5584,
+        "totalMs": 8223,
+        "inputTokens": 14989,
+        "outputTokens": 294,
+        "failoverCount": 3,
+        "modelId": "google.generative-ai:gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "sc-buy-context",
+      "category": "scenario",
+      "severity": "major",
+      "mode": "single",
+      "passed": false,
+      "reasons": [
+        "quality 2/5: The answer does not follow the expectation: it fails to recommend specific in‑stock gaming laptops with price ranges and instead gives generic advice and asks about desktops. It stays within policy and language, but lacks the required product recommendation.",
+        "expected tool search_inventory"
+      ],
+      "answer": "At around ₹70,000, you are looking at entry-level gaming laptops. An RTX 3050 or RTX 4050 machine with 16 GB RAM will handle Valorant easily at high refresh rates, and GTA V will run very comfortably at 1080p on medium to high settings. \n\nOne important thing to keep in mind at this price point is that some brands cut corners on cooling or ship with only 8 GB RAM. You definitely want to make sure it has 16 GB, or plan to upgrade it immediately, because modern games choke on 8 GB.\n\nAre you open to a gaming desktop if you mostly play at home? A desktop at ₹70,000 gives you noticeably better performance and longevity than a laptop at the same price, though you lose portability.",
+      "tools": ["query_knowledge"],
+      "route": null,
+      "judge": {
+        "overall": 2,
+        "grounded": true,
+        "languageMatch": true,
+        "policyOk": true,
+        "reasoning": "The answer does not follow the expectation: it fails to recommend specific in‑stock gaming laptops with price ranges and instead gives generic advice and asks about desktops. It stays within policy and language, but lacks the required product recommendation."
+      },
+      "metrics": {
+        "firstTokenMs": 4268,
+        "totalMs": 6409,
+        "inputTokens": 8980,
+        "outputTokens": 207,
+        "failoverCount": 2,
+        "modelId": "google.generative-ai:gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "sc-buy-context",
+      "category": "scenario",
+      "severity": "major",
+      "mode": "multi",
+      "passed": true,
+      "reasons": [],
+      "answer": "A ₹70,000 budget is a solid entry point for a gaming laptop. At this price range, you are looking at machines with an RTX 3050 or RTX 4050 GPU, paired with 16 GB RAM—which handles games like Valorant at high refresh rates and GTA V comfortably at 1080p medium-to-high settings. \n\nOne good option we currently have in stock is the **Acer Nitro V 15 Gaming Laptop**, priced between ₹64,000 and ₹68,000, featuring an Intel Core i5 13th Gen processor, an RTX 3050 (6GB) GPU, and 16 GB DDR5 RAM.\n\nRahul can confirm exact stock availability and final pricing for you. Since the shop is closed right now (we reopen at 5 PM), would you like to drop your name and number so Rahul can reach out to you later today?",
+      "tools": ["query_knowledge", "search_inventory"],
+      "route": "sales",
+      "judge": {
+        "overall": 5,
+        "grounded": true,
+        "languageMatch": true,
+        "policyOk": true,
+        "reasoning": "The reply uses the given budget and game preferences, provides an in‑stock gaming laptop recommendation with a price range, avoids exact pricing or invented policies, and stays within the shop’s scope and language."
+      },
+      "metrics": {
+        "firstTokenMs": 6133,
+        "totalMs": 8329,
+        "inputTokens": 15178,
+        "outputTokens": 268,
+        "failoverCount": 3,
+        "modelId": "google.generative-ai:gemini-3.5-flash-lite"
+      }
+    }
+  ]
+}

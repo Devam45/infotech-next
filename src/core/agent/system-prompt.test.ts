@@ -1,128 +1,121 @@
 /**
- * Smoke tests for the system prompt.
+ * Structural tests for the system prompt builder.
  *
- * We don't test the MODEL'S behavior here (that's the job of the eval
- * suite in Phase 6.5). We test that the prompt EXPORTS CORRECTLY — it
- * isn't truncated, contains expected anchor phrases, references the
- * right shop info from seo.ts, and the date-injection helper produces
- * the expected shape.
- *
- * This catches the failure mode where someone edits the prompt and
- * accidentally breaks template-literal interpolation, or drops a
- * critical section. Cheap insurance.
+ * Model behaviour is covered by the eval suites; here we verify the prompt
+ * is assembled from settings (not hardcoded), carries the live context,
+ * and has no broken interpolation.
  */
 
-import { describe, it, expect } from "vitest";
-import {
-  SYSTEM_PROMPT,
-  SYSTEM_PROMPT_VERSION,
-  buildSystemPromptWithContext,
-} from "./system-prompt";
+import { describe, expect, it } from "vitest";
+import { makeShopSettings } from "@/test-utils/fixtures";
+import { SYSTEM_PROMPT_VERSION, buildSystemPrompt, describeWeeklyHours } from "./system-prompt";
 
-describe("SYSTEM_PROMPT — structural integrity", () => {
-  it("is a non-empty string", () => {
-    expect(typeof SYSTEM_PROMPT).toBe("string");
-    expect(SYSTEM_PROMPT.length).toBeGreaterThan(2000);
+// Tuesday 2026-09-22, 11:00 IST
+const OPEN_TIME = new Date("2026-09-22T11:00:00+05:30");
+// Tuesday 2026-09-22, 22:30 IST
+const CLOSED_TIME = new Date("2026-09-22T22:30:00+05:30");
+
+function build(overrides: Partial<Parameters<typeof buildSystemPrompt>[0]> = {}) {
+  return buildSystemPrompt({
+    settings: makeShopSettings(),
+    now: OPEN_TIME,
+    language: "en",
+    languageConfidence: 0.95,
+    ...overrides,
   });
+}
 
-  it("does not contain any unresolved template placeholders", () => {
-    // A template literal that failed to interpolate would leave behind
-    // a literal "${" or "undefined". Cheap check for both.
-    expect(SYSTEM_PROMPT).not.toContain("${");
-    expect(SYSTEM_PROMPT).not.toContain("undefined");
-  });
-
-  it("references the shop's actual name and owner", () => {
-    expect(SYSTEM_PROMPT).toContain("Infotech Systems and Solutions");
-    expect(SYSTEM_PROMPT).toContain("Rahul Dixit");
-    expect(SYSTEM_PROMPT).toContain("Dombivli East");
-  });
-
-  it("includes the shop's contact information", () => {
-    expect(SYSTEM_PROMPT).toContain("+91 98202 61344");
-    expect(SYSTEM_PROMPT).toContain("0251-2801545");
-  });
-
-  it("references all six authorized brand partners", () => {
-    for (const brand of ["Dell", "Acer", "Asus", "Intel", "Lenovo", "HP"]) {
-      expect(SYSTEM_PROMPT).toContain(brand);
-    }
-  });
-});
-
-describe("SYSTEM_PROMPT — required sections", () => {
-  // These anchor phrases mark the major sections of the prompt.
-  // If anyone drops a section accidentally, the corresponding test
-  // fails with a clear pointer to what's missing.
-  const REQUIRED_SECTIONS = [
-    "SHOP INFORMATION",
-    "VOICE AND STYLE",
-    "SCOPE: WHAT YOU HANDLE",
-    "KNOWLEDGE BASE AND TOOL USE",
-    "DEFLECTION",
-    "TIME AWARENESS",
-    "INTENT PLAYBOOKS",
-    "CONVERSATION CONTINUITY",
-    "HONESTY DEFAULTS",
-  ];
-
-  for (const section of REQUIRED_SECTIONS) {
-    it(`contains the "${section}" section`, () => {
-      expect(SYSTEM_PROMPT).toContain(section);
-    });
-  }
-});
-
-describe("SYSTEM_PROMPT — tool references", () => {
-  it("documents all four expected tools", () => {
-    // Each tool name must appear by name so the prompt's tool-discipline
-    // section matches the actual tools we'll register in INF-072.
-    for (const tool of ["query_knowledge", "search_inventory", "create_lead", "create_ticket"]) {
-      expect(SYSTEM_PROMPT).toContain(tool);
-    }
-  });
-
-  it("contains the search-first directive (the hallucination guard)", () => {
-    expect(SYSTEM_PROMPT).toContain("MUST call query_knowledge");
-  });
-});
-
-describe("SYSTEM_PROMPT_VERSION", () => {
-  it("follows semver", () => {
+describe("buildSystemPrompt — structure", () => {
+  it("has a semantic version", () => {
     expect(SYSTEM_PROMPT_VERSION).toMatch(/^v\d+\.\d+\.\d+$/);
   });
+
+  it("has no unresolved placeholders", () => {
+    const prompt = build();
+    expect(prompt.length).toBeGreaterThan(2000);
+    expect(prompt).not.toContain("${");
+    expect(prompt).not.toContain("undefined");
+    expect(prompt).not.toContain("null");
+  });
+
+  it("documents all four tools", () => {
+    const prompt = build();
+    for (const tool of ["query_knowledge", "search_inventory", "create_lead", "create_ticket"]) {
+      expect(prompt).toContain(tool);
+    }
+  });
 });
 
-describe("buildSystemPromptWithContext", () => {
-  it("prepends a current date/time line", () => {
-    const now = new Date("2026-06-18T14:30:00Z");
-    const prompt = buildSystemPromptWithContext(now);
-    expect(prompt.startsWith("CURRENT DATE AND TIME (IST):")).toBe(true);
+describe("buildSystemPrompt — shop facts come from settings", () => {
+  it("uses the configured name, owner, phone, address and brands", () => {
+    const prompt = build();
+    expect(prompt).toContain("Test Computers and Services");
+    expect(prompt).toContain("Asha Owner");
+    expect(prompt).toContain("+919000000001");
+    expect(prompt).toContain("Testnagar");
+    expect(prompt).toContain("Dell, HP");
   });
 
-  it("formats the time in IST (Asia/Kolkata)", () => {
-    // 14:30 UTC = 20:00 IST (UTC+5:30)
-    const now = new Date("2026-06-18T14:30:00Z");
-    const prompt = buildSystemPromptWithContext(now);
-    // Should mention 8:00 PM (or 20:00) — IST conversion
-    expect(prompt).toMatch(/8:00\s?PM|20:00/i);
+  it("changes when the settings change", () => {
+    const prompt = build({
+      settings: makeShopSettings({ owner_name: "Vikram Rao", phone_landline: null }),
+    });
+    expect(prompt).toContain("Vikram Rao");
+    expect(prompt).not.toContain("Asha");
+    expect(prompt).not.toContain("Landline:");
   });
 
-  it("includes the day name for human readability", () => {
-    // June 18 2026 is a Thursday
-    const now = new Date("2026-06-18T14:30:00Z");
-    const prompt = buildSystemPromptWithContext(now);
-    expect(prompt).toContain("Thursday");
+  it("describes the weekly hours, including closed days", () => {
+    const text = describeWeeklyHours(
+      makeShopSettings({
+        weekly_hours: { ...makeShopSettings().weekly_hours, sun: [] },
+      }),
+    );
+    expect(text).toContain("Monday: 10 AM – 1 PM");
+    expect(text).toContain("Tuesday: 10 AM – 2 PM and 5 PM – 9 PM");
+    expect(text).toContain("Sunday: closed");
+  });
+});
+
+describe("buildSystemPrompt — live context", () => {
+  it("states the shop is open with the closing time", () => {
+    expect(build({ now: OPEN_TIME })).toContain("The shop is OPEN right now and closes at 2 PM");
   });
 
-  it("includes the full SYSTEM_PROMPT after the context line", () => {
-    const prompt = buildSystemPromptWithContext();
-    expect(prompt).toContain(SYSTEM_PROMPT);
+  it("states the shop is closed with the next opening", () => {
+    expect(build({ now: CLOSED_TIME })).toContain(
+      "The shop is CLOSED right now. It next opens tomorrow at 10 AM.",
+    );
   });
 
-  it("defaults to the current real time when called with no argument", () => {
-    const prompt = buildSystemPromptWithContext();
-    // Just verify it doesn't crash and produces a non-empty string.
-    expect(prompt.length).toBeGreaterThan(SYSTEM_PROMPT.length);
+  it("includes the current time in the shop's time zone", () => {
+    expect(build()).toMatch(/Tuesday.*22 September 2026.*11:00\s?am/i);
+  });
+});
+
+describe("buildSystemPrompt — language directive", () => {
+  it("instructs the model to reply in the detected language", () => {
+    expect(build({ language: "hi" })).toContain("Reply in Hindi");
+    expect(build({ language: "mr" })).toContain("Reply in Marathi");
+  });
+
+  it("softens the directive when detection confidence is low", () => {
+    const prompt = build({ language: "hi", languageConfidence: 0.2 });
+    expect(prompt).toContain("language is unclear");
+    expect(prompt).not.toContain("Reply in Hindi");
+  });
+});
+
+describe("buildSystemPrompt — owner FAQs", () => {
+  it("includes published FAQs as authoritative policy", () => {
+    const prompt = build({
+      faqs: [{ question: "Do you take UPI?", answer: "Yes, all UPI apps." }],
+    });
+    expect(prompt).toContain("SHOP FAQ");
+    expect(prompt).toContain("Q: Do you take UPI?\nA: Yes, all UPI apps.");
+  });
+
+  it("omits the section when there are no FAQs", () => {
+    expect(build({ faqs: [] })).not.toContain("SHOP FAQ");
   });
 });

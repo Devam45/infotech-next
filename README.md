@@ -7,7 +7,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 [![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev)
 
-> An agentic AI commerce assistant for **Infotech Prime**, a computer hardware & repair shop in Kalyan, Maharashtra. Customers chat in natural language (English / Hindi / Marathi) to find products, book repairs, and get answers — backed by a Retrieval-Augmented Generation (RAG) knowledge base.
+> An agentic AI commerce assistant and website for **Infotech Systems and Solutions**, a family-run computer shop in Dombivli East, Maharashtra. Customers chat in natural language (English / Hindi / Marathi, typed or spoken) to find products, book repairs and get answers — grounded in the shop's live catalogue, FAQs and a RAG knowledge base.
 
 **🔗 Live:** https://infotech-next.vercel.app
 
@@ -16,31 +16,34 @@
 ## What it does
 
 - **Conversational product discovery** — customers describe what they need ("a laptop for college under ₹50k") and the AI agent searches inventory semantically.
-- **Lead & ticket capture** — the agent collects buying intent and repair requests, notifying the shop owner.
+- **Lead & ticket capture** — the agent collects buying intent and repair requests, links them to the chat transcript and emails the owner instantly.
+- **Generative chat UI** — product cards, live tool activity, booking confirmations, markdown answers and voice input.
+- **Resilient AI** — provider failover (Gemini → Groq chain) inside the model layer, including quota errors that arrive mid-stream.
+- **Semantic catalogue search** and similar-product recommendations from stored embeddings.
 - **RAG knowledge base** — answers grounded in the shop's real policies, services, and FAQs.
-- **Multilingual** — English, Hindi, Marathi.
-- **Owner admin dashboard** — manage products, leads, tickets, reviews, and the repair gallery.
+- **Multilingual** — full English, Hindi and Marathi UI (public site + admin); owner-written content is translated by AI with caching; the assistant replies in the customer's language.
+- **Owner admin** — dashboard, products, inbox, AI chat transcripts, gallery, reviews, FAQ and **Settings** (phone, address, hours, brands — nothing about the shop is hardcoded).
 
-> **Status:** Phase 1 (foundation) complete. Building feature adapters in Phase 2.
+> **Status:** feature-complete for v1 (Phases 0–7). Launch tasks and owner hand-over: see [docs/06-handover/handover.md](./docs/06-handover/handover.md).
 
 ---
 
 ## Tech stack
 
-| Layer           | Choice                                         | Why                                  |
-| --------------- | ---------------------------------------------- | ------------------------------------ |
-| Framework       | Next.js 14 (App Router)                        | SSR, API routes, one deploy target   |
-| Language        | TypeScript (strict)                            | Type safety end to end               |
-| Styling         | Tailwind CSS v3 + shadcn/ui                    | Fast, consistent, accessible UI      |
-| LLM             | Gemini 2.5 Flash (prod) / Groq Llama 3.3 (dev) | Free tiers; swappable via one config |
-| Embeddings      | Gemini text-embedding-004 (768-dim)            | Semantic search                      |
-| Database        | Supabase Postgres + pgvector                   | Relational + vector search in one    |
-| Email           | Resend                                         | Transactional owner notifications    |
-| Auth & Storage  | Supabase                                       | Owner login + image hosting          |
-| Validation      | Zod                                            | Runtime validation + inferred types  |
-| Testing         | Vitest                                         | Fast, TS-native                      |
-| Hosting         | Vercel                                         | Zero-config Next.js, free tier       |
-| Package manager | pnpm                                           | Fast, disk-efficient, strict         |
+| Layer           | Choice                                 | Why                                 |
+| --------------- | -------------------------------------- | ----------------------------------- |
+| Framework       | Next.js 14 (App Router)                | SSR, API routes, one deploy target  |
+| Language        | TypeScript (strict)                    | Type safety end to end              |
+| Styling         | Tailwind CSS v3 + shadcn/ui            | Fast, consistent, accessible UI     |
+| LLM             | Gemini 2.5 Flash + Groq failover chain | Free tiers; models set via env      |
+| Embeddings      | Gemini embedding-001 (768-dim)         | Semantic search                     |
+| Database        | Supabase Postgres + pgvector           | Relational + vector search in one   |
+| Email           | Resend                                 | Transactional owner notifications   |
+| Auth & Storage  | Supabase                               | Owner login + image hosting         |
+| Validation      | Zod                                    | Runtime validation + inferred types |
+| Testing         | Vitest                                 | Fast, TS-native                     |
+| Hosting         | Vercel                                 | Zero-config Next.js, free tier      |
+| Package manager | pnpm                                   | Fast, disk-efficient, strict        |
 
 ---
 
@@ -137,6 +140,8 @@ pnpm dev
 | `pnpm typecheck`    | TypeScript type-check (no emit)                         |
 | `pnpm test`         | Run all tests once (Vitest)                             |
 | `pnpm test:watch`   | Run tests in watch mode                                 |
+| `pnpm eval:agent`   | Agent routing + provider-failover evals                 |
+| `pnpm ingest:kb`    | Embed the knowledge base into pgvector                  |
 
 ---
 
@@ -145,6 +150,8 @@ pnpm dev
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — setup, workflow, conventions
 - [docs/03-design/](./docs/03-design/) — high- & low-level design
 - [docs/04-adr/](./docs/04-adr/) — architecture decision records
+- [docs/06-handover/handover.md](./docs/06-handover/handover.md) — owner guide, env vars, deploy, troubleshooting
+- [docs/05-planning/acceptance-report.md](./docs/05-planning/acceptance-report.md) — v1 acceptance results
 - [docs/PHASE-1-SUMMARY.md](./docs/PHASE-1-SUMMARY.md) — Phase 1 build log
 
 ---

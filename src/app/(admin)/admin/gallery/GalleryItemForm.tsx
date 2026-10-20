@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { DeviceType } from "@/ports/types";
+import { useI18n } from "@/i18n/client";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
 const COMPRESS_OPTIONS = {
@@ -32,10 +33,12 @@ interface PreviewState {
 
 function FilePicker({
   label,
+  hint,
   state,
   onChange,
 }: {
   label: string;
+  hint: string;
   state: PreviewState;
   onChange: (file: File) => void;
 }) {
@@ -50,15 +53,15 @@ function FilePicker({
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") ref.current?.click();
         }}
-        className="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100"
+        className="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted/40 hover:bg-muted"
       >
         {state.url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={state.url} alt={label} className="h-full w-full object-cover" />
         ) : (
-          <div className="text-center text-gray-500">
+          <div className="text-center text-muted-foreground">
             <ImageIcon className="mx-auto h-8 w-8" />
-            <p className="mt-1 text-xs">Click to pick</p>
+            <p className="mt-1 text-xs">{hint}</p>
           </div>
         )}
       </div>
@@ -77,6 +80,8 @@ function FilePicker({
 }
 
 export function GalleryItemForm() {
+  const { t } = useI18n();
+  const g = t.admin.gallery;
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -98,11 +103,11 @@ export function GalleryItemForm() {
     setError(null);
 
     if (!beforeImg.file || !afterImg.file) {
-      setError("Both before and after images are required.");
+      setError(g.bothRequired);
       return;
     }
     if (title.trim().length < 2) {
-      setError("Title must be at least 2 characters.");
+      setError(g.titleTooShort);
       return;
     }
 
@@ -130,12 +135,12 @@ export function GalleryItemForm() {
       const res = await fetch("/api/admin/gallery", { method: "POST", body: fd });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? `Upload failed (${res.status})`);
+        throw new Error(body.error ?? t.admin.common.uploadFailed);
       }
       router.push("/admin/gallery?saved=1");
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+    } catch {
+      setError(t.admin.common.uploadFailed);
       setSubmitting(false);
     }
   }
@@ -145,76 +150,83 @@ export function GalleryItemForm() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {error}
         </div>
       )}
 
       <div className="space-y-1">
-        <Label htmlFor="title">Title</Label>
+        <Label htmlFor="title">{g.titleLabel}</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g. Dell Inspiron screen replacement"
+          placeholder={g.titlePlaceholder}
           required
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label>Device type</Label>
+          <Label>{g.deviceType}</Label>
           <Select value={deviceType} onValueChange={(v) => setDeviceType(v as DeviceType)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="laptop">Laptop</SelectItem>
-              <SelectItem value="desktop">Desktop</SelectItem>
-              <SelectItem value="printer">Printer</SelectItem>
-              <SelectItem value="cctv">CCTV</SelectItem>
+              <SelectItem value="laptop">{t.admin.inbox.devices.laptop}</SelectItem>
+              <SelectItem value="desktop">{t.admin.inbox.devices.desktop}</SelectItem>
+              <SelectItem value="printer">{t.admin.inbox.devices.printer}</SelectItem>
+              <SelectItem value="cctv">{t.admin.inbox.devices.cctv}</SelectItem>
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center justify-between rounded-md border p-3">
+        <div className="flex items-center justify-between rounded-xl border border-border p-3">
           <div>
-            <Label className="font-medium">Published</Label>
-            <p className="text-xs text-gray-500">Visible on the public storefront</p>
+            <Label className="font-medium">{t.admin.common.published}</Label>
+            <p className="text-xs text-muted-foreground">{g.publishedHint}</p>
           </div>
           <Switch checked={isPublished} onCheckedChange={setIsPublished} />
         </div>
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="description">Description (optional)</Label>
+        <Label htmlFor="description">{g.description}</Label>
         <Textarea
           id="description"
           rows={3}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of the repair work performed"
+          placeholder={g.descriptionPlaceholder}
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FilePicker label="Before" state={beforeImg} onChange={(f) => handleFile("before", f)} />
-        <FilePicker label="After" state={afterImg} onChange={(f) => handleFile("after", f)} />
+        <FilePicker
+          label={g.before}
+          hint={g.pick}
+          state={beforeImg}
+          onChange={(f) => handleFile("before", f)}
+        />
+        <FilePicker
+          label={g.after}
+          hint={g.pick}
+          state={afterImg}
+          onChange={(f) => handleFile("after", f)}
+        />
       </div>
 
-      <p className="text-xs text-gray-500">
-        Both images are compressed in your browser to ≤500KB before upload. Supported: JPEG, PNG,
-        WebP, GIF.
-      </p>
+      <p className="text-xs text-muted-foreground">{g.hint}</p>
 
       <div className="flex justify-end gap-2 border-t pt-4">
         <Button type="submit" disabled={submitting}>
           {submitting ? (
             <>
-              <Loader2 className="mr-1 h-4 w-4 animate-spin" /> Uploading…
+              <Loader2 className="mr-1 h-4 w-4 animate-spin" /> {g.uploading}
             </>
           ) : (
-            "Save gallery item"
+            g.submit
           )}
         </Button>
       </div>

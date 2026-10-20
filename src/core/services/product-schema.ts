@@ -11,18 +11,21 @@
 
 import { z } from "zod";
 
+// Validation messages are error codes; the admin UI maps them to the
+// visitor's language (admin.productForm.errors).
+
 /** A single spec row in the dynamic key-value list. */
 export const SpecRowSchema = z.object({
-  key: z.string().min(1, "Spec name is required"),
-  value: z.string().min(1, "Spec value is required"),
+  key: z.string().min(1, "spec_key_required"),
+  value: z.string().min(1, "spec_value_required"),
 });
 
 export const ProductFormSchema = z
   .object({
-    name: z.string().min(2, "Name is required (min 2 chars)").max(200),
+    name: z.string().min(2, "name_required").max(200),
     brand: z.string().max(100).optional().or(z.literal("")),
     model: z.string().max(100).optional().or(z.literal("")),
-    category_id: z.string().uuid("Pick a category").nullable(),
+    category_id: z.string().uuid("category_required").nullable(),
     condition: z.enum(["new", "refurbished"]),
     price_min: z.number().int().nonnegative().nullable(),
     price_max: z.number().int().nonnegative().nullable(),
@@ -33,7 +36,7 @@ export const ProductFormSchema = z
     specs: z.array(SpecRowSchema),
   })
   .refine((d) => d.price_min === null || d.price_max === null || d.price_min <= d.price_max, {
-    message: "Min price must be ≤ max price",
+    message: "price_order",
     path: ["price_min"],
   });
 

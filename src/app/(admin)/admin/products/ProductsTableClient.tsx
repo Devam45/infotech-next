@@ -23,23 +23,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useI18n } from "@/i18n/client";
+import { formatPriceRange, interpolate } from "@/i18n/format";
+import { cn } from "@/lib/utils";
+import type { Product } from "@/ports/types";
 import { bulkStockAction, type BulkStockState } from "./actions";
-import type { Product, Category } from "@/ports/types";
 
 interface Props {
   products: Product[];
-  categories: Category[];
-}
-
-function fmtPrice(p: Product): string {
-  if (p.price_min === null && p.price_max === null) return "—";
-  if (p.price_min === p.price_max) return `₹${p.price_min?.toLocaleString("en-IN")}`;
-  return `₹${p.price_min?.toLocaleString("en-IN") ?? "?"} – ₹${p.price_max?.toLocaleString("en-IN") ?? "?"}`;
+  categories: Array<{ id: string; label: string }>;
 }
 
 const INITIAL_STATE: BulkStockState = { error: null, message: null };
 
 export function ProductsTableClient({ products, categories }: Props) {
+  const { t, locale } = useI18n();
+  const p = t.admin.products;
+  const c = t.admin.common;
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmingFor, setConfirmingFor] = useState<null | { inStock: boolean }>(null);
   const [state, formAction] = useFormState<BulkStockState, FormData>(
@@ -49,7 +49,9 @@ export function ProductsTableClient({ products, categories }: Props) {
   const [, startTransition] = useTransition();
 
   const categoryName = (id: string | null) =>
-    id ? (categories.find((c) => c.id === id)?.name ?? "—") : "—";
+    (id && categories.find((x) => x.id === id)?.label) || c.none;
+  // Owner view shows the stored range (including single values) — this is private.
+  const price = (x: Product) => formatPriceRange(x.price_min, x.price_max, locale) ?? c.none;
 
   function toggleOne(id: string, checked: boolean) {
     setSelected((prev) => {
@@ -60,12 +62,7 @@ export function ProductsTableClient({ products, categories }: Props) {
     });
   }
 
-  function toggleAll(checked: boolean) {
-    setSelected(checked ? new Set(products.map((p) => p.id)) : new Set());
-  }
-
   const allSelected = products.length > 0 && selected.size === products.length;
-  const someSelected = selected.size > 0 && !allSelected;
   const selectedIds = Array.from(selected);
   const count = selectedIds.length;
 
@@ -80,12 +77,25 @@ export function ProductsTableClient({ products, categories }: Props) {
     });
   }
 
+  const statusPill = (active: boolean) => (
+    <span
+      className={cn(
+        "rounded-full px-2 py-0.5 text-xs font-medium",
+        active
+          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+          : "bg-muted text-muted-foreground",
+      )}
+    >
+      {active ? c.active : c.hidden}
+    </span>
+  );
+
   return (
     <>
       {state.message && (
         <div
           role="status"
-          className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
         >
           {state.message}
         </div>
@@ -93,153 +103,131 @@ export function ProductsTableClient({ products, categories }: Props) {
       {state.error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {state.error}
         </div>
       )}
 
-      {/* Action bar — only renders when something is selected */}
       {count > 0 && (
-        <div className="sticky top-2 z-30 flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm shadow-sm">
-          <span className="font-medium text-blue-900">
-            {count} {count === 1 ? "product" : "products"} selected
-          </span>
-          <div className="flex gap-2">
+        <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-card px-4 py-2.5 text-sm shadow-md">
+          <span className="font-medium">{interpolate(p.selected, { count })}</span>
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
-              Clear
+              {p.clear}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setConfirmingFor({ inStock: true })}>
-              Mark in stock
+              {p.markIn}
             </Button>
             <Button
               size="sm"
               variant="destructive"
               onClick={() => setConfirmingFor({ inStock: false })}
             >
-              Mark out of stock
+              {p.markOut}
             </Button>
           </div>
         </div>
       )}
 
-      {/* Desktop: table */}
-      <div className="hidden overflow-x-auto rounded-md border border-gray-200 bg-white md:block">
+      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card shadow-sm md:block">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="w-10">
                 <Checkbox
-                  checked={allSelected}
-                  // shadcn checkbox uses a tri-state; partial selection shows the
-                  // indeterminate mark for "some but not all selected"
-                  data-state={
-                    someSelected ? "indeterminate" : allSelected ? "checked" : "unchecked"
+                  checked={allSelected ? true : count > 0 ? "indeterminate" : false}
+                  onCheckedChange={(v) =>
+                    setSelected(v === true ? new Set(products.map((x) => x.id)) : new Set())
                   }
-                  onCheckedChange={(c) => toggleAll(c === true)}
-                  aria-label="Select all visible"
+                  aria-label={c.selectAll}
                 />
               </TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Brand</TableHead>
-              <TableHead className="text-right">Price</TableHead>
-              <TableHead className="text-right">Stock</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{p.columns.name}</TableHead>
+              <TableHead>{p.columns.category}</TableHead>
+              <TableHead>{p.columns.brand}</TableHead>
+              <TableHead className="text-right">{p.columns.price}</TableHead>
+              <TableHead className="text-right">{p.columns.stock}</TableHead>
+              <TableHead>{p.columns.status}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {products.map((p) => (
-              <TableRow key={p.id} data-selected={selected.has(p.id) || undefined}>
+            {products.map((x) => (
+              <TableRow key={x.id} data-state={selected.has(x.id) ? "selected" : undefined}>
                 <TableCell>
                   <Checkbox
-                    checked={selected.has(p.id)}
-                    onCheckedChange={(c) => toggleOne(p.id, c === true)}
-                    aria-label={`Select ${p.name}`}
+                    checked={selected.has(x.id)}
+                    onCheckedChange={(v) => toggleOne(x.id, v === true)}
+                    aria-label={interpolate(c.select, { name: x.name })}
                   />
                 </TableCell>
                 <TableCell className="font-medium">
-                  <Link href={`/admin/products/${p.id}/edit`} className="hover:underline">
-                    {p.name}
+                  <Link
+                    href={`/admin/products/${x.id}/edit`}
+                    className="hover:text-brand hover:underline"
+                  >
+                    {x.name}
                   </Link>
-                  {p.model && <div className="text-xs text-gray-500">{p.model}</div>}
+                  {x.model && <div className="text-xs text-muted-foreground">{x.model}</div>}
                 </TableCell>
-                <TableCell>{categoryName(p.category_id)}</TableCell>
-                <TableCell>{p.brand ?? "—"}</TableCell>
-                <TableCell className="text-right">{fmtPrice(p)}</TableCell>
-                <TableCell className="text-right">
-                  <span className={p.quantity === 0 ? "text-red-600" : ""}>{p.quantity}</span>
+                <TableCell>{categoryName(x.category_id)}</TableCell>
+                <TableCell>{x.brand ?? c.none}</TableCell>
+                <TableCell className="text-right tabular-nums">{price(x)}</TableCell>
+                <TableCell
+                  className={cn("text-right tabular-nums", x.quantity === 0 && "text-red-600")}
+                >
+                  {x.quantity}
                 </TableCell>
-                <TableCell>
-                  {p.is_active ? (
-                    <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
-                      Active
-                    </span>
-                  ) : (
-                    <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                      Hidden
-                    </span>
-                  )}
-                </TableCell>
+                <TableCell>{statusPill(x.is_active)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
 
-      {/* Mobile: card list with checkbox */}
-      <div className="space-y-3 md:hidden">
-        {products.map((p) => (
-          <div
-            key={p.id}
-            className="flex items-start gap-3 rounded-md border border-gray-200 bg-white p-4"
+      <ul className="space-y-3 md:hidden">
+        {products.map((x) => (
+          <li
+            key={x.id}
+            className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
             <Checkbox
-              checked={selected.has(p.id)}
-              onCheckedChange={(c) => toggleOne(p.id, c === true)}
-              aria-label={`Select ${p.name}`}
+              checked={selected.has(x.id)}
+              onCheckedChange={(v) => toggleOne(x.id, v === true)}
+              aria-label={interpolate(c.select, { name: x.name })}
               className="mt-1 shrink-0"
             />
-            <Link href={`/admin/products/${p.id}/edit`} className="block flex-1 hover:underline">
+            <Link href={`/admin/products/${x.id}/edit`} className="block min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{p.name}</p>
-                  {p.model && <p className="text-xs text-gray-500">{p.model}</p>}
+                  <p className="truncate font-medium">{x.name}</p>
+                  {x.model && <p className="text-xs text-muted-foreground">{x.model}</p>}
                 </div>
-                {p.is_active ? (
-                  <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
-                    Active
-                  </span>
-                ) : (
-                  <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                    Hidden
-                  </span>
-                )}
+                {statusPill(x.is_active)}
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+              <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500">Category</p>
-                  <p>{categoryName(p.category_id)}</p>
+                  <dt className="text-xs text-muted-foreground">{p.columns.category}</dt>
+                  <dd>{categoryName(x.category_id)}</dd>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Brand</p>
-                  <p>{p.brand ?? "—"}</p>
+                  <dt className="text-xs text-muted-foreground">{p.columns.brand}</dt>
+                  <dd>{x.brand ?? c.none}</dd>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Price</p>
-                  <p>{fmtPrice(p)}</p>
+                  <dt className="text-xs text-muted-foreground">{p.columns.price}</dt>
+                  <dd>{price(x)}</dd>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Stock</p>
-                  <p className={p.quantity === 0 ? "text-red-600" : ""}>{p.quantity}</p>
+                  <dt className="text-xs text-muted-foreground">{p.columns.stock}</dt>
+                  <dd className={x.quantity === 0 ? "text-red-600" : ""}>{x.quantity}</dd>
                 </div>
-              </div>
+              </dl>
             </Link>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      {/* Confirmation modal — acceptance criterion */}
       <AlertDialog
         open={confirmingFor !== null}
         onOpenChange={(open) => !open && setConfirmingFor(null)}
@@ -247,27 +235,19 @@ export function ProductsTableClient({ products, categories }: Props) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirmingFor?.inStock ? "Mark in stock?" : "Mark out of stock?"}
+              {confirmingFor?.inStock ? p.confirmInTitle : p.confirmOutTitle}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {confirmingFor?.inStock
-                ? `${count} ${count === 1 ? "product" : "products"} will have their quantity set to 1. You can adjust precise counts on each product's edit page.`
-                : `${count} ${count === 1 ? "product" : "products"} will have their quantity set to 0. They will not appear as in stock to customers until you re-enable them.`}
+              {interpolate(confirmingFor?.inStock ? p.confirmIn : p.confirmOut, { count })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">
-              Cancel
-            </AlertDialogCancel>
+            <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirm}
-              className={
-                confirmingFor?.inStock
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
-                  : "bg-red-600 text-white hover:bg-red-700"
-              }
+              className={confirmingFor?.inStock ? "" : "bg-red-600 text-white hover:bg-red-700"}
             >
-              {confirmingFor?.inStock ? "Mark in stock" : "Mark out of stock"}
+              {confirmingFor?.inStock ? p.markIn : p.markOut}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -18,10 +18,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Category, Product } from "@/ports/types";
+import type { Product } from "@/ports/types";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
 
 interface Props {
-  categories: Category[];
+  categories: Array<{ id: string; label: string }>;
   /** Provided when editing; undefined when creating. */
   product?: Product;
 }
@@ -62,16 +64,18 @@ function defaultsFor(product?: Product): ProductFormValues {
   };
 }
 
-function SubmitButton() {
+function SubmitButton({ idle, busy }: { idle: string; busy: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Saving…" : "Save product"}
+      {pending ? busy : idle}
     </Button>
   );
 }
 
 export function ProductForm({ categories, product }: Props) {
+  const { t } = useI18n();
+  const f = t.admin.productForm;
   const [serverState, formAction] = useFormState<SaveProductState, FormData>(saveProductAction, {
     error: null,
     warning: null,
@@ -98,11 +102,12 @@ export function ProductForm({ categories, product }: Props) {
     formAction(fd);
   }
 
+  // Schema messages are error codes; translate them for display.
   const fieldErr = (name: string): string | undefined => {
-    return (
+    const code =
       (form.formState.errors as Record<string, { message?: string } | undefined>)[name]?.message ??
-      serverState.fieldErrors?.[name]
-    );
+      serverState.fieldErrors?.[name];
+    return code ? (f.errors[code] ?? code) : undefined;
   };
 
   return (
@@ -110,7 +115,7 @@ export function ProductForm({ categories, product }: Props) {
       {serverState.error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {serverState.error}
         </div>
@@ -118,7 +123,7 @@ export function ProductForm({ categories, product }: Props) {
 
       {/* Name */}
       <div className="space-y-1">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">{f.name}</Label>
         <Input id="name" {...form.register("name")} />
         {fieldErr("name") && <p className="text-xs text-red-600">{fieldErr("name")}</p>}
       </div>
@@ -126,11 +131,11 @@ export function ProductForm({ categories, product }: Props) {
       {/* Brand + Model */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="brand">Brand</Label>
+          <Label htmlFor="brand">{f.brand}</Label>
           <Input id="brand" {...form.register("brand")} />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="model">Model</Label>
+          <Label htmlFor="model">{f.model}</Label>
           <Input id="model" {...form.register("model")} />
         </div>
       </div>
@@ -138,19 +143,19 @@ export function ProductForm({ categories, product }: Props) {
       {/* Category + Condition */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label>Category</Label>
+          <Label>{f.category}</Label>
           <Controller
             control={form.control}
             name="category_id"
             render={({ field }) => (
               <Select value={field.value ?? ""} onValueChange={(v) => field.onChange(v || null)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pick a category" />
+                  <SelectValue placeholder={f.pickCategory} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
-                      {c.name}
+                      {c.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -162,7 +167,7 @@ export function ProductForm({ categories, product }: Props) {
           )}
         </div>
         <div className="space-y-1">
-          <Label>Condition</Label>
+          <Label>{f.condition}</Label>
           <Controller
             control={form.control}
             name="condition"
@@ -172,8 +177,8 @@ export function ProductForm({ categories, product }: Props) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="new">New</SelectItem>
-                  <SelectItem value="refurbished">Refurbished</SelectItem>
+                  <SelectItem value="new">{f.conditionNew}</SelectItem>
+                  <SelectItem value="refurbished">{f.conditionRefurbished}</SelectItem>
                 </SelectContent>
               </Select>
             )}
@@ -184,7 +189,7 @@ export function ProductForm({ categories, product }: Props) {
       {/* Prices + Quantity */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1">
-          <Label htmlFor="price_min">Price min (₹)</Label>
+          <Label htmlFor="price_min">{f.priceMin}</Label>
           <Input
             id="price_min"
             type="number"
@@ -196,7 +201,7 @@ export function ProductForm({ categories, product }: Props) {
           {fieldErr("price_min") && <p className="text-xs text-red-600">{fieldErr("price_min")}</p>}
         </div>
         <div className="space-y-1">
-          <Label htmlFor="price_max">Price max (₹)</Label>
+          <Label htmlFor="price_max">{f.priceMax}</Label>
           <Input
             id="price_max"
             type="number"
@@ -207,7 +212,7 @@ export function ProductForm({ categories, product }: Props) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="quantity">Quantity in stock</Label>
+          <Label htmlFor="quantity">{f.quantity}</Label>
           <Input
             id="quantity"
             type="number"
@@ -219,16 +224,18 @@ export function ProductForm({ categories, product }: Props) {
         </div>
       </div>
 
+      <p className="-mt-3 text-xs text-muted-foreground">{f.priceHint}</p>
+
       {/* Description */}
       <div className="space-y-1">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">{f.description}</Label>
         <Textarea id="description" rows={4} {...form.register("description")} />
       </div>
 
       {/* Specs (dynamic key-value list) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <Label>Specs</Label>
+          <Label>{f.specs}</Label>
           <Button
             type="button"
             variant="outline"
@@ -236,27 +243,20 @@ export function ProductForm({ categories, product }: Props) {
             onClick={() => append({ key: "", value: "" })}
           >
             <Plus className="mr-1 h-4 w-4" />
-            Add spec
+            {f.addSpec}
           </Button>
         </div>
-        {fields.length === 0 && (
-          <p className="text-xs text-gray-500">
-            No specs yet. Click &ldquo;Add spec&rdquo; to add RAM, Storage, etc.
-          </p>
-        )}
+        {fields.length === 0 && <p className="text-xs text-muted-foreground">{f.noSpecs}</p>}
         {fields.map((field, index) => (
           <div key={field.id} className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
-            <Input placeholder="Key (e.g. RAM)" {...form.register(`specs.${index}.key` as const)} />
-            <Input
-              placeholder="Value (e.g. 16GB)"
-              {...form.register(`specs.${index}.value` as const)}
-            />
+            <Input placeholder={f.specKey} {...form.register(`specs.${index}.key` as const)} />
+            <Input placeholder={f.specValue} {...form.register(`specs.${index}.value` as const)} />
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => remove(index)}
-              aria-label={`Remove spec ${index + 1}`}
+              aria-label={interpolate(f.removeSpec, { n: index + 1 })}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -270,10 +270,10 @@ export function ProductForm({ categories, product }: Props) {
           control={form.control}
           name="is_active"
           render={({ field }) => (
-            <div className="flex items-center justify-between rounded-md border p-3">
+            <div className="flex items-center justify-between rounded-xl border border-border p-3">
               <div>
-                <Label className="font-medium">Active</Label>
-                <p className="text-xs text-gray-500">Visible on the public storefront</p>
+                <Label className="font-medium">{f.activeLabel}</Label>
+                <p className="text-xs text-muted-foreground">{f.activeHint}</p>
               </div>
               <Switch checked={field.value} onCheckedChange={field.onChange} />
             </div>
@@ -283,10 +283,10 @@ export function ProductForm({ categories, product }: Props) {
           control={form.control}
           name="is_featured"
           render={({ field }) => (
-            <div className="flex items-center justify-between rounded-md border p-3">
+            <div className="flex items-center justify-between rounded-xl border border-border p-3">
               <div>
-                <Label className="font-medium">Featured</Label>
-                <p className="text-xs text-gray-500">Show on homepage carousel</p>
+                <Label className="font-medium">{f.featuredLabel}</Label>
+                <p className="text-xs text-muted-foreground">{f.featuredHint}</p>
               </div>
               <Switch checked={field.value} onCheckedChange={field.onChange} />
             </div>
@@ -296,7 +296,7 @@ export function ProductForm({ categories, product }: Props) {
 
       {/* Submit */}
       <div className="flex justify-end gap-2 border-t pt-4">
-        <SubmitButton />
+        <SubmitButton idle={f.submit} busy={t.admin.common.saving} />
       </div>
     </form>
   );

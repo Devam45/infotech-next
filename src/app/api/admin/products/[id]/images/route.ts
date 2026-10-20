@@ -8,26 +8,15 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { container } from "@/infrastructure/container";
-import { createServerSupabaseClient } from "@/adapters/auth/supabase/ssr";
+import { ownerGuardResponse } from "@/infrastructure/auth/owner-guard";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
-async function requireOwner() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  return null;
-}
-
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const unauthorized = await requireOwner();
+  const unauthorized = await ownerGuardResponse();
   if (unauthorized) return unauthorized;
 
   const form = await req.formData();

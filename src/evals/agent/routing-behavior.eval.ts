@@ -23,7 +23,10 @@ import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
 import { buildAgentTools } from "@/core/agent/tool-schemas";
 import type { ToolDispatcher } from "@/core/agent/ToolDispatcher";
 import type { ILanguageDetector } from "@/ports/ILanguageDetector";
-import type { UIMessage } from "ai";
+import { simulateReadableStream, type UIMessage } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
+import { withModelFallback, type ChatModel } from "@/adapters/llm/fallback/model-fallback";
+import { makeShopSettings } from "@/test-utils/fixtures";
 
 // ============================================================================
 // MOCK INFRASTRUCTURE
@@ -94,11 +97,22 @@ function makeTrackingDispatcher(): {
     }),
     createLead: vi.fn(async (args: unknown) => {
       calls.push({ tool: "create_lead", args });
-      return { success: true, leadId: "lead-test-1", message: "Lead created" };
+      return {
+        success: true,
+        leadId: "lead-test-1",
+        reference: "L-LEADTE",
+        customerFirstName: "Test",
+      };
     }),
     createTicket: vi.fn(async (args: unknown) => {
       calls.push({ tool: "create_ticket", args });
-      return { success: true, ticketId: "ticket-test-1", message: "Ticket created" };
+      return {
+        success: true,
+        ticketId: "ticket-test-1",
+        reference: "T-TICKET",
+        customerFirstName: "Test",
+        kind: "repair",
+      };
     }),
   } as unknown as ToolDispatcher;
 
@@ -174,8 +188,8 @@ function makeOrchestrator(
   });
 
   const orchestrator = new AgentOrchestrator({
-    primaryModel: {} as never,
-    fallbackModel: {} as never,
+    model: {} as never,
+    getShopSettings: async () => makeShopSettings(),
     languageDetector: makeLangDetector(opts.language ?? "en"),
     toolDispatcher: dispatcher,
     streamText: streamFn as never,
@@ -191,26 +205,27 @@ function makeOrchestrator(
 describe("Agent Eval: System prompt and basic wiring", () => {
   it("01. orchestrator calls streamText with a system prompt containing shop info", async () => {
     const { orchestrator, streamFn } = makeOrchestrator();
-    await orchestrator.process({ messages: [userMsg("hello")] });
+    await orchestrator.process({ messages: [userMsg("hello")], conversationId: null });
 
     expect(streamFn).toHaveBeenCalledOnce();
     const params = (streamFn.mock.calls[0] as unknown as { system: string }[])[0]!;
-    expect(params.system).toContain("Infotech Systems");
-    expect(params.system).toContain("Rahul");
-    expect(params.system).toContain("Dombivli");
+    const shop = makeShopSettings();
+    expect(params.system).toContain(shop.shop_name);
+    expect(params.system).toContain(shop.owner_name);
+    expect(params.system).toContain(shop.address_locality);
   });
 
-  it("02. system prompt includes current IST timestamp", async () => {
+  it("02. system prompt includes the current time in the shop's time zone", async () => {
     const { orchestrator, streamFn } = makeOrchestrator();
-    await orchestrator.process({ messages: [userMsg("are you open?")] });
+    await orchestrator.process({ messages: [userMsg("are you open?")], conversationId: null });
 
     const params = (streamFn.mock.calls[0] as unknown as { system: string }[])[0]!;
-    expect(params.system).toContain("CURRENT DATE AND TIME (IST):");
+    expect(params.system).toContain("Current date and time (Asia/Kolkata)");
   });
 
   it("03. all four tools are passed to streamText", async () => {
     const { orchestrator, streamFn } = makeOrchestrator();
-    await orchestrator.process({ messages: [userMsg("hello")] });
+    await orchestrator.process({ messages: [userMsg("hello")], conversationId: null });
 
     const params = (streamFn.mock.calls[0] as unknown as { tools: Record<string, unknown> }[])[0]!;
     expect(params.tools).toHaveProperty("query_knowledge");
@@ -226,7 +241,7 @@ describe("Agent Eval: System prompt and basic wiring", () => {
       assistantMsg("What's your budget?"),
       userMsg("Around 50k"),
     ];
-    await orchestrator.process({ messages });
+    await orchestrator.process({ messages, conversationId: null });
 
     expect(streamFn).toHaveBeenCalledOnce();
   });
@@ -241,14 +256,17 @@ describe("Agent Eval: Language detection integration", () => {
     const { dispatcher, calls: _calls } = makeTrackingDispatcher();
     const detectFn = vi.fn(async () => ({ language: "en" as const, confidence: 0.95 }));
     const orchestrator = new AgentOrchestrator({
-      primaryModel: {} as never,
-      fallbackModel: null,
+      model: {} as never,
+      getShopSettings: async () => makeShopSettings(),
       languageDetector: { detect: detectFn },
       toolDispatcher: dispatcher,
       streamText: makeStreamFn("ok") as never,
     });
 
-    await orchestrator.process({ messages: [userMsg("mujhe laptop chahiye")] });
+    await orchestrator.process({
+      messages: [userMsg("mujhe laptop chahiye")],
+      conversationId: null,
+    });
     expect(detectFn).toHaveBeenCalledWith("mujhe laptop chahiye");
   });
 
@@ -256,14 +274,15 @@ describe("Agent Eval: Language detection integration", () => {
     const { dispatcher } = makeTrackingDispatcher();
     const detectFn = vi.fn(async () => ({ language: "hi" as const, confidence: 0.8 }));
     const orchestrator = new AgentOrchestrator({
-      primaryModel: {} as never,
-      fallbackModel: null,
+      model: {} as never,
+      getShopSettings: async () => makeShopSettings(),
       languageDetector: { detect: detectFn },
       toolDispatcher: dispatcher,
       streamText: makeStreamFn("ok") as never,
     });
 
     await orchestrator.process({
+      conversationId: null,
       messages: [
         userMsg("Hello"),
         assistantMsg("Hi! How can I help?"),
@@ -276,7 +295,9 @@ describe("Agent Eval: Language detection integration", () => {
   it("07. empty message list: detect called with empty string (no crash)", async () => {
     const { orchestrator } = makeOrchestrator();
     // Should not throw — language detector handles empty string gracefully
-    await expect(orchestrator.process({ messages: [] })).resolves.toBeDefined();
+    await expect(
+      orchestrator.process({ messages: [], conversationId: null }),
+    ).resolves.toBeDefined();
   });
 });
 
@@ -287,7 +308,7 @@ describe("Agent Eval: Language detection integration", () => {
 describe("Agent Eval: Tool routing — query_knowledge", () => {
   it("08. query_knowledge routes to dispatcher.queryKnowledge with correct args", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.query_knowledge.execute!({ query: "what is RAM", language: "en" }, {
       toolCallId: "t1",
@@ -301,7 +322,7 @@ describe("Agent Eval: Tool routing — query_knowledge", () => {
 
   it("09. query_knowledge passes language filter through to dispatcher", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.query_knowledge.execute!({ query: "laptop kharidna hai", language: "hi" }, {
       toolCallId: "t2",
@@ -313,7 +334,7 @@ describe("Agent Eval: Tool routing — query_knowledge", () => {
 
   it("10. query_knowledge returns chunks from dispatcher", async () => {
     const { dispatcher } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     const result = (await tools.query_knowledge.execute!({ query: "what is RAM", language: "en" }, {
       toolCallId: "t3",
@@ -328,7 +349,7 @@ describe("Agent Eval: Tool routing — query_knowledge", () => {
 describe("Agent Eval: Tool routing — search_inventory", () => {
   it("11. search_inventory routes to dispatcher.searchInventory", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.search_inventory.execute!({ query: "gaming laptop", maxResults: 5 }, {
       toolCallId: "t4",
@@ -340,7 +361,7 @@ describe("Agent Eval: Tool routing — search_inventory", () => {
 
   it("12. search_inventory passes category and brand filters through", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.search_inventory.execute!(
       { query: "laptop", category: "laptops", brand: "Dell", maxResults: 3 },
@@ -354,7 +375,7 @@ describe("Agent Eval: Tool routing — search_inventory", () => {
 
   it("13. search_inventory returns products from dispatcher", async () => {
     const { dispatcher } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     const result = (await tools.search_inventory.execute!({ query: "laptop", maxResults: 5 }, {
       toolCallId: "t6",
@@ -370,7 +391,7 @@ describe("Agent Eval: Tool routing — search_inventory", () => {
 describe("Agent Eval: Tool routing — create_lead", () => {
   it("14. create_lead routes to dispatcher.createLead", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.create_lead.execute!(
       {
@@ -387,7 +408,7 @@ describe("Agent Eval: Tool routing — create_lead", () => {
 
   it("15. create_lead returns success response", async () => {
     const { dispatcher } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     const result = (await tools.create_lead.execute!(
       {
@@ -407,7 +428,7 @@ describe("Agent Eval: Tool routing — create_lead", () => {
 describe("Agent Eval: Tool routing — create_ticket", () => {
   it("16. create_ticket routes to dispatcher.createTicket", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.create_ticket.execute!(
       {
@@ -426,7 +447,7 @@ describe("Agent Eval: Tool routing — create_ticket", () => {
 
   it("17. create_ticket for installation sets isInstallation=true", async () => {
     const { dispatcher, calls } = makeTrackingDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, { conversationId: null });
 
     await tools.create_ticket.execute!(
       {
@@ -449,120 +470,106 @@ describe("Agent Eval: Tool routing — create_ticket", () => {
 // EVAL: ORCHESTRATOR RESILIENCE
 // ============================================================================
 
-describe("Agent Eval: Orchestrator resilience", () => {
-  it("18. 429 rate limit triggers fallback to secondary model", async () => {
-    let attempt = 0;
-    const { dispatcher } = makeTrackingDispatcher();
-    const streamFn = vi.fn(() => {
-      attempt++;
-      if (attempt === 1) {
-        const err = new Error("Rate limit exceeded") as Error & { statusCode: number };
-        err.statusCode = 429;
-        throw err;
-      }
-      return { toUIMessageStreamResponse: () => new Response("ok"), steps: Promise.resolve([]) };
+describe("Agent Eval: Provider failover (real streamText + model fallback)", () => {
+  const usage = {
+    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 1, text: 1, reasoning: 0 },
+  };
+  type Part =
+    Awaited<ReturnType<ChatModel["doStream"]>>["stream"] extends ReadableStream<infer P>
+      ? P
+      : never;
+  const reply = (text: string): Part[] => [
+    { type: "stream-start", warnings: [] },
+    { type: "text-start", id: "t" },
+    { type: "text-delta", id: "t", delta: text },
+    { type: "text-end", id: "t" },
+    { type: "finish", usage, finishReason: { unified: "stop", raw: "stop" } },
+  ];
+  const ok = (id: string, text: string) =>
+    new MockLanguageModelV4({
+      modelId: id,
+      doStream: async () => ({ stream: simulateReadableStream({ chunks: reply(text) }) }),
+    });
+  const failing = (id: string, statusCode: number) =>
+    new MockLanguageModelV4({
+      modelId: id,
+      doStream: async () => {
+        throw Object.assign(new Error(`HTTP ${statusCode}`), { statusCode });
+      },
+    });
+  const inStreamQuotaError = (id: string) =>
+    new MockLanguageModelV4({
+      modelId: id,
+      doStream: async () => ({
+        stream: simulateReadableStream({
+          chunks: [
+            { type: "stream-start", warnings: [] },
+            { type: "error", error: new Error("RESOURCE_EXHAUSTED") },
+          ] as Part[],
+        }),
+      }),
     });
 
+  async function answer(model: ChatModel): Promise<string> {
+    const { dispatcher } = makeTrackingDispatcher();
     const orchestrator = new AgentOrchestrator({
-      primaryModel: { name: "primary" } as never,
-      fallbackModel: { name: "fallback" } as never,
+      model,
       languageDetector: makeLangDetector(),
       toolDispatcher: dispatcher,
-      streamText: streamFn as never,
+      getShopSettings: async () => makeShopSettings(),
     });
-
-    await orchestrator.process({ messages: [userMsg("hello")] });
-    expect(streamFn).toHaveBeenCalledTimes(2);
-  });
-
-  it("19. 503 service unavailable triggers fallback", async () => {
-    let attempt = 0;
-    const { dispatcher } = makeTrackingDispatcher();
-    const streamFn = vi.fn(() => {
-      attempt++;
-      if (attempt === 1) {
-        const err = new Error("Service unavailable") as Error & { statusCode: number };
-        err.statusCode = 503;
-        throw err;
-      }
-      return { toUIMessageStreamResponse: () => new Response("ok"), steps: Promise.resolve([]) };
+    const { result } = await orchestrator.process({
+      messages: [userMsg("hello")],
+      conversationId: null,
     });
+    return (await result.collect()).text;
+  }
 
-    const orchestrator = new AgentOrchestrator({
-      primaryModel: {} as never,
-      fallbackModel: {} as never,
-      languageDetector: makeLangDetector(),
-      toolDispatcher: dispatcher,
-      streamText: streamFn as never,
-    });
-
-    await orchestrator.process({ messages: [userMsg("test")] });
-    expect(streamFn).toHaveBeenCalledTimes(2);
-  });
-
-  it("20. 400 bad request does NOT trigger fallback", async () => {
-    const { dispatcher } = makeTrackingDispatcher();
-    const streamFn = vi.fn(() => {
-      const err = new Error("Bad request") as Error & { statusCode: number };
-      err.statusCode = 400;
-      throw err;
-    });
-
-    const orchestrator = new AgentOrchestrator({
-      primaryModel: {} as never,
-      fallbackModel: {} as never,
-      languageDetector: makeLangDetector(),
-      toolDispatcher: dispatcher,
-      streamText: streamFn as never,
-    });
-
-    await expect(orchestrator.process({ messages: [userMsg("test")] })).rejects.toThrow();
-    expect(streamFn).toHaveBeenCalledTimes(1); // No retry
-  });
-
-  it("21. both models failing raises OrchestratorUnavailableError", async () => {
-    const { dispatcher } = makeTrackingDispatcher();
-    let count = 0;
-    const streamFn = vi.fn(() => {
-      count++;
-      const err = new Error(count === 1 ? "Gemini 429" : "Groq 500") as Error & {
-        statusCode: number;
-      };
-      err.statusCode = count === 1 ? 429 : 500;
-      throw err;
-    });
-
-    const orchestrator = new AgentOrchestrator({
-      primaryModel: {} as never,
-      fallbackModel: {} as never,
-      languageDetector: makeLangDetector(),
-      toolDispatcher: dispatcher,
-      streamText: streamFn as never,
-    });
-
-    await expect(orchestrator.process({ messages: [userMsg("test")] })).rejects.toThrow(
-      "Agent unavailable",
+  it("18. Gemini 429 before streaming → customer gets the backup model's answer", async () => {
+    const text = await answer(
+      withModelFallback(failing("gemini", 429), [ok("groq", "backup answer")]),
     );
+    expect(text).toContain("backup answer");
   });
 
-  it("22. null fallback model + transient error immediately unavailable", async () => {
-    const { dispatcher } = makeTrackingDispatcher();
-    const streamFn = vi.fn(() => {
-      const err = new Error("rate limit") as Error & { statusCode: number };
-      err.statusCode = 429;
-      throw err;
-    });
+  it("19. quota error arriving INSIDE the stream → still fails over", async () => {
+    const text = await answer(
+      withModelFallback(inStreamQuotaError("gemini"), [ok("groq", "recovered")]),
+    );
+    expect(text).toContain("recovered");
+  });
 
+  it("20. multi-level chain: first two models down → third answers", async () => {
+    const text = await answer(
+      withModelFallback(failing("gemini", 503), [
+        failing("gpt-oss", 500),
+        ok("qwen", "third time lucky"),
+      ]),
+    );
+    expect(text).toContain("third time lucky");
+  });
+
+  it("21. healthy primary → backups never called", async () => {
+    const backup = ok("groq", "should not be used");
+    const text = await answer(withModelFallback(ok("gemini", "primary answer"), [backup]));
+    expect(text).toContain("primary answer");
+    expect(backup.doStreamCalls).toHaveLength(0);
+  });
+
+  it("22. settings outage → OrchestratorUnavailableError (route shows WhatsApp fallback)", async () => {
+    const { dispatcher } = makeTrackingDispatcher();
     const orchestrator = new AgentOrchestrator({
-      primaryModel: {} as never,
-      fallbackModel: null,
+      model: ok("gemini", "x"),
       languageDetector: makeLangDetector(),
       toolDispatcher: dispatcher,
-      streamText: streamFn as never,
+      getShopSettings: async () => {
+        throw new Error("db down");
+      },
     });
-
-    await expect(orchestrator.process({ messages: [userMsg("test")] })).rejects.toThrow();
-    expect(streamFn).toHaveBeenCalledTimes(1);
+    await expect(
+      orchestrator.process({ messages: [userMsg("test")], conversationId: null }),
+    ).rejects.toThrow("Shop settings unavailable");
   });
 });
 

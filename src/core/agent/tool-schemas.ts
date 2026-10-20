@@ -28,7 +28,7 @@
 
 import { tool } from "ai";
 import { z } from "zod";
-import type { ToolDispatcher } from "./ToolDispatcher";
+import type { ToolContext, ToolDispatcher } from "./ToolDispatcher";
 
 // ============================================================================
 // SHARED PARAMETER SCHEMAS
@@ -113,13 +113,13 @@ export const CreateLeadParamsSchema = z.object({
     .uuid()
     .optional()
     .describe(
-      "If you recommended a specific product (UUID from search_inventory results), include it here so Rahul knows what to follow up on.",
+      "If you recommended a specific product (UUID from search_inventory results), include it here so the owner knows what to follow up on.",
     ),
   notes: z
     .string()
     .max(500)
     .optional()
-    .describe("Free-form notes about the conversation that would help Rahul follow up."),
+    .describe("Free-form notes about the conversation that would help the owner follow up."),
 });
 
 export const CreateTicketParamsSchema = z.object({
@@ -162,12 +162,17 @@ export const CreateTicketParamsSchema = z.object({
 // ============================================================================
 // RESULT SCHEMAS
 // ============================================================================
+//
+// Results are structured data only. The model phrases every outcome for
+// the customer in their own language; the chat UI renders products and
+// confirmations as cards from these same objects.
 
 export const QueryKnowledgeResultSchema = z.object({
   chunks: z.array(
     z.object({
       docTitle: z.string(),
       docCategory: z.string(),
+      language: z.string(),
       content: z.string(),
       similarity: z.number(),
     }),
@@ -182,26 +187,43 @@ export const SearchInventoryResultSchema = z.object({
       brand: z.string().nullable(),
       model: z.string().nullable(),
       category: z.string(),
+      condition: z.string().nullable(),
       priceMin: z.number().nullable(),
       priceMax: z.number().nullable(),
       inStock: z.boolean(),
       specs: z.record(z.string(), z.unknown()),
+      imageUrl: z.string().nullable(),
+      url: z.string(),
       similarity: z.number(),
     }),
   ),
 });
 
-export const CreateLeadResultSchema = z.object({
-  success: z.boolean(),
-  leadId: z.string().uuid().optional(),
-  message: z.string(),
+const CaptureFailureSchema = z.object({
+  success: z.literal(false),
+  reason: z.enum(["invalid_phone", "save_failed"]),
 });
 
-export const CreateTicketResultSchema = z.object({
-  success: z.boolean(),
-  ticketId: z.string().uuid().optional(),
-  message: z.string(),
-});
+export const CreateLeadResultSchema = z.discriminatedUnion("success", [
+  z.object({
+    success: z.literal(true),
+    leadId: z.string().uuid(),
+    reference: z.string(),
+    customerFirstName: z.string(),
+  }),
+  CaptureFailureSchema,
+]);
+
+export const CreateTicketResultSchema = z.discriminatedUnion("success", [
+  z.object({
+    success: z.literal(true),
+    ticketId: z.string().uuid(),
+    reference: z.string(),
+    customerFirstName: z.string(),
+    kind: z.enum(["repair", "installation"]),
+  }),
+  CaptureFailureSchema,
+]);
 
 // ============================================================================
 // TOOL DESCRIPTIONS (mirror the system prompt's tool-use section)
@@ -211,38 +233,34 @@ const QUERY_KNOWLEDGE_DESCRIPTION = `Search the shop's knowledge base for ground
 
 Call this whenever a customer asks a factual or how-to question — spec explanations, buying recommendations, problem diagnosis, comparisons between products or technologies.
 
-Do NOT call this for shop-specific policies (warranty terms, repair pricing, turnaround commitments, return policies). Those are not in the KB — deflect them to Rahul.
+Do NOT call this for shop-specific policies (warranty terms, repair pricing, turnaround commitments, return policies). Those are not in the KB — defer them to the shop owner.
 
 Do NOT call this for greetings, acknowledgments, clarifying questions, or shop information already provided in the system prompt (hours, address, phone).`;
 
-const SEARCH_INVENTORY_DESCRIPTION = `Search the shop's actual product catalog. Use when the customer's conversation moves from "what should I get" to "what do you have" — i.e. when you're ready to recommend specific items we might stock.
+const SEARCH_INVENTORY_DESCRIPTION = `Search the shop's actual product catalog semantically. Use when the conversation moves from "what should I get" to "what do you have" — i.e. when you're ready to recommend specific items.
 
-Always run this BEFORE telling a customer about specific products, prices, or availability. Never invent product details from memory.
+Always run this BEFORE telling a customer about specific products, prices, or availability. Never invent product details from memory. Results are shown to the customer as product cards automatically.
 
-If the search returns nothing relevant, say so directly and offer to have Rahul source the item.`;
+If the search returns nothing relevant, say so directly and offer to have the owner source the item.`;
 
-const CREATE_LEAD_DESCRIPTION = `Record a customer's buying interest so Rahul can follow up with current pricing, availability, and a real conversation.
+const CREATE_LEAD_DESCRIPTION = `Record a customer's buying interest so the shop owner can follow up with current pricing and availability. The owner is notified immediately.
 
 Call this ONLY when ALL of the following are true:
 - The customer has expressed genuine buying intent (not just browsing or asking general questions)
 - You have their name AND phone number
-- You have enough detail about what they want for Rahul to prepare a useful follow-up
-
-Frame the capture naturally in conversation — not as a form submission.
+- You have enough detail about what they want for a useful follow-up
 
 Do NOT call this for casual inquiries, spec questions without buying intent, or before you have the required information.`;
 
-const CREATE_TICKET_DESCRIPTION = `Record a repair or installation request so Rahul can prepare for the customer's visit.
+const CREATE_TICKET_DESCRIPTION = `Record a repair or installation request for a laptop, desktop, printer or CCTV system so the shop owner can prepare. The owner is notified immediately.
 
 Call this ONLY when ALL of the following are true:
-- The customer has a broken device or installation need
-- They have indicated they want to bring it in (or have it serviced)
+- The customer has a broken device or installation need within the four supported device types
+- They want it serviced
 - You have their name AND phone number
 - You have a clear description of the problem
 
-Before suggesting they drop off the device, offer 2-3 simple things to try at home FIRST when appropriate. This builds trust by not over-funneling to paid service.
-
-Frame the ticket creation naturally: "Let me note this down so Rahul can prepare."`;
+Before suggesting a drop-off, offer 2-3 simple things to try at home when appropriate.`;
 
 // ============================================================================
 // TOOL BUILDER
@@ -262,7 +280,7 @@ Frame the ticket creation naturally: "Let me note this down so Rahul can prepare
  *   - Multiple orchestrator instances with different dispatchers can
  *     coexist (useful for testing, A/B experiments, etc.)
  */
-export function buildAgentTools(dispatcher: ToolDispatcher) {
+export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext) {
   return {
     query_knowledge: tool({
       description: QUERY_KNOWLEDGE_DESCRIPTION,
@@ -280,13 +298,13 @@ export function buildAgentTools(dispatcher: ToolDispatcher) {
       description: CREATE_LEAD_DESCRIPTION,
       inputSchema: CreateLeadParamsSchema,
       outputSchema: CreateLeadResultSchema,
-      execute: async (args) => dispatcher.createLead(args),
+      execute: async (args) => dispatcher.createLead(args, context),
     }),
     create_ticket: tool({
       description: CREATE_TICKET_DESCRIPTION,
       inputSchema: CreateTicketParamsSchema,
       outputSchema: CreateTicketResultSchema,
-      execute: async (args) => dispatcher.createTicket(args),
+      execute: async (args) => dispatcher.createTicket(args, context),
     }),
   } as const;
 }

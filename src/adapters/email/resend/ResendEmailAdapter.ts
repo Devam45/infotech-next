@@ -15,6 +15,12 @@ import { ValidationError, ExternalServiceError } from "@/lib/errors";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Accepts "addr@x.y" or the display-name form "Shop Name <addr@x.y>". */
+function isValidAddress(value: string): boolean {
+  const named = /^[^<>]*<([^<>]+)>$/.exec(value.trim());
+  return EMAIL_RE.test(named ? named[1]! : value.trim());
+}
+
 export class ResendEmailAdapter implements IEmailProvider {
   private readonly client: Resend;
 
@@ -33,7 +39,7 @@ export class ResendEmailAdapter implements IEmailProvider {
       ...(message.cc ?? []),
       ...(message.bcc ?? []),
     ]) {
-      if (!EMAIL_RE.test(addr)) {
+      if (!isValidAddress(addr)) {
         throw new ValidationError(`Invalid email address: ${addr}`);
       }
     }

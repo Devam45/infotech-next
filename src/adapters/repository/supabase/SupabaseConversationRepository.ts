@@ -70,6 +70,29 @@ export class SupabaseConversationRepository implements IConversationRepository {
     return this.toDomain(row);
   }
 
+  async update(id: string, patch: Partial<ConversationInput>): Promise<Conversation> {
+    const { data, error } = await this.db
+      .from(TABLE)
+      .update(patch)
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+    if (error) translateSupabaseError(error, "update conversation");
+    if (!data) throw new NotFoundError("Conversation", id);
+    return this.toDomain(data);
+  }
+
+  async findRecent(limit: number, offset: number): Promise<Conversation[]> {
+    const { data, error } = await this.db
+      .from(TABLE)
+      .select("*")
+      .gt("message_count", 0)
+      .order("updated_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (error) translateSupabaseError(error, "list recent conversations");
+    return (data ?? []).map((row) => this.toDomain(row));
+  }
+
   async delete(id: string): Promise<void> {
     const { error } = await this.db.from(TABLE).delete().eq("id", id);
     if (error) translateSupabaseError(error, "delete conversation");

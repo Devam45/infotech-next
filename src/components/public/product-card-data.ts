@@ -1,0 +1,42 @@
+/**
+ * Server-side projection of a Product into the data a public product card
+ * renders. Lives outside the "use client" card module so server components
+ * can call it (client modules only export references, not functions).
+ */
+
+import type { Product } from "@/ports/types";
+
+export interface ProductCardData {
+  id: string;
+  name: string;
+  brand: string | null;
+  model: string | null;
+  condition: Product["condition"];
+  isFeatured: boolean;
+  inStock: boolean;
+  priceMin: number | null;
+  priceMax: number | null;
+  keySpecs: Array<[string, string]>;
+  imageUrl: string | null;
+}
+
+const MAX_SPECS = 3;
+
+export function toProductCardData(product: Product, imageUrl: string | null): ProductCardData {
+  return {
+    id: product.id,
+    name: product.name,
+    brand: product.brand,
+    model: product.model,
+    condition: product.condition,
+    isFeatured: product.is_featured,
+    inStock: product.quantity > 0,
+    priceMin: product.price_min,
+    priceMax: product.price_max,
+    keySpecs: Object.entries(product.specs ?? {})
+      .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== "")
+      .slice(0, MAX_SPECS)
+      .map(([k, v]) => [k, String(v)]),
+    imageUrl,
+  };
+}

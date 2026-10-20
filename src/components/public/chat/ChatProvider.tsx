@@ -1,0 +1,108 @@
+"use client";
+
+/**
+ * ChatProvider — lets any public component open the AI assistant,
+ * optionally with a question to send straight away (hero prompt bar,
+ * "Ask AI about this product", FAQ fallbacks…).
+ *
+ * The chat UI (AI SDK, markdown, cards) is code-split and only
+ * downloaded when the browser is idle or the visitor opens it, keeping
+ * it out of the critical path for first paint.
+ */
+
+import dynamic from "next/dynamic";
+import type { AnalyticsSurface } from "@/core/domain/analytics-events";
+import { pageSurface } from "@/components/analytics/click-tracking";
+import { track } from "@/components/analytics/track";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+const loadDialog = () => import("./ChatDialog").then((m) => m.ChatDialog);
+const ChatDialog = dynamic(loadDialog, { ssr: false });
+
+interface ChatController {
+  isOpen: boolean;
+  /**
+   * Open the assistant; when `message` is given it is sent immediately.
+   * `surface` says where it was opened from (defaults to the current page).
+   */
+  openChat: (message?: string, options?: { surface?: AnalyticsSurface }) => void;
+  closeChat: () => void;
+  /** Take (and clear) the queued message. Used by the dialog. */
+  takePendingMessage: () => string | null;
+  pendingVersion: number;
+}
+
+const ChatContext = createContext<ChatController | null>(null);
+
+export function ChatProvider({ children }: { children: ReactNode }) {
+  const [isOpen, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [pendingVersion, setPendingVersion] = useState(0);
+  const pending = useRef<string | null>(null);
+  const openRef = useRef(false);
+
+  // Warm the chat chunk once the page is idle so opening feels instant.
+  useEffect(() => {
+    const warm = () => void loadDialog();
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm);
+    else setTimeout(warm, 3000);
+  }, []);
+
+  const openChat = useCallback(
+    (message?: string, options?: { surface?: AnalyticsSurface }) => {
+      if (message?.trim()) {
+        pending.current = message.trim();
+        setPendingVersion((v) => v + 1);
+      }
+      if (!openRef.current) {
+        track("chat_opened", {
+          surface: options?.surface ?? pageSurface(window.location.pathname),
+          properties: { prefilled: Boolean(message?.trim()) },
+        });
+      }
+      openRef.current = true;
+      setMounted(true);
+      setOpen(true);
+    },
+    [],
+  );
+
+  const closeChat = useCallback(() => {
+    openRef.current = false;
+    setOpen(false);
+  }, []);
+
+  const takePendingMessage = useCallback(() => {
+    const msg = pending.current;
+    pending.current = null;
+    return msg;
+  }, []);
+
+  const value = useMemo(
+    () => ({ isOpen, openChat, closeChat, takePendingMessage, pendingVersion }),
+    [isOpen, openChat, closeChat, takePendingMessage, pendingVersion],
+  );
+
+  return (
+    <ChatContext.Provider value={value}>
+      {children}
+      {mounted && <ChatDialog />}
+    </ChatContext.Provider>
+  );
+}
+
+export function useChatController(): ChatController {
+  const value = useContext(ChatContext);
+  if (!value) throw new Error("useChatController must be used inside <ChatProvider>");
+  return value;
+}

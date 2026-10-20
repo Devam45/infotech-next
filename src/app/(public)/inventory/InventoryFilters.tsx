@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, X, SlidersHorizontal } from "lucide-react";
+import { Loader2, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -10,161 +10,152 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import type { Category } from "@/ports/types";
+import { useI18n } from "@/i18n/client";
 
 interface Props {
-  categories: Category[];
+  categories: Array<{ slug: string; label: string }>;
   brands: string[];
 }
 
 const ALL_VALUE = "__all__";
 
+const selectClass =
+  "h-9 w-auto min-w-[150px] rounded-full border-slate-200/60 bg-white/80 px-4 text-sm shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60";
+
 export function InventoryFilters({ categories, brands }: Props) {
+  const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
-  const [mounted, setMounted] = useState(false);
+  const [pending, startTransition] = useTransition();
 
   const currentQ = searchParams.get("q") ?? "";
   const currentCategory = searchParams.get("category") ?? ALL_VALUE;
   const currentBrand = searchParams.get("brand") ?? ALL_VALUE;
-
-  // Local search state — debounced before pushing to URL
   const [searchInput, setSearchInput] = useState(currentQ);
 
-  // Track when client mount happens so we can safely render URL-derived state
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Sync local search when URL changes externally (e.g. clear all)
-  useEffect(() => {
-    setSearchInput(currentQ);
-  }, [currentQ]);
-
-  // Debounce the URL update to 300ms after user stops typing
-  useEffect(() => {
-    if (searchInput === currentQ) return;
-    const timer = setTimeout(() => {
-      updateParams({ q: searchInput.trim() || null, page: null });
-    }, 300);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput]);
+  // Keep the box in sync when the URL changes (back button, "clear all").
+  useEffect(() => setSearchInput(currentQ), [currentQ]);
 
   function updateParams(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(updates)) {
-      if (value === null || value === "" || value === ALL_VALUE) {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
+      if (value === null || value === "" || value === ALL_VALUE) params.delete(key);
+      else params.set(key, value);
     }
-    startTransition(() => {
-      router.push(`/inventory?${params.toString()}`);
-    });
+    const qs = params.toString();
+    startTransition(() => router.push(qs ? `/inventory?${qs}` : "/inventory"));
+  }
+
+  // Semantic search runs an embedding per query, so search on submit rather
+  // than on every keystroke.
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    updateParams({ q: searchInput.trim() || null, page: null });
   }
 
   const hasActiveFilters =
-    mounted && (currentQ !== "" || currentCategory !== ALL_VALUE || currentBrand !== ALL_VALUE);
+    currentQ !== "" || currentCategory !== ALL_VALUE || currentBrand !== ALL_VALUE;
 
   return (
     <div className="space-y-4">
-      {/* Search input — large, primary */}
-      <div className="relative">
+      <form onSubmit={onSubmit} role="search" className="group relative">
         <label htmlFor="inventory-search" className="sr-only">
-          Search products
+          {t.inventory.searchLabel}
         </label>
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-        <Input
-          id="inventory-search"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search laptops, brands, or models..."
-          className="h-14 rounded-2xl border-slate-200/60 bg-white/80 pl-12 pr-12 text-base shadow-sm backdrop-blur-md placeholder:text-slate-400 focus-visible:ring-brand-accent dark:border-slate-700/60 dark:bg-slate-800/60"
+        <div
+          aria-hidden="true"
+          className="absolute -inset-0.5 rounded-[1.1rem] bg-gradient-to-r from-brand/40 via-brand-accent/40 to-brand/40 opacity-0 blur transition-opacity duration-300 group-focus-within:opacity-100"
         />
-        {searchInput && (
+        <div className="relative flex items-center rounded-2xl border border-slate-200/60 bg-white/90 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/80">
+          <Search
+            className="pointer-events-none ml-4 h-5 w-5 shrink-0 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            id="inventory-search"
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t.inventory.searchPlaceholder}
+            maxLength={200}
+            className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base text-slate-900 outline-none placeholder:text-slate-400 dark:text-white [&::-webkit-search-cancel-button]:hidden"
+          />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("");
+                if (currentQ) updateParams({ q: null, page: null });
+              }}
+              className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              aria-label={t.inventory.clearSearch}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
           <button
-            type="button"
-            onClick={() => setSearchInput("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
-            aria-label="Clear search"
+            type="submit"
+            className="m-2 inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
           >
-            <X className="h-4 w-4" />
+            {pending ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Search className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">{t.common.search}</span>
           </button>
-        )}
-      </div>
+        </div>
+        <p className="mt-2 flex items-center justify-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+          <Sparkles className="h-3 w-3 text-brand-accent" aria-hidden="true" />
+          {t.inventory.semanticHint}
+        </p>
+      </form>
 
-      {/* Filter row — category + brand + clear */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          Filter:
+          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+          {t.inventory.filter}
         </div>
-
-        {mounted ? (
-          <>
-            <Select
-              value={currentCategory}
-              onValueChange={(v) => updateParams({ category: v, page: null })}
-            >
-              <SelectTrigger className="h-9 w-auto min-w-[160px] rounded-full border-slate-200/60 bg-white/80 px-4 text-sm shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_VALUE}>All categories</SelectItem>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.slug}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select
-              value={currentBrand}
-              onValueChange={(v) => updateParams({ brand: v, page: null })}
-            >
-              <SelectTrigger className="h-9 w-auto min-w-[140px] rounded-full border-slate-200/60 bg-white/80 px-4 text-sm shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60">
-                <SelectValue placeholder="Brand" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_VALUE}>All brands</SelectItem>
-                {brands.map((brand) => (
-                  <SelectItem key={brand} value={brand}>
-                    {brand}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </>
-        ) : (
-          // SSR placeholder: stable static elements matching the trigger dimensions
-          <>
-            <div className="inline-flex h-9 w-auto min-w-[160px] items-center justify-between rounded-full border border-slate-200/60 bg-white/80 px-4 text-sm text-slate-500 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400">
-              Category
-            </div>
-            <div className="inline-flex h-9 w-auto min-w-[140px] items-center justify-between rounded-full border border-slate-200/60 bg-white/80 px-4 text-sm text-slate-500 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400">
-              Brand
-            </div>
-          </>
-        )}
-
+        <Select
+          value={currentCategory}
+          onValueChange={(v) => updateParams({ category: v, page: null })}
+        >
+          <SelectTrigger className={selectClass} aria-label={t.inventory.category}>
+            <SelectValue placeholder={t.inventory.category} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_VALUE}>{t.inventory.allCategories}</SelectItem>
+            {categories.map((cat) => (
+              <SelectItem key={cat.slug} value={cat.slug}>
+                {cat.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={currentBrand} onValueChange={(v) => updateParams({ brand: v, page: null })}>
+          <SelectTrigger className={selectClass} aria-label={t.inventory.brand}>
+            <SelectValue placeholder={t.inventory.brand} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_VALUE}>{t.inventory.allBrands}</SelectItem>
+            {brands.map((b) => (
+              <SelectItem key={b} value={b}>
+                {b}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
             onClick={() => {
               setSearchInput("");
-              router.push("/inventory");
+              startTransition(() => router.push("/inventory"));
             }}
-            className="h-9 rounded-full text-xs text-slate-600 hover:text-brand-accent dark:text-slate-300"
+            className="h-9 rounded-full px-3 text-xs font-medium text-slate-600 transition-colors hover:text-brand-accent dark:text-slate-300"
           >
-            Clear all
-          </Button>
+            {t.inventory.clearAll}
+          </button>
         )}
       </div>
     </div>

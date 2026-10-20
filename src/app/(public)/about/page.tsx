@@ -1,12 +1,15 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/infrastructure/seo";
+import { getI18n } from "@/i18n/server";
 import { AboutContent } from "./AboutContent";
 
-export const metadata = buildMetadata({
-  title: "About — A Family-Run Computer Shop in Dombivli",
-  description:
-    "Infotech Systems and Solutions has served Dombivli families and small businesses for over 15 years. Honest pricing, on-site repairs, and a shop that picks up the phone.",
-  path: "/about",
-});
+export async function generateMetadata() {
+  const { t } = getI18n();
+  return pageMetadata({
+    title: t.meta.about.title,
+    description: t.meta.about.description,
+    path: "/about",
+  });
+}
 
 export default function AboutPage() {
   return <AboutContent />;

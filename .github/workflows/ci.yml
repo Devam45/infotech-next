@@ -56,3 +56,5 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+      - name: Agent evals (mocked models, no API calls)
+        run: pnpm eval:agent

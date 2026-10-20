@@ -261,3 +261,61 @@ export interface FaqEntry {
 }
 
 export type FaqEntryInput = Omit<FaqEntry, "id" | "created_at" | "updated_at">;
+
+// ---------- shop settings ----------
+
+export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export const WEEKDAYS: readonly Weekday[] = [
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+  "sun",
+] as const;
+
+/** One opening window in 24h "HH:MM" local shop time. */
+export interface OpeningWindow {
+  open: string;
+  close: string;
+}
+
+/** Opening windows per weekday; an empty array means closed all day. */
+export type WeeklyHours = Record<Weekday, OpeningWindow[]>;
+
+/**
+ * Single-row table of shop facts the owner edits from /admin/settings.
+ * Every surface that shows contact details or hours reads from here.
+ */
+export interface ShopSettings {
+  shop_name: string;
+  short_name: string;
+  tagline: string;
+  /** Optional quality statement shown on the About page. */
+  quality_policy: string;
+  owner_name: string;
+  founded_year: number;
+  /** E.164, e.g. +919820261344. Also the WhatsApp number. */
+  phone_mobile: string;
+  phone_landline: string | null;
+  email: string | null;
+  address_street: string;
+  address_locality: string;
+  address_region: string;
+  postal_code: string;
+  country: string;
+  latitude: number | null;
+  longitude: number | null;
+  service_area: string;
+  /** IANA zone the opening hours are expressed in, e.g. Asia/Kolkata. */
+  time_zone: string;
+  brand_partners: string[];
+  instagram_url: string | null;
+  facebook_url: string | null;
+  weekly_hours: WeeklyHours;
+  updated_at: ISODateString;
+}
+
+export type ShopSettingsInput = Omit<ShopSettings, "updated_at">;

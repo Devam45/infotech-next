@@ -1,47 +1,62 @@
+"use client";
+
 import Link from "next/link";
-import { PackageSearch, RotateCcw, MessageCircle } from "lucide-react";
-import { waLink } from "@/lib/wa";
+import { MessageCircle, PackageSearch, RotateCcw, Sparkles } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
+import { useShop } from "@/components/providers/ShopProvider";
+import { useChatController } from "@/components/public/chat/ChatProvider";
+import { whatsappUrl } from "@/lib/shop";
 
-interface Props {
-  searchTerm?: string;
-}
+export function EmptyState({ searchTerm }: { searchTerm?: string }) {
+  const { t } = useI18n();
+  const shop = useShop();
+  const { openChat } = useChatController();
+  const waMessage = searchTerm
+    ? interpolate(t.wa.inventoryNoResults, { query: searchTerm })
+    : t.wa.inventoryNoResultsGeneric;
 
-export function EmptyState({ searchTerm }: Props) {
-  const waUrl = waLink.inventoryNoResults(searchTerm);
   return (
     <div className="mx-auto mt-12 max-w-md text-center">
       <div className="relative mx-auto inline-flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-brand-accent/20 to-brand/20 backdrop-blur-md">
-        <PackageSearch className="h-10 w-10 text-brand-accent" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 animate-pulse-soft rounded-full bg-brand-accent/10 blur-2xl"
-        />
+        <PackageSearch className="h-10 w-10 text-brand-accent" aria-hidden="true" />
       </div>
-
-      <h2 className="mt-6 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-        Nothing matched{searchTerm ? ` "${searchTerm}"` : " your filters"}
+      <h2 className="mt-6 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        {searchTerm
+          ? interpolate(t.inventory.empty.titleQuery, { query: searchTerm })
+          : t.inventory.empty.titleFilters}
       </h2>
       <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-        Try a different search, broaden your filters, or browse our full inventory. Or ping us on
-        WhatsApp — chances are we can source what you need.
+        {t.inventory.empty.body}
       </p>
-
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() =>
+              openChat(interpolate(t.inventory.empty.askAiPrompt, { query: searchTerm }))
+            }
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-light px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/30 transition-transform hover:scale-[1.02]"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            {t.inventory.empty.askAi}
+          </button>
+        )}
         <Link
           href="/inventory"
-          className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-md transition-all hover:scale-[1.02] hover:shadow-lg dark:bg-white dark:text-slate-900"
+          className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02] dark:bg-white dark:text-slate-900"
         >
-          <RotateCcw className="h-4 w-4" />
-          Clear filters
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          {t.inventory.empty.clear}
         </Link>
         <a
-          href={waUrl}
+          href={whatsappUrl(shop.phone_mobile, waMessage)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/70 px-5 py-2.5 text-sm font-medium text-slate-700 backdrop-blur-sm transition-colors hover:border-green-500/40 hover:bg-white hover:text-green-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/70 px-5 py-2.5 text-sm font-semibold text-slate-700 backdrop-blur-sm transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
         >
-          <MessageCircle className="h-4 w-4" />
-          Ask on WhatsApp
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          {t.inventory.empty.whatsapp}
         </a>
       </div>
     </div>

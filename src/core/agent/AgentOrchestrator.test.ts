@@ -1,457 +1,224 @@
 /**
  * Unit tests for AgentOrchestrator.
  *
- * Strategy: inject fake streamText and fake dependencies via the
- * AgentOrchestratorDeps constructor. No network calls, no real Gemini,
- * no real Groq. Tests verify:
- *   - Happy path: primary model called with correct params
- *   - Language detection: called with latest user message
- *   - System prompt: includes IST timestamp injection
- *   - Tool wiring: buildAgentTools output passed to streamText
- *   - Fallback on 429: primary fails, fallback called
- *   - Fallback on 5xx: primary 500, fallback called
- *   - No fallback available: transient error but null fallback -> throws
- *   - Non-transient error: doesn't retry (e.g. 400 stays failed)
- *   - Both fail: OrchestratorUnavailableError raised
- *   - Empty history: extractLatestUserText returns ""
- *   - Multi-part user message: text parts concatenated
- *   - Non-user latest message: still returns "" (no user text found)
- *   - isTransientError classification function
+ * Strategy: inject a fake streamText, detector, dispatcher and settings
+ * loader. Provider fallback is tested separately in model-fallback.test.ts
+ * because it lives in the model layer, not here.
  */
 
 import { describe, it, expect, vi } from "vitest";
+import type { LanguageModel, UIMessage } from "ai";
+import type { ILanguageDetector } from "@/ports/ILanguageDetector";
+import { makeShopSettings } from "@/test-utils/fixtures";
 import {
   AgentOrchestrator,
+  MAX_AGENT_STEPS,
   OrchestratorUnavailableError,
-  isTransientError,
+  extractLatestUserText,
+  resolveLanguage,
+  windowMessages,
 } from "./AgentOrchestrator";
-import type { ILanguageDetector } from "@/ports/ILanguageDetector";
 import type { ToolDispatcher } from "./ToolDispatcher";
-import type { LanguageModel, UIMessage } from "ai";
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
+const model = { name: "wrapped-model" } as unknown as LanguageModel;
 
-const primaryModel = { name: "gemini" } as unknown as LanguageModel;
-const fallbackModel = { name: "groq" } as unknown as LanguageModel;
-
-function makeUserMessage(text: string): UIMessage {
-  return {
-    id: "u1",
-    role: "user",
-    parts: [{ type: "text", text }],
-  } as unknown as UIMessage;
+function user(text: string, id = "u1"): UIMessage {
+  return { id, role: "user", parts: [{ type: "text", text }] } as UIMessage;
 }
 
-function makeAssistantMessage(text: string): UIMessage {
-  return {
-    id: "a1",
-    role: "assistant",
-    parts: [{ type: "text", text }],
-  } as unknown as UIMessage;
+function assistant(text: string, id = "a1"): UIMessage {
+  return { id, role: "assistant", parts: [{ type: "text", text }] } as UIMessage;
 }
 
-interface Fakes {
-  languageDetector: ILanguageDetector;
-  toolDispatcher: ToolDispatcher;
-  streamText: ReturnType<typeof vi.fn>;
-  detect: ReturnType<typeof vi.fn>;
-  now: () => Date;
+function textOf(m: UIMessage): string {
+  return (m.parts[0] as { text: string }).text;
 }
 
-function makeFakes(
+function setup(
   opts: {
-    detectResult?: { language: "en" | "hi" | "mr"; confidence: number };
-    streamImpl?: (params: unknown) => unknown;
-    now?: Date;
+    detect?: { language: "en" | "hi" | "mr"; confidence: number };
+    settings?: () => Promise<ReturnType<typeof makeShopSettings>>;
+    streamImpl?: () => unknown;
   } = {},
-): Fakes {
-  const detect = vi.fn(
-    async () => opts.detectResult ?? { language: "en" as const, confidence: 0.9 },
-  );
-
-  const languageDetector = { detect } as unknown as ILanguageDetector;
-
-  const toolDispatcher = {
-    queryKnowledge: vi.fn(async () => ({ chunks: [] })),
-    searchInventory: vi.fn(async () => ({ products: [] })),
-    createLead: vi.fn(async () => ({
-      success: true,
-      leadId: "l1",
-      message: "ok",
-    })),
-    createTicket: vi.fn(async () => ({
-      success: true,
-      ticketId: "t1",
-      message: "ok",
-    })),
-  } as unknown as ToolDispatcher;
-
-  const streamText = vi.fn(opts.streamImpl ?? (() => ({ streamHandle: "ok" }) as unknown));
-
-  const now = () => opts.now ?? new Date("2026-06-18T14:30:00Z");
-
-  return { languageDetector, toolDispatcher, streamText, detect, now };
+) {
+  const detect = vi.fn(async () => opts.detect ?? { language: "en" as const, confidence: 0.95 });
+  const streamText = vi.fn(opts.streamImpl ?? (() => ({ handle: "stream" })));
+  const getShopSettings = vi.fn(opts.settings ?? (async () => makeShopSettings()));
+  const dispatcher = {
+    queryKnowledge: vi.fn(),
+    searchInventory: vi.fn(),
+    createLead: vi.fn(async () => ({ success: false, reason: "invalid_phone" })),
+    createTicket: vi.fn(),
+  };
+  const orchestrator = new AgentOrchestrator({
+    model,
+    languageDetector: { detect } as unknown as ILanguageDetector,
+    toolDispatcher: dispatcher as unknown as ToolDispatcher,
+    getShopSettings,
+    streamText: streamText as unknown as typeof import("ai").streamText,
+    now: () => new Date("2026-09-22T11:00:00+05:30"),
+  });
+  const params = () =>
+    (streamText.mock.calls as unknown as Array<[Record<string, unknown>]>)[0]![0];
+  return { orchestrator, detect, streamText, getShopSettings, dispatcher, params };
 }
 
-function makeOrchestrator(
-  fakes: Fakes,
-  opts: { fallback?: LanguageModel | null } = {},
-): AgentOrchestrator {
-  return new AgentOrchestrator({
-    primaryModel,
-    fallbackModel: opts.fallback === undefined ? fallbackModel : opts.fallback,
-    languageDetector: fakes.languageDetector,
-    toolDispatcher: fakes.toolDispatcher,
-    streamText: fakes.streamText as unknown as typeof import("ai").streamText,
-    now: fakes.now,
+describe("AgentOrchestrator.process", () => {
+  it("streams with the wrapped model, tools and a bounded step count", async () => {
+    const { orchestrator, streamText, params } = setup();
+
+    const out = await orchestrator.process({ messages: [user("hi")], conversationId: "c1" });
+
+    expect(out).toMatchObject({ agentMode: "single", language: "en" });
+    expect(out.agentRoute()).toBeNull();
+    expect(typeof out.result.toUIMessageStreamResponse).toBe("function");
+    expect(streamText).toHaveBeenCalledTimes(1);
+    const p = params();
+    expect(p.model).toBe(model);
+    expect(Object.keys(p.tools as object).sort()).toEqual([
+      "create_lead",
+      "create_ticket",
+      "query_knowledge",
+      "search_inventory",
+    ]);
+    expect(typeof p.stopWhen).toBe("function");
+    expect(MAX_AGENT_STEPS).toBeGreaterThanOrEqual(4);
   });
-}
 
-// ---------------------------------------------------------------------------
-// Happy path
-// ---------------------------------------------------------------------------
-
-describe("AgentOrchestrator — happy path", () => {
-  it("detects language of the latest user message", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-
-    await orch.process({
-      messages: [makeUserMessage("Looking for a gaming laptop")],
+  it("detects language from the latest user message only", async () => {
+    const { orchestrator, detect } = setup();
+    await orchestrator.process({
+      messages: [user("first", "u1"), assistant("reply"), user("mujhe laptop chahiye", "u2")],
+      conversationId: null,
     });
-
-    expect(fakes.detect).toHaveBeenCalledOnce();
-    expect(fakes.detect).toHaveBeenCalledWith("Looking for a gaming laptop");
+    expect(detect).toHaveBeenCalledWith("mujhe laptop chahiye");
   });
 
-  it("calls streamText once with the primary model on success", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [makeUserMessage("hello")] });
-
-    expect(fakes.streamText).toHaveBeenCalledOnce();
-    const call = fakes.streamText.mock.calls[0][0] as { model: LanguageModel };
-    expect(call.model).toBe(primaryModel);
+  it("builds the system prompt from shop settings and the live clock", async () => {
+    const { orchestrator, params } = setup();
+    await orchestrator.process({ messages: [user("are you open?")], conversationId: null });
+    const system = params().system as string;
+    expect(system).toContain("Test Computers and Services");
+    expect(system).toContain("The shop is OPEN right now");
   });
 
-  it("returns the streamText result directly", async () => {
-    const fakes = makeFakes({
-      streamImpl: () => ({ handle: "abc" }) as unknown,
+  it("tells the model to reply in the detected language", async () => {
+    const { orchestrator, params } = setup({ detect: { language: "hi", confidence: 0.9 } });
+    const out = await orchestrator.process({ messages: [user("namaste")], conversationId: null });
+    expect(params().system).toContain("Reply in Hindi");
+    expect(out.language).toBe("hi");
+  });
+
+  it("falls back to the UI language when detection is unsure", async () => {
+    const { orchestrator, params } = setup({ detect: { language: "en", confidence: 0.1 } });
+    const out = await orchestrator.process({
+      messages: [user("ok")],
+      conversationId: null,
+      localeHint: "mr",
     });
-    const orch = makeOrchestrator(fakes);
-    const result = (await orch.process({
-      messages: [makeUserMessage("hi")],
-    })) as unknown as { handle: string };
-    expect(result.handle).toBe("abc");
+    expect(out.language).toBe("mr");
+    expect(params().system).toContain("Reply in Marathi");
   });
 
-  it("injects current IST time into the system prompt", async () => {
-    const fakes = makeFakes({ now: new Date("2026-06-18T14:30:00Z") });
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [makeUserMessage("hi")] });
+  it("passes the conversation id through to capture tools", async () => {
+    const { orchestrator, params, dispatcher } = setup();
+    await orchestrator.process({ messages: [user("hi")], conversationId: "conv-9" });
 
-    const callArgs = fakes.streamText.mock.calls[0][0] as { system: string };
-    expect(callArgs.system).toContain("CURRENT DATE AND TIME (IST):");
-    // 14:30 UTC = 20:00 IST; check for the date at least
-    expect(callArgs.system).toContain("Thursday");
+    const tools = params().tools as Record<
+      string,
+      { execute: (a: unknown, o: unknown) => unknown }
+    >;
+    await tools.create_lead!.execute(
+      { customerName: "A", customerPhone: "9876543210", intent: "x", requirements: {} },
+      { toolCallId: "t", messages: [] },
+    );
+    expect(dispatcher.createLead).toHaveBeenCalledWith(expect.anything(), {
+      conversationId: "conv-9",
+    });
   });
 
-  it("passes tools wired to the dispatcher", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [makeUserMessage("hi")] });
-
-    const callArgs = fakes.streamText.mock.calls[0][0] as { tools: unknown };
-    const tools = callArgs.tools as Record<string, unknown>;
-    expect(tools).toHaveProperty("query_knowledge");
-    expect(tools).toHaveProperty("search_inventory");
-    expect(tools).toHaveProperty("create_lead");
-    expect(tools).toHaveProperty("create_ticket");
+  it("raises OrchestratorUnavailableError when settings cannot load", async () => {
+    const { orchestrator, streamText } = setup({
+      settings: async () => {
+        throw new Error("db down");
+      },
+    });
+    await expect(
+      orchestrator.process({ messages: [user("hi")], conversationId: null }),
+    ).rejects.toBeInstanceOf(OrchestratorUnavailableError);
+    expect(streamText).not.toHaveBeenCalled();
   });
 
-  it("caps tool hops at MAX_TOOL_STEPS (4)", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [makeUserMessage("hi")] });
-
-    const callArgs = fakes.streamText.mock.calls[0][0] as {
-      stopWhen: (arg: { steps: unknown[] }) => boolean;
-    };
-    // Predicate returns false at 3 steps, true at 4
-    expect(callArgs.stopWhen({ steps: [1, 2, 3] })).toBe(false);
-    expect(callArgs.stopWhen({ steps: [1, 2, 3, 4] })).toBe(true);
+  it("raises OrchestratorUnavailableError when streamText throws synchronously", async () => {
+    const { orchestrator } = setup({
+      streamImpl: () => {
+        throw new Error("bad setup");
+      },
+    });
+    await expect(
+      orchestrator.process({ messages: [user("hi")], conversationId: null }),
+    ).rejects.toBeInstanceOf(OrchestratorUnavailableError);
   });
 });
 
-// ---------------------------------------------------------------------------
-// Latest user text extraction
-// ---------------------------------------------------------------------------
-
-describe("AgentOrchestrator — extractLatestUserText", () => {
-  it("returns empty string when there are no messages", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [] });
-    expect(fakes.detect).toHaveBeenCalledWith("");
-  });
-
-  it("returns empty string when latest message is not from user", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({
-      messages: [makeUserMessage("first"), makeAssistantMessage("second")],
+describe("resolveLanguage", () => {
+  it("keeps a confident detection", () => {
+    expect(resolveLanguage({ language: "hi", confidence: 0.8 }, "en")).toEqual({
+      language: "hi",
+      confidence: 0.8,
     });
-    // Iterates from end; finds user message "first"
-    expect(fakes.detect).toHaveBeenCalledWith("first");
   });
 
-  it("skips non-user messages to find the most recent user text", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({
-      messages: [makeUserMessage("old"), makeAssistantMessage("bot reply"), makeUserMessage("new")],
-    });
-    expect(fakes.detect).toHaveBeenCalledWith("new");
+  it("uses the hint when detection is weak, and the detection when there is no hint", () => {
+    expect(resolveLanguage({ language: "en", confidence: 0.2 }, "hi").language).toBe("hi");
+    expect(resolveLanguage({ language: "en", confidence: 0.2 }, undefined).language).toBe("en");
   });
+});
 
-  it("joins multiple text parts from a single user message with spaces", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({
-      messages: [
-        {
-          id: "u",
-          role: "user",
-          parts: [
-            { type: "text", text: "part1" },
-            { type: "text", text: "part2" },
-          ],
-        } as unknown as UIMessage,
+describe("extractLatestUserText", () => {
+  it("joins text parts of the last user message and ignores other parts", () => {
+    const msg = {
+      id: "u",
+      role: "user",
+      parts: [
+        { type: "text", text: "laptop" },
+        { type: "file", url: "x", mediaType: "image/png" },
+        { type: "text", text: "under 50k" },
       ],
-    });
-    expect(fakes.detect).toHaveBeenCalledWith("part1 part2");
+    } as unknown as UIMessage;
+    expect(extractLatestUserText([msg])).toBe("laptop under 50k");
   });
 
-  it("ignores non-text parts (e.g. tool-call parts)", async () => {
-    const fakes = makeFakes();
-    const orch = makeOrchestrator(fakes);
-    await orch.process({
-      messages: [
-        {
-          id: "u",
-          role: "user",
-          parts: [
-            { type: "text", text: "hello" },
-            { type: "tool-call", toolName: "x" },
-          ],
-        } as unknown as UIMessage,
-      ],
-    });
-    expect(fakes.detect).toHaveBeenCalledWith("hello");
+  it("returns empty string when there is no user message", () => {
+    expect(extractLatestUserText([])).toBe("");
+    expect(extractLatestUserText([assistant("hello")])).toBe("");
   });
 });
 
-// ---------------------------------------------------------------------------
-// Fallback on transient errors
-// ---------------------------------------------------------------------------
+describe("windowMessages", () => {
+  const msgs = [user("1"), assistant("a1"), user("2"), assistant("a2"), user("3"), assistant("a3")];
 
-describe("AgentOrchestrator — fallback on transient errors", () => {
-  it("falls back to secondary model on 429 rate limit", async () => {
-    let attempt = 0;
-    const fakes = makeFakes({
-      streamImpl: () => {
-        attempt++;
-        if (attempt === 1) {
-          const err = new Error("Rate limit exceeded") as Error & {
-            statusCode: number;
-          };
-          err.statusCode = 429;
-          throw err;
-        }
-        return { handle: "fallback-ok" };
-      },
-    });
-    const orch = makeOrchestrator(fakes);
-    const result = (await orch.process({
-      messages: [makeUserMessage("hi")],
-    })) as unknown as { handle: string };
-
-    expect(fakes.streamText).toHaveBeenCalledTimes(2);
-    const firstCall = fakes.streamText.mock.calls[0][0] as {
-      model: LanguageModel;
-    };
-    const secondCall = fakes.streamText.mock.calls[1][0] as {
-      model: LanguageModel;
-    };
-    expect(firstCall.model).toBe(primaryModel);
-    expect(secondCall.model).toBe(fallbackModel);
-    expect(result.handle).toBe("fallback-ok");
+  it("keeps short histories unchanged", () => {
+    expect(windowMessages(msgs, 10)).toBe(msgs);
   });
 
-  it("falls back on 500 server error", async () => {
-    let attempt = 0;
-    const fakes = makeFakes({
-      streamImpl: () => {
-        attempt++;
-        if (attempt === 1) {
-          const err = new Error("Server error") as Error & {
-            statusCode: number;
-          };
-          err.statusCode = 503;
-          throw err;
-        }
-        return { handle: "ok" };
-      },
-    });
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [makeUserMessage("hi")] });
-    expect(fakes.streamText).toHaveBeenCalledTimes(2);
-  });
-
-  it("falls back on timeout-like error message", async () => {
-    let attempt = 0;
-    const fakes = makeFakes({
-      streamImpl: () => {
-        attempt++;
-        if (attempt === 1) {
-          throw new Error("Request timeout after 30s");
-        }
-        return { handle: "ok" };
-      },
-    });
-    const orch = makeOrchestrator(fakes);
-    await orch.process({ messages: [makeUserMessage("hi")] });
-    expect(fakes.streamText).toHaveBeenCalledTimes(2);
+  it("keeps the most recent messages, starting at a customer message", () => {
+    // The last 3 would start with an answer (a2), so the window starts at "3".
+    expect(windowMessages(msgs, 3).map(textOf)).toEqual(["3", "a3"]);
+    expect(windowMessages(msgs, 4).map(textOf)).toEqual(["2", "a2", "3", "a3"]);
   });
 });
 
-// ---------------------------------------------------------------------------
-// Non-transient errors do NOT retry
-// ---------------------------------------------------------------------------
-
-describe("AgentOrchestrator — non-transient errors", () => {
-  it("does NOT retry on 400 bad request", async () => {
-    const fakes = makeFakes({
-      streamImpl: () => {
-        const err = new Error("Bad request") as Error & { statusCode: number };
-        err.statusCode = 400;
-        throw err;
-      },
+describe("AgentOrchestrator.prepare", () => {
+  it("reuses an already-detected language instead of detecting again", async () => {
+    const { orchestrator, detect } = setup();
+    const prepared = await orchestrator.prepare({
+      messages: [user("namaste")],
+      conversationId: null,
+      detectedLanguage: { language: "hi", confidence: 0.95 },
     });
-    const orch = makeOrchestrator(fakes);
-    await expect(orch.process({ messages: [makeUserMessage("hi")] })).rejects.toBeInstanceOf(
-      OrchestratorUnavailableError,
-    );
-    expect(fakes.streamText).toHaveBeenCalledOnce();
-  });
-
-  it("does NOT retry on 401 auth error", async () => {
-    const fakes = makeFakes({
-      streamImpl: () => {
-        const err = new Error("Unauthorized") as Error & { statusCode: number };
-        err.statusCode = 401;
-        throw err;
-      },
-    });
-    const orch = makeOrchestrator(fakes);
-    await expect(orch.process({ messages: [makeUserMessage("hi")] })).rejects.toBeInstanceOf(
-      OrchestratorUnavailableError,
-    );
-    expect(fakes.streamText).toHaveBeenCalledOnce();
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Both fail
-// ---------------------------------------------------------------------------
-
-describe("AgentOrchestrator — both models fail", () => {
-  it("raises OrchestratorUnavailableError with both errors preserved", async () => {
-    const primaryErr = new Error("Gemini 429") as Error & { statusCode: number };
-    primaryErr.statusCode = 429;
-    const fallbackErr = new Error("Groq 500") as Error & { statusCode: number };
-    fallbackErr.statusCode = 500;
-
-    let attempt = 0;
-    const fakes = makeFakes({
-      streamImpl: () => {
-        attempt++;
-        throw attempt === 1 ? primaryErr : fallbackErr;
-      },
-    });
-    const orch = makeOrchestrator(fakes);
-
-    let thrown: unknown = null;
-    try {
-      await orch.process({ messages: [makeUserMessage("hi")] });
-    } catch (e) {
-      thrown = e;
-    }
-
-    expect(thrown).toBeInstanceOf(OrchestratorUnavailableError);
-    const err = thrown as OrchestratorUnavailableError;
-    expect(err.primaryError).toBe(primaryErr);
-    expect(err.fallbackError).toBe(fallbackErr);
-  });
-
-  it("throws with only primaryError when fallback is null", async () => {
-    const primaryErr = new Error("Gemini 429") as Error & { statusCode: number };
-    primaryErr.statusCode = 429;
-    const fakes = makeFakes({
-      streamImpl: () => {
-        throw primaryErr;
-      },
-    });
-    const orch = makeOrchestrator(fakes, { fallback: null });
-
-    await expect(orch.process({ messages: [makeUserMessage("hi")] })).rejects.toBeInstanceOf(
-      OrchestratorUnavailableError,
-    );
-    expect(fakes.streamText).toHaveBeenCalledOnce();
-  });
-});
-
-// ---------------------------------------------------------------------------
-// isTransientError classification (exported helper)
-// ---------------------------------------------------------------------------
-
-describe("isTransientError", () => {
-  it("classifies 429 as transient", () => {
-    const e = new Error("rate limit") as Error & { statusCode: number };
-    e.statusCode = 429;
-    expect(isTransientError(e)).toBe(true);
-  });
-
-  it("classifies 500-599 as transient", () => {
-    for (const code of [500, 502, 503, 504, 599]) {
-      const e = new Error("server") as Error & { statusCode: number };
-      e.statusCode = code;
-      expect(isTransientError(e)).toBe(true);
-    }
-  });
-
-  it("classifies 400-499 (other than 429) as NOT transient", () => {
-    for (const code of [400, 401, 403, 404]) {
-      const e = new Error("client") as Error & { statusCode: number };
-      e.statusCode = code;
-      expect(isTransientError(e)).toBe(false);
-    }
-  });
-
-  it("classifies message-based hints without statusCode", () => {
-    expect(isTransientError(new Error("Rate limit exceeded"))).toBe(true);
-    expect(isTransientError(new Error("Request timeout"))).toBe(true);
-    expect(isTransientError(new Error("ECONNRESET"))).toBe(true);
-    expect(isTransientError(new Error("service unavailable"))).toBe(true);
-    expect(isTransientError(new Error("Invalid tool arguments"))).toBe(false);
-  });
-
-  it("handles non-error inputs safely", () => {
-    expect(isTransientError(null)).toBe(false);
-    expect(isTransientError(undefined)).toBe(false);
-    expect(isTransientError("string error")).toBe(false);
-    expect(isTransientError(42)).toBe(false);
+    expect(detect).not.toHaveBeenCalled();
+    expect(prepared.language).toEqual({ language: "hi", confidence: 0.95 });
+    expect(prepared.latestUserText).toBe("namaste");
   });
 });

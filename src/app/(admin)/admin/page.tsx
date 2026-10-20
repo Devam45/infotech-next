@@ -1,116 +1,251 @@
 import Link from "next/link";
-import { Package, Inbox, Star, ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  ExternalLink,
+  Inbox,
+  MessageSquare,
+  Package,
+  PlusCircle,
+  Settings,
+  Sparkles,
+  Star,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { container } from "@/infrastructure/container";
+import { getShopSettings } from "@/infrastructure/shop-settings";
+import { getI18n } from "@/i18n/server";
+import { formatRelative, interpolate } from "@/i18n/format";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-interface StatCardProps {
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function StatCard({
+  title,
+  value,
+  hint,
+  href,
+  icon: Icon,
+  attention,
+  attentionLabel,
+}: {
   title: string;
-  count: number;
+  value: number;
   hint: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  highlightWhenAny?: boolean;
-}
-
-function StatCard({ title, count, hint, href, icon: Icon, highlightWhenAny }: StatCardProps) {
-  const needsAttention = highlightWhenAny && count > 0;
+  icon: LucideIcon;
+  attention?: boolean;
+  attentionLabel: string;
+}) {
   return (
     <Link
       href={href}
-      className={`group relative block rounded-lg border bg-white p-6 shadow-sm transition-all hover:shadow-md ${
-        needsAttention ? "border-amber-300 ring-1 ring-amber-100" : "border-gray-200"
-      }`}
+      className={cn(
+        "group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md",
+        attention ? "border-amber-300 dark:border-amber-700" : "border-border",
+      )}
     >
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <Icon className="h-5 w-5 text-gray-500" />
-            <h3 className="text-sm font-medium text-gray-700">{title}</h3>
-          </div>
-          <p className="mt-3 text-3xl font-semibold tabular-nums text-gray-900">{count}</p>
-          <p className="mt-1 text-xs text-gray-500">{hint}</p>
-        </div>
-        {needsAttention && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-            Needs attention
+      <div className="flex items-start justify-between gap-2">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-brand-light/15 dark:text-brand-light">
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        {attention && (
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+            {attentionLabel}
           </span>
         )}
       </div>
-      <div className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-blue-600 opacity-0 transition-opacity group-hover:opacity-100">
-        View <ArrowRight className="h-3 w-3" />
-      </div>
+      <p className="mt-4 font-display text-3xl font-bold tabular-nums">{value}</p>
+      <p className="mt-0.5 text-sm font-medium">{title}</p>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+      <ArrowRight
+        className="absolute bottom-5 right-5 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+        aria-hidden="true"
+      />
     </Link>
   );
 }
 
 export default async function AdminDashboardPage() {
-  // All three queries run in parallel — wall-clock cost is the slowest one,
-  // not their sum.
-  const [
-    productCount,
-    leadsNew,
-    leadsContacted,
-    leadsQualified,
-    ticketsNew,
-    ticketsInProgress,
-    pendingReviews,
-  ] = await Promise.all([
+  const { t, locale } = getI18n();
+  const a = t.admin.dashboard;
+  const [shop, productCount, leads, tickets, pendingReviews, recentChats] = await Promise.all([
+    getShopSettings(),
     container.productRepository.count({ is_active: true }),
-    container.leadRepository.findByStatus("new"),
-    container.leadRepository.findByStatus("contacted"),
-    container.leadRepository.findByStatus("qualified"),
-    container.ticketRepository.findByStatus("new"),
-    container.ticketRepository.findByStatus("in_progress"),
+    Promise.all(
+      (["new", "contacted", "qualified"] as const).map((s) =>
+        container.leadRepository.findByStatus(s),
+      ),
+    ).then((r) => r.flat()),
+    Promise.all(
+      (["new", "in_progress"] as const).map((s) => container.ticketRepository.findByStatus(s)),
+    ).then((r) => r.flat()),
     container.reviewRepository.findPending(),
+    container.conversationRepository.findRecent(200, 0),
   ]);
 
-  const openInboxCount =
-    leadsNew.length +
-    leadsContacted.length +
-    leadsQualified.length +
-    ticketsNew.length +
-    ticketsInProgress.length;
+  const weekAgo = Date.now() - WEEK_MS;
+  const chatsThisWeek = recentChats.filter(
+    (c) => new Date(c.updated_at).getTime() >= weekAgo,
+  ).length;
+  const openCount = leads.length + tickets.length;
+
+  const latest = [
+    ...leads.map((l) => ({
+      id: l.id,
+      kind: "lead" as const,
+      name: l.customer_name,
+      summary: l.intent,
+      at: l.created_at,
+      isNew: l.status === "new",
+    })),
+    ...tickets.map((tk) => ({
+      id: tk.id,
+      kind: "ticket" as const,
+      name: tk.customer_name,
+      summary: `${t.admin.inbox.devices[tk.device_type]} — ${tk.problem_description}`,
+      at: tk.created_at,
+      isNew: tk.status === "new",
+    })),
+  ]
+    .sort((x, y) => new Date(y.at).getTime() - new Date(x.at).getTime())
+    .slice(0, 6);
+
+  const quick: Array<{ href: string; label: string; icon: LucideIcon; external?: boolean }> = [
+    { href: "/admin/products/new", label: a.quick.addProduct, icon: PlusCircle },
+    { href: "/admin/inbox", label: a.quick.inbox, icon: Inbox },
+    { href: "/admin/settings", label: a.quick.settings, icon: Settings },
+    { href: "/", label: a.quick.site, icon: ExternalLink, external: true },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500">Welcome back. Quick overview of your shop.</p>
+        <h1 className="font-display text-2xl font-bold sm:text-3xl">
+          {interpolate(a.greeting, { owner: shop.owner_name.split(" ")[0] ?? "" })}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">{a.subtitle}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Active products"
-          count={productCount}
-          hint={productCount === 1 ? "product in catalog" : "products in catalog"}
-          href="/admin/products"
-          icon={Package}
-        />
-        <StatCard
-          title="Open inbox"
-          count={openInboxCount}
-          hint={
-            openInboxCount === 1
-              ? "lead or ticket awaiting action"
-              : "leads and tickets awaiting action"
-          }
+          title={a.openInbox}
+          value={openCount}
+          hint={a.inboxHint}
           href="/admin/inbox"
           icon={Inbox}
-          highlightWhenAny
+          attention={openCount > 0}
+          attentionLabel={a.needsAttention}
         />
         <StatCard
-          title="Pending reviews"
-          count={pendingReviews.length}
-          hint={
-            pendingReviews.length === 1
-              ? "review awaiting moderation"
-              : "reviews awaiting moderation"
-          }
+          title={a.chats}
+          value={chatsThisWeek}
+          hint={a.chatsHint}
+          href="/admin/transcripts"
+          icon={MessageSquare}
+          attentionLabel={a.needsAttention}
+        />
+        <StatCard
+          title={a.activeProducts}
+          value={productCount}
+          hint={a.productsHint}
+          href="/admin/products"
+          icon={Package}
+          attentionLabel={a.needsAttention}
+        />
+        <StatCard
+          title={a.pendingReviews}
+          value={pendingReviews.length}
+          hint={a.reviewsHint}
           href="/admin/reviews"
           icon={Star}
-          highlightWhenAny
+          attention={pendingReviews.length > 0}
+          attentionLabel={a.needsAttention}
         />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
+          <h2 className="font-display text-lg font-semibold">{a.recentTitle}</h2>
+          {latest.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">{a.recentEmpty}</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-border">
+              {latest.map((item) => (
+                <li key={`${item.kind}-${item.id}`}>
+                  <Link
+                    href={`/admin/inbox?tab=${item.kind === "lead" ? "leads" : "tickets"}`}
+                    className="flex items-start gap-3 py-3 transition-colors hover:text-brand"
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                        item.kind === "lead"
+                          ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
+                          : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+                      )}
+                    >
+                      {item.kind === "lead" ? (
+                        <Inbox className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Wrench className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate font-medium">{item.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {item.kind === "lead" ? a.lead : a.ticket}
+                        </span>
+                        {item.isNew && <span className="h-2 w-2 rounded-full bg-brand-accent" />}
+                      </span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {item.summary}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {formatRelative(item.at, locale)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="space-y-6">
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <h2 className="font-display text-lg font-semibold">{a.quickTitle}</h2>
+            <ul className="mt-3 grid gap-2">
+              {quick.map(({ href, label, icon: Icon, external }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    target={external ? "_blank" : undefined}
+                    className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm font-medium transition-colors hover:border-brand/40 hover:bg-muted"
+                  >
+                    <Icon className="h-4 w-4 text-brand dark:text-brand-light" aria-hidden="true" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand via-brand-light to-brand-accent p-5 text-white shadow-lg">
+            <Sparkles className="h-6 w-6" aria-hidden="true" />
+            <h2 className="mt-3 font-display text-lg font-semibold">{a.assistantTitle}</h2>
+            <p className="mt-1 text-sm text-white/90">{a.assistantBody}</p>
+            <p className="mt-3 text-xs text-white/75">
+              {interpolate(a.assistantModels, {
+                primary: container.agentModels.primary,
+                fallbacks: container.agentModels.fallbacks.join(", "),
+              })}
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   );

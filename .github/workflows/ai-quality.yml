@@ -1,0 +1,87 @@
+name: AI quality gate
+
+# Real-model red-team / regression / scenario evals, graded by an AI judge.
+# Runs only when agent behaviour can change (to protect free-tier quotas),
+# nightly, and on demand. Make this check "required" in branch protection
+# to block merges that lower answer quality (see docs/06-handover).
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/core/agent/**"
+      - "src/core/copilot/**"
+      - "src/adapters/llm/**"
+      - "src/adapters/llm-tasks/**"
+      - "src/adapters/language/**"
+      - "src/evals/quality/**"
+      - "knowledge-base/**"
+  schedule:
+    - cron: "0 22 * * *" # 03:30 IST
+  workflow_dispatch:
+    inputs:
+      agent_mode:
+        description: "Architecture under test"
+        type: choice
+        options: [single, multi]
+        default: single
+      sample:
+        description: "Max cases (0 = all)"
+        default: "0"
+
+concurrency:
+  group: ai-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: AI quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Write .env.local from secrets
+        run: |
+          cat > .env.local <<'ENV'
+          NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
+          MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
+          RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL=${{ secrets.OWNER_EMAIL }}
+          EMAIL_PROVIDER=console
+          SEMANTIC_CACHE_ENABLED=false
+          ENV
+
+      - name: Run quality evals
+        run: pnpm eval:quality
+        env:
+          AGENT_MODE_EVAL: ${{ github.event.inputs.agent_mode || 'single' }}
+          EVAL_SAMPLE: ${{ github.event.inputs.sample || '0' }}
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-quality-report
+          path: eval-reports/
+          if-no-files-found: ignore

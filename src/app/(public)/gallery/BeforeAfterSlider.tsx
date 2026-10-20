@@ -3,6 +3,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
 import { GripVertical } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
 
 interface Props {
   beforeUrl: string;
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(50); // 0-100 percentage
   const [isDragging, setIsDragging] = useState(false);
@@ -82,7 +85,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
       {/* AFTER image (full, base layer) */}
       <Image
         src={afterUrl}
-        alt={`After: ${alt}`}
+        alt={interpolate(t.gallery.afterAlt, { title: alt })}
         fill
         className="object-cover"
         sizes="(max-width: 1024px) 100vw, 50vw"
@@ -96,7 +99,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
       >
         <Image
           src={beforeUrl}
-          alt={`Before: ${alt}`}
+          alt={interpolate(t.gallery.beforeAlt, { title: alt })}
           fill
           className="object-cover"
           sizes="(max-width: 1024px) 100vw, 50vw"
@@ -106,10 +109,10 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
 
       {/* Labels */}
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
-        Before
+        {t.gallery.before}
       </div>
       <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-brand-accent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-md">
-        After
+        {t.gallery.after}
       </div>
 
       {/* Slider divider line */}
@@ -121,7 +124,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
       {/* Draggable handle */}
       <div
         role="slider"
-        aria-label={`Comparison slider for ${alt}`}
+        aria-label={interpolate(t.gallery.slider, { title: alt })}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(position)}

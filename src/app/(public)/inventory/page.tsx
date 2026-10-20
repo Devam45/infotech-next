@@ -1,57 +1,92 @@
+import { Sparkles } from "lucide-react";
 import { container } from "@/infrastructure/container";
+import { pageMetadata } from "@/infrastructure/seo";
+import { getI18n } from "@/i18n/server";
+import { interpolate } from "@/i18n/format";
+import { logger } from "@/lib/logger";
 import type { Product, ProductFilter } from "@/ports/types";
+import { ProductCard } from "@/components/public/ProductCard";
+import { toProductCardData } from "@/components/public/product-card-data";
 import { InventoryFilters } from "./InventoryFilters";
-import { ProductCard } from "./ProductCard";
 import { InventoryPagination } from "./InventoryPagination";
 import { EmptyState } from "./EmptyState";
-import { buildMetadata } from "@/lib/seo";
+import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
-export const metadata = buildMetadata({
-  title: "Inventory — Laptops, Desktops, Printers & Peripherals",
-  description:
-    "Browse our current inventory of new and refurbished laptops, desktops, printers, and peripherals. Filter by category, brand, or price.",
-  path: "/inventory",
-});
+export async function generateMetadata() {
+  const { t } = getI18n();
+  return pageMetadata({
+    title: t.meta.inventory.title,
+    description: t.meta.inventory.description,
+    path: "/inventory",
+  });
+}
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 24;
 
 interface PageProps {
-  searchParams: {
-    q?: string;
-    category?: string;
-    brand?: string;
-    page?: string;
-  };
+  searchParams: { q?: string; category?: string; brand?: string; page?: string };
 }
 
-interface ProductWithImage {
-  product: Product;
-  imageUrl: string | null;
+interface Listing {
+  products: Product[];
+  total: number;
+  /** True when semantic search failed and name matching was used instead. */
+  usedFallback: boolean;
 }
 
-async function getProductsForListing(filter: ProductFilter): Promise<ProductWithImage[]> {
-  const products = await container.productRepository.find(filter);
+async function loadListing(
+  query: string | undefined,
+  filter: ProductFilter,
+  categorySlug: string | undefined,
+  page: number,
+): Promise<Listing> {
+  if (!query) {
+    const paged = { ...filter, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE };
+    const [products, total] = await Promise.all([
+      container.productRepository.find(paged),
+      container.productRepository.count(filter),
+    ]);
+    return { products, total, usedFallback: false };
+  }
 
-  return Promise.all(
-    products.map(async (product) => {
-      const images = await container.productImageRepository.findByProductId(product.id);
-      const primary = images.find((img) => img.is_primary) ?? images[0] ?? null;
-      const imageUrl = primary
-        ? container.storageProvider.getPublicUrl("product-images", primary.storage_path)
-        : null;
-      return { product, imageUrl };
-    }),
-  );
+  try {
+    // Meaning-based search ranked by relevance, then paged in memory.
+    const ranked = await container.productService.semanticSearch(query, {
+      categorySlug,
+      brand: filter.brand,
+    });
+    const start = (page - 1) * PAGE_SIZE;
+    return {
+      products: ranked.slice(start, start + PAGE_SIZE),
+      total: ranked.length,
+      usedFallback: false,
+    };
+  } catch (err) {
+    // Embedding API outage: degrade to name matching rather than an error page.
+    logger.warn("semantic inventory search failed; using name matching", {
+      err: err instanceof Error ? err.message : String(err),
+    });
+    const withSearch = { ...filter, search: query };
+    const [products, total] = await Promise.all([
+      container.productRepository.find({
+        ...withSearch,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      }),
+      container.productRepository.count(withSearch),
+    ]);
+    return { products, total, usedFallback: true };
+  }
 }
 
 export default async function InventoryPage({ searchParams }: PageProps) {
-  const searchTerm = searchParams.q?.trim() || undefined;
+  const { t } = getI18n();
+  const query = searchParams.q?.trim().slice(0, 200) || undefined;
   const categorySlug = searchParams.category?.trim() || undefined;
   const brand = searchParams.brand?.trim() || undefined;
   const page = Math.max(1, Number(searchParams.page) || 1);
-  const offset = (page - 1) * PAGE_SIZE;
 
   const [categories, brands] = await Promise.all([
     container.categoryRepository.findAllActive(),
@@ -59,72 +94,101 @@ export default async function InventoryPage({ searchParams }: PageProps) {
   ]);
   const categoryId = categorySlug ? categories.find((c) => c.slug === categorySlug)?.id : undefined;
 
-  const filter: ProductFilter = {
-    search: searchTerm,
-    category_id: categoryId,
-    brand,
-    limit: PAGE_SIZE,
-    offset,
-  };
+  // Public listing: never show products the owner has hidden.
+  const filter: ProductFilter = { category_id: categoryId, brand, is_active: true };
+  const listing = await loadListing(query, filter, categorySlug, page);
+  const imageUrls = await container.productImageService.primaryImageUrls(
+    listing.products.map((p) => p.id),
+  );
 
-  const [productsWithImages, totalCount] = await Promise.all([
-    getProductsForListing(filter),
-    container.productRepository.count(filter),
-  ]);
-
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const hasResults = productsWithImages.length > 0;
-  const isFiltered = Boolean(searchTerm || categorySlug || brand);
+  const totalPages = Math.max(1, Math.ceil(listing.total / PAGE_SIZE));
+  const hasResults = listing.products.length > 0;
+  const isFiltered = Boolean(categorySlug || brand);
 
   const baseQuery: Record<string, string> = {};
-  if (searchTerm) baseQuery.q = searchTerm;
+  if (query) baseQuery.q = query;
   if (categorySlug) baseQuery.category = categorySlug;
   if (brand) baseQuery.brand = brand;
 
+  const categoryOptions = categories.map((c) => ({
+    slug: c.slug,
+    label: t.categories[c.slug] ?? c.name,
+  }));
+
+  const countLabel =
+    listing.total === 1
+      ? t.inventory.countOne
+      : interpolate(t.inventory.countMany, { count: listing.total });
+
   return (
     <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      {/* Hero strip */}
+      {query && page === 1 && (
+        // Zero-result searches are the "unmet demand" signal (kpi-definitions.md).
+        <TrackOnMount
+          name="inventory_search"
+          surface="inventory"
+          properties={{
+            query: query.slice(0, 100),
+            result_count: listing.total,
+            used_fallback: listing.usedFallback,
+            ...(categorySlug && { category: categorySlug }),
+            ...(brand && { brand }),
+          }}
+        />
+      )}
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
-          Inventory
+          {t.inventory.eyebrow}
         </p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-          Find your next computer
+        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+          {t.inventory.title}
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-          Laptops, desktops, printers, accessories — search by name, brand, or category. Honest
-          pricing and on-site setup included.
+          {t.inventory.subtitle}
         </p>
       </div>
 
-      {/* Filters */}
       <div className="mx-auto mt-10 max-w-4xl">
-        <InventoryFilters categories={categories} brands={brands} />
+        <InventoryFilters categories={categoryOptions} brands={brands} />
+        {listing.usedFallback && (
+          <p className="mt-3 text-center text-xs text-amber-700 dark:text-amber-400" role="status">
+            {t.inventory.searchFallback}
+          </p>
+        )}
       </div>
 
-      {/* Results meta line */}
       {hasResults && (
-        <div className="mt-8 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-400">
           <p>
-            {totalCount === 1 ? "1 product" : `${totalCount} products`}
-            {isFiltered ? " match" : " in catalog"}
-            {totalPages > 1 ? ` · Page ${page} of ${totalPages}` : ""}
+            {query ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-900 dark:text-white">
+                <Sparkles className="h-4 w-4 text-brand-accent" aria-hidden="true" />
+                {interpolate(t.inventory.bestMatches, { query })}
+              </span>
+            ) : (
+              <>
+                {countLabel} {isFiltered ? t.inventory.matching : t.inventory.inCatalog}
+              </>
+            )}
           </p>
+          {totalPages > 1 && <p>{interpolate(t.common.pageOf, { page, total: totalPages })}</p>}
         </div>
       )}
 
-      {/* Grid OR empty state */}
       {hasResults ? (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {productsWithImages.map(({ product, imageUrl }) => (
-            <ProductCard key={product.id} product={product} imageUrl={imageUrl} />
+          {listing.products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={toProductCardData(product, imageUrls[product.id] ?? null)}
+              priority={index < 2}
+            />
           ))}
         </div>
       ) : (
-        <EmptyState searchTerm={searchTerm} />
+        <EmptyState searchTerm={query} />
       )}
 
-      {/* Pagination */}
       {hasResults && (
         <InventoryPagination currentPage={page} totalPages={totalPages} baseQuery={baseQuery} />
       )}

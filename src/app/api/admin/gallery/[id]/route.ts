@@ -6,24 +6,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { container } from "@/infrastructure/container";
-import { createServerSupabaseClient } from "@/adapters/auth/supabase/ssr";
+import { ownerGuardResponse } from "@/infrastructure/auth/owner-guard";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
 const PatchSchema = z.object({ is_published: z.boolean() });
 
-async function requireOwner() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  return null;
-}
-
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = await requireOwner();
+  const unauthorized = await ownerGuardResponse();
   if (unauthorized) return unauthorized;
 
   try {
@@ -41,7 +32,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 }
 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = await requireOwner();
+  const unauthorized = await ownerGuardResponse();
   if (unauthorized) return unauthorized;
 
   try {

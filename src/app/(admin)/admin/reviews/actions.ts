@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { container } from "@/infrastructure/container";
+import { requireOwner } from "@/infrastructure/auth/owner-guard";
+import { auditAdmin } from "@/infrastructure/admin-audit";
+import { getI18n } from "@/i18n/server";
 import { logger } from "@/lib/logger";
 import type { Review } from "@/ports/types";
 
@@ -29,10 +32,11 @@ export async function updateReviewAction(
   _prev: UpdateState,
   formData: FormData,
 ): Promise<UpdateState> {
+  const owner = await requireOwner();
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = UpdateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input", message: null };
+    return { error: getI18n().t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -46,12 +50,18 @@ export async function updateReviewAction(
     if (patch.is_approved === false) patch.is_featured = false;
 
     await container.reviewRepository.update(parsed.data.id, patch);
+    await auditAdmin(owner, {
+      action: "review.update",
+      entity_type: "review",
+      entity_id: parsed.data.id,
+      after: patch,
+    });
     revalidatePath("/admin/reviews");
     revalidatePath("/admin", "layout");
-    return { error: null, message: "Review updated." };
+    return { error: null, message: getI18n().t.admin.actions.reviewUpdated };
   } catch (err) {
     logger.error("[updateReviewAction] failed", { err });
-    return { error: err instanceof Error ? err.message : "Update failed", message: null };
+    return { error: getI18n().t.admin.common.updateFailed, message: null };
   }
 }
 
@@ -59,13 +69,14 @@ export async function createReviewAction(
   _prev: UpdateState,
   formData: FormData,
 ): Promise<UpdateState> {
+  const owner = await requireOwner();
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = CreateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input", message: null };
+    return { error: getI18n().t.admin.actions.invalid, message: null };
   }
   try {
-    await container.reviewRepository.create({
+    const created = await container.reviewRepository.create({
       customer_name: parsed.data.customer_name.trim(),
       // Cast: schema enforces 1-5 already, but type wants 1|2|3|4|5 literal union
       rating: parsed.data.rating as 1 | 2 | 3 | 4 | 5,
@@ -73,20 +84,34 @@ export async function createReviewAction(
       is_approved: parsed.data.is_approved,
       is_featured: parsed.data.is_featured && parsed.data.is_approved,
     });
+    await auditAdmin(owner, {
+      action: "review.create",
+      entity_type: "review",
+      entity_id: created.id,
+      after: { customer_name: created.customer_name, rating: created.rating },
+    });
     revalidatePath("/admin/reviews");
     revalidatePath("/admin", "layout");
-    return { error: null, message: "Review added." };
+    return { error: null, message: getI18n().t.admin.actions.reviewAdded };
   } catch (err) {
     logger.error("[createReviewAction] failed", { err });
-    return { error: err instanceof Error ? err.message : "Create failed", message: null };
+    return { error: getI18n().t.admin.common.failed, message: null };
   }
 }
 
 export async function deleteReviewAction(formData: FormData): Promise<void> {
+  const owner = await requireOwner();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   try {
+    const before = await container.reviewRepository.findById(id);
     await container.reviewRepository.delete(id);
+    await auditAdmin(owner, {
+      action: "review.delete",
+      entity_type: "review",
+      entity_id: id,
+      before,
+    });
     revalidatePath("/admin/reviews");
     revalidatePath("/admin", "layout");
   } catch (err) {

@@ -1,0 +1,299 @@
+import Link from "next/link";
+import { Download } from "lucide-react";
+import { container } from "@/infrastructure/container";
+import { getShopSettings } from "@/infrastructure/shop-settings";
+import { getI18n } from "@/i18n/server";
+import { interpolate } from "@/i18n/format";
+import { computeInsights, type Insights, type Ratio } from "@/core/domain/insights";
+import { cn } from "@/lib/utils";
+import { logger } from "@/lib/logger";
+import { BarList, DailyOutcomesChart, OUTCOME_ORDER } from "./charts";
+
+export const dynamic = "force-dynamic";
+
+const RANGES = [7, 30, 90] as const;
+
+interface PageProps {
+  searchParams: { days?: string };
+}
+
+function pct(r: Ratio): string {
+  return r.rate === null ? "—" : `${Math.round(r.rate * 100)}%`;
+}
+
+function seconds(ms: number | null, template: string): string {
+  return ms === null ? "—" : interpolate(template, { value: (ms / 1000).toFixed(1) });
+}
+
+function Kpi({ label, value, detail }: { label: string; value: string; detail?: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</p>
+      {detail && <p className="mt-0.5 text-[11px] text-muted-foreground">{detail}</p>}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4">
+      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export default async function InsightsPage({ searchParams }: PageProps) {
+  const { t } = getI18n();
+  const i = t.admin.insights;
+  const days = RANGES.find((d) => d === Number(searchParams.days)) ?? 30;
+  const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  const settings = await getShopSettings();
+
+  let data: Insights | null = null;
+  try {
+    const rows = await container.insightsRepository.load(from);
+    data = computeInsights({ ...rows, timeZone: settings.time_zone });
+  } catch (err) {
+    logger.warn("insights unavailable", { err: err instanceof Error ? err.message : String(err) });
+  }
+
+  const of = (r: Ratio) => interpolate(i.ofTotal, { count: r.count, total: r.total });
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold">{i.title}</h1>
+          <p className="text-sm text-muted-foreground">{i.subtitle}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">{i.period}</span>
+          {RANGES.map((d) => (
+            <Link
+              key={d}
+              href={`/admin/insights?days=${d}`}
+              aria-current={d === days ? "page" : undefined}
+              className={cn(
+                "rounded-full border px-3 py-1 text-xs font-medium",
+                d === days
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card hover:bg-muted",
+              )}
+            >
+              {interpolate(i.days, { days: d })}
+            </Link>
+          ))}
+          <a
+            href={`/api/admin/insights/export?days=${days}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium hover:bg-muted"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {i.exportCsv}
+          </a>
+        </div>
+      </div>
+
+      {!data ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          {i.unavailable}
+        </div>
+      ) : data.turns === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          {i.empty}
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Kpi
+              label={i.kpis.chats}
+              value={String(data.chatsHandled)}
+              detail={`${data.turns} · ${i.kpis.turns}`}
+            />
+            <Kpi
+              label={i.kpis.answerRate}
+              value={pct(data.answerSuccess)}
+              detail={of(data.answerSuccess)}
+            />
+            <Kpi
+              label={i.kpis.containment}
+              value={pct(data.containment)}
+              detail={of(data.containment)}
+            />
+            <Kpi
+              label={i.kpis.csat}
+              value={pct(data.csat)}
+              detail={interpolate(i.kpis.coverage, {
+                rated: data.feedbackCoverage.count,
+                total: data.feedbackCoverage.total,
+              })}
+            />
+            <Kpi
+              label={i.kpis.leadCapture}
+              value={pct(data.leadCapture)}
+              detail={of(data.leadCapture)}
+            />
+            <Kpi
+              label={i.kpis.conversion}
+              value={pct(data.conversion)}
+              detail={of(data.conversion)}
+            />
+            <Kpi
+              label={i.kpis.firstToken}
+              value={seconds(data.firstTokenP50, i.seconds)}
+              detail={interpolate(i.kpis.firstTokenP95, {
+                value: seconds(data.firstTokenP95, i.seconds),
+              })}
+            />
+            <Kpi label={i.kpis.failover} value={pct(data.failover)} detail={of(data.failover)} />
+            <Kpi label={i.kpis.cacheHit} value={pct(data.cacheHit)} detail={of(data.cacheHit)} />
+            <Kpi
+              label={i.kpis.tokens}
+              value={
+                data.tokensPerTurnAvg === null
+                  ? "—"
+                  : Math.round(data.tokensPerTurnAvg).toLocaleString("en-IN")
+              }
+            />
+            <Kpi
+              label={i.kpis.quality}
+              value={
+                data.quality.avgOverall === null ? "—" : `${data.quality.avgOverall.toFixed(1)} / 5`
+              }
+              detail={
+                data.quality.n > 0
+                  ? interpolate(i.kpis.qualityDetail, {
+                      grounded: pct(data.quality.grounded),
+                      policy: pct(data.quality.policyOk),
+                    })
+                  : i.noData
+              }
+            />
+            <Kpi
+              label={i.kpis.zeroResults}
+              value={pct(data.zeroResultSearches)}
+              detail={of(data.zeroResultSearches)}
+            />
+          </div>
+
+          <Section title={i.sections.daily}>
+            <DailyOutcomesChart daily={data.daily} labels={i.outcomes} title={i.sections.daily} />
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs text-muted-foreground">
+                {i.tableView}
+              </summary>
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full text-left text-xs tabular-nums">
+                  <thead className="text-muted-foreground">
+                    <tr>
+                      <th className="py-1 pr-3 font-medium">{i.day}</th>
+                      {OUTCOME_ORDER.map((o) => (
+                        <th key={o} className="py-1 pr-3 font-medium">
+                          {i.outcomes[o]}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.daily.map((d) => (
+                      <tr key={d.day} className="border-t border-border">
+                        <td className="py-1 pr-3">{d.day}</td>
+                        {OUTCOME_ORDER.map((o) => (
+                          <td key={o} className="py-1 pr-3">
+                            {d[o]}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </Section>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Section title={i.sections.models}>
+              <BarList rows={data.models.map((m) => ({ label: m.model, count: m.count }))} />
+            </Section>
+            <Section title={i.sections.languages}>
+              <BarList rows={data.languages.map((l) => ({ label: l.language, count: l.count }))} />
+            </Section>
+          </div>
+
+          {data.modes.length > 0 && (
+            <Section title={i.sections.modes}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs tabular-nums">
+                  <thead className="text-muted-foreground">
+                    <tr>
+                      <th className="py-1 pr-3 font-medium">{i.modeTable.mode}</th>
+                      <th className="py-1 pr-3 font-medium">{i.modeTable.turns}</th>
+                      <th className="py-1 pr-3 font-medium">{i.modeTable.success}</th>
+                      <th className="py-1 pr-3 font-medium">{i.modeTable.p50}</th>
+                      <th className="py-1 pr-3 font-medium">{i.modeTable.tokens}</th>
+                      <th className="py-1 font-medium">{i.modeTable.csat}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.modes.map((m) => (
+                      <tr key={m.mode} className="border-t border-border">
+                        <td className="py-1.5 pr-3 font-medium">{m.mode}</td>
+                        <td className="py-1.5 pr-3">{m.turns}</td>
+                        <td className="py-1.5 pr-3">
+                          {m.successRate === null ? "—" : `${Math.round(m.successRate * 100)}%`}
+                        </td>
+                        <td className="py-1.5 pr-3">{seconds(m.p50TotalMs, i.seconds)}</td>
+                        <td className="py-1.5 pr-3">
+                          {m.avgTokens === null ? "—" : Math.round(m.avgTokens)}
+                        </td>
+                        <td className="py-1.5">
+                          {m.csat === null ? "—" : `${Math.round(m.csat * 100)}%`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
+          )}
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Section title={i.sections.unmet}>
+              {data.unmetQueries.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{i.noData}</p>
+              ) : (
+                <BarList
+                  rows={data.unmetQueries.map((q) => ({ label: q.query, count: q.count }))}
+                />
+              )}
+            </Section>
+            <Section title={i.sections.lowRated}>
+              {data.dislikedAnswers.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{i.noData}</p>
+              ) : (
+                <ul className="space-y-1.5 text-xs">
+                  {data.dislikedAnswers.map((d) => (
+                    <li key={d.messageId} className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">{d.day}</span>
+                      {d.conversationId && (
+                        <Link
+                          href={`/admin/transcripts#${d.conversationId}`}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {i.sections.openTranscript}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+          </div>
+
+          <p className="text-[11px] text-muted-foreground">{i.definitions}</p>
+        </>
+      )}
+    </div>
+  );
+}

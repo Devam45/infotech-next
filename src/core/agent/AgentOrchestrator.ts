@@ -1,321 +1,298 @@
 /**
- * AgentOrchestrator — the main agent request loop (INF-075).
+ * AgentOrchestrator — the main agent request loop.
  *
- * Ties together everything Phase 6 built so far:
- *   - INF-071 system prompt (with time-aware context injection)
- *   - INF-072 / INF-075 tool schemas (built per-request via factory)
- *   - INF-073 tool dispatcher (backing real work behind each tool)
- *   - INF-074 language detector (per-turn detection)
+ * Per turn:
+ *   1. Detect the customer's language (LLM classifier) and load the shop
+ *      settings — in parallel.
+ *   2. Resolve the reply language: the detector's answer when confident,
+ *      otherwise the language the customer chose in the site UI.
+ *   3. Build the system prompt from settings + live context (time, open
+ *      status, language).
+ *   4. Wire the tools to the dispatcher with this chat's conversation id,
+ *      so captured leads/tickets link back to the transcript.
+ *   5. Stream the reply with a bounded multi-step tool loop.
  *
- * Responsibilities:
- *   1. Detect the language of the latest user message
- *   2. Build the system prompt with current IST timestamp
- *   3. Wire tools to the dispatcher via buildAgentTools()
- *   4. Call streamText with the primary model (Gemini)
- *   5. If the primary rejects (429 / 5xx / transient), retry with
- *      the fallback model (Groq) — this is the tracker's acceptance
- *      criterion "Fallback triggers on 429"
- *   6. If BOTH fail, throw an OrchestratorUnavailableError so the
- *      /api/chat route (INF-076) can return a customer-friendly
- *      message pointing to WhatsApp
- *
- * Design choices:
- *   - streamText, not generateText: streaming is dramatically better
- *     UX for chat. Users see the response start in ~500ms instead
- *     of waiting 2-4s for the whole thing.
- *   - maxSteps: 4 per the tracker spec. Enough for query_knowledge ->
- *     search_inventory -> create_lead in a single turn without
- *     opening the door to runaway loops.
- *   - Fallback classification: only retry on transient errors (429,
- *     5xx, network). Programming errors (400, invalid tool args)
- *     should surface immediately — retrying won't help.
- *   - Per-turn language detection: customers legitimately switch
- *     languages mid-conversation. Detection is cheap (~$0.0001,
- *     300ms) so we don't cache. Conversation-level caching is a
- *     Phase 6 problem we don't need to solve now.
- *
- * Used by:
- *   - /api/chat route (INF-076) — the Next.js API endpoint that
- *     hands the streaming response back to the frontend.
+ * Provider resilience lives BELOW this class: the injected `model` is
+ * wrapped with withModelFallback(), which transparently switches
+ * providers on 429/5xx/network failures before any token reaches the
+ * customer — including failures that arrive asynchronously inside the
+ * stream. The orchestrator therefore only handles failures that happen
+ * while setting up the call.
  */
 
-import { streamText, type LanguageModel, type UIMessage, convertToModelMessages } from "ai";
-import type { ILanguageDetector } from "@/ports/ILanguageDetector";
+import {
+  convertToModelMessages,
+  smoothStream,
+  stepCountIs,
+  streamText,
+  type LanguageModel,
+  type ModelMessage,
+  type UIMessage,
+} from "ai";
+import type { ILanguageDetector, SupportedLanguage } from "@/ports/ILanguageDetector";
+import type { ShopSettings } from "@/ports/types";
 import { logger } from "@/lib/logger";
-import { buildSystemPromptWithContext, SYSTEM_PROMPT_VERSION } from "./system-prompt";
+import { buildSystemPrompt, SYSTEM_PROMPT_VERSION } from "./system-prompt";
 import { buildAgentTools } from "./tool-schemas";
 import type { ToolDispatcher } from "./ToolDispatcher";
+import type { TurnMetricsCollector } from "./turn-metrics";
 
 // ============================================================================
 // PUBLIC TYPES
 // ============================================================================
 
-/**
- * Input to the orchestrator's process() call.
- *
- * Uses UIMessage[] to match what the Vercel AI SDK's frontend
- * useChat() hook produces. Same shape end-to-end means no
- * translation between UI, API route, and orchestrator.
- */
 export interface ProcessRequest {
   messages: UIMessage[];
+  /** conversations.id for this chat session (null if persistence is down). */
+  conversationId: string | null;
+  /** The site language the customer selected; used when detection is unsure. */
+  localeHint?: SupportedLanguage;
+  abortSignal?: AbortSignal;
+  /** Receives timing, model, token and tool data for this turn. */
+  metrics?: TurnMetricsCollector;
+  /** Language already detected for this message (skips a second detection). */
+  detectedLanguage?: { language: SupportedLanguage; confidence: number };
+}
+
+/** Options the chat route passes when turning a reply into an HTTP stream. */
+export interface ReplyStreamOptions {
+  originalMessages: UIMessage[];
+  sendReasoning?: boolean;
+  generateMessageId: () => string;
+  onEnd: (event: {
+    messages: UIMessage[];
+    isAborted: boolean;
+    responseMessage: UIMessage;
+  }) => void | PromiseLike<void>;
+  onError: (error: unknown) => string;
+}
+
+/** A streamed agent reply (single- or multi-agent). */
+export interface AgentReply {
+  toUIMessageStreamResponse(options: ReplyStreamOptions): Response;
+  /** Consume the reply: full text and tools used (evals, experiments). */
+  collect(): Promise<{ text: string; tools: string[] }>;
+}
+
+export interface AgentTurn {
+  result: AgentReply;
+  language: SupportedLanguage;
+  promptVersion: string;
+  agentMode: "single" | "multi";
+  /**
+   * Specialist path that handled the turn, e.g. "sales" or "sales>repair"
+   * (multi-agent; final once the reply has ended). Null for single-agent.
+   */
+  agentRoute: () => string | null;
+}
+
+/** Everything a turn needs before any model streams (shared by both modes). */
+export interface PreparedTurn {
+  language: { language: SupportedLanguage; confidence: number };
+  system: string;
+  tools: ReturnType<typeof buildAgentTools>;
+  modelMessages: ModelMessage[];
+  latestUserText: string;
 }
 
 /**
- * The streaming result. process() returns exactly what streamText()
- * returns — the SDK's StreamTextResult. We use `ReturnType` so we
- * stay in sync with the SDK's shape without repeating it. In ai@6
- * this is a specific generic shape parameterized by our tools, so
- * we don't declare a named alias here (it would fight variance
- * against the SDK's wider ToolSet type in real streamText calls).
- */
-
-/**
- * Thrown by process() when BOTH the primary and fallback models fail.
- * The API route catches this and returns a static customer-facing
- * message pointing to WhatsApp.
+ * Thrown by process() when the agent cannot even start a reply
+ * (settings unavailable, malformed history, SDK setup failure).
+ * The API route turns this into a friendly "message us on WhatsApp" reply.
  */
 export class OrchestratorUnavailableError extends Error {
   constructor(
     message: string,
-    public readonly primaryError: unknown,
-    public readonly fallbackError: unknown,
+    public readonly cause: unknown,
   ) {
     super(message);
     this.name = "OrchestratorUnavailableError";
   }
 }
 
+export interface AgentOrchestratorDeps {
+  /** Chat model, already wrapped with provider fallback. */
+  model: LanguageModel;
+  languageDetector: ILanguageDetector;
+  toolDispatcher: ToolDispatcher;
+  getShopSettings: () => Promise<ShopSettings>;
+  /** Published FAQs for the prompt. Optional; failures are tolerated. */
+  getFaqs?: () => Promise<Array<{ question: string; answer: string }>>;
+  /** Override streamText for tests. */
+  streamText?: typeof streamText;
+  /** Override "now" for deterministic prompts in tests. */
+  now?: () => Date;
+  /** Most recent messages sent to the model (older ones are dropped). */
+  historyWindow?: number;
+}
+
+/** Upper bound on model steps per turn (tool calls + final answer). */
+export const MAX_AGENT_STEPS = 5;
+
+/** Default number of recent chat messages sent to the model. */
+export const DEFAULT_HISTORY_WINDOW = 16;
+
+/** Below this detector confidence, prefer the customer's UI language. */
+const LANGUAGE_CONFIDENCE_THRESHOLD = 0.5;
+
 // ============================================================================
 // ORCHESTRATOR
 // ============================================================================
 
-export interface AgentOrchestratorDeps {
-  primaryModel: LanguageModel;
-  fallbackModel: LanguageModel | null;
-  languageDetector: ILanguageDetector;
-  toolDispatcher: ToolDispatcher;
-  /**
-   * Override streamText for tests. Production uses the real SDK function.
-   * Signature intentionally narrow: just what we call.
-   */
-  streamText?: typeof streamText;
-  /**
-   * Override "now" for tests so the system prompt has a deterministic
-   * timestamp. Production defaults to new Date().
-   */
-  now?: () => Date;
-}
-
-const MAX_TOOL_STEPS = 4;
-
 export class AgentOrchestrator {
-  private readonly primaryModel: LanguageModel;
-  private readonly fallbackModel: LanguageModel | null;
-  private readonly languageDetector: ILanguageDetector;
-  private readonly toolDispatcher: ToolDispatcher;
   private readonly stream: typeof streamText;
   private readonly now: () => Date;
 
-  constructor(deps: AgentOrchestratorDeps) {
-    this.primaryModel = deps.primaryModel;
-    this.fallbackModel = deps.fallbackModel;
-    this.languageDetector = deps.languageDetector;
-    this.toolDispatcher = deps.toolDispatcher;
+  constructor(private readonly deps: AgentOrchestratorDeps) {
     this.stream = deps.streamText ?? streamText;
     this.now = deps.now ?? (() => new Date());
   }
 
   /**
-   * Process one turn of a conversation.
-   *
-   * Return type is inferred from streamText() rather than declared as
-   * an alias — this avoids variance conflicts between the concrete
-   * tools shape and the SDK's wider `ToolSet` type.
-   *
-   * @param request - UIMessage history including the latest user message
-   * @returns A streaming result the caller pipes to the client
-   * @throws OrchestratorUnavailableError if both primary and fallback fail
+   * Detect the language, load shop context and build the prompt, tools and
+   * model messages. Shared by the single- and multi-agent orchestrators.
+   * @throws OrchestratorUnavailableError when the turn cannot start.
    */
-  async process(request: ProcessRequest) {
-    const latestUserMessage = extractLatestUserText(request.messages);
+  async prepare(request: ProcessRequest): Promise<PreparedTurn> {
+    const latestUserText = extractLatestUserText(request.messages);
 
-    // Per-turn language detection. Never throws (see ILanguageDetector
-    // contract) so we can await unconditionally.
-    const detected = await this.languageDetector.detect(latestUserMessage);
+    let settings: ShopSettings;
+    let detected: { language: SupportedLanguage; confidence: number };
+    let faqs: Array<{ question: string; answer: string }>;
+    try {
+      [detected, settings, faqs] = await Promise.all([
+        request.detectedLanguage ?? this.deps.languageDetector.detect(latestUserText),
+        this.deps.getShopSettings(),
+        // FAQs enrich answers but are not essential — never fail the turn.
+        (this.deps.getFaqs?.() ?? Promise.resolve([])).catch((err: unknown) => {
+          logger.warn("FAQs unavailable for prompt", {
+            err: err instanceof Error ? err.message : String(err),
+          });
+          return [];
+        }),
+      ]);
+    } catch (err) {
+      throw new OrchestratorUnavailableError("Shop settings unavailable", err);
+    }
+
+    const language = resolveLanguage(detected, request.localeHint);
 
     logger.debug("orchestrator processing turn", {
       messageCount: request.messages.length,
       detectedLanguage: detected.language,
       detectedConfidence: detected.confidence,
+      replyLanguage: language.language,
       systemPromptVersion: SYSTEM_PROMPT_VERSION,
     });
 
-    // Build the system prompt with current IST context so the agent
-    // can reason about whether the shop is open right now.
-    const system = buildSystemPromptWithContext(this.now());
+    const tools = buildAgentTools(this.deps.toolDispatcher, {
+      conversationId: request.conversationId,
+    });
 
-    // Wire tools to the dispatcher. Fresh tools per request means no
-    // shared mutable state between concurrent conversations.
-    const tools = buildAgentTools(this.toolDispatcher);
-
-    // Convert UIMessage[] to the ModelMessage shape streamText expects.
-    // In ai@7 this is async — the SDK may fetch content parts (e.g.
-    // attached documents) during conversion.
-    // Wrap in try/catch so conversion errors surface clearly rather than
-    // silently producing an empty stream.
-    let modelMessages;
     try {
-      modelMessages = await convertToModelMessages(request.messages);
-      logger.debug("message conversion succeeded", {
-        inputCount: request.messages.length,
-        outputCount: modelMessages.length,
+      const window = windowMessages(
+        request.messages,
+        this.deps.historyWindow ?? DEFAULT_HISTORY_WINDOW,
+      );
+      const modelMessages = await convertToModelMessages(window, { tools });
+      const system = buildSystemPrompt({
+        settings,
+        now: this.now(),
+        language: language.language,
+        languageConfidence: language.confidence,
+        faqs,
       });
-    } catch (convErr) {
-      logger.error("convertToModelMessages failed", {
-        err: convErr instanceof Error ? convErr.message : String(convErr),
-        messages: JSON.stringify(request.messages).slice(0, 500),
-      });
-      throw convErr;
+      return { language, system, tools, modelMessages, latestUserText };
+    } catch (err) {
+      throw new OrchestratorUnavailableError("Could not prepare the conversation", err);
     }
+  }
 
-    // Try the primary model first.
+  /** Single-agent turn: one agent with every tool. */
+  async process(request: ProcessRequest): Promise<AgentTurn> {
+    const prepared = await this.prepare(request);
     try {
-      logger.debug("attempting primary model");
       const result = this.stream({
-        model: this.primaryModel,
-        system,
-        messages: modelMessages,
-        tools,
-        // stopWhen is how we cap tool-hop loops in the current SDK.
-        stopWhen: stepCountAtLeast(MAX_TOOL_STEPS),
+        model: this.deps.model,
+        system: prepared.system,
+        messages: prepared.modelMessages,
+        tools: prepared.tools,
+        stopWhen: stepCountIs(MAX_AGENT_STEPS),
+        // The model-fallback chain is the retry strategy. An SDK retry after
+        // every model failed would wait out the provider's cooldown (often
+        // 30s+) while the customer stares at a spinner; failing fast lets
+        // the route show the WhatsApp/phone fallback instead.
+        maxRetries: 0,
+        abortSignal: request.abortSignal,
+        experimental_transform: smoothStream({ chunking: "word" }),
+        telemetry: { functionId: "chat.turn" },
+        ...(request.metrics && {
+          onChunk: request.metrics.onChunk,
+          onStepEnd: request.metrics.onStepEnd,
+          onError: request.metrics.onError,
+          onAbort: request.metrics.onAbort,
+        }),
       });
-      // Return the stream itself. The consumer awaits its parts.
-      return result;
-    } catch (primaryErr) {
-      // Synchronous errors from streamText are rare (usually the
-      // errors come later via the stream) but if the SDK throws
-      // immediately on a bad request, treat it like any other failure.
-      logger.warn("primary model rejected synchronously", {
-        err: extractErrorMessage(primaryErr),
+      return {
+        result: {
+          toUIMessageStreamResponse: (options) => result.toUIMessageStreamResponse(options),
+          collect: async () => {
+            await result.consumeStream();
+            const steps = await result.steps;
+            return {
+              text: await result.text,
+              tools: [...new Set(steps.flatMap((st) => st.toolCalls.map((c) => c.toolName)))],
+            };
+          },
+        },
+        language: prepared.language.language,
+        promptVersion: SYSTEM_PROMPT_VERSION,
+        agentMode: "single",
+        agentRoute: () => null,
+      };
+    } catch (err) {
+      logger.error("agent could not start a reply", {
+        err: err instanceof Error ? err.message : String(err),
       });
-
-      if (this.fallbackModel === null || !isTransientError(primaryErr)) {
-        throw new OrchestratorUnavailableError(
-          "Agent unavailable: primary failed with a non-retryable error and no fallback available.",
-          primaryErr,
-          null,
-        );
-      }
-
-      // Retry with the fallback model.
-      try {
-        logger.info("falling back to secondary model", {
-          reason: extractErrorMessage(primaryErr),
-        });
-        const fallbackResult = this.stream({
-          model: this.fallbackModel,
-          system,
-          messages: modelMessages,
-          tools,
-          stopWhen: stepCountAtLeast(MAX_TOOL_STEPS),
-        });
-        return fallbackResult;
-      } catch (fallbackErr) {
-        logger.error("both primary and fallback models failed", {
-          primary: extractErrorMessage(primaryErr),
-          fallback: extractErrorMessage(fallbackErr),
-        });
-        throw new OrchestratorUnavailableError(
-          "Agent unavailable: primary and fallback models both failed.",
-          primaryErr,
-          fallbackErr,
-        );
-      }
+      throw new OrchestratorUnavailableError("Agent could not start a reply", err);
     }
   }
 }
 
 // ============================================================================
-// INTERNAL HELPERS
+// HELPERS
 // ============================================================================
 
+export function resolveLanguage(
+  detected: { language: SupportedLanguage; confidence: number },
+  hint: SupportedLanguage | undefined,
+): { language: SupportedLanguage; confidence: number } {
+  if (detected.confidence >= LANGUAGE_CONFIDENCE_THRESHOLD || !hint) return detected;
+  return { language: hint, confidence: LANGUAGE_CONFIDENCE_THRESHOLD };
+}
+
 /**
- * Pull the text out of the most recent user message.
- * Used for language detection.
- *
- * UIMessage.parts can include text, tool calls, tool results, etc.
- * For language detection we only care about the text parts.
+ * The most recent `size` messages, starting at a customer message so the
+ * model never sees an answer without its question. Older turns are
+ * dropped to bound prompt size (tokens) on long chats.
  */
-function extractLatestUserText(messages: UIMessage[]): string {
+export function windowMessages(messages: UIMessage[], size: number): UIMessage[] {
+  if (messages.length <= size) return messages;
+  let start = messages.length - size;
+  while (start < messages.length - 1 && messages[start]!.role !== "user") start++;
+  return messages.slice(start);
+}
+
+/** Concatenate the text parts of the most recent user message. */
+export function extractLatestUserText(messages: UIMessage[]): string {
   for (let i = messages.length - 1; i >= 0; i--) {
-    const m = messages[i];
+    const m = messages[i]!;
     if (m.role !== "user") continue;
-    // Collect all text parts and join.
-    const textParts = (m.parts ?? [])
+    return (m.parts ?? [])
       .filter((p): p is { type: "text"; text: string } => p.type === "text")
-      .map((p) => p.text);
-    return textParts.join(" ").trim();
+      .map((p) => p.text)
+      .join(" ")
+      .trim();
   }
   return "";
-}
-
-/**
- * Classify an error as transient (worth retrying with a fallback
- * model) or permanent (not worth retrying).
- *
- * Transient: HTTP 429 (rate limit), 500-599 (server error), network
- * timeout / connection reset.
- *
- * Permanent: HTTP 400 (bad request), 401 (auth), 403 (permission).
- * Retrying these on a different provider won't help — likely a bug
- * in our own code that surfaces the same way regardless of provider.
- */
-export function isTransientError(err: unknown): boolean {
-  if (typeof err !== "object" || err === null) return false;
-  const e = err as Record<string, unknown>;
-
-  // Status code hints (Vercel AI SDK errors carry statusCode).
-  const statusCode = typeof e.statusCode === "number" ? e.statusCode : null;
-  if (statusCode !== null) {
-    if (statusCode === 429) return true;
-    if (statusCode >= 500 && statusCode < 600) return true;
-    return false;
-  }
-
-  // Fall back to string matching for cases where the SDK wraps
-  // the underlying error without preserving statusCode.
-  const message = (typeof e.message === "string" ? e.message : "") ?? "";
-  const lower = message.toLowerCase();
-  if (lower.includes("rate limit")) return true;
-  if (lower.includes("429")) return true;
-  if (lower.includes("timeout")) return true;
-  if (lower.includes("econnreset")) return true;
-  if (lower.includes("etimedout")) return true;
-  if (lower.includes("unavailable")) return true;
-  return false;
-}
-
-function extractErrorMessage(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === "string") return err;
-  try {
-    return JSON.stringify(err);
-  } catch {
-    return String(err);
-  }
-}
-
-/**
- * Local stopWhen implementation. Rather than depend on a specific SDK
- * export path that might differ across ai package versions, we build
- * our own step-count predicate. streamText accepts stopWhen as a
- * function of the current step state.
- *
- * Signature matches what current versions of the SDK use: returns true
- * when the step count has reached `n`, at which point streaming stops
- * even if the model would have called another tool.
- */
-function stepCountAtLeast(n: number) {
-  return ({ steps }: { steps: unknown[] }) => steps.length >= n;
 }

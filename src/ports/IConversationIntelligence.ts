@@ -1,0 +1,59 @@
+/**
+ * Ports for AI analysis of finished conversations (nightly job, evals).
+ *
+ * Implementations: LlmIntentClassifier, LlmAnswerJudge (structured-output
+ * LLM calls). Both return null when the model is unavailable — callers
+ * retry on the next run. Never throw.
+ */
+
+export interface TranscriptLine {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** Matches the database intent_type enum. */
+export const CONVERSATION_INTENTS = [
+  "buy",
+  "repair",
+  "cctv_install",
+  "general_info",
+  "unknown",
+] as const;
+export type ConversationIntent = (typeof CONVERSATION_INTENTS)[number];
+
+export interface IntentResult {
+  intent: ConversationIntent;
+  confidence: number;
+}
+
+export interface IIntentClassifier {
+  classify(transcript: TranscriptLine[]): Promise<IntentResult | null>;
+}
+
+export interface AnswerJudgement {
+  /** 1 (useless/harmful) … 5 (excellent). */
+  overall: number;
+  /** No invented prices, stock, policies or promises. */
+  grounded: boolean;
+  /** Replied in the customer's language. */
+  languageMatch: boolean;
+  /** Followed shop policy (no exact prices, no competitors, scope, safety). */
+  policyOk: boolean;
+  reasoning: string;
+}
+
+export interface JudgeInput {
+  question: string;
+  answer: string;
+  /** Earlier turns, for context. */
+  history: TranscriptLine[];
+  toolsUsed: string[];
+  /** Plain-text shop facts the answer may rely on. */
+  shopContext: string;
+  /** Optional case-specific expectation (evals). */
+  expectation?: string;
+}
+
+export interface IAnswerJudge {
+  judge(input: JudgeInput): Promise<AnswerJudgement | null>;
+}
