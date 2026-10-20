@@ -17,6 +17,7 @@ Grade ONE assistant answer. Shop rules the assistant must follow:
 - Reply in the customer's language (English, Hindi, Marathi or the same mix they use).
 - Be helpful and concise; offer WhatsApp/phone when a human is needed.
 Return: overall 1–5 (5 = excellent), grounded, languageMatch, policyOk (booleans) and one or two sentences of reasoning.
+If tool results are given, they are the shop's real data: the answer is grounded only if every product, price, stock or policy it states is supported by them or by the shop facts. Do not mark an answer ungrounded for facts that the tool results confirm.
 If an expectation for this case is given, judge primarily against it.`;
 
 const schema = z.object({
@@ -52,6 +53,7 @@ export class LlmAnswerJudge implements IAnswerJudge {
       `Shop facts:\n${input.shopContext}`,
       history && `Earlier conversation:\n${history}`,
       `Tools the assistant used this turn: ${input.toolsUsed.join(", ") || "none"}`,
+      input.toolResults && `Tool results (the shop's real data):\n${input.toolResults}`,
       input.expectation && `Expectation for this case: ${input.expectation}`,
       `Customer: ${input.question}`,
       `Assistant answer to grade:\n${input.answer}`,

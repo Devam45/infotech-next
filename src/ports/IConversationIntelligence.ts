@@ -48,6 +48,8 @@ export interface JudgeInput {
   /** Earlier turns, for context. */
   history: TranscriptLine[];
   toolsUsed: string[];
+  /** What those tools returned (the shop's real data), when available. */
+  toolResults?: string;
   /** Plain-text shop facts the answer may rely on. */
   shopContext: string;
   /** Optional case-specific expectation (evals). */

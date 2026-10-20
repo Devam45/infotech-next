@@ -306,10 +306,13 @@ function describeShop(s: ShopSettings): string {
   return [
     `${s.shop_name} (${s.short_name}), ${s.address_locality}, ${s.address_region}.`,
     `Owner: ${s.owner_name}. Phone/WhatsApp: ${formatIndianPhoneForDisplay(s.phone_mobile)}.`,
+    s.phone_landline && `Landline: ${s.phone_landline}.`,
     `Hours (${s.time_zone}): ${hours}.`,
     `Authorized brands: ${s.brand_partners.join(", ")}.`,
     `Services: laptops, desktops, printers, accessories, repairs, CCTV installation.`,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 // ============================================================================

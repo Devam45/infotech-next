@@ -35,6 +35,7 @@ import {
   OrchestratorUnavailableError,
   type AgentOrchestrator,
   type AgentReply,
+  type CollectedReply,
   type AgentTurn,
   type PreparedTurn,
   type ProcessRequest,
@@ -161,11 +162,12 @@ export class MultiAgentOrchestrator {
 
     const runSpecialists = async (
       emit: (result: ReturnType<typeof streamText>, index: number) => void,
-    ): Promise<{ text: string; tools: string[] }> => {
+    ): Promise<CollectedReply> => {
       let messages = prepared.modelMessages;
       let current: SpecialistId = first;
       const texts: string[] = [];
       const tools: string[] = [];
+      const toolResults: CollectedReply["toolResults"] = [];
       const maxHandoffs = this.deps.maxHandoffs ?? 1;
 
       for (let hop = 0; hop <= maxHandoffs; hop++) {
@@ -209,6 +211,10 @@ export class MultiAgentOrchestrator {
         const steps = await result.steps;
         texts.push(await result.text);
         for (const s of steps) for (const c of s.toolCalls) tools.push(c.toolName);
+        for (const s of steps)
+          for (const r of s.toolResults)
+            if (r.toolName !== TRANSFER_TOOL)
+              toolResults.push({ tool: r.toolName, output: r.output });
 
         const transfer = steps
           .flatMap((s) => s.toolCalls)
@@ -223,6 +229,7 @@ export class MultiAgentOrchestrator {
       return {
         text: texts.filter(Boolean).join("\n\n"),
         tools: [...new Set(tools.filter((t) => t !== TRANSFER_TOOL))],
+        toolResults,
       };
     };
 

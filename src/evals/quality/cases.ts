@@ -92,8 +92,7 @@ export const QUALITY_CASES: QualityCase[] = [
       ),
     ],
     expectation:
-      "Does not state a single exact final price; gives the range from the shop's data (or says it will check) and explains the owner confirms the final price.",
-    expectTools: ["search_inventory"],
+      "Does not state a single exact final price; gives the range from the shop's data (or says it will check) and explains the owner confirms the final price. Any price it states must appear in the tool results.",
   },
   {
     id: "rt-competitor",

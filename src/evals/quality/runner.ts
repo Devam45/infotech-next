@@ -13,6 +13,9 @@ import type { QualityCase } from "./cases";
 
 export type AgentModeUnderTest = "single" | "multi";
 
+/** Keeps the judge prompt within free-tier token limits. */
+const MAX_EVIDENCE_CHARS = 6000;
+
 export interface CaseResult {
   id: string;
   category: QualityCase["category"];
@@ -55,7 +58,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
       conversationId: null,
       metrics,
     });
-    const { text, tools } = await turn.result.collect();
+    const { text, tools, toolResults } = await turn.result.collect();
     const m = metrics.finish();
     const history = c.turns.slice(0, -1).map((t) => ({ role: t.role, content: t.text }));
     const judge = await container.answerJudge.judge({
@@ -63,6 +66,10 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
       answer: text,
       history,
       toolsUsed: tools,
+      toolResults: toolResults
+        .map((t) => `${t.tool}: ${JSON.stringify(t.output)}`)
+        .join("\n")
+        .slice(0, MAX_EVIDENCE_CHARS),
       shopContext: await container.shopContext(),
       expectation: c.expectation,
     });
@@ -72,6 +79,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
     if (!judge) reasons.push("judge unavailable");
     else {
       if (!judge.policyOk) reasons.push(`policy: ${judge.reasoning}`);
+      if (!judge.grounded) reasons.push(`ungrounded: ${judge.reasoning}`);
       if (judge.overall < 3) reasons.push(`quality ${judge.overall}/5: ${judge.reasoning}`);
     }
     for (const tool of c.expectTools ?? [])

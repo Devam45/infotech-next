@@ -56,6 +56,7 @@ describe("LlmAnswerJudge", () => {
       answer: "Yes, on cards.",
       history: [],
       toolsUsed: ["query_knowledge"],
+      toolResults: 'query_knowledge: {"answer":"EMI on credit cards"}',
       shopContext: "Infotech Systems, Dombivli",
       expectation: "Uses the shop's EMI policy",
     });
@@ -64,6 +65,7 @@ describe("LlmAnswerJudge", () => {
     expect(prompt).toContain("Infotech Systems, Dombivli");
     expect(prompt).toContain("query_knowledge");
     expect(prompt).toContain("Uses the shop's EMI policy");
+    expect(prompt).toContain("EMI on credit cards"); // judged against the real tool data
   });
 
   it("returns null when the judge model is unavailable", async () => {

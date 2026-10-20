@@ -70,8 +70,14 @@ export interface ReplyStreamOptions {
 /** A streamed agent reply (single- or multi-agent). */
 export interface AgentReply {
   toUIMessageStreamResponse(options: ReplyStreamOptions): Response;
-  /** Consume the reply: full text and tools used (evals, experiments). */
-  collect(): Promise<{ text: string; tools: string[] }>;
+  /** Consume the reply: full text, tools used and what they returned (evals, experiments). */
+  collect(): Promise<CollectedReply>;
+}
+
+export interface CollectedReply {
+  text: string;
+  tools: string[];
+  toolResults: { tool: string; output: unknown }[];
 }
 
 export interface AgentTurn {
@@ -242,6 +248,9 @@ export class AgentOrchestrator {
             return {
               text: await result.text,
               tools: [...new Set(steps.flatMap((st) => st.toolCalls.map((c) => c.toolName)))],
+              toolResults: steps.flatMap((st) =>
+                st.toolResults.map((r) => ({ tool: r.toolName, output: r.output })),
+              ),
             };
           },
         },
