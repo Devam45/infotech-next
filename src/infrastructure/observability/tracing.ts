@@ -20,6 +20,7 @@
 import { context, trace } from "@opentelemetry/api";
 import { waitUntil } from "@vercel/functions";
 import { logger } from "@/lib/logger";
+import { maskPII } from "@/lib/pii-mask";
 
 interface TracingState {
   processor: { forceFlush(): Promise<void> } | null;
@@ -64,6 +65,38 @@ export function shouldExportTrace(
 ): boolean {
   return isChatTrace || traceSampleValue(traceId) < sampleRate;
 }
+
+/** Attribute keys that hold identifiers (session, trace, user ids), never content. */
+const ID_KEY = /(^|[._])id$/i;
+
+interface MaskableSpan {
+  attributes: Record<string, unknown>;
+  events?: { attributes?: Record<string, unknown> }[];
+}
+
+function maskAttributes(attributes: Record<string, unknown>): void {
+  for (const [key, value] of Object.entries(attributes)) {
+    if (!ID_KEY.test(key)) attributes[key] = maskPII(value);
+  }
+}
+
+/** Mask personal data in every content attribute of a finished span, in place. */
+export function maskSpanInPlace(span: MaskableSpan): void {
+  maskAttributes(span.attributes);
+  for (const event of span.events ?? []) if (event.attributes) maskAttributes(event.attributes);
+}
+
+/**
+ * Runs before the Langfuse exporter. The AI SDK records prompts, messages
+ * and tool arguments in its own attributes (ai.*, gen_ai.*), which
+ * Langfuse's mask hook does not cover — so every attribute is masked here.
+ */
+export const piiMaskingSpanProcessor = {
+  onStart: (): void => undefined,
+  onEnd: (span: unknown): void => maskSpanInPlace(span as MaskableSpan),
+  forceFlush: async (): Promise<void> => undefined,
+  shutdown: async (): Promise<void> => undefined,
+};
 
 /** Export pending spans after the response is sent (serverless-safe). */
 export function flushTracesLater(): void {
