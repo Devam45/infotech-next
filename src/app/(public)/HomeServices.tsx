@@ -1,62 +1,42 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { Laptop, Monitor, Printer, Wrench, Network, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowUpRight, Camera, Laptop, Monitor, Network, Printer, Wrench } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
+import { useShop } from "@/components/providers/ShopProvider";
 
 const SERVICES = [
+  { key: "laptops", icon: Laptop, href: "/inventory?category=laptops", tint: "from-blue-500/20" },
   {
-    icon: Laptop,
-    title: "Laptops",
-    description: "New and refurbished — gaming, business, student picks for every budget.",
-    href: "/inventory?category=laptops",
-    color: "from-blue-500/20 to-blue-500/5",
-  },
-  {
+    key: "desktops",
     icon: Monitor,
-    title: "Desktops & PCs",
-    description: "Pre-built systems and custom configurations sized to your work.",
     href: "/inventory?category=desktops",
-    color: "from-violet-500/20 to-violet-500/5",
+    tint: "from-violet-500/20",
   },
+  { key: "repairs", icon: Wrench, href: "/contact", tint: "from-amber-500/20" },
   {
-    icon: Wrench,
-    title: "Repairs & Service",
-    description: "On-site diagnostics, screen replacements, motherboard work, data recovery.",
-    href: "/contact",
-    color: "from-amber-500/20 to-amber-500/5",
-  },
-  {
+    key: "printers",
     icon: Printer,
-    title: "Printers",
-    description: "Inkjet, laser, and ink-tank models. We help you pick what fits your volume.",
     href: "/inventory?category=printers",
-    color: "from-rose-500/20 to-rose-500/5",
+    tint: "from-rose-500/20",
   },
+  { key: "cctv", icon: Camera, href: "/inventory?category=cctv", tint: "from-emerald-500/20" },
   {
+    key: "networking",
     icon: Network,
-    title: "Networking",
-    description: "Routers, switches, and Wi-Fi setup. For homes, shops, and small offices.",
     href: "/inventory?category=networking",
-    color: "from-cyan-500/20 to-cyan-500/5",
+    tint: "from-cyan-500/20",
   },
-];
+] as const;
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
-  },
-};
+const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
 export function HomeServices() {
+  const { t } = useI18n();
+  const shop = useShop();
+
   return (
     <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <motion.div
@@ -67,52 +47,61 @@ export function HomeServices() {
         className="mx-auto max-w-2xl text-center"
       >
         <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
-          What we do
+          {t.services.eyebrow}
         </p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-          Everything in one shop
+        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+          {t.services.title}
         </h2>
         <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-          From a new laptop to a printer repair, we&apos;ve handled it for thousands of customers
-          across Dombivli.
+          {interpolate(t.services.subtitle, { locality: shop.address_locality })}
         </p>
       </motion.div>
 
-      <motion.div
+      <motion.ul
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.1 }}
-        variants={containerVariants}
+        variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.07 } } }}
         className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {SERVICES.map((service) => {
-          const Icon = service.icon;
+        {SERVICES.map(({ key, icon: Icon, href, tint }) => {
+          const item = t.services.items[key];
           return (
-            <motion.div key={service.title} variants={cardVariants}>
+            <motion.li
+              key={key}
+              variants={{
+                hidden: { opacity: 0, y: 24 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+              }}
+            >
               <Link
-                href={service.href}
-                className="group relative block h-full overflow-hidden rounded-2xl border border-slate-200/60 bg-white/70 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent/40 hover:shadow-xl dark:border-slate-700/60 dark:bg-slate-800/40 dark:hover:border-brand-accent/40"
+                href={href}
+                className="group relative block h-full overflow-hidden rounded-3xl border border-slate-200/60 bg-white/70 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent/40 hover:shadow-xl dark:border-slate-700/60 dark:bg-slate-800/40"
               >
                 <div
-                  className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
+                  aria-hidden="true"
+                  className={`absolute inset-0 bg-gradient-to-br ${tint} to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
                 />
                 <div className="relative">
-                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 transition-colors group-hover:bg-white dark:bg-slate-700/60 dark:group-hover:bg-slate-800">
-                    <Icon className="h-6 w-6 text-brand-accent" />
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-100 to-white shadow-sm ring-1 ring-slate-200/70 dark:from-slate-700 dark:to-slate-800 dark:ring-slate-600/50">
+                    <Icon className="h-6 w-6 text-brand-accent" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 flex items-center gap-1 text-lg font-semibold text-slate-900 dark:text-white">
-                    {service.title}
-                    <ArrowUpRight className="h-4 w-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                  <h3 className="mt-4 flex items-center gap-1 font-display text-lg font-semibold text-slate-900 dark:text-white">
+                    {item.title}
+                    <ArrowUpRight
+                      className="h-4 w-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    {service.description}
+                    {item.description}
                   </p>
                 </div>
               </Link>
-            </motion.div>
+            </motion.li>
           );
         })}
-      </motion.div>
+      </motion.ul>
     </section>
   );
 }

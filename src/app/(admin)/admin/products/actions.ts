@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { container } from "@/infrastructure/container";
+import { requireOwner } from "@/infrastructure/auth/owner-guard";
+import { auditAdmin } from "@/infrastructure/admin-audit";
+import { getI18n } from "@/i18n/server";
+import { interpolate } from "@/i18n/format";
 import { logger } from "@/lib/logger";
 import { ProductFormSchema, type ProductFormValues } from "@/core/services/product-schema";
 import type { ProductInput } from "@/ports/types";
@@ -43,6 +47,7 @@ export async function saveProductAction(
   _prev: SaveProductState,
   formData: FormData,
 ): Promise<SaveProductState> {
+  const owner = await requireOwner();
   // formData carries values as strings; client-side already validated, but we
   // re-validate server-side with the SAME schema — never trust the client.
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
@@ -54,14 +59,22 @@ export async function saveProductAction(
       const key = issue.path.join(".");
       fieldErrors[key] = issue.message;
     }
-    return { ...INITIAL, error: "Please fix the errors below", fieldErrors };
+    return { ...INITIAL, error: getI18n().t.admin.actions.invalid, fieldErrors };
   }
 
   const id = (formData.get("id") as string | null) || undefined;
   const input = toProductInput(parsed.data);
 
   try {
+    const before = id ? await container.productRepository.findById(id) : null;
     const result = await container.productService.saveProduct(input, id);
+    await auditAdmin(owner, {
+      action: id ? "product.update" : "product.create",
+      entity_type: "product",
+      entity_id: result.product.id,
+      before,
+      after: input,
+    });
     revalidatePath("/admin/products");
     revalidatePath("/admin", "layout");
     revalidatePath(`/admin/products/${result.product.id}/edit`);
@@ -71,12 +84,13 @@ export async function saveProductAction(
       // via a URL param the destination can show.
       redirect(`/admin/products?embed_failed=${result.product.id}`);
     }
-    redirect("/admin/products?saved=1");
+    // New products go straight to their edit page so photos can be added.
+    redirect(id ? "/admin/products?saved=1" : `/admin/products/${result.product.id}/edit?saved=1`);
   } catch (err) {
     // redirect() throws — propagate it. Don't swallow it as an error.
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     logger.error("[saveProductAction] failed", { err });
-    return { ...INITIAL, error: err instanceof Error ? err.message : "Save failed" };
+    return { ...INITIAL, error: getI18n().t.admin.common.failed };
   }
 }
 
@@ -94,10 +108,11 @@ export async function bulkStockAction(
   _prev: BulkStockState,
   formData: FormData,
 ): Promise<BulkStockState> {
+  const owner = await requireOwner();
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = BulkStockSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input", message: null };
+    return { error: getI18n().t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -105,17 +120,25 @@ export async function bulkStockAction(
       parsed.data.ids,
       parsed.data.inStock,
     );
+    await auditAdmin(owner, {
+      action: "product.bulk_stock",
+      entity_type: "product",
+      entity_id: null,
+      after: { ids: parsed.data.ids, inStock: parsed.data.inStock, updated },
+    });
     revalidatePath("/admin/products");
     revalidatePath("/admin", "layout");
+    const { t } = getI18n();
     return {
       error: null,
-      message: `${updated} ${updated === 1 ? "product" : "products"} marked ${
-        parsed.data.inStock ? "in stock" : "out of stock"
-      }.`,
+      message: interpolate(t.admin.actions.bulkStock, {
+        count: updated,
+        state: parsed.data.inStock ? t.admin.actions.inStock : t.admin.actions.outOfStock,
+      }),
     };
   } catch (err) {
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     logger.error("[bulkStockAction] failed", { err });
-    return { error: err instanceof Error ? err.message : "Bulk update failed", message: null };
+    return { error: getI18n().t.admin.common.updateFailed, message: null };
   }
 }

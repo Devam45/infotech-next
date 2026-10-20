@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "@/infrastructure/seo";
 
 /**
  * Generates /robots.txt at build time via Next.js convention.

@@ -1,392 +1,380 @@
 /**
  * Unit tests for POST /api/chat.
  *
- * Strategy: import the POST function directly, invoke with a
- * NextRequest-shaped mock, assert on the returned Response. Uses
- * vi.mock to substitute the container's agentOrchestrator AND
- * chatRateLimiter so we don't hit real services.
- *
- * Tests cover:
- *   - Rate limit denied -> 429 with Retry-After header
- *   - Rate limit allowed -> proceeds normally
- *   - Happy path returns a streaming response from the orchestrator
- *   - Invalid JSON returns 400
- *   - Missing messages field returns 400 (Zod validation)
- *   - Too many messages returns 400 (>100 cap)
- *   - Wrong role enum returns 400
- *   - OrchestratorUnavailableError produces the offline stream response
- *   - Any other error returns 500
+ * The container is mocked; tests cover rate limiting (burst, per-session,
+ * per-IP), validation, conversation linking, transcript persistence on
+ * stream end, turn metrics for every outcome, the offline fallback and
+ * unexpected errors.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Mock the container BEFORE importing the route. vi.mock calls are
-// hoisted above regular top-level code, so we can't just reference
-// module-level variables from inside the factory (they don't
-// exist yet at hoist time). Use vi.hoisted() to create the mocks
-// in the same hoisted phase.
-const { mockProcess, mockOrchestratorResult, mockRateLimitCheck } = vi.hoisted(() => {
-  const mockOrchestratorResult = {
-    toUIMessageStreamResponse: vi.fn(() => new Response("mocked-stream", { status: 200 })),
+const mocks = vi.hoisted(() => {
+  const allow = { allowed: true, limit: 20, remaining: 19, retryAfterMs: 0 };
+  type OnEnd = (e: {
+    messages: unknown[];
+    isAborted: boolean;
+    responseMessage: { id: string };
+  }) => Promise<void>;
+  const toUIMessageStreamResponse = vi.fn(
+    (_opts?: { onEnd?: OnEnd; generateMessageId?: () => string }) =>
+      new Response("mocked-stream", { status: 200 }),
+  );
+  const turnResult = (mode: "single" | "multi", route: string | null) => ({
+    result: { toUIMessageStreamResponse },
+    language: "hi",
+    promptVersion: "v-test",
+    agentMode: mode,
+    agentRoute: () => route,
+  });
+  return {
+    allow,
+    toUIMessageStreamResponse,
+    env: { AGENT_MODE: "single" as "single" | "multi" | "ab" },
+    process: vi.fn(async (_req?: unknown) => turnResult("single", null)),
+    multiProcess: vi.fn(async (_req?: unknown) => turnResult("multi", "sales>repair")),
+    detect: vi.fn(async () => ({ language: "hi" as const, confidence: 0.9 })),
+    cache: {
+      enabled: true,
+      lookup: vi.fn(
+        async (): Promise<null | { id: string; answer: string; similarity: number }> => null,
+      ),
+      offer: vi.fn(async () => true),
+    },
+    waitUntil: vi.fn(),
+    recordTurn: vi.fn(async () => undefined),
+    burst: vi.fn(async () => allow),
+    session: vi.fn(async () => allow),
+    ipHourly: vi.fn(async () => allow),
+    ensureSession: vi.fn(async () => ({ id: "conv-1" })),
+    saveTranscript: vi.fn(async () => undefined),
+    settings: vi.fn(async () => ({ phone_mobile: "+919000000001" })),
   };
-  const mockProcess = vi.fn<
-    (request: { messages: unknown[] }) => Promise<typeof mockOrchestratorResult>
-  >(async () => mockOrchestratorResult);
-
-  // Default: rate limit allows every request. Individual tests
-  // override this via .mockResolvedValueOnce when testing the 429 path.
-  const mockRateLimitCheck = vi.fn<
-    (identifier: string) => Promise<{
-      allowed: boolean;
-      limit: number;
-      remaining: number;
-      retryAfterMs: number;
-    }>
-  >(async () => ({
-    allowed: true,
-    limit: 20,
-    remaining: 19,
-    retryAfterMs: 0,
-  }));
-
-  return { mockProcess, mockOrchestratorResult, mockRateLimitCheck };
 });
+
+vi.mock("@/infrastructure/env", () => ({ env: mocks.env }));
+vi.mock("@vercel/functions", () => ({ waitUntil: mocks.waitUntil }));
 
 vi.mock("@/infrastructure/container", () => ({
   container: {
-    agentOrchestrator: {
-      process: mockProcess,
+    agentOrchestrator: { process: mocks.process },
+    multiAgentOrchestrator: { process: mocks.multiProcess },
+    languageDetector: { detect: mocks.detect },
+    semanticCache: mocks.cache,
+    chatBurstLimiter: { check: mocks.burst },
+    chatSessionLimiter: { check: mocks.session },
+    chatIpHourlyLimiter: { check: mocks.ipHourly },
+    conversationService: {
+      ensureSession: mocks.ensureSession,
+      saveTranscript: mocks.saveTranscript,
     },
-    chatRateLimiter: {
-      check: mockRateLimitCheck,
-    },
+    shopSettingsService: { get: mocks.settings },
+    analytics: { recordTurn: mocks.recordTurn },
   },
 }));
 
-vi.mock("@/lib/logger", () => ({
-  logger: {
-    debug: vi.fn(),
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-  },
-}));
-
-// Now safe to import the route AND the error class it uses.
 import { POST } from "./route";
 import { OrchestratorUnavailableError } from "@/core/agent/AgentOrchestrator";
 
-// ---------------------------------------------------------------------------
-// Test helpers
-// ---------------------------------------------------------------------------
+const SESSION = "3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
 
-function makeRequest(body: unknown, options: { badJson?: boolean; ip?: string } = {}) {
-  const bodyString = options.badJson ? "not valid json{{{" : JSON.stringify(body);
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-  if (options.ip) {
-    headers["x-forwarded-for"] = options.ip;
-  }
+function makeRequest(body: unknown, headers: Record<string, string> = {}): Request {
   return new Request("http://localhost/api/chat", {
     method: "POST",
-    headers,
-    body: bodyString,
-  }) as unknown as import("next/server").NextRequest;
+    headers: { "content-type": "application/json", "x-forwarded-for": "1.2.3.4", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
 }
 
-function makeValidBody() {
+function validBody(overrides: Record<string, unknown> = {}) {
   return {
-    messages: [
-      {
-        id: "m1",
-        role: "user",
-        parts: [{ type: "text", text: "Hello" }],
-      },
-    ],
+    id: SESSION,
+    locale: "hi",
+    messages: [{ id: "m1", role: "user", parts: [{ type: "text", text: "laptop chahiye" }] }],
+    ...overrides,
   };
 }
 
+const call = (body: unknown, headers?: Record<string, string>) =>
+  POST(makeRequest(body, headers) as unknown as Parameters<typeof POST>[0]);
+
 beforeEach(() => {
-  mockProcess.mockClear();
-  mockOrchestratorResult.toUIMessageStreamResponse.mockClear();
-  mockRateLimitCheck.mockClear();
-  // Reset default success behaviors
-  mockProcess.mockResolvedValue(mockOrchestratorResult);
-  mockOrchestratorResult.toUIMessageStreamResponse.mockReturnValue(
-    new Response("mocked-stream", { status: 200 }),
-  );
-  mockRateLimitCheck.mockResolvedValue({
-    allowed: true,
-    limit: 20,
-    remaining: 19,
-    retryAfterMs: 0,
-  });
+  vi.clearAllMocks();
+  mocks.env.AGENT_MODE = "single";
+  mocks.cache.enabled = true;
 });
 
-// ---------------------------------------------------------------------------
-// Rate limiting
-// ---------------------------------------------------------------------------
-
 describe("POST /api/chat — rate limiting", () => {
-  it("returns 429 when the rate limiter denies the request", async () => {
-    mockRateLimitCheck.mockResolvedValueOnce({
+  it("returns 429 with Retry-After and a machine-readable code on burst", async () => {
+    mocks.burst.mockResolvedValueOnce({
       allowed: false,
       limit: 20,
       remaining: 0,
-      retryAfterMs: 42_000,
+      retryAfterMs: 4500,
     });
-
-    const res = await POST(makeRequest(makeValidBody()));
+    const res = await call(validBody());
     expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("5");
+    expect(await res.json()).toMatchObject({ code: "rate_limited", retryAfterSeconds: 5 });
+    expect(mocks.process).not.toHaveBeenCalled();
   });
 
-  it("sets Retry-After header (in seconds) when denied", async () => {
-    mockRateLimitCheck.mockResolvedValueOnce({
-      allowed: false,
-      limit: 20,
-      remaining: 0,
-      retryAfterMs: 42_000,
-    });
-
-    const res = await POST(makeRequest(makeValidBody()));
-    expect(res.headers.get("Retry-After")).toBe("42");
-  });
-
-  it("sets X-RateLimit-Limit and X-RateLimit-Remaining headers on 429", async () => {
-    mockRateLimitCheck.mockResolvedValueOnce({
-      allowed: false,
-      limit: 20,
-      remaining: 0,
-      retryAfterMs: 30_000,
-    });
-
-    const res = await POST(makeRequest(makeValidBody()));
-    expect(res.headers.get("X-RateLimit-Limit")).toBe("20");
-    expect(res.headers.get("X-RateLimit-Remaining")).toBe("0");
-  });
-
-  it("returns retryAfterSeconds in the JSON body", async () => {
-    mockRateLimitCheck.mockResolvedValueOnce({
-      allowed: false,
-      limit: 20,
-      remaining: 0,
-      retryAfterMs: 30_500,
-    });
-
-    const res = await POST(makeRequest(makeValidBody()));
-    const body = (await res.json()) as {
-      error: string;
-      retryAfterSeconds: number;
-    };
-    expect(body.error.toLowerCase()).toContain("too many");
-    // 30500ms rounds up to 31s
-    expect(body.retryAfterSeconds).toBe(31);
-  });
-
-  it("checks rate limit BEFORE body parsing (denies even malformed requests)", async () => {
-    mockRateLimitCheck.mockResolvedValueOnce({
+  it("checks the burst limit before parsing the body", async () => {
+    mocks.burst.mockResolvedValueOnce({
       allowed: false,
       limit: 20,
       remaining: 0,
       retryAfterMs: 1000,
     });
-
-    // Send malformed JSON — should still 429, not 400
-    const res = await POST(makeRequest({}, { badJson: true }));
+    const res = await call("{not json");
     expect(res.status).toBe(429);
-    // Verify body parsing didn't happen (orchestrator not called)
-    expect(mockProcess).not.toHaveBeenCalled();
   });
 
-  it("passes the extracted IP to the rate limiter", async () => {
-    await POST(makeRequest(makeValidBody(), { ip: "1.2.3.4" }));
-    expect(mockRateLimitCheck).toHaveBeenCalledWith("1.2.3.4");
+  it("enforces the per-session hourly quota keyed by the chat id", async () => {
+    mocks.session.mockResolvedValueOnce({
+      allowed: false,
+      limit: 30,
+      remaining: 0,
+      retryAfterMs: 60_000,
+    });
+    const res = await call(validBody());
+    expect(res.status).toBe(429);
+    expect(mocks.session).toHaveBeenCalledWith(SESSION);
   });
 
-  it("uses 'unknown' when no IP headers are present", async () => {
-    await POST(makeRequest(makeValidBody()));
-    expect(mockRateLimitCheck).toHaveBeenCalledWith("unknown");
-  });
-
-  it("proceeds to the orchestrator when rate limit allows", async () => {
-    // Default rate limit mock allows; verify orchestrator IS called
-    await POST(makeRequest(makeValidBody()));
-    expect(mockProcess).toHaveBeenCalledOnce();
+  it("enforces the per-IP hourly quota", async () => {
+    mocks.ipHourly.mockResolvedValueOnce({
+      allowed: false,
+      limit: 200,
+      remaining: 0,
+      retryAfterMs: 60_000,
+    });
+    const res = await call(validBody());
+    expect(res.status).toBe(429);
+    expect(mocks.ipHourly).toHaveBeenCalledWith("1.2.3.4");
   });
 });
 
-// ---------------------------------------------------------------------------
-// Happy path
-// ---------------------------------------------------------------------------
+describe("POST /api/chat — validation", () => {
+  it("rejects invalid JSON", async () => {
+    const res = await call("{oops");
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "invalid_request" });
+  });
+
+  it("requires a session id and at least one message", async () => {
+    expect((await call({ messages: validBody().messages })).status).toBe(400);
+    expect((await call(validBody({ messages: [] }))).status).toBe(400);
+  });
+
+  it("rejects malformed session ids and unknown locales", async () => {
+    expect((await call(validBody({ id: "../../etc" }))).status).toBe(400);
+    expect((await call(validBody({ locale: "fr" }))).status).toBe(400);
+  });
+
+  it("caps history at 100 messages", async () => {
+    const many = Array.from({ length: 101 }, (_, i) => ({ id: `m${i}`, role: "user", parts: [] }));
+    expect((await call(validBody({ messages: many }))).status).toBe(400);
+  });
+
+  it("accepts extra fields sent by the AI SDK", async () => {
+    expect((await call(validBody({ trigger: "submit-message", messageId: "x" }))).status).toBe(200);
+  });
+});
 
 describe("POST /api/chat — happy path", () => {
-  it("calls the orchestrator with the parsed messages", async () => {
-    await POST(makeRequest(makeValidBody()));
-    expect(mockProcess).toHaveBeenCalledOnce();
-    const arg = mockProcess.mock.calls[0]?.[0];
-    expect(arg).toBeDefined();
-    expect(arg!.messages).toHaveLength(1);
-    expect((arg!.messages[0] as { role: string }).role).toBe("user");
-  });
-
-  it("returns the orchestrator's streaming Response", async () => {
-    const res = await POST(makeRequest(makeValidBody()));
+  it("links the session to a conversation and passes it to the agent", async () => {
+    const res = await call(validBody());
     expect(res.status).toBe(200);
-    expect(mockOrchestratorResult.toUIMessageStreamResponse).toHaveBeenCalledOnce();
+    expect(mocks.ensureSession).toHaveBeenCalledWith(SESSION, "hi");
+    expect(mocks.process).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: "conv-1", localeHint: "hi" }),
+    );
   });
 
-  it("accepts messages with roles user, assistant, and system", async () => {
-    const body = {
-      messages: [
-        { id: "1", role: "system", parts: [] },
-        { id: "2", role: "user", parts: [] },
-        { id: "3", role: "assistant", parts: [] },
-      ],
-    };
-    const res = await POST(makeRequest(body));
-    expect(res.status).toBe(200);
+  it("does not send model reasoning to the client", async () => {
+    await call(validBody());
+    expect(mocks.toUIMessageStreamResponse).toHaveBeenCalledWith(
+      expect.objectContaining({ sendReasoning: false }),
+    );
   });
 
-  it("accepts messages with extra fields (passthrough)", async () => {
-    const body = {
-      messages: [
-        {
-          id: "m1",
-          role: "user",
-          parts: [{ type: "text", text: "hi" }],
-          createdAt: "2026-06-19T00:00:00Z",
-          experimental_attachments: [],
-        },
-      ],
-    };
-    const res = await POST(makeRequest(body));
-    expect(res.status).toBe(200);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Validation errors
-// ---------------------------------------------------------------------------
-
-describe("POST /api/chat — validation errors", () => {
-  it("returns 400 for invalid JSON body", async () => {
-    const res = await POST(makeRequest({}, { badJson: true }));
-    expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
-    expect(body.error.toLowerCase()).toContain("invalid json");
-    expect(mockProcess).not.toHaveBeenCalled();
-  });
-
-  it("returns 400 when messages field is missing", async () => {
-    const res = await POST(makeRequest({}));
-    expect(res.status).toBe(400);
-    expect(mockProcess).not.toHaveBeenCalled();
-  });
-
-  it("returns 400 when messages is not an array", async () => {
-    const res = await POST(makeRequest({ messages: "not an array" }));
-    expect(res.status).toBe(400);
-    expect(mockProcess).not.toHaveBeenCalled();
-  });
-
-  it("returns 400 when a message has an invalid role", async () => {
-    const res = await POST(
-      makeRequest({
-        messages: [{ id: "1", role: "root", parts: [] }],
+  it("saves the final transcript and records the turn when the stream ends", async () => {
+    await call(validBody());
+    const opts = mocks.toUIMessageStreamResponse.mock.calls[0]![0]!;
+    const messageId = opts.generateMessageId!();
+    await opts.onEnd!({
+      messages: [{ id: messageId, role: "assistant", parts: [] }],
+      isAborted: false,
+      responseMessage: { id: messageId },
+    });
+    expect(mocks.saveTranscript).toHaveBeenCalledWith(
+      "conv-1",
+      [{ id: messageId, role: "assistant", parts: [] }],
+      "hi",
+    );
+    expect(mocks.recordTurn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionId: SESSION,
+        conversationId: "conv-1",
+        messageId,
+        turnIndex: 0,
+        locale: "hi",
+        language: "hi",
+        promptVersion: "v-test",
+        metrics: expect.objectContaining({ outcome: "answered" }),
       }),
     );
-    expect(res.status).toBe(400);
-    expect(mockProcess).not.toHaveBeenCalled();
   });
 
-  it("returns 400 when messages array exceeds 100 entries", async () => {
-    const tooMany = {
-      messages: Array.from({ length: 101 }, (_, i) => ({
-        id: `m${i}`,
-        role: "user" as const,
-        parts: [],
-      })),
-    };
-    const res = await POST(makeRequest(tooMany));
-    expect(res.status).toBe(400);
-    expect(mockProcess).not.toHaveBeenCalled();
+  it("gives every reply a fresh server-generated id and passes the metrics collector", async () => {
+    await call(validBody());
+    await call(validBody());
+    const [a, b] = mocks.toUIMessageStreamResponse.mock.calls.map((c) =>
+      c[0]!.generateMessageId!(),
+    );
+    expect(a).toMatch(/^[0-9a-f-]{36}$/);
+    expect(a).not.toBe(b);
+    expect(mocks.process).toHaveBeenCalledWith(
+      expect.objectContaining({ metrics: expect.any(Object) }),
+    );
   });
 
-  it("accepts exactly 100 messages (at the boundary)", async () => {
-    const atLimit = {
-      messages: Array.from({ length: 100 }, (_, i) => ({
-        id: `m${i}`,
-        role: "user" as const,
-        parts: [],
-      })),
-    };
-    const res = await POST(makeRequest(atLimit));
+  it("records aborted turns", async () => {
+    await call(validBody());
+    const opts = mocks.toUIMessageStreamResponse.mock.calls[0]![0]!;
+    await opts.onEnd!({ messages: [], isAborted: true, responseMessage: { id: "x" } });
+    expect(mocks.recordTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ metrics: expect.objectContaining({ outcome: "aborted" }) }),
+    );
+  });
+
+  it("still answers when the conversation row cannot be created", async () => {
+    mocks.ensureSession.mockResolvedValueOnce(null as never);
+    const res = await call(validBody());
     expect(res.status).toBe(200);
-  });
-
-  it("returns 400 body with issues array when validation fails", async () => {
-    const res = await POST(makeRequest({ messages: "wrong" }));
-    expect(res.status).toBe(400);
-    const body = (await res.json()) as {
-      error: string;
-      issues: unknown[];
-    };
-    expect(body.error).toBeDefined();
-    expect(Array.isArray(body.issues)).toBe(true);
+    expect(mocks.process).toHaveBeenCalledWith(expect.objectContaining({ conversationId: null }));
   });
 });
 
-// ---------------------------------------------------------------------------
-// OrchestratorUnavailableError -> synthetic offline message
-// ---------------------------------------------------------------------------
-
-describe("POST /api/chat — orchestrator unavailable", () => {
-  it("returns 200 with a streaming offline message when both LLMs fail", async () => {
-    mockProcess.mockRejectedValueOnce(
-      new OrchestratorUnavailableError(
-        "Both models failed",
-        new Error("Gemini 429"),
-        new Error("Groq 500"),
-      ),
-    );
-
-    const res = await POST(makeRequest(makeValidBody()));
+describe("POST /api/chat — failures", () => {
+  it("streams a localized offline message with the shop's number when the agent is unavailable", async () => {
+    mocks.process.mockRejectedValueOnce(new OrchestratorUnavailableError("down", new Error("x")));
+    const res = await call(validBody());
     expect(res.status).toBe(200);
-    const contentType = res.headers.get("content-type") ?? "";
-    expect(contentType.toLowerCase()).toContain("stream");
+    const text = await res.text();
+    expect(text).toContain("+91 90000 00001");
+    expect(mocks.recordTurn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        metrics: expect.objectContaining({ outcome: "offline_fallback", errorKind: "Error" }),
+      }),
+    );
+    // The offline reply carries the same id as the recorded turn (for 👍/👎).
+    const recorded = (mocks.recordTurn.mock.calls[0] as unknown as [{ messageId: string }])[0];
+    expect(text).toContain(recorded.messageId);
   });
 
-  it("does NOT call orchestrator.toUIMessageStreamResponse() on failure", async () => {
-    mockProcess.mockRejectedValueOnce(
-      new OrchestratorUnavailableError("Down", new Error("primary"), new Error("fallback")),
+  it("returns 500 with a code for unexpected errors", async () => {
+    mocks.process.mockRejectedValueOnce(new Error("boom"));
+    const res = await call(validBody());
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ code: "server_error" });
+    expect(mocks.recordTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ metrics: expect.objectContaining({ outcome: "error" }) }),
     );
+  });
 
-    await POST(makeRequest(makeValidBody()));
-    expect(mockOrchestratorResult.toUIMessageStreamResponse).not.toHaveBeenCalled();
+  it("does not record rate-limited requests as turns", async () => {
+    mocks.session.mockResolvedValueOnce({
+      allowed: false,
+      limit: 30,
+      remaining: 0,
+      retryAfterMs: 1,
+    });
+    await call(validBody());
+    expect(mocks.recordTurn).not.toHaveBeenCalled();
   });
 });
 
-// ---------------------------------------------------------------------------
-// Unexpected errors -> 500
-// ---------------------------------------------------------------------------
+describe("POST /api/chat — semantic cache", () => {
+  it("answers a first message from the cache without running the agent", async () => {
+    mocks.cache.lookup.mockResolvedValueOnce({
+      id: "c1",
+      answer: "Yes, EMI is available.",
+      similarity: 0.95,
+    });
+    const res = await call(validBody());
+    const body = await res.text();
 
-describe("POST /api/chat — unexpected errors", () => {
-  it("returns 500 when orchestrator throws a non-OrchestratorUnavailableError", async () => {
-    mockProcess.mockRejectedValueOnce(new Error("Some unexpected server bug"));
-
-    const res = await POST(makeRequest(makeValidBody()));
-    expect(res.status).toBe(500);
-    const body = (await res.json()) as { error: string };
-    expect(body.error).toBeDefined();
-    // Don't leak internal error details to the client
-    expect(body.error.toLowerCase()).not.toContain("some unexpected server bug");
+    expect(mocks.process).not.toHaveBeenCalled();
+    expect(mocks.cache.lookup).toHaveBeenCalledWith("laptop chahiye", "hi");
+    expect(body).toContain("Yes, EMI is available.");
+    expect(mocks.recordTurn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cacheHit: true,
+        language: "hi",
+        metrics: expect.objectContaining({ outcome: "answered", modelId: "cache:semantic" }),
+      }),
+    );
+    expect(mocks.saveTranscript).toHaveBeenCalled();
   });
 
-  it("returns 500 for non-Error throws too (safety)", async () => {
-    mockProcess.mockRejectedValueOnce("string-error");
+  it("on a miss, runs the agent with the already-detected language and offers the answer afterwards", async () => {
+    await call(validBody());
+    expect(mocks.detect).toHaveBeenCalledTimes(1);
+    expect(mocks.process).toHaveBeenCalledWith(
+      expect.objectContaining({ detectedLanguage: { language: "hi", confidence: 0.9 } }),
+    );
+    const opts = mocks.toUIMessageStreamResponse.mock.calls[0]![0]!;
+    await opts.onEnd!({
+      messages: [],
+      isAborted: false,
+      responseMessage: {
+        id: "r1",
+        parts: [{ type: "text", text: "EMI is available on cards." }],
+      } as never,
+    });
+    expect(mocks.cache.offer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        question: "laptop chahiye",
+        answer: "EMI is available on cards.",
+        language: "hi",
+      }),
+    );
+    expect(mocks.waitUntil).toHaveBeenCalled();
+  });
 
-    const res = await POST(makeRequest(makeValidBody()));
-    expect(res.status).toBe(500);
+  it("never uses the cache after the first message of a chat", async () => {
+    await call(
+      validBody({
+        messages: [
+          { id: "m1", role: "user", parts: [{ type: "text", text: "hi" }] },
+          { id: "a1", role: "assistant", parts: [{ type: "text", text: "hello" }] },
+          { id: "m2", role: "user", parts: [{ type: "text", text: "EMI?" }] },
+        ],
+      }),
+    );
+    expect(mocks.cache.lookup).not.toHaveBeenCalled();
+    expect(mocks.detect).not.toHaveBeenCalled();
+  });
+
+  it("skips the cache entirely when disabled", async () => {
+    mocks.cache.enabled = false;
+    await call(validBody());
+    expect(mocks.cache.lookup).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/chat — agent mode", () => {
+  it("uses the multi-agent orchestrator when configured and records its route", async () => {
+    mocks.env.AGENT_MODE = "multi";
+    await call(validBody());
+    expect(mocks.multiProcess).toHaveBeenCalled();
+    expect(mocks.process).not.toHaveBeenCalled();
+    const opts = mocks.toUIMessageStreamResponse.mock.calls[0]![0]!;
+    await opts.onEnd!({ messages: [], isAborted: false, responseMessage: { id: "r1" } });
+    expect(mocks.recordTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ agentMode: "multi", agentRoute: "sales>repair" }),
+    );
   });
 });

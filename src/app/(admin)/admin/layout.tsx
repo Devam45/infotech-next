@@ -1,25 +1,33 @@
 import { redirect } from "next/navigation";
-import { createServerSupabaseClient } from "@/adapters/auth/supabase/ssr";
+import { checkOwner } from "@/infrastructure/auth/owner-guard";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminBottomNav } from "@/components/admin/AdminBottomNav";
+import { I18nProvider } from "@/i18n/client";
+import { getI18n } from "@/i18n/server";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const access = await checkOwner();
+  // Anonymous or not on the owner allowlist: back to login.
+  if (access.status !== "owner") redirect("/login");
+  const { t, locale } = getI18n();
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <AdminSidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AdminHeader userEmail={user.email ?? "unknown"} />
-        {/* pb-20 reserves space for the fixed bottom nav on mobile so content isn't hidden behind it */}
-        <main className="flex-1 overflow-y-auto p-4 pb-20 md:p-6 md:pb-6">{children}</main>
+    // The root layout only ships the public dictionary; admin screens get
+    // the admin section here so it never reaches customers' browsers.
+    <I18nProvider locale={locale} dictionary={{ admin: t.admin }}>
+      <div className="flex min-h-screen bg-muted/40">
+        <AdminSidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AdminHeader userEmail={access.user.email ?? ""} />
+          <main id="main-content" className="flex-1 p-4 pb-24 md:p-8 md:pb-8">
+            <div className="mx-auto max-w-6xl">{children}</div>
+          </main>
+        </div>
+        <AdminBottomNav />
       </div>
-      <AdminBottomNav />
-    </div>
+    </I18nProvider>
   );
 }

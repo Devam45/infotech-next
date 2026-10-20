@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { container } from "@/infrastructure/container";
-import { createServerSupabaseClient } from "@/adapters/auth/supabase/ssr";
+import { ownerGuardResponse } from "@/infrastructure/auth/owner-guard";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +9,8 @@ export async function DELETE(
   _req: Request,
   { params }: { params: { id: string; imageId: string } },
 ) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const unauthorized = await ownerGuardResponse();
+  if (unauthorized) return unauthorized;
 
   try {
     await container.productImageService.remove(params.imageId);

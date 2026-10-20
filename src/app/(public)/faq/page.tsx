@@ -1,48 +1,56 @@
 import { container } from "@/infrastructure/container";
-import { buildMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/infrastructure/seo";
+import { translateTexts } from "@/infrastructure/translation";
+import { getI18n } from "@/i18n/server";
 import { JsonLd } from "@/components/seo/JsonLd";
+import type { FaqEntry } from "@/ports/types";
 import { FaqContent } from "./FaqContent";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = buildMetadata({
-  title: "FAQ — Hours, Repairs, Pricing & Payments",
-  description:
-    "Common questions about our shop hours, repair turnaround, warranty, and payment methods — answered.",
-  path: "/faq",
-});
+export async function generateMetadata() {
+  const { t } = getI18n();
+  return pageMetadata({
+    title: t.meta.faq.title,
+    description: t.meta.faq.description,
+    path: "/faq",
+  });
+}
 
-/**
- * FAQPage JSON-LD: Schema.org structured data so Google can show
- * expandable Q&A as a rich result. Built fresh on every request
- * from the live database content (force-dynamic), so edits made
- * in /admin/faq propagate to Google on the next crawl without
- * a redeploy.
- */
-function getFaqPageJsonLd(
-  faqs: Array<{ question: string; answer: string }>,
-): Record<string, unknown> {
-  return {
+/** Published FAQs, translated by AI (and cached) for Hindi/Marathi visitors. */
+async function loadFaqs(): Promise<FaqEntry[]> {
+  const { locale } = getI18n();
+  const faqs = await container.faqRepository.findAllPublished();
+  const translated = await translateTexts(
+    faqs.flatMap((f) => [f.question, f.answer]),
+    locale,
+  );
+  return faqs.map((f, i) => ({
+    ...f,
+    question: translated[i * 2]!,
+    answer: translated[i * 2 + 1]!,
+  }));
+}
+
+export default async function FaqPage() {
+  const faqs = await loadFaqs();
+  const { locale } = getI18n();
+
+  // FAQPage structured data, rebuilt per request from live content.
+  const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: faqs.map((item) => ({
       "@type": "Question",
       name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
-}
-
-export default async function FaqPage() {
-  const faqs = await container.faqRepository.findAllPublished();
 
   return (
     <>
-      {faqs.length > 0 && <JsonLd data={getFaqPageJsonLd(faqs)} />}
-      <FaqContent faqs={faqs} />
+      {faqs.length > 0 && <JsonLd data={jsonLd} />}
+      <FaqContent faqs={faqs} translated={locale !== "en"} />
     </>
   );
 }

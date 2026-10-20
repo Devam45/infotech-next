@@ -1,13 +1,16 @@
 import { notFound } from "next/navigation";
 import { container } from "@/infrastructure/container";
+import { getI18n } from "@/i18n/server";
 import { ProductForm } from "../../ProductForm";
 import { ProductImagesPanel } from "./ProductImagesPanel";
 
 interface Props {
   params: { id: string };
+  searchParams: { saved?: string };
 }
 
-export default async function EditProductPage({ params }: Props) {
+export default async function EditProductPage({ params, searchParams }: Props) {
+  const { t } = getI18n();
   const [product, categories, rawImages] = await Promise.all([
     container.productRepository.findById(params.id),
     container.categoryRepository.findAllActive(),
@@ -15,7 +18,6 @@ export default async function EditProductPage({ params }: Props) {
   ]);
   if (!product) notFound();
 
-  // Hydrate each image with its public URL — the panel needs URLs to render.
   const images = rawImages.map((img) => ({
     ...img,
     url: container.productImageService.getUrl(img.storage_path),
@@ -24,14 +26,25 @@ export default async function EditProductPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Edit product</h1>
-        <p className="text-sm text-gray-500">{product.name}</p>
+        <h1 className="font-display text-2xl font-bold">{t.admin.products.editTitle}</h1>
+        <p className="text-sm text-muted-foreground">{product.name}</p>
       </div>
-      <div className="rounded-md border bg-white p-4 md:p-6">
-        <ProductForm categories={categories} product={product} />
-      </div>
-      <div className="rounded-md border bg-white p-4 md:p-6">
+      {searchParams.saved === "1" && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+        >
+          {t.admin.products.saved}
+        </div>
+      )}
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
         <ProductImagesPanel productId={product.id} initialImages={images} />
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
+        <ProductForm
+          categories={categories.map((c) => ({ id: c.id, label: t.categories[c.slug] ?? c.name }))}
+          product={product}
+        />
       </div>
     </div>
   );

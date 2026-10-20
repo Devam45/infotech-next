@@ -26,7 +26,7 @@ import type {
 } from "@/ports/ILlmProvider";
 import { ExternalServiceError } from "@/lib/errors";
 
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const DEFAULT_TEMPERATURE = 0.7;
 const DEFAULT_MAX_TOKENS = 1024;
 

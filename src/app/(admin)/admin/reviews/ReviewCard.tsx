@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { StarRating } from "./StarRating";
 import { updateReviewAction, deleteReviewAction, type UpdateState } from "./actions";
 import type { Review } from "@/ports/types";
+import { useI18n } from "@/i18n/client";
+import { formatDateTime, interpolate } from "@/i18n/format";
 
 interface Props {
   review: Review;
@@ -17,6 +19,9 @@ interface Props {
 const INITIAL: UpdateState = { error: null, message: null };
 
 export function ReviewCard({ review }: Props) {
+  const { t, locale } = useI18n();
+  const r = t.admin.reviews;
+  const c = t.admin.common;
   const [pending, setPending] = useState(false);
   const [state, formAction] = useFormState<UpdateState, FormData>(updateReviewAction, INITIAL);
 
@@ -36,66 +41,63 @@ export function ReviewCard({ review }: Props) {
   }
 
   async function handleDelete() {
-    if (!confirm(`Delete this review by ${review.customer_name}?`)) return;
+    if (!confirm(interpolate(r.confirmDelete, { name: review.customer_name }))) return;
     const fd = new FormData();
     fd.set("id", review.id);
     await deleteReviewAction(fd);
   }
 
-  const formattedDate = new Date(review.created_at).toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const formattedDate = formatDateTime(review.created_at, locale, { withTime: true });
 
   return (
-    <div className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate font-medium text-gray-900">{review.customer_name}</h3>
+            <h3 className="truncate font-semibold">{review.customer_name}</h3>
             <StarRating rating={review.rating} />
             {!review.is_approved && (
               <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                Pending
+                {c.pending}
               </span>
             )}
             {review.is_featured && (
               <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                Featured
+                {c.featured}
               </span>
             )}
           </div>
-          <p className="mt-2 text-sm text-gray-700">{review.comment}</p>
-          <p className="mt-1 text-xs text-gray-500">{formattedDate}</p>
+          <p className="mt-2 text-sm">{review.comment}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{formattedDate}</p>
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={handleDelete}
-          aria-label={`Delete review by ${review.customer_name}`}
+          aria-label={interpolate(r.deleteLabel, { name: review.customer_name })}
         >
           <Trash2 className="h-4 w-4 text-red-600" />
         </Button>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 border-t pt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-border pt-3">
         <div className="flex items-center gap-2">
           <Switch
             checked={review.is_approved}
             onCheckedChange={(c) => update({ is_approved: c })}
             disabled={pending}
-            aria-label="Toggle approved"
+            aria-label={r.toggleApproved}
           />
-          <Label className="cursor-pointer text-sm">Approved</Label>
+          <Label className="cursor-pointer text-sm">{c.approved}</Label>
         </div>
         <div className="flex items-center gap-2">
           <Switch
             checked={review.is_featured}
             onCheckedChange={(c) => update({ is_featured: c })}
             disabled={pending}
-            aria-label="Toggle featured"
+            aria-label={r.toggleFeatured}
           />
-          <Label className="cursor-pointer text-sm">Featured</Label>
+          <Label className="cursor-pointer text-sm">{c.featured}</Label>
         </div>
       </div>
 

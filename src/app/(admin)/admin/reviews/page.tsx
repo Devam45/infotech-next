@@ -1,58 +1,46 @@
 import { container } from "@/infrastructure/container";
+import { getI18n } from "@/i18n/server";
 import { ReviewsTabSwitcher, type ReviewsTab } from "./ReviewsTabSwitcher";
 import { ReviewCard } from "./ReviewCard";
 import { NewReviewDialog } from "./NewReviewDialog";
 
-interface PageProps {
-  searchParams: {
-    tab?: string;
-  };
-}
+export const dynamic = "force-dynamic";
 
 function parseTab(value: string | undefined): ReviewsTab {
-  if (value === "approved" || value === "all") return value;
-  return "pending"; // default
+  return value === "approved" || value === "all" ? value : "pending";
 }
 
-export default async function ReviewsPage({ searchParams }: PageProps) {
+export default async function ReviewsPage({ searchParams }: { searchParams: { tab?: string } }) {
+  const { t } = getI18n();
+  const r = t.admin.reviews;
   const tab = parseTab(searchParams.tab);
-
-  // Fetch all three states in parallel so the tab badges always show counts.
   const [pending, approved, all] = await Promise.all([
     container.reviewRepository.findPending(),
     container.reviewRepository.findAllApproved(),
     container.reviewRepository.findAll(),
   ]);
-
   const visible = tab === "pending" ? pending : tab === "approved" ? approved : all;
+  const emptyText =
+    tab === "pending" ? r.emptyPending : tab === "approved" ? r.emptyApproved : r.emptyAll;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Reviews</h1>
-          <p className="text-sm text-gray-500">
-            Customer reviews. Pending ones await moderation; approved ones are public; featured ones
-            appear on the homepage.
-          </p>
+          <h1 className="font-display text-2xl font-bold">{r.title}</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">{r.subtitle}</p>
         </div>
         <NewReviewDialog />
       </div>
-
       <ReviewsTabSwitcher
         active={tab}
         pendingCount={pending.length}
         approvedCount={approved.length}
         totalCount={all.length}
       />
-
       {visible.length === 0 ? (
-        <div className="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">
-          {tab === "pending"
-            ? "No pending reviews. Customer reviews awaiting moderation will appear here."
-            : tab === "approved"
-              ? "No approved reviews yet. Approve a pending review to make it public."
-              : "No reviews yet. Click Add review to add one manually."}
+        <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          {emptyText}
         </div>
       ) : (
         <div className="space-y-3">

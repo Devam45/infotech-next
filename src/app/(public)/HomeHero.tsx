@@ -1,158 +1,193 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Wrench, Cpu, Printer } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Camera, Cpu, Sparkles, Wrench } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
+import { useShop } from "@/components/providers/ShopProvider";
+import { useChatController } from "@/components/public/chat/ChatProvider";
 
-const HEADLINE_WORDS = ["Computers.", "Repairs.", "Solutions."];
+const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
 const containerVariants = {
   hidden: { opacity: 1 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.18, delayChildren: 0.2 },
-  },
+  visible: { opacity: 1, transition: { staggerChildren: 0.16, delayChildren: 0.15 } },
 };
 
 const wordVariants = {
-  hidden: { opacity: 0, y: 60, filter: "blur(10px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
-  },
+  hidden: { opacity: 0, y: 48, filter: "blur(10px)" },
+  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: EASE } },
 };
 
-const subtitleVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 1.0 } },
-};
+const fadeUp = (delay: number) => ({
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay, ease: EASE } },
+});
 
-const ctaVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 1.3 } },
-};
-
-const badgeVariants = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.5, delay: 1.6 } },
-};
-
-const SERVICES = [
-  { icon: Cpu, label: "Laptops & Desktops" },
-  { icon: Wrench, label: "Repairs & Service" },
-  { icon: Printer, label: "Printers & Peripherals" },
-];
+const CHIP_ICONS = [Cpu, Wrench, Camera];
 
 export function HomeHero() {
+  const { t } = useI18n();
+  const shop = useShop();
+  const { openChat } = useChatController();
+  const [question, setQuestion] = useState("");
+  const vars = {
+    locality: shop.address_locality,
+    year: shop.founded_year,
+    brands: shop.brand_partners.join(", "),
+  };
+  const words = t.hero.words;
+
+  function ask(e: FormEvent) {
+    e.preventDefault();
+    const q = question.trim();
+    openChat(q || undefined);
+    setQuestion("");
+  }
+
   return (
-    <div className="relative mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl flex-col items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
-      {/* Eyebrow badge */}
+    <section className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl flex-col items-center justify-center px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       <motion.div
         initial="hidden"
         animate="visible"
-        variants={badgeVariants}
-        className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-accent/20 bg-brand-accent/5 px-4 py-1.5 text-xs font-medium text-brand-accent dark:border-brand-accent/30 dark:bg-brand-accent/10"
+        variants={fadeUp(0.05)}
+        className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-accent/25 bg-white/60 px-4 py-1.5 text-xs font-medium text-brand-accent shadow-sm backdrop-blur-md dark:bg-brand-accent/10"
       >
         <span className="relative inline-flex h-1.5 w-1.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-accent opacity-75" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand-accent" />
         </span>
-        Dombivli&apos;s trusted computer shop · since 2010
+        {interpolate(t.hero.eyebrow, vars)}
       </motion.div>
 
-      {/* Kinetic headline */}
       <motion.h1
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="text-center text-5xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-6xl md:text-7xl lg:text-8xl"
+        className="text-balance text-center font-display text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-6xl md:text-7xl lg:text-8xl"
       >
-        {HEADLINE_WORDS.map((word, i) => (
+        {words.map((word, i) => (
           <motion.span
-            key={i}
+            key={word}
             variants={wordVariants}
-            className={`inline-block ${i === HEADLINE_WORDS.length - 1 ? "bg-gradient-to-r from-brand-accent via-brand to-brand-accent bg-clip-text text-transparent" : ""} ${i < HEADLINE_WORDS.length - 1 ? "mr-3 sm:mr-4 md:mr-5" : ""}`}
+            className={`inline-block ${
+              i === words.length - 1
+                ? "animate-gradient-x bg-gradient-to-r from-brand-accent via-brand to-brand-accent bg-[length:200%_auto] bg-clip-text pb-2 text-transparent"
+                : "mr-3 sm:mr-4 md:mr-5"
+            }`}
           >
             {word}
           </motion.span>
         ))}
       </motion.h1>
 
-      {/* Subtitle */}
       <motion.p
         initial="hidden"
         animate="visible"
-        variants={subtitleVariants}
-        className="mt-8 max-w-2xl text-center text-lg leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl"
+        variants={fadeUp(0.75)}
+        className="mt-6 max-w-2xl text-balance text-center text-lg leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl"
       >
-        Family-run shop in Dombivli East. Authorized dealer for Dell, Acer, Asus, HP, Lenovo and
-        Intel — with on-site repairs you can trust.
+        {interpolate(t.hero.subtitle, vars)}
       </motion.p>
 
-      {/* CTAs */}
+      {/* AI prompt bar — opens the assistant with the question already sent */}
+      <motion.form
+        initial="hidden"
+        animate="visible"
+        variants={fadeUp(0.95)}
+        onSubmit={ask}
+        className="group relative mt-10 w-full max-w-2xl"
+        role="search"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute -inset-0.5 rounded-[1.4rem] bg-gradient-to-r from-brand via-brand-accent to-brand opacity-40 blur-md transition-opacity duration-500 group-focus-within:opacity-80"
+        />
+        <div className="relative flex items-center gap-2 rounded-[1.3rem] border border-white/60 bg-white/90 p-2 pl-4 shadow-xl shadow-slate-900/5 backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/90">
+          <Sparkles className="h-5 w-5 shrink-0 text-brand-accent" aria-hidden="true" />
+          <label htmlFor="hero-ask" className="sr-only">
+            {t.hero.askLabel}
+          </label>
+          <input
+            id="hero-ask"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder={t.hero.askPlaceholder}
+            maxLength={300}
+            autoComplete="off"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+          />
+          <button
+            type="submit"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-br from-brand to-brand-light px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/30 transition-transform hover:scale-[1.03]"
+          >
+            {t.hero.askButton}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          {t.hero.examples.map((example) => (
+            <button
+              key={example}
+              type="button"
+              onClick={() => openChat(example)}
+              data-track="suggestion_clicked"
+              className="rounded-full border border-slate-200/80 bg-white/70 px-3 py-1 text-xs text-slate-600 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-brand-accent/50 hover:text-brand-accent dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-300"
+            >
+              {example}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+          {t.hero.askHint}
+        </p>
+      </motion.form>
+
       <motion.div
         initial="hidden"
         animate="visible"
-        variants={ctaVariants}
+        variants={fadeUp(1.1)}
         className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:gap-4"
       >
         <Link
           href="/inventory"
-          className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-medium text-white shadow-lg shadow-slate-900/20 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-slate-900/30 dark:bg-white dark:text-slate-900 dark:shadow-white/10"
+          className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition-all hover:scale-[1.02] hover:shadow-xl dark:bg-white dark:text-slate-900"
         >
-          Browse inventory
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          {t.hero.browse}
+          <ArrowRight
+            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
         <Link
           href="/contact"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/60 px-6 py-3 text-sm font-medium text-slate-700 backdrop-blur-sm transition-colors hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/60 px-6 py-3 text-sm font-semibold text-slate-700 backdrop-blur-sm transition-colors hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
         >
-          Get in touch
+          {t.hero.contact}
         </Link>
       </motion.div>
 
-      {/* Service chips */}
-      <motion.div
+      <motion.ul
         initial="hidden"
         animate="visible"
-        variants={ctaVariants}
-        className="mt-16 flex flex-wrap items-center justify-center gap-3"
+        variants={fadeUp(1.25)}
+        className="mt-12 flex flex-wrap items-center justify-center gap-3"
       >
-        {SERVICES.map((s, i) => {
-          const Icon = s.icon;
+        {t.hero.chips.map((label, i) => {
+          const Icon = CHIP_ICONS[i % CHIP_ICONS.length]!;
           return (
-            <motion.div
-              key={s.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1.6 + i * 0.1 }}
-              whileHover={{ y: -3, transition: { duration: 0.2 } }}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200/60 bg-white/60 px-4 py-2 text-sm text-slate-700 shadow-sm backdrop-blur-md transition-shadow hover:shadow-md dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-200"
+            <li
+              key={label}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200/60 bg-white/60 px-4 py-2 text-sm text-slate-700 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-200"
             >
-              <Icon className="h-4 w-4 text-brand-accent" />
-              {s.label}
-            </motion.div>
+              <Icon className="h-4 w-4 text-brand-accent" aria-hidden="true" />
+              {label}
+            </li>
           );
         })}
-      </motion.div>
-
-      {/* Scroll affordance */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.5, duration: 0.6 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="text-xs font-medium uppercase tracking-widest text-slate-400 dark:text-slate-500"
-        >
-          Scroll
-        </motion.div>
-      </motion.div>
-    </div>
+      </motion.ul>
+    </section>
   );
 }

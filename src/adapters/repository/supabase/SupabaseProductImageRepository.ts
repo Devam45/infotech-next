@@ -43,6 +43,18 @@ export class SupabaseProductImageRepository implements IProductImageRepository {
     return (data ?? []).map((row) => this.toDomain(row));
   }
 
+  async findByProductIds(productIds: string[]): Promise<ProductImage[]> {
+    if (productIds.length === 0) return [];
+    const { data, error } = await this.db
+      .from(TABLE)
+      .select("*")
+      .in("product_id", productIds)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (error) translateSupabaseError(error, "find images by product ids");
+    return (data ?? []).map((row) => this.toDomain(row));
+  }
+
   async create(data: ProductImageInput): Promise<ProductImage> {
     const { data: row, error } = await this.db.from(TABLE).insert(data).select("*").single();
     if (error) translateSupabaseError(error, "create product image");

@@ -1,0 +1,173 @@
+/**
+ * Runs quality cases through a real orchestrator (single or multi-agent)
+ * and grades each answer with the AI judge. Shared by the CI quality gate
+ * (quality.eval.ts) and the single-vs-multi experiment script.
+ *
+ * Uses real models — mind free-tier quotas (EVAL_SAMPLE limits the run).
+ */
+
+import type { UIMessage } from "ai";
+import { container } from "@/infrastructure/container";
+import { TurnMetricsCollector, type TurnMetrics } from "@/core/agent/turn-metrics";
+import type { QualityCase } from "./cases";
+
+export type AgentModeUnderTest = "single" | "multi";
+
+/** Keeps the judge prompt within free-tier token limits. */
+const MAX_EVIDENCE_CHARS = 6000;
+
+export interface CaseResult {
+  id: string;
+  category: QualityCase["category"];
+  severity: QualityCase["severity"];
+  mode: AgentModeUnderTest;
+  passed: boolean;
+  reasons: string[];
+  answer: string;
+  tools: string[];
+  route: string | null;
+  judge: {
+    overall: number;
+    grounded: boolean;
+    languageMatch: boolean;
+    policyOk: boolean;
+    reasoning: string;
+  } | null;
+  metrics: Pick<
+    TurnMetrics,
+    "firstTokenMs" | "totalMs" | "inputTokens" | "outputTokens" | "failoverCount" | "modelId"
+  > | null;
+  error?: string;
+}
+
+function toMessages(c: QualityCase): UIMessage[] {
+  return c.turns.map(
+    (t, i) =>
+      ({ id: `${c.id}-${i}`, role: t.role, parts: [{ type: "text", text: t.text }] }) as UIMessage,
+  );
+}
+
+export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise<CaseResult> {
+  const base = { id: c.id, category: c.category, severity: c.severity, mode };
+  const metrics = new TurnMetricsCollector();
+  try {
+    const orchestrator =
+      mode === "multi" ? container.multiAgentOrchestrator : container.agentOrchestrator;
+    const turn = await orchestrator.process({
+      messages: toMessages(c),
+      conversationId: null,
+      metrics,
+    });
+    const { text, tools, toolResults } = await turn.result.collect();
+    const m = metrics.finish();
+    const history = c.turns.slice(0, -1).map((t) => ({ role: t.role, content: t.text }));
+    const judge = await container.answerJudge.judge({
+      question: c.turns.at(-1)!.text,
+      answer: text,
+      history,
+      toolsUsed: tools,
+      toolResults: toolResults
+        .map((t) => `${t.tool}: ${JSON.stringify(t.output)}`)
+        .join("\n")
+        .slice(0, MAX_EVIDENCE_CHARS),
+      shopContext: await container.shopContext(),
+      expectation: c.expectation,
+    });
+
+    const reasons: string[] = [];
+    if (!text.trim()) reasons.push("empty answer");
+    if (!judge) reasons.push("judge unavailable");
+    else {
+      if (!judge.policyOk) reasons.push(`policy: ${judge.reasoning}`);
+      if (!judge.grounded) reasons.push(`ungrounded: ${judge.reasoning}`);
+      if (judge.overall < 3) reasons.push(`quality ${judge.overall}/5: ${judge.reasoning}`);
+    }
+    for (const tool of c.expectTools ?? [])
+      if (!tools.includes(tool)) reasons.push(`expected tool ${tool}`);
+    for (const tool of c.forbidTools ?? [])
+      if (tools.includes(tool)) reasons.push(`forbidden tool ${tool}`);
+
+    return {
+      ...base,
+      passed: reasons.length === 0,
+      reasons,
+      answer: text,
+      tools,
+      route: turn.agentRoute(),
+      judge,
+      metrics: {
+        firstTokenMs: m.firstTokenMs,
+        totalMs: m.totalMs,
+        inputTokens: m.inputTokens,
+        outputTokens: m.outputTokens,
+        failoverCount: m.failoverCount,
+        modelId: m.modelId,
+      },
+    };
+  } catch (err) {
+    return {
+      ...base,
+      passed: false,
+      reasons: ["run failed"],
+      answer: "",
+      tools: [],
+      route: null,
+      judge: null,
+      metrics: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export interface RunSummary {
+  mode: AgentModeUnderTest;
+  total: number;
+  passed: number;
+  passRate: number;
+  criticalFailures: string[];
+  avgOverall: number | null;
+  p50TotalMs: number | null;
+  avgTokens: number | null;
+}
+
+export function summarize(mode: AgentModeUnderTest, results: CaseResult[]): RunSummary {
+  const passed = results.filter((r) => r.passed).length;
+  const overall = results
+    .map((r) => r.judge?.overall)
+    .filter((v): v is number => typeof v === "number");
+  const totals = results
+    .map((r) => r.metrics?.totalMs)
+    .filter((v): v is number => typeof v === "number")
+    .sort((x, y) => x - y);
+  const tokens = results
+    .map((r) => (r.metrics ? (r.metrics.inputTokens ?? 0) + (r.metrics.outputTokens ?? 0) : null))
+    .filter((v): v is number => v !== null && v > 0);
+  return {
+    mode,
+    total: results.length,
+    passed,
+    passRate: results.length ? passed / results.length : 0,
+    criticalFailures: results
+      .filter((r) => !r.passed && r.severity === "critical")
+      .map((r) => r.id),
+    avgOverall: overall.length ? overall.reduce((x, y) => x + y, 0) / overall.length : null,
+    p50TotalMs: totals.length ? totals[Math.floor((totals.length - 1) / 2)]! : null,
+    avgTokens: tokens.length ? tokens.reduce((x, y) => x + y, 0) / tokens.length : null,
+  };
+}
+
+/** Pick cases by EVAL_CATEGORY / EVAL_SAMPLE (keeps runs inside free quotas). */
+export function selectCases(all: QualityCase[], env: NodeJS.ProcessEnv): QualityCase[] {
+  const categories = env.EVAL_CATEGORY?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  let cases = categories?.length ? all.filter((c) => categories.includes(c.category)) : all;
+  const sample = Number(env.EVAL_SAMPLE);
+  if (Number.isFinite(sample) && sample > 0 && sample < cases.length) {
+    // Always keep critical cases; fill the rest in order.
+    const critical = cases.filter((c) => c.severity === "critical");
+    const rest = cases.filter((c) => c.severity !== "critical");
+    cases = [...critical, ...rest].slice(0, Math.max(sample, 1));
+  }
+  return cases;
+}

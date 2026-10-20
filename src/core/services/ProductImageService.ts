@@ -116,6 +116,22 @@ export class ProductImageService {
     }
   }
 
+  /**
+   * Primary image URL per product id (first is_primary, else first by
+   * sort order). Products without images are omitted from the map.
+   */
+  async primaryImageUrls(productIds: string[]): Promise<Record<string, string>> {
+    const images = await this.repo.findByProductIds(productIds);
+    const chosen = new Map<string, (typeof images)[number]>();
+    for (const img of images) {
+      const current = chosen.get(img.product_id);
+      if (!current || (img.is_primary && !current.is_primary)) chosen.set(img.product_id, img);
+    }
+    const urls: Record<string, string> = {};
+    for (const [productId, img] of chosen) urls[productId] = this.getUrl(img.storage_path);
+    return urls;
+  }
+
   /** Public URL for the bucket+path. Synchronous — bucket is public. */
   getUrl(storagePath: string): string {
     return this.storage.getPublicUrl(BUCKET, storagePath);

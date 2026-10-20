@@ -157,6 +157,28 @@ export class SupabaseProductRepository implements IProductRepository {
     return (data ?? []).map((row) => this.toDomain(row));
   }
 
+  async findByIds(ids: string[]): Promise<Product[]> {
+    if (ids.length === 0) return [];
+    const { data, error } = await this.db
+      .from(TABLE)
+      .select("*")
+      .in("id", ids)
+      .eq("is_active", true);
+    if (error) translateSupabaseError(error, "find products by ids");
+    const byId = new Map((data ?? []).map((row) => [row.id as string, this.toDomain(row)]));
+    // Preserve the caller's order (e.g. semantic relevance ranking).
+    return ids.map((id) => byId.get(id)).filter((p): p is Product => Boolean(p));
+  }
+
+  async findSimilar(productId: string, limit: number): Promise<Product[]> {
+    const { data, error } = await this.db.rpc("similar_products", {
+      p_id: productId,
+      match_count: limit,
+    });
+    if (error) translateSupabaseError(error, "find similar products");
+    return this.findByIds(((data ?? []) as Array<{ id: string }>).map((r) => r.id));
+  }
+
   async findByCategory(categoryId: string, limit = 50): Promise<Product[]> {
     const { data, error } = await this.db
       .from(TABLE)

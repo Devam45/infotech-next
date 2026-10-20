@@ -3,20 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Package,
-  Inbox,
-  MessageSquare,
-  Images,
-  Star,
+  BarChart3,
   HelpCircle,
+  History,
+  Images,
+  Inbox,
+  LayoutDashboard,
+  MessageSquare,
+  Package,
+  Settings,
+  Sparkles,
+  Star,
   type LucideIcon,
 } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import type { NavItem, IconName } from "./nav-items";
+import type { IconName, NavItem } from "./nav-items";
 
-/** Icon-name -> component lookup. Lives in the Client Component so that the
- *  function references never have to cross the Server -> Client boundary. */
+/** Icon lookup lives in the Client Component so component references never
+ *  cross the Server -> Client boundary. */
 const ICONS: Record<IconName, LucideIcon> = {
   LayoutDashboard,
   Package,
@@ -25,19 +30,19 @@ const ICONS: Record<IconName, LucideIcon> = {
   Images,
   Star,
   HelpCircle,
+  Settings,
+  Sparkles,
+  BarChart3,
+  History,
 };
 
-interface Props {
-  item: NavItem;
-  variant: "sidebar" | "bottom";
-}
-
-export function NavLink({ item, variant }: Props) {
+export function NavLink({ item, variant }: { item: NavItem; variant: "sidebar" | "bottom" }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const isActive =
     pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
-
   const Icon = ICONS[item.icon];
+  const label = t.admin.nav[item.key];
 
   if (variant === "sidebar") {
     return (
@@ -45,14 +50,14 @@ export function NavLink({ item, variant }: Props) {
         href={item.href}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+          "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
           isActive
-            ? "bg-gray-100 text-gray-900"
-            : "text-gray-600 hover:bg-gray-50 hover:text-gray-900",
+            ? "bg-gradient-to-r from-brand to-brand-light text-white shadow-md shadow-brand/20"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >
-        <Icon className="h-4 w-4" />
-        <span>{item.label}</span>
+        <Icon className="h-4 w-4" aria-hidden="true" />
+        <span>{label}</span>
       </Link>
     );
   }
@@ -62,12 +67,21 @@ export function NavLink({ item, variant }: Props) {
       href={item.href}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex flex-1 flex-col items-center justify-center gap-1 py-2 text-xs transition-colors",
-        isActive ? "text-blue-600" : "text-gray-500 hover:text-gray-900",
+        "flex min-w-[68px] flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors",
+        isActive
+          ? "text-brand dark:text-brand-light"
+          : "text-muted-foreground hover:text-foreground",
       )}
     >
-      <Icon className="h-5 w-5" />
-      <span className="truncate">{item.label}</span>
+      <span
+        className={cn(
+          "flex h-7 w-10 items-center justify-center rounded-full transition-colors",
+          isActive && "bg-brand/10 dark:bg-brand-light/15",
+        )}
+      >
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="max-w-full truncate">{label}</span>
     </Link>
   );
 }

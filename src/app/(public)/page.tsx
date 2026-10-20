@@ -8,14 +8,17 @@ import { HomeOwner } from "./HomeOwner";
 import { HomeCTA } from "./HomeCTA";
 import { HomeFeaturedProductsSkeleton } from "./HomeFeaturedProductsSkeleton";
 import { HomeReviewsSkeleton } from "./HomeReviewsSkeleton";
-import { buildMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/infrastructure/seo";
+import { getI18n } from "@/i18n/server";
 
-export const metadata = buildMetadata({
-  title: "Computers, Repairs & Authorized Dealer in Dombivli East",
-  description:
-    "Family-run computer shop in Dombivli East since 2010 — authorized dealer for Dell, Acer, Asus, HP, Lenovo and Intel. Laptops, desktops, peripherals, on-site repairs, and printer service.",
-  path: "/",
-});
+export async function generateMetadata() {
+  const { t } = getI18n();
+  return pageMetadata({
+    title: t.meta.home.title,
+    description: t.meta.home.description,
+    path: "/",
+  });
+}
 
 export const dynamic = "force-dynamic";
 
@@ -25,17 +28,13 @@ export default function HomePage() {
       <HomeHero />
       <HomeServices />
       <HomePartners />
-
-      {/* Suspense boundary: streams in featured products once DB responds */}
+      {/* Suspense boundaries stream DB-backed sections independently. */}
       <Suspense fallback={<HomeFeaturedProductsSkeleton />}>
         <HomeFeaturedProducts />
       </Suspense>
-
-      {/* Suspense boundary: streams in reviews independently */}
       <Suspense fallback={<HomeReviewsSkeleton />}>
         <HomeReviews />
       </Suspense>
-
       <HomeOwner />
       <HomeCTA />
     </>

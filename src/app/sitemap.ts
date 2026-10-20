@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "@/infrastructure/seo";
 import { container } from "@/infrastructure/container";
 
 /**
@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic product pages — pulled from DB
   let productPages: MetadataRoute.Sitemap = [];
   try {
-    const products = await container.productRepository.find({});
+    const products = await container.productRepository.find({ is_active: true });
     productPages = products.map((product) => ({
       url: `${SITE_URL}/inventory/${product.id}`,
       lastModified: product.updated_at ? new Date(product.updated_at) : lastModified,

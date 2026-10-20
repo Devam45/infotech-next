@@ -6,7 +6,10 @@
  * etc.) live here alongside.
  */
 
-import type { NextRequest } from "next/server";
+/** Anything with a Headers-like getter: NextRequest, Request, or next/headers(). */
+export interface HeaderSource {
+  headers: { get(name: string): string | null };
+}
 
 /**
  * Extract the client IP address from a proxied request.
@@ -28,10 +31,10 @@ import type { NextRequest } from "next/server";
  * requests share the "unknown" bucket, which effectively rate-limits
  * anonymized traffic as a group.
  *
- * @param req - The Next.js request object
+ * @param req - Any request-like object exposing headers.get()
  * @returns Client IP as a string, or "unknown" if not extractable
  */
-export function extractClientIp(req: NextRequest): string {
+export function extractClientIp(req: HeaderSource): string {
   // Vercel-specific header is most authoritative when present
   const vercelForwarded = req.headers.get("x-vercel-forwarded-for");
   if (vercelForwarded) {

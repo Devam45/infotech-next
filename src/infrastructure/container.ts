@@ -6,11 +6,8 @@
  *
  * To swap a provider (e.g., Gemini -> Groq, Supabase -> Neon), you change
  * the factory here — never the business logic that consumes the ports.
- *
- * Currently every factory returns a PLACEHOLDER that throws "not implemented".
- * Phase 2 replaces each placeholder with a real adapter. Because consumers
- * depend on interfaces, swapping a placeholder for a real adapter requires
- * NO changes outside this file.
+ * Model identifiers, limits and recipients all come from env (see env.ts),
+ * so most operational changes need no code change at all.
  *
  * Usage:
  *   import { container } from "@/infrastructure/container";
@@ -20,54 +17,62 @@
 
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
-import type { LanguageModel } from "ai";
+import { createMistral } from "@ai-sdk/mistral";
+import {
+  parseModelList,
+  parseModelSpec,
+  usableSpecs,
+  type ModelProvider,
+  type ModelSpec,
+} from "@/infrastructure/model-specs";
 
 import type { IRateLimiter } from "@/ports/IRateLimiter";
 import { InMemoryRateLimiter } from "@/adapters/rate-limit/memory/InMemoryRateLimiter";
 
 import { LlmLanguageDetector } from "@/adapters/language/llm/LlmLanguageDetector";
+import { LlmTranslator } from "@/adapters/language/llm/LlmTranslator";
+import { LlmRelevanceJudge } from "@/adapters/relevance/llm/LlmRelevanceJudge";
+import { SupabaseAnalyticsRepository } from "@/adapters/repository/supabase/SupabaseAnalyticsRepository";
+import { AnalyticsService } from "@/core/services/AnalyticsService";
+import { SupabaseOpsRepository } from "@/adapters/repository/supabase/SupabaseOpsRepository";
+import { SupabaseInsightsRepository } from "@/adapters/repository/supabase/SupabaseInsightsRepository";
+import type { IInsightsRepository } from "@/ports/IInsightsRepository";
+import { SupabaseSemanticCacheRepository } from "@/adapters/repository/supabase/SupabaseSemanticCacheRepository";
+import {
+  SupabaseAuditLog,
+  SupabaseCopilotActionRepository,
+} from "@/adapters/repository/supabase/SupabaseCopilotRepositories";
+import { LlmCacheJudge } from "@/adapters/llm-tasks/LlmCacheJudge";
+import { LlmIntentClassifier } from "@/adapters/llm-tasks/LlmIntentClassifier";
+import { LlmAnswerJudge } from "@/adapters/llm-tasks/LlmAnswerJudge";
+import { LangfuseScoreSink } from "@/adapters/observability/LangfuseScoreSink";
+import { noopScoreSink, type IScoreSink } from "@/ports/IScoreSink";
+import type { IAuditLog, ICopilotActionRepository } from "@/ports/ICopilot";
+import type { IOpsRepository } from "@/ports/IOpsRepository";
+import type { IAnswerJudge } from "@/ports/IConversationIntelligence";
+import { SemanticCacheService } from "@/core/services/SemanticCacheService";
+import { FaqKnowledgeSync } from "@/core/services/FaqKnowledgeSync";
+import { NightlyJobService } from "@/core/services/NightlyJobService";
+import { CopilotService } from "@/core/copilot/CopilotService";
+import { MultiAgentOrchestrator } from "@/core/agent/multi/MultiAgentOrchestrator";
+import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
+import type { LanguageModel } from "ai";
+import type { ShopSettings } from "@/ports/types";
+import type { ITranslator } from "@/ports/ITranslator";
+import { withModelFallback, type ChatModel } from "@/adapters/llm/fallback/model-fallback";
 import { ToolDispatcher } from "@/core/agent/ToolDispatcher";
 import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
 import type { ILanguageDetector } from "@/ports/ILanguageDetector";
 
-import { SupabaseProductRepository } from "@/adapters/repository/supabase/SupabaseProductRepository";
 import type { IEmailProvider } from "@/ports/IEmailProvider";
 import type { IStorageProvider } from "@/ports/IStorageProvider";
 import type { IAuthProvider } from "@/ports/IAuthProvider";
 import type { IEmbeddingProvider } from "@/ports/IEmbeddingProvider";
 import type { IVectorStore } from "@/ports/IVectorStore";
 import type { ILlmProvider } from "@/ports/ILlmProvider";
-import { SupabaseLeadRepository } from "@/adapters/repository/supabase/SupabaseLeadRepository";
-import { SupabaseTicketRepository } from "@/adapters/repository/supabase/SupabaseTicketRepository";
-import { SupabaseConversationRepository } from "@/adapters/repository/supabase/SupabaseConversationRepository";
-import { logger, type ILogger } from "@/lib/logger";
-import { SupabaseVectorAdapter } from "@/adapters/vector/supabase/SupabaseVectorAdapter";
-import { GeminiLlmAdapter } from "@/adapters/llm/gemini/GeminiLlmAdapter";
-import { GeminiEmbeddingAdapter } from "@/adapters/embedding/gemini/GeminiEmbeddingAdapter";
-import { env } from "@/infrastructure/env";
-import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
-import { MockLlmAdapter } from "@/adapters/llm/mock/MockLlmAdapter";
-import { SupabaseAuthAdapter } from "@/adapters/auth/supabase/SupabaseAuthAdapter";
-import { SupabaseStorageAdapter } from "@/adapters/storage/supabase/SupabaseStorageAdapter";
-import { ResendEmailAdapter } from "@/adapters/email/resend/ResendEmailAdapter";
-import { ConsoleEmailAdapter } from "@/adapters/email/console/ConsoleEmailAdapter";
-import { ProductService } from "@/core/services/ProductService";
-import { SupabaseProductImageRepository } from "@/adapters/repository/supabase/SupabaseProductImageRepository";
-import { ProductImageService } from "@/core/services/ProductImageService";
-import type { IProductImageRepository } from "@/ports/IRepository";
-import { GalleryService } from "@/core/services/GalleryService";
-import { SupabaseFaqRepository } from "@/adapters/repository/supabase/SupabaseFaqRepository";
-import {
-  SupabaseKnowledgeDocRepository,
-  SupabaseKnowledgeChunkRepository,
-} from "@/adapters/repository/supabase/SupabaseKnowledgeRepository";
-import {
-  SupabaseCategoryRepository,
-  SupabaseReviewRepository,
-  SupabaseGalleryRepository,
-} from "@/adapters/repository/supabase/SupabaseMiscRepositories";
 import type {
   IProductRepository,
+  IProductImageRepository,
   ICategoryRepository,
   IConversationRepository,
   ILeadRepository,
@@ -79,52 +84,57 @@ import type {
   IFaqRepository,
 } from "@/ports/IRepository";
 
+import { SupabaseProductRepository } from "@/adapters/repository/supabase/SupabaseProductRepository";
+import { SupabaseProductImageRepository } from "@/adapters/repository/supabase/SupabaseProductImageRepository";
+import { SupabaseLeadRepository } from "@/adapters/repository/supabase/SupabaseLeadRepository";
+import { SupabaseTicketRepository } from "@/adapters/repository/supabase/SupabaseTicketRepository";
+import { SupabaseConversationRepository } from "@/adapters/repository/supabase/SupabaseConversationRepository";
+import { SupabaseFaqRepository } from "@/adapters/repository/supabase/SupabaseFaqRepository";
+import { SupabaseShopSettingsRepository } from "@/adapters/repository/supabase/SupabaseShopSettingsRepository";
 import {
-  PlaceholderEmailProvider,
-  PlaceholderStorageProvider,
-  PlaceholderAuthProvider,
-  PlaceholderEmbeddingProvider,
-  PlaceholderVectorStore,
-  PlaceholderLlmProvider,
-  PlaceholderProductRepository,
-  PlaceholderCategoryRepository,
-  PlaceholderConversationRepository,
-  PlaceholderLeadRepository,
-  PlaceholderTicketRepository,
-  PlaceholderReviewRepository,
-  PlaceholderGalleryRepository,
-  PlaceholderKnowledgeDocRepository,
-  PlaceholderKnowledgeChunkRepository,
-  PlaceholderFaqRepository,
-} from "./factories/placeholders";
+  SupabaseKnowledgeDocRepository,
+  SupabaseKnowledgeChunkRepository,
+} from "@/adapters/repository/supabase/SupabaseKnowledgeRepository";
+import {
+  SupabaseCategoryRepository,
+  SupabaseReviewRepository,
+  SupabaseGalleryRepository,
+} from "@/adapters/repository/supabase/SupabaseMiscRepositories";
+import { SupabaseVectorAdapter } from "@/adapters/vector/supabase/SupabaseVectorAdapter";
+import { SupabaseAuthAdapter } from "@/adapters/auth/supabase/SupabaseAuthAdapter";
+import { SupabaseStorageAdapter } from "@/adapters/storage/supabase/SupabaseStorageAdapter";
+import { GeminiLlmAdapter } from "@/adapters/llm/gemini/GeminiLlmAdapter";
+import { GroqLlmAdapter } from "@/adapters/llm/groq/GroqLlmAdapter";
+import { MockLlmAdapter } from "@/adapters/llm/mock/MockLlmAdapter";
+import { GeminiEmbeddingAdapter } from "@/adapters/embedding/gemini/GeminiEmbeddingAdapter";
+import { ResendEmailAdapter } from "@/adapters/email/resend/ResendEmailAdapter";
+import { ConsoleEmailAdapter } from "@/adapters/email/console/ConsoleEmailAdapter";
 
-/**
- * Model identifiers used by the agent (INF-075).
- * Both are chosen for speed + cost balance. Change here to tune globally.
- *
- *   - Primary:  Gemini 2.5 Flash. Native tool-use, excellent multilingual,
- *               ~500-800 tok/s output. Handles Hinglish natively.
- *   - Fallback: Groq Llama-3.3-70B. Tool-use capable, sub-second first-token,
- *               reached only when the primary hits 429/5xx.
- */
-// Groq (Llama-3.3-70B) is primary while Gemini free tier is active.
-// Groq has generous free limits and sub-second first-token latency.
-// Switch back to gemini-2.5-flash as primary once Gemini billing is enabled.
-const AGENT_PRIMARY_MODEL_ID = "gemini-2.5-flash";
-const AGENT_FALLBACK_MODEL_ID = "llama-3.1-8b-instant";
+import { ProductService } from "@/core/services/ProductService";
+import { ProductImageService } from "@/core/services/ProductImageService";
+import { GalleryService } from "@/core/services/GalleryService";
+import { ShopSettingsService } from "@/core/services/ShopSettingsService";
+import { OwnerNotificationService } from "@/core/services/OwnerNotificationService";
+import { ConversationService } from "@/core/services/ConversationService";
+
+import { env } from "@/infrastructure/env";
+import { parseAdminEmails } from "@/lib/admin-emails";
+import { logger, type ILogger } from "@/lib/logger";
+import { ttlCache } from "@/lib/ttl-cache";
 
 /**
  * The shape of the fully-wired application container.
  * Every dependency the app needs, typed as its port interface.
  */
 export interface Container {
-  // Observability
   logger: ILogger;
 
   // AI
   llmProvider: ILlmProvider;
   embeddingProvider: IEmbeddingProvider;
   vectorStore: IVectorStore;
+  /** Human-readable model chain, for /api/health. */
+  agentModels: { primary: string; fallbacks: string[]; language: string };
 
   // Infrastructure
   emailProvider: IEmailProvider;
@@ -144,48 +154,75 @@ export interface Container {
   knowledgeChunkRepository: IKnowledgeChunkRepository;
   faqRepository: IFaqRepository;
 
-  // Services (compose multiple ports for higher-level operations)
+  // Services
   productService: ProductService;
   productImageService: ProductImageService;
   galleryService: GalleryService;
+  shopSettingsService: ShopSettingsService;
+  ownerNotifications: OwnerNotificationService;
+  conversationService: ConversationService;
+  analytics: AnalyticsService;
+  semanticCache: SemanticCacheService;
+  faqKnowledgeSync: FaqKnowledgeSync;
+  opsRepository: IOpsRepository;
+  insightsRepository: IInsightsRepository;
+  scoreSink: IScoreSink;
+  answerJudge: IAnswerJudge;
+  /** Built per run (budgets from env). */
+  createNightlyJob: () => NightlyJobService;
 
-  // Agent (INF-071 through INF-075)
+  // Owner copilot (human in the loop) + audit trail
+  copilotService: CopilotService;
+  copilotActions: ICopilotActionRepository;
+  auditLog: IAuditLog;
+  /** Model the copilot agent streams with. */
+  copilotModel: LanguageModel;
+
+  // Agent
   languageDetector: ILanguageDetector;
+  translator: ITranslator;
   toolDispatcher: ToolDispatcher;
   agentOrchestrator: AgentOrchestrator;
+  multiAgentOrchestrator: MultiAgentOrchestrator;
+  /** Plain-text shop facts for AI graders. */
+  shopContext: () => Promise<string>;
 
-  // Rate limiting (INF-077)
-  chatRateLimiter: IRateLimiter;
+  // Rate limiting
+  chatBurstLimiter: IRateLimiter;
+  chatSessionLimiter: IRateLimiter;
+  chatIpHourlyLimiter: IRateLimiter;
+  loginRateLimiter: IRateLimiter;
+  eventsRateLimiter: IRateLimiter;
+}
+
+const HOUR_MS = 60 * 60_000;
+
+function splitList(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 // ============================================================================
-// FACTORY FUNCTIONS
-// Each factory decides which concrete implementation to construct.
-// Phase 2: replace the placeholder with the real adapter + provider switching.
+// FACTORIES
 // ============================================================================
 
 function createLlmProvider(): ILlmProvider {
+  const primary = parseModelSpec(env.AGENT_PRIMARY_MODEL, "google");
+  const firstOf = (provider: ModelProvider) =>
+    [primary, ...parseModelList(env.AGENT_FALLBACK_MODELS, "groq")].find(
+      (s) => s.provider === provider,
+    )?.modelId;
   switch (env.LLM_PROVIDER) {
     case "groq":
-      return new GroqLlmAdapter(env.GROQ_API_KEY);
+      return new GroqLlmAdapter(env.GROQ_API_KEY, firstOf("groq"));
     case "mock":
-      return new MockLlmAdapter(); // empty script; tests construct their own
+      return new MockLlmAdapter();
     case "gemini":
     default:
-      return new GeminiLlmAdapter(env.GEMINI_API_KEY);
+      return new GeminiLlmAdapter(env.GEMINI_API_KEY, firstOf("google"));
   }
-}
-
-function createEmbeddingProvider(): IEmbeddingProvider {
-  return new GeminiEmbeddingAdapter(env.GEMINI_API_KEY);
-}
-
-function createVectorStore(): IVectorStore {
-  return new SupabaseVectorAdapter();
-}
-
-function createProductImageRepository(): IProductImageRepository {
-  return new SupabaseProductImageRepository();
 }
 
 function createEmailProvider(): IEmailProvider {
@@ -198,238 +235,288 @@ function createEmailProvider(): IEmailProvider {
   }
 }
 
-function createStorageProvider(): IStorageProvider {
-  return new SupabaseStorageAdapter();
-}
-
-function createAuthProvider(): IAuthProvider {
-  return new SupabaseAuthAdapter();
-}
-
-function createProductRepository(): IProductRepository {
-  return new SupabaseProductRepository();
-}
-
-function createCategoryRepository(): ICategoryRepository {
-  return new SupabaseCategoryRepository();
-}
-
-function createConversationRepository(): IConversationRepository {
-  return new SupabaseConversationRepository();
-}
-
-function createLeadRepository(): ILeadRepository {
-  return new SupabaseLeadRepository();
-}
-
-function createTicketRepository(): ITicketRepository {
-  return new SupabaseTicketRepository();
-}
-
-function createReviewRepository(): IReviewRepository {
-  return new SupabaseReviewRepository();
-}
-
-function createGalleryRepository(): IGalleryRepository {
-  return new SupabaseGalleryRepository();
-}
-
-function createKnowledgeDocRepository(): IKnowledgeDocRepository {
-  return new SupabaseKnowledgeDocRepository();
-}
-
-function createKnowledgeChunkRepository(): IKnowledgeChunkRepository {
-  return new SupabaseKnowledgeChunkRepository();
-}
-
-function createFaqRepository(): IFaqRepository {
-  return new SupabaseFaqRepository();
-}
-
-// ---------- Agent factories (INF-071 - INF-075) --------------------------
-
 /**
- * Create the LanguageModel Gemini uses for the agent's chat + tool-use.
+ * Model chains built from "provider:model" specs (see model-specs.ts).
+ * Failover happens inside the model layer (model-fallback.ts), so a
+ * rate-limited model is replaced before the customer sees anything.
  *
- * We use createGoogleGenerativeAI({ apiKey }) rather than the SDK's
- * bare google() factory because the bare factory only auto-reads
- * GOOGLE_GENERATIVE_AI_API_KEY from process.env, and our project
- * standardizes on GEMINI_API_KEY (used by GeminiEmbeddingAdapter and
- * GeminiLlmAdapter). Passing the key explicitly aligns both worlds
- * without duplicating the env variable.
- *
- * TODO(chore): align ai and @ai-sdk/* versions and remove the
- * LanguageModel cast — the runtime shape is compatible; only the
- * TypeScript version tag (V2/V3/V4) differs across packages.
+ *   chat      — the customer-facing agent
+ *   language  — small classifications (language, relevance, intent,
+ *               routing, cache checks): fast model first, then the chat chain
+ *   judge     — AI grading of answers (nightly sample, quality evals)
  */
-function createPrimaryChatModel(): LanguageModel {
-  // Gemini 2.5 Flash is primary — handles our large system prompt well.
-  const google = createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY });
-  return google(AGENT_PRIMARY_MODEL_ID) as unknown as LanguageModel;
+function createChatModels() {
+  const providers = {
+    google: createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY }),
+    groq: createGroq({ apiKey: env.GROQ_API_KEY }),
+    mistral: env.MISTRAL_API_KEY ? createMistral({ apiKey: env.MISTRAL_API_KEY }) : null,
+  };
+  const hasKey = (p: ModelProvider) => providers[p] !== null;
+  const build = (spec: ModelSpec): ChatModel => {
+    const factory = providers[spec.provider];
+    if (!factory) throw new Error(`No API key for model provider "${spec.provider}"`);
+    return factory(spec.modelId) as ChatModel;
+  };
+  const chain = (specs: ModelSpec[]) => usableSpecs(specs, hasKey).map(build);
+
+  const onFallback = (e: { from: string; to: string; error: unknown; retryable: boolean }) =>
+    logger.warn("model failover", {
+      from: e.from,
+      to: e.to,
+      retryable: e.retryable,
+      err: e.error instanceof Error ? e.error.message : String(e.error),
+    });
+
+  const chatChain = chain([
+    parseModelSpec(env.AGENT_PRIMARY_MODEL, "google"),
+    ...parseModelList(env.AGENT_FALLBACK_MODELS, "groq"),
+  ]);
+  if (chatChain.length === 0)
+    throw new Error("No usable chat model: check model specs and API keys");
+  const languageChain = chain([parseModelSpec(env.LANGUAGE_MODEL, "groq")]).concat(chatChain);
+  const judgeChain = chain(parseModelList(env.JUDGE_MODELS, "groq")).concat(languageChain);
+
+  const wrap = ([first, ...rest]: ChatModel[]) =>
+    withModelFallback(first!, rest, { onFallback, attemptTimeoutMs: env.MODEL_ATTEMPT_TIMEOUT_MS });
+  return {
+    chat: wrap(chatChain),
+    language: wrap(dedupe(languageChain)),
+    judge: wrap(dedupe(judgeChain)),
+  };
 }
 
-/**
- * Chat endpoint rate limiter (INF-077).
- *
- * Sliding window per client IP. Env-configurable via
- * CHAT_RATE_LIMIT_MAX (default 20) and CHAT_RATE_LIMIT_WINDOW_MS
- * (default 60000 ms = 1 minute).
- *
- * Uses an in-memory implementation. On Vercel serverless this means
- * limits are per-instance, not shared. Upgrade path: swap for a
- * Redis-backed adapter behind the same IRateLimiter port with no
- * changes to callers.
- */
-function createChatRateLimiter(): IRateLimiter {
-  return new InMemoryRateLimiter({
-    maxRequests: env.CHAT_RATE_LIMIT_MAX ?? 20,
-    windowMs: env.CHAT_RATE_LIMIT_WINDOW_MS ?? 60_000,
+function dedupe(models: ChatModel[]): ChatModel[] {
+  const seen = new Set<string>();
+  return models.filter((m) => {
+    const key = `${m.provider}:${m.modelId}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
   });
 }
 
-/**
- * Create the Groq fallback LanguageModel, or null if no key is configured.
- *
- * When the primary Gemini call rejects with a transient error (429, 5xx,
- * timeout), the AgentOrchestrator retries the call on this fallback.
- * If GROQ_API_KEY isn't set, the orchestrator degrades gracefully:
- * both-fail becomes primary-only-fail, and the API route (INF-076)
- * returns a customer-facing "shop is having technical trouble" message.
- *
- * The `env.GROQ_API_KEY` value is already schema-validated. We treat
- * empty string / undefined as "no fallback configured" so a partial
- * environment doesn't crash the container at boot.
- *
- * As with createPrimaryChatModel, we pass the API key explicitly via
- * createGroq({ apiKey }) rather than relying on the SDK's env auto-
- * discovery — more predictable, and consistent with how the rest of
- * our container reads env values.
- */
-function createFallbackChatModel(): LanguageModel | null {
-  // Groq llama-3.1-8b-instant as fallback — small model, low token usage,
-  // fits within free tier limits for simple fallback responses.
-  const key = env.GROQ_API_KEY;
-  if (typeof key !== "string" || key.trim() === "") {
-    return null;
-  }
-  const groq = createGroq({ apiKey: key });
-  return groq(AGENT_FALLBACK_MODEL_ID) as unknown as LanguageModel;
-}
-
-/**
- * Language detector used by the orchestrator per turn (INF-074).
- * Reuses the primary chat model — Gemini 2.5 Flash is fast enough for
- * classification, and dedicating a separate small model here would add
- * config surface for negligible savings.
- */
-function createLanguageDetector(): ILanguageDetector {
-  return new LlmLanguageDetector(createPrimaryChatModel());
-}
-
-/**
- * Tool dispatcher (INF-073). Wraps the four services the agent's tools
- * need: embeddings for query vectorization, vector store for KB and
- * product search, and the lead / ticket repositories for capture flows.
- */
-function createToolDispatcher(
-  embeddingProvider: IEmbeddingProvider,
-  vectorStore: IVectorStore,
-  leadRepository: ILeadRepository,
-  ticketRepository: ITicketRepository,
-): ToolDispatcher {
-  return new ToolDispatcher(embeddingProvider, vectorStore, leadRepository, ticketRepository);
-}
-
-/**
- * Agent orchestrator (INF-075). The main request loop — receives a
- * user message, detects language, calls streamText with the system
- * prompt + tools, streams response back. Falls back to Groq on 429/5xx.
- */
-function createAgentOrchestrator(
-  languageDetector: ILanguageDetector,
-  toolDispatcher: ToolDispatcher,
-): AgentOrchestrator {
-  return new AgentOrchestrator({
-    primaryModel: createPrimaryChatModel(),
-    fallbackModel: createFallbackChatModel(),
-    languageDetector,
-    toolDispatcher,
-  });
+/** Plain-text shop facts for AI graders (nightly judge, quality evals). */
+function describeShop(s: ShopSettings): string {
+  const hours = Object.entries(s.weekly_hours)
+    .map(
+      ([day, windows]) =>
+        `${day}: ${(windows ?? []).map((w) => `${w.open}-${w.close}`).join(", ") || "closed"}`,
+    )
+    .join("; ");
+  return [
+    `${s.shop_name} (${s.short_name}), ${s.address_locality}, ${s.address_region}.`,
+    `Owner: ${s.owner_name}. Phone/WhatsApp: ${formatIndianPhoneForDisplay(s.phone_mobile)}.`,
+    s.phone_landline && `Landline: ${s.phone_landline}.`,
+    `Hours (${s.time_zone}): ${hours}.`,
+    `Authorized brands: ${s.brand_partners.join(", ")}.`,
+    `Services: laptops, desktops, printers, accessories, repairs, CCTV installation.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 // ============================================================================
 // CONTAINER ASSEMBLY
 // ============================================================================
 
-/**
- * Build the application container by invoking every factory.
- * Called once and cached as the `container` singleton below.
- */
 function buildContainer(): Container {
-  // Construct primitives first so services and the agent can compose them.
-  const productRepository = createProductRepository();
-  const productImageRepository = createProductImageRepository();
-  const galleryRepository = createGalleryRepository();
-  const embeddingProvider = createEmbeddingProvider();
-  const vectorStore = createVectorStore();
-  const storageProvider = createStorageProvider();
-  const leadRepository = createLeadRepository();
-  const ticketRepository = createTicketRepository();
+  const productRepository = new SupabaseProductRepository();
+  const productImageRepository = new SupabaseProductImageRepository();
+  const galleryRepository = new SupabaseGalleryRepository();
+  const conversationRepository = new SupabaseConversationRepository();
+  const leadRepository = new SupabaseLeadRepository();
+  const ticketRepository = new SupabaseTicketRepository();
+  const embeddingProvider = new GeminiEmbeddingAdapter(env.GEMINI_API_KEY);
+  const vectorStore = new SupabaseVectorAdapter();
+  const storageProvider = new SupabaseStorageAdapter();
+  const emailProvider = createEmailProvider();
 
-  // Agent wiring (INF-071 - INF-075).
-  // languageDetector and toolDispatcher are consumed by the orchestrator
-  // AND exposed on the container so tests / admin flows can use them
-  // directly without going through the orchestrator.
-  const languageDetector = createLanguageDetector();
-  const toolDispatcher = createToolDispatcher(
+  const shopSettingsService = new ShopSettingsService(new SupabaseShopSettingsRepository());
+  const productImageService = new ProductImageService(productImageRepository, storageProvider);
+  const ownerNotifications = new OwnerNotificationService(
+    emailProvider,
+    () => shopSettingsService.get(),
+    {
+      from: env.EMAIL_FROM,
+      to: [...parseAdminEmails(env.OWNER_EMAIL)],
+      siteUrl: env.SITE_URL,
+    },
+  );
+
+  const models = createChatModels();
+  const languageDetector = new LlmLanguageDetector(models.language);
+  const toolDispatcher = new ToolDispatcher({
+    embeddings: embeddingProvider,
+    vectorStore,
+    leads: leadRepository,
+    tickets: ticketRepository,
+    conversations: conversationRepository,
+    productImages: productImageService,
+    notifier: ownerNotifications,
+  });
+  const faqRepository = new SupabaseFaqRepository();
+  // FAQs are retrieved from the knowledge base (FaqKnowledgeSync) instead
+  // of being pasted into every prompt — ~1.6k fewer tokens per model call.
+  const agentOrchestrator = new AgentOrchestrator({
+    model: models.chat,
+    languageDetector,
+    toolDispatcher,
+    getShopSettings: () => shopSettingsService.get(),
+    historyWindow: env.AGENT_HISTORY_WINDOW,
+  });
+  const multiAgentOrchestrator = new MultiAgentOrchestrator({
+    base: agentOrchestrator,
+    model: models.chat,
+    routerModel: models.language,
+  });
+
+  const knowledgeDocRepository = new SupabaseKnowledgeDocRepository();
+  const knowledgeChunkRepository = new SupabaseKnowledgeChunkRepository();
+  const faqKnowledgeSync = new FaqKnowledgeSync(
+    knowledgeDocRepository,
+    knowledgeChunkRepository,
+    embeddingProvider,
+  );
+  const semanticCache = new SemanticCacheService(
+    new SupabaseSemanticCacheRepository(),
+    new LlmCacheJudge(models.language),
+    embeddingProvider,
+    {
+      enabled: env.SEMANTIC_CACHE_ENABLED,
+      ttlHours: env.SEMANTIC_CACHE_TTL_HOURS,
+      minSimilarity: env.SEMANTIC_CACHE_MIN_SIMILARITY,
+    },
+  );
+
+  const scoreSink: IScoreSink =
+    env.LANGFUSE_PUBLIC_KEY && env.LANGFUSE_SECRET_KEY
+      ? new LangfuseScoreSink({
+          publicKey: env.LANGFUSE_PUBLIC_KEY,
+          secretKey: env.LANGFUSE_SECRET_KEY,
+          baseUrl: env.LANGFUSE_BASE_URL,
+        })
+      : noopScoreSink;
+  const opsRepository = new SupabaseOpsRepository();
+  const answerJudge = new LlmAnswerJudge(models.judge);
+  const intentClassifier = new LlmIntentClassifier(models.language);
+  const shopContext = async () => describeShop(await shopSettingsService.get());
+
+  const copilotActions = new SupabaseCopilotActionRepository();
+  const auditLog = new SupabaseAuditLog();
+  const productService = new ProductService(
+    productRepository,
     embeddingProvider,
     vectorStore,
-    leadRepository,
-    ticketRepository,
+    new LlmRelevanceJudge(models.language),
   );
-  const agentOrchestrator = createAgentOrchestrator(languageDetector, toolDispatcher);
-  const chatRateLimiter = createChatRateLimiter();
+  const categoryRepository = new SupabaseCategoryRepository();
+  const onFaqChanged = async (faqId: string) => {
+    const faq = await faqRepository.findById(faqId);
+    if (faq) await faqKnowledgeSync.upsert(faq);
+    else await faqKnowledgeSync.remove(faqId);
+    await semanticCache.clear();
+  };
+  const copilotService = new CopilotService({
+    actions: copilotActions,
+    audit: auditLog,
+    products: productRepository,
+    categories: categoryRepository,
+    leads: leadRepository,
+    tickets: ticketRepository,
+    faqs: faqRepository,
+    saveProduct: (input, id) => productService.saveProduct(input, id),
+    onFaqChanged,
+  });
 
   return {
     logger,
     llmProvider: createLlmProvider(),
     embeddingProvider,
     vectorStore,
-    emailProvider: createEmailProvider(),
-    // NOTE: uses the storageProvider constructed above rather than a
-    // second createStorageProvider() call so services and the container
-    // reference the same instance.
+    agentModels: {
+      primary: env.AGENT_PRIMARY_MODEL,
+      fallbacks: splitList(env.AGENT_FALLBACK_MODELS),
+      language: env.LANGUAGE_MODEL,
+    },
+    emailProvider,
     storageProvider,
-    authProvider: createAuthProvider(),
+    authProvider: new SupabaseAuthAdapter(),
+
     productRepository,
     productImageRepository,
-    categoryRepository: createCategoryRepository(),
-    conversationRepository: createConversationRepository(),
+    categoryRepository,
+    conversationRepository,
     leadRepository,
     ticketRepository,
-    reviewRepository: createReviewRepository(),
+    reviewRepository: new SupabaseReviewRepository(),
     galleryRepository,
-    knowledgeDocRepository: createKnowledgeDocRepository(),
-    knowledgeChunkRepository: createKnowledgeChunkRepository(),
-    faqRepository: createFaqRepository(),
+    knowledgeDocRepository,
+    knowledgeChunkRepository,
+    faqRepository,
 
-    // Services compose the primitives constructed above.
-    productService: new ProductService(productRepository, embeddingProvider, vectorStore),
-    productImageService: new ProductImageService(productImageRepository, storageProvider),
+    productService,
+    productImageService,
     galleryService: new GalleryService(galleryRepository, storageProvider),
+    shopSettingsService,
+    ownerNotifications,
+    conversationService: new ConversationService(conversationRepository),
+    analytics: new AnalyticsService(new SupabaseAnalyticsRepository(), scoreSink),
+    semanticCache,
+    faqKnowledgeSync,
+    opsRepository,
+    insightsRepository: new SupabaseInsightsRepository(),
+    scoreSink,
+    answerJudge,
+    createNightlyJob: () =>
+      new NightlyJobService({
+        ops: opsRepository,
+        intentClassifier,
+        judge: answerJudge,
+        scores: scoreSink,
+        getShopContext: shopContext,
+        syncFaqKnowledge: async () => faqKnowledgeSync.syncAll(await faqRepository.findAll()),
+        deleteExpiredCache: () => semanticCache.deleteExpired(),
+        copilot: copilotActions,
+        budgets: { intents: env.NIGHTLY_INTENT_BATCH, judge: env.NIGHTLY_JUDGE_SAMPLE },
+        evaluator: "judge-v1",
+        judgeModel: env.JUDGE_MODELS.split(",")[0]?.trim() || null,
+      }),
+    copilotService,
+    copilotActions,
+    auditLog,
+    copilotModel: models.chat,
 
-    // Agent
     languageDetector,
+    translator: new LlmTranslator(models.language),
     toolDispatcher,
     agentOrchestrator,
+    multiAgentOrchestrator,
+    shopContext,
 
-    // Rate Limiting
-    chatRateLimiter,
+    // Short burst guard per IP (anti-spam), plus the hourly quotas from
+    // the acceptance criteria. In-memory: per serverless instance.
+    chatBurstLimiter: new InMemoryRateLimiter({
+      maxRequests: env.CHAT_RATE_LIMIT_MAX ?? 20,
+      windowMs: env.CHAT_RATE_LIMIT_WINDOW_MS ?? 60_000,
+    }),
+    chatSessionLimiter: new InMemoryRateLimiter({
+      maxRequests: env.CHAT_SESSION_HOURLY_MAX,
+      windowMs: HOUR_MS,
+    }),
+    chatIpHourlyLimiter: new InMemoryRateLimiter({
+      maxRequests: env.CHAT_IP_HOURLY_MAX,
+      windowMs: HOUR_MS,
+    }),
+    loginRateLimiter: new InMemoryRateLimiter({
+      maxRequests: env.LOGIN_MAX_ATTEMPTS,
+      windowMs: env.LOGIN_WINDOW_MS,
+    }),
+    eventsRateLimiter: new InMemoryRateLimiter({
+      maxRequests: env.EVENTS_RATE_LIMIT_PER_MIN,
+      windowMs: 60_000,
+    }),
   };
 }
 
-/**
- * The application container singleton.
- * Import this to access any dependency.
- */
+/** The application container singleton. */
 export const container: Container = buildContainer();

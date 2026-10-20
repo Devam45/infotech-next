@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { PUBLIC_NAV } from "./nav-items-public";
+import { useI18n } from "@/i18n/client";
+import { PUBLIC_NAV, isActivePath } from "./nav-items-public";
 
 export function MobileNav() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -37,7 +39,9 @@ export function MobileNav() {
   // Prevent body scroll when drawer is open
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   return (
@@ -45,7 +49,7 @@ export function MobileNav() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open navigation menu"
+        aria-label={t.nav.openMenu}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -72,7 +76,7 @@ export function MobileNav() {
               id="mobile-nav-panel"
               role="dialog"
               aria-modal="true"
-              aria-label="Navigation menu"
+              aria-label={t.nav.menu}
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
@@ -81,21 +85,21 @@ export function MobileNav() {
             >
               <div className="mb-8 flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Menu
+                  {t.nav.menu}
                 </span>
                 <button
                   ref={closeRef}
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close navigation menu"
+                  aria-label={t.nav.closeMenu}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav aria-label="Mobile navigation" className="space-y-1">
+              <nav aria-label={t.nav.mobile} className="space-y-1">
                 {PUBLIC_NAV.map((item, i) => {
-                  const active = pathname === item.href;
+                  const active = isActivePath(pathname, item.href);
                   return (
                     <motion.div
                       key={item.href}
@@ -107,9 +111,13 @@ export function MobileNav() {
                         href={item.href}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        className="block rounded-md px-3 py-2 text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+                        className={`block rounded-xl px-3 py-2.5 text-base font-medium transition-colors ${
+                          active
+                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                            : "text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+                        }`}
                       >
-                        {item.label}
+                        {t.nav[item.key]}
                       </Link>
                     </motion.div>
                   );

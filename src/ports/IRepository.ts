@@ -49,6 +49,8 @@ import type {
   KnowledgeChunkInput,
   FaqEntry,
   FaqEntryInput,
+  ShopSettings,
+  ShopSettingsInput,
   FaqCategoryId,
 } from "./types";
 
@@ -119,6 +121,18 @@ export interface IProductRepository extends IRepository<Product> {
   findFeatured(limit?: number): Promise<Product[]>;
 
   /**
+   * Active products by id, returned in the same order as `ids`
+   * (missing or inactive ids are skipped).
+   */
+  findByIds(ids: string[]): Promise<Product[]>;
+
+  /**
+   * Active products most similar in meaning to the given one, using the
+   * stored embeddings (most similar first).
+   */
+  findSimilar(productId: string, limit: number): Promise<Product[]>;
+
+  /**
    * Find products in a specific category.
    *
    * @param categoryId - Category UUID
@@ -183,6 +197,12 @@ export interface IProductImageRepository extends IRepository<ProductImage> {
   findByProductId(productId: string): Promise<ProductImage[]>;
 
   /**
+   * All images for several products in one query, ordered by sort_order.
+   * Used to decorate search results and listings without N+1 lookups.
+   */
+  findByProductIds(productIds: string[]): Promise<ProductImage[]>;
+
+  /**
    * Create a new image row.
    */
   create(data: ProductImageInput): Promise<ProductImage>;
@@ -239,6 +259,15 @@ export interface IConversationRepository extends IRepository<Conversation> {
    * @param messages - Messages to append (as JSON; structure defined by core)
    */
   appendMessages(id: string, messages: unknown[]): Promise<Conversation>;
+
+  /**
+   * Update conversation fields — used to replace the transcript with the
+   * canonical history after each turn and to attach customer details.
+   */
+  update(id: string, patch: Partial<ConversationInput>): Promise<Conversation>;
+
+  /** Most recent conversations first, for the admin transcripts browser. */
+  findRecent(limit: number, offset: number): Promise<Conversation[]>;
 }
 
 // ============================================================================
@@ -505,4 +534,22 @@ export interface IFaqRepository extends IRepository<FaqEntry> {
    * @throws NotFoundError if the entry does not exist
    */
   update(id: string, patch: Partial<FaqEntryInput>): Promise<FaqEntry>;
+}
+
+// ============================================================================
+// SHOP SETTINGS
+// ============================================================================
+
+/**
+ * Repository for the single-row shop settings record.
+ */
+export interface IShopSettingsRepository {
+  /**
+   * Load the settings row.
+   * @throws NotFoundError if the row has not been seeded (run migration 0004)
+   */
+  get(): Promise<ShopSettings>;
+
+  /** Replace the editable fields; returns the stored row. */
+  update(input: ShopSettingsInput): Promise<ShopSettings>;
 }

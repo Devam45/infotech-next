@@ -1,12 +1,9 @@
 /**
- * Single source of truth for admin nav items, shared by the desktop sidebar
- * and the mobile bottom nav.
+ * Admin nav items, shared by the desktop sidebar and the mobile bottom nav.
  *
- * Icons are stored as STRING NAMES, not imported component references.
- * The actual icon component is resolved inside NavLink (a Client Component).
- * Why: this data is read by Server Components that pass items into the
- * Client NavLink, and only plain JSON-serializable data may cross that
- * boundary. Function references (which is what a Lucide icon is) cannot.
+ * Icons are string names resolved inside NavLink (a Client Component), so
+ * only JSON-serializable data crosses the server/client boundary. Labels
+ * are dictionary keys under admin.nav.
  */
 
 export type IconName =
@@ -16,20 +13,41 @@ export type IconName =
   | "MessageSquare"
   | "Images"
   | "Star"
-  | "HelpCircle";
+  | "HelpCircle"
+  | "Settings"
+  | "Sparkles"
+  | "BarChart3"
+  | "History";
+
+export type NavKey =
+  | "dashboard"
+  | "products"
+  | "inbox"
+  | "transcripts"
+  | "gallery"
+  | "reviews"
+  | "faq"
+  | "settings"
+  | "copilot"
+  | "insights"
+  | "audit";
 
 export interface NavItem {
   href: string;
-  label: string;
+  key: NavKey;
   icon: IconName;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: "LayoutDashboard" },
-  { href: "/admin/products", label: "Products", icon: "Package" },
-  { href: "/admin/inbox", label: "Inbox", icon: "Inbox" },
-  { href: "/admin/transcripts", label: "Transcripts", icon: "MessageSquare" },
-  { href: "/admin/gallery", label: "Gallery", icon: "Images" },
-  { href: "/admin/reviews", label: "Reviews", icon: "Star" },
-  { href: "/admin/faq", label: "FAQ", icon: "HelpCircle" },
+  { href: "/admin", key: "dashboard", icon: "LayoutDashboard" },
+  { href: "/admin/copilot", key: "copilot", icon: "Sparkles" },
+  { href: "/admin/products", key: "products", icon: "Package" },
+  { href: "/admin/inbox", key: "inbox", icon: "Inbox" },
+  { href: "/admin/transcripts", key: "transcripts", icon: "MessageSquare" },
+  { href: "/admin/insights", key: "insights", icon: "BarChart3" },
+  { href: "/admin/gallery", key: "gallery", icon: "Images" },
+  { href: "/admin/reviews", key: "reviews", icon: "Star" },
+  { href: "/admin/faq", key: "faq", icon: "HelpCircle" },
+  { href: "/admin/audit", key: "audit", icon: "History" },
+  { href: "/admin/settings", key: "settings", icon: "Settings" },
 ];

@@ -1,563 +1,371 @@
 /**
  * Unit tests for ToolDispatcher.
  *
- * Strategy: inline fakes built with vi.fn() and Partial<IPort> casts
- * (matching the convention from ProductService.test.ts and
- * KnowledgeIngestionService.test.ts).
+ * Strategy: inline fakes built with vi.fn() (project convention).
  *
- * Coverage focuses on:
- *   - Each tool's happy path produces the expected output shape
- *   - Phone normalization (E.164) happens before persistence
- *   - Invalid phones return structured failure, NOT throw
- *   - Repository errors are caught and translated to friendly messages
- *   - Filter translation works (camelCase tool args -> snake_case vector filter keys)
- *   - Field defaults are applied correctly (lead.status="new", null fields, etc.)
+ * Coverage:
+ *   - Each tool returns structured data (no canned customer text)
+ *   - Knowledge search merges the customer's language with English
+ *   - Inventory results carry image URLs and detail links; image lookup
+ *     failures don't lose results
+ *   - Phones are normalized to E.164 before persistence; bad phones and
+ *     repository errors become { success: false, reason }
+ *   - Leads/tickets link to the conversation, tag it, and notify the owner
  */
 
 import { describe, it, expect, vi } from "vitest";
-import { ToolDispatcher } from "./ToolDispatcher";
-import type { IEmbeddingProvider } from "@/ports/IEmbeddingProvider";
-import type { IVectorStore, VectorMatch } from "@/ports/IVectorStore";
-import type { ILeadRepository, ITicketRepository } from "@/ports/IRepository";
+import { ToolDispatcher, referenceCode, type ToolDispatcherDeps } from "./ToolDispatcher";
+import type { VectorMatch } from "@/ports/IVectorStore";
 import type { Lead, Ticket } from "@/ports/types";
+import { makeConversation, makeLead, makeTicket } from "@/test-utils/fixtures";
 
-// ---------------------------------------------------------------------------
-// Test fixtures
-// ---------------------------------------------------------------------------
+const CONVERSATION_ID = "33333333-3333-4333-8333-333333333333";
 
-function makeLead(over?: Partial<Lead>): Lead {
-  return {
-    id: "lead-uuid-1",
-    conversation_id: null,
-    suggested_product_id: null,
-    customer_name: "Devam Dixit",
-    customer_phone: "+919820261344",
-    intent: "gaming laptop",
-    requirements: {},
-    notes: null,
-    owner_notes: null,
-    status: "new",
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
-    ...over,
-  };
-}
-
-function makeTicket(over?: Partial<Ticket>): Ticket {
-  return {
-    id: "ticket-uuid-1",
-    conversation_id: null,
-    customer_name: "Devam Dixit",
-    customer_phone: "+919820261344",
-    device_type: "laptop",
-    brand_model: null,
-    problem_description: "Screen flickers randomly",
-    urgency: "medium",
-    estimated_price_min: null,
-    estimated_price_max: null,
-    preferred_time: null,
-    is_installation: false,
-    status: "new",
-    owner_notes: null,
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
-    ...over,
-  };
-}
-
-interface Fakes {
-  embeddings: {
-    embed: ReturnType<typeof vi.fn>;
-    embedBatch: ReturnType<typeof vi.fn>;
-    getDimensions: ReturnType<typeof vi.fn>;
-  };
-  vectorStore: {
-    search: ReturnType<typeof vi.fn>;
-    upsert: ReturnType<typeof vi.fn>;
-    upsertBatch: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
-  };
-  leads: {
-    create: ReturnType<typeof vi.fn>;
-    findById: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
-    findByStatus: ReturnType<typeof vi.fn>;
-    findRecentByPhone: ReturnType<typeof vi.fn>;
-  };
-  tickets: {
-    create: ReturnType<typeof vi.fn>;
-    findById: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
-    findByStatus: ReturnType<typeof vi.fn>;
-    findOpenByDeviceType: ReturnType<typeof vi.fn>;
-  };
-}
-
-function makeFakes(
+function makeDeps(
   opts: {
-    searchResults?: VectorMatch[];
+    searchResults?: (collection: string, filter: Record<string, unknown>) => VectorMatch[];
     leadCreate?: () => Promise<Lead>;
     ticketCreate?: () => Promise<Ticket>;
+    imageUrls?: () => Promise<Record<string, string>>;
+    conversationUpdate?: () => Promise<unknown>;
   } = {},
-): { fakes: Fakes; dispatcher: ToolDispatcher } {
-  const fakes: Fakes = {
+) {
+  const deps = {
     embeddings: {
       embed: vi.fn(async () => Array(768).fill(0.1)),
-      embedBatch: vi.fn(async (texts: string[]) => texts.map(() => Array(768).fill(0.1))),
+      embedBatch: vi.fn(),
       getDimensions: vi.fn(() => 768),
     },
     vectorStore: {
-      search: vi.fn(async () => opts.searchResults ?? []),
+      search: vi.fn(
+        async (collection: string, _v: number[], o: { filter?: Record<string, unknown> }) =>
+          opts.searchResults?.(collection, o.filter ?? {}) ?? [],
+      ),
       upsert: vi.fn(),
       upsertBatch: vi.fn(),
       delete: vi.fn(),
     },
-    leads: {
-      create: vi.fn(opts.leadCreate ?? (async () => makeLead())),
-      findById: vi.fn(),
-      delete: vi.fn(),
-      findByStatus: vi.fn(),
-      findRecentByPhone: vi.fn(),
+    leads: { create: vi.fn(opts.leadCreate ?? (async () => makeLead())) },
+    tickets: { create: vi.fn(opts.ticketCreate ?? (async () => makeTicket())) },
+    conversations: {
+      update: vi.fn(opts.conversationUpdate ?? (async () => makeConversation())),
     },
-    tickets: {
-      create: vi.fn(opts.ticketCreate ?? (async () => makeTicket())),
-      findById: vi.fn(),
-      delete: vi.fn(),
-      findByStatus: vi.fn(),
-      findOpenByDeviceType: vi.fn(),
-    },
+    productImages: { primaryImageUrls: vi.fn(opts.imageUrls ?? (async () => ({}))) },
+    notifier: { notifyLead: vi.fn(async () => true), notifyTicket: vi.fn(async () => true) },
   };
-
-  const dispatcher = new ToolDispatcher(
-    fakes.embeddings as unknown as IEmbeddingProvider,
-    fakes.vectorStore as unknown as IVectorStore,
-    fakes.leads as unknown as ILeadRepository,
-    fakes.tickets as unknown as ITicketRepository,
-  );
-
-  return { fakes, dispatcher };
+  const dispatcher = new ToolDispatcher(deps as unknown as ToolDispatcherDeps);
+  return { deps, dispatcher };
 }
 
+function knowledgeMatch(id: string, score: number, title = "Doc"): VectorMatch {
+  return {
+    id,
+    content: `content ${id}`,
+    score,
+    metadata: { doc_title: title, doc_category: "buying_guide" },
+  };
+}
+
+function productMatch(id: string, quantity = 3): VectorMatch {
+  return {
+    id,
+    content: `Laptop ${id}`,
+    score: 0.8,
+    metadata: {
+      brand: "Dell",
+      model: "Inspiron 15",
+      category_slug: "laptops",
+      condition: "new",
+      price_min: 45000,
+      price_max: 52000,
+      quantity,
+      specs: { ram: "16GB" },
+    },
+  };
+}
+
+const LEAD_ARGS = {
+  customerName: "Priya Sharma",
+  customerPhone: "98765 43210",
+  intent: "laptop for college",
+  requirements: { budget: "50000" },
+};
+
+const TICKET_ARGS = {
+  customerName: "Rohan Patil",
+  customerPhone: "+91-98123-45678",
+  deviceType: "printer" as const,
+  problemDescription: "Printer shows offline after restart",
+  urgency: "medium" as const,
+  isInstallation: false,
+};
+
 // ===========================================================================
-// queryKnowledge
+// query_knowledge
 // ===========================================================================
 
 describe("ToolDispatcher.queryKnowledge", () => {
-  it("embeds the query and searches the knowledge_chunks collection", async () => {
-    const { fakes, dispatcher } = makeFakes({
-      searchResults: [
-        {
-          id: "chunk-1",
-          content: "RAM is the working memory of a computer...",
-          score: 0.87,
-          metadata: {
-            doc_id: "doc-1",
-            doc_title: "RAM Explained",
-            doc_category: "specs-explainer",
-          },
-        },
-      ],
+  it("searches only English for English queries", async () => {
+    const { deps, dispatcher } = makeDeps({
+      searchResults: () => [knowledgeMatch("a", 0.9, "SSD vs HDD")],
     });
 
-    const result = await dispatcher.queryKnowledge({
-      query: "what is RAM",
-      language: "en",
-    });
+    const result = await dispatcher.queryKnowledge({ query: "ssd vs hdd", language: "en" });
 
-    expect(fakes.embeddings.embed).toHaveBeenCalledWith("what is RAM");
-    expect(fakes.vectorStore.search).toHaveBeenCalledOnce();
-    const [collection, , options] = fakes.vectorStore.search.mock.calls[0];
-    expect(collection).toBe("knowledge_chunks");
-    expect(options.filter).toEqual({ language: "en" });
-
-    expect(result.chunks).toHaveLength(1);
-    expect(result.chunks[0]).toEqual({
-      docTitle: "RAM Explained",
-      docCategory: "specs-explainer",
-      content: "RAM is the working memory of a computer...",
-      similarity: 0.87,
-    });
+    expect(deps.vectorStore.search).toHaveBeenCalledTimes(1);
+    expect(deps.vectorStore.search).toHaveBeenCalledWith(
+      "knowledge_chunks",
+      expect.any(Array),
+      expect.objectContaining({ filter: { language: "en" } }),
+    );
+    expect(result.chunks[0]).toMatchObject({ docTitle: "SSD vs HDD", language: "en" });
   });
 
-  it("returns an empty chunks array when no matches", async () => {
-    const { dispatcher } = makeFakes({ searchResults: [] });
-    const result = await dispatcher.queryKnowledge({
-      query: "obscure question",
-      language: "en",
+  it("merges the customer's language with English, best matches first", async () => {
+    const { dispatcher } = makeDeps({
+      searchResults: (_c, filter) =>
+        filter.language === "hi"
+          ? [knowledgeMatch("hi-1", 0.7)]
+          : [knowledgeMatch("en-1", 0.9), knowledgeMatch("en-2", 0.6)],
     });
-    expect(result.chunks).toEqual([]);
+
+    const result = await dispatcher.queryKnowledge({ query: "laptop slow", language: "hi" });
+
+    expect(result.chunks.map((c) => [c.content, c.language])).toEqual([
+      ["content en-1", "en"],
+      ["content hi-1", "hi"],
+      ["content en-2", "en"],
+    ]);
   });
 
-  it("handles missing metadata fields gracefully", async () => {
-    const { dispatcher } = makeFakes({
-      searchResults: [
-        {
-          id: "chunk-broken",
-          content: "Some content",
-          score: 0.6,
-          metadata: {},
-        },
-      ],
-    });
-    const result = await dispatcher.queryKnowledge({
-      query: "test",
-      language: "en",
-    });
-    expect(result.chunks[0].docTitle).toBe("");
-    expect(result.chunks[0].docCategory).toBe("");
-  });
-
-  it("passes the language filter through to the vector store", async () => {
-    const { fakes, dispatcher } = makeFakes({ searchResults: [] });
-    await dispatcher.queryKnowledge({ query: "test", language: "hi" });
-    const [, , options] = fakes.vectorStore.search.mock.calls[0];
-    expect(options.filter.language).toBe("hi");
+  it("caps merged results at five", async () => {
+    const many = (prefix: string) =>
+      Array.from({ length: 5 }, (_, i) => knowledgeMatch(`${prefix}${i}`, 0.9 - i * 0.01));
+    const { dispatcher } = makeDeps({ searchResults: (_c, f) => many(String(f.language)) });
+    const result = await dispatcher.queryKnowledge({ query: "x", language: "mr" });
+    expect(result.chunks).toHaveLength(5);
   });
 });
 
 // ===========================================================================
-// searchInventory
+// search_inventory
 // ===========================================================================
 
 describe("ToolDispatcher.searchInventory", () => {
-  it("embeds the query and searches the products collection", async () => {
-    const { fakes, dispatcher } = makeFakes({
-      searchResults: [
-        {
-          id: "prod-1",
-          content: "Dell Inspiron 14 5430",
-          score: 0.91,
-          metadata: {
-            brand: "Dell",
-            model: "Inspiron 14 5430",
-            category_slug: "laptops",
-            price_min: 45000,
-            price_max: 55000,
-            quantity: 3,
-            specs: { ram: "16GB", storage: "512GB SSD" },
-            description: "Modern student laptop",
-          },
-        },
-      ],
+  it("returns product cards with image URLs, detail links and stock state", async () => {
+    const { deps, dispatcher } = makeDeps({
+      searchResults: () => [productMatch("p1"), productMatch("p2", 0)],
+      imageUrls: async () => ({ p1: "https://cdn.example/p1.jpg" }),
     });
 
     const result = await dispatcher.searchInventory({
-      query: "student laptop",
-      maxResults: 5,
+      query: "laptop for college",
+      category: "laptops",
+      brand: "Dell",
+      maxResults: 3,
     });
 
-    const [collection, , options] = fakes.vectorStore.search.mock.calls[0];
-    expect(collection).toBe("products");
-    expect(options.limit).toBe(5);
-
-    expect(result.products).toHaveLength(1);
-    expect(result.products[0]).toEqual({
-      id: "prod-1",
-      name: "Dell Inspiron 14 5430",
-      brand: "Dell",
-      model: "Inspiron 14 5430",
-      category: "laptops",
+    expect(deps.vectorStore.search).toHaveBeenCalledWith(
+      "products",
+      expect.any(Array),
+      expect.objectContaining({ limit: 3, filter: { category_slug: "laptops", brand: "Dell" } }),
+    );
+    expect(deps.productImages.primaryImageUrls).toHaveBeenCalledWith(["p1", "p2"]);
+    expect(result.products[0]).toMatchObject({
+      id: "p1",
+      name: "Laptop p1",
+      imageUrl: "https://cdn.example/p1.jpg",
+      url: "/inventory/p1",
       priceMin: 45000,
-      priceMax: 55000,
+      priceMax: 52000,
+      condition: "new",
       inStock: true,
-      specs: { ram: "16GB", storage: "512GB SSD" },
-      similarity: 0.91,
     });
+    expect(result.products[1]).toMatchObject({ imageUrl: null, inStock: false });
   });
 
-  it("translates camelCase tool args to snake_case vector filter keys", async () => {
-    const { fakes, dispatcher } = makeFakes({ searchResults: [] });
-    await dispatcher.searchInventory({
-      query: "laptop",
-      category: "laptops",
-      brand: "Dell",
-      maxResults: 5,
-    });
-    const [, , options] = fakes.vectorStore.search.mock.calls[0];
-    expect(options.filter).toEqual({ category_slug: "laptops", brand: "Dell" });
+  it("omits filter keys that were not provided", async () => {
+    const { deps, dispatcher } = makeDeps();
+    await dispatcher.searchInventory({ query: "printer", maxResults: 5 });
+    expect(deps.vectorStore.search).toHaveBeenCalledWith(
+      "products",
+      expect.any(Array),
+      expect.objectContaining({ filter: {} }),
+    );
   });
 
-  it("omits filter keys when corresponding args are not provided", async () => {
-    const { fakes, dispatcher } = makeFakes({ searchResults: [] });
-    await dispatcher.searchInventory({ query: "anything", maxResults: 5 });
-    const [, , options] = fakes.vectorStore.search.mock.calls[0];
-    expect(options.filter).toEqual({});
-  });
-
-  it("flags products with zero quantity as out of stock", async () => {
-    const { dispatcher } = makeFakes({
-      searchResults: [
-        {
-          id: "prod-x",
-          content: "Some Item",
-          score: 0.8,
-          metadata: { quantity: 0, category_slug: "x" },
-        },
-      ],
+  it("still returns products when the image lookup fails", async () => {
+    const { dispatcher } = makeDeps({
+      searchResults: () => [productMatch("p1")],
+      imageUrls: async () => {
+        throw new Error("storage down");
+      },
     });
-    const result = await dispatcher.searchInventory({
-      query: "x",
-      maxResults: 5,
-    });
-    expect(result.products[0].inStock).toBe(false);
-  });
-
-  it("handles null/undefined metadata gracefully", async () => {
-    const { dispatcher } = makeFakes({
-      searchResults: [
-        {
-          id: "prod-y",
-          content: "Generic Product",
-          score: 0.6,
-          metadata: {},
-        },
-      ],
-    });
-    const result = await dispatcher.searchInventory({
-      query: "y",
-      maxResults: 5,
-    });
-    expect(result.products[0].brand).toBeNull();
-    expect(result.products[0].model).toBeNull();
-    expect(result.products[0].priceMin).toBeNull();
-    expect(result.products[0].inStock).toBe(false);
-    expect(result.products[0].specs).toEqual({});
-  });
-
-  it("uses maxResults for the limit option", async () => {
-    const { fakes, dispatcher } = makeFakes({ searchResults: [] });
-    await dispatcher.searchInventory({ query: "x", maxResults: 3 });
-    const [, , options] = fakes.vectorStore.search.mock.calls[0];
-    expect(options.limit).toBe(3);
+    const result = await dispatcher.searchInventory({ query: "x", maxResults: 5 });
+    expect(result.products).toHaveLength(1);
+    expect(result.products[0]!.imageUrl).toBeNull();
   });
 });
 
 // ===========================================================================
-// createLead
+// create_lead
 // ===========================================================================
 
-describe("ToolDispatcher.createLead — happy path", () => {
-  it("normalizes phone to E.164 before persisting", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    await dispatcher.createLead({
-      customerName: "Devam Dixit",
-      customerPhone: "+91 98202 61344", // with spaces
-      intent: "gaming laptop",
-      requirements: {},
-    });
-    const input = fakes.leads.create.mock.calls[0][0];
-    expect(input.customer_phone).toBe("+919820261344");
+describe("ToolDispatcher.createLead", () => {
+  it("persists a normalized lead linked to the conversation", async () => {
+    const { deps, dispatcher } = makeDeps();
+
+    await dispatcher.createLead(LEAD_ARGS, { conversationId: CONVERSATION_ID });
+
+    expect(deps.leads.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversation_id: CONVERSATION_ID,
+        customer_phone: "+919876543210",
+        status: "new",
+        suggested_product_id: null,
+        notes: null,
+        owner_notes: null,
+      }),
+    );
   });
 
-  it("applies defaults for status and null fields", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    await dispatcher.createLead({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      intent: "gaming laptop",
-      requirements: {},
+  it("returns a structured success with a reference code", async () => {
+    const { dispatcher } = makeDeps();
+    const result = await dispatcher.createLead(LEAD_ARGS, { conversationId: CONVERSATION_ID });
+    expect(result).toEqual({
+      success: true,
+      leadId: makeLead().id,
+      reference: referenceCode("L", makeLead().id),
+      customerFirstName: "Priya",
     });
-    const input = fakes.leads.create.mock.calls[0][0];
-    expect(input.status).toBe("new");
-    expect(input.conversation_id).toBeNull();
-    expect(input.suggested_product_id).toBeNull();
-    expect(input.notes).toBeNull();
-    expect(input.owner_notes).toBeNull();
   });
 
-  it("passes through optional suggestedProductId and notes", async () => {
-    const uuid = "550e8400-e29b-41d4-a716-446655440000";
-    const { fakes, dispatcher } = makeFakes();
-    await dispatcher.createLead({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      intent: "gaming laptop",
-      requirements: { budget: 60000 },
-      suggestedProductId: uuid,
-      notes: "Mentioned Dell preference",
+  it("tags the conversation and notifies the owner with it", async () => {
+    const conversation = makeConversation({ customer_name: "Priya Sharma" });
+    const { deps, dispatcher } = makeDeps({ conversationUpdate: async () => conversation });
+
+    await dispatcher.createLead(LEAD_ARGS, { conversationId: CONVERSATION_ID });
+
+    expect(deps.conversations.update).toHaveBeenCalledWith(CONVERSATION_ID, {
+      customer_name: "Priya Sharma",
+      customer_phone: "+919876543210",
+      detected_intent: "buy",
     });
-    const input = fakes.leads.create.mock.calls[0][0];
-    expect(input.suggested_product_id).toBe(uuid);
-    expect(input.notes).toBe("Mentioned Dell preference");
-    expect(input.requirements).toEqual({ budget: 60000 });
+    expect(deps.notifier.notifyLead).toHaveBeenCalledWith(makeLead(), conversation);
   });
 
-  it("returns success with leadId and friendly message", async () => {
-    const { dispatcher } = makeFakes({
-      leadCreate: async () => makeLead({ id: "lead-xyz" }),
+  it("still notifies (without transcript) when there is no conversation", async () => {
+    const { deps, dispatcher } = makeDeps();
+    await dispatcher.createLead(LEAD_ARGS, { conversationId: null });
+    expect(deps.conversations.update).not.toHaveBeenCalled();
+    expect(deps.notifier.notifyLead).toHaveBeenCalledWith(makeLead(), null);
+  });
+
+  it("keeps the lead when tagging the conversation fails", async () => {
+    const { dispatcher } = makeDeps({
+      conversationUpdate: async () => {
+        throw new Error("db blip");
+      },
     });
-    const result = await dispatcher.createLead({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      intent: "x",
-      requirements: {},
-    });
+    const result = await dispatcher.createLead(LEAD_ARGS, { conversationId: CONVERSATION_ID });
     expect(result.success).toBe(true);
-    expect(result.leadId).toBe("lead-xyz");
-    expect(result.message).toContain("Devam"); // First name personalization
-    expect(result.message.toLowerCase()).toContain("rahul");
-  });
-});
-
-describe("ToolDispatcher.createLead — failure paths", () => {
-  it("returns failure (does not throw) when phone is unparseable", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    const result = await dispatcher.createLead({
-      customerName: "Devam Dixit",
-      customerPhone: "12345",
-      intent: "x",
-      requirements: {},
-    });
-    expect(result.success).toBe(false);
-    expect(result.leadId).toBeUndefined();
-    expect(result.message.toLowerCase()).toContain("phone");
-    expect(fakes.leads.create).not.toHaveBeenCalled();
   });
 
-  it("returns failure (does not throw) when the repository errors", async () => {
-    const { dispatcher } = makeFakes({
+  it("rejects unparseable phones without saving", async () => {
+    const { deps, dispatcher } = makeDeps();
+    const result = await dispatcher.createLead(
+      { ...LEAD_ARGS, customerPhone: "12345" },
+      { conversationId: null },
+    );
+    expect(result).toEqual({ success: false, reason: "invalid_phone" });
+    expect(deps.leads.create).not.toHaveBeenCalled();
+  });
+
+  it("reports save_failed (does not throw) when the repository errors", async () => {
+    const { deps, dispatcher } = makeDeps({
       leadCreate: async () => {
-        throw new Error("Supabase unavailable");
+        throw new Error("insert failed");
       },
     });
-    const result = await dispatcher.createLead({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      intent: "x",
-      requirements: {},
-    });
-    expect(result.success).toBe(false);
-    expect(result.message.toLowerCase()).toContain("rahul");
-    expect(result.message).toContain("+91 98202 61344");
+    const result = await dispatcher.createLead(LEAD_ARGS, { conversationId: null });
+    expect(result).toEqual({ success: false, reason: "save_failed" });
+    expect(deps.notifier.notifyLead).not.toHaveBeenCalled();
   });
 });
 
 // ===========================================================================
-// createTicket
+// create_ticket
 // ===========================================================================
 
-describe("ToolDispatcher.createTicket — happy path", () => {
-  it("normalizes phone and applies all field mappings", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "+91 98202 61344",
-      deviceType: "laptop",
-      brandModel: "HP Pavilion 14",
-      problemDescription: "Screen flickers randomly during use",
-      urgency: "medium",
-      preferredTime: "Saturday afternoon",
-      isInstallation: false,
-    });
-    const input = fakes.tickets.create.mock.calls[0][0];
-    expect(input.customer_phone).toBe("+919820261344");
-    expect(input.device_type).toBe("laptop");
-    expect(input.brand_model).toBe("HP Pavilion 14");
-    expect(input.problem_description).toBe("Screen flickers randomly during use");
-    expect(input.urgency).toBe("medium");
-    expect(input.preferred_time).toBe("Saturday afternoon");
-    expect(input.is_installation).toBe(false);
+describe("ToolDispatcher.createTicket", () => {
+  it("persists a normalized ticket with defaults and conversation link", async () => {
+    const { deps, dispatcher } = makeDeps();
+    await dispatcher.createTicket(TICKET_ARGS, { conversationId: CONVERSATION_ID });
+    expect(deps.tickets.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversation_id: CONVERSATION_ID,
+        customer_phone: "+919812345678",
+        device_type: "printer",
+        brand_model: null,
+        preferred_time: null,
+        estimated_price_min: null,
+        status: "new",
+      }),
+    );
   });
 
-  it("applies defaults for nullable fields and status", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      deviceType: "printer",
-      problemDescription: "Won't print after Windows update",
-      urgency: "low",
-      isInstallation: false,
+  it("returns a repair reference and notifies the owner", async () => {
+    const { deps, dispatcher } = makeDeps();
+    const result = await dispatcher.createTicket(TICKET_ARGS, { conversationId: CONVERSATION_ID });
+    expect(result).toMatchObject({
+      success: true,
+      kind: "repair",
+      customerFirstName: "Rohan",
+      reference: referenceCode("T", makeTicket().id),
     });
-    const input = fakes.tickets.create.mock.calls[0][0];
-    expect(input.status).toBe("new");
-    expect(input.conversation_id).toBeNull();
-    expect(input.brand_model).toBeNull();
-    expect(input.preferred_time).toBeNull();
-    expect(input.estimated_price_min).toBeNull();
-    expect(input.estimated_price_max).toBeNull();
-    expect(input.owner_notes).toBeNull();
+    expect(deps.notifier.notifyTicket).toHaveBeenCalledTimes(1);
+    expect(deps.conversations.update).toHaveBeenCalledWith(
+      CONVERSATION_ID,
+      expect.objectContaining({ detected_intent: "repair" }),
+    );
   });
 
-  it("handles CCTV installation requests with isInstallation=true", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      deviceType: "cctv",
-      problemDescription: "Need 4-camera setup for warehouse",
-      urgency: "medium",
-      isInstallation: true,
-    });
-    const input = fakes.tickets.create.mock.calls[0][0];
-    expect(input.device_type).toBe("cctv");
-    expect(input.is_installation).toBe(true);
+  it("classifies CCTV installations", async () => {
+    const { deps, dispatcher } = makeDeps();
+    const result = await dispatcher.createTicket(
+      { ...TICKET_ARGS, deviceType: "cctv", isInstallation: true },
+      { conversationId: CONVERSATION_ID },
+    );
+    expect(result).toMatchObject({ success: true, kind: "installation" });
+    expect(deps.conversations.update).toHaveBeenCalledWith(
+      CONVERSATION_ID,
+      expect.objectContaining({ detected_intent: "cctv_install" }),
+    );
   });
 
-  it("returns success message with first name and action verb", async () => {
-    const { dispatcher } = makeFakes({
-      ticketCreate: async () => makeTicket({ id: "ticket-abc" }),
-    });
-    const result = await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      deviceType: "laptop",
-      problemDescription: "Screen flickers randomly",
-      urgency: "medium",
-      isInstallation: false,
-    });
-    expect(result.success).toBe(true);
-    expect(result.ticketId).toBe("ticket-abc");
-    expect(result.message).toContain("Devam");
-    expect(result.message.toLowerCase()).toContain("repair");
-  });
+  it("returns structured failures for bad phones and save errors", async () => {
+    const bad = makeDeps();
+    expect(
+      await bad.dispatcher.createTicket(
+        { ...TICKET_ARGS, customerPhone: "abc" },
+        { conversationId: null },
+      ),
+    ).toEqual({ success: false, reason: "invalid_phone" });
 
-  it("uses 'installation' wording when isInstallation is true", async () => {
-    const { dispatcher } = makeFakes();
-    const result = await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      deviceType: "cctv",
-      problemDescription: "Need 4-camera setup",
-      urgency: "medium",
-      isInstallation: true,
-    });
-    expect(result.message.toLowerCase()).toContain("installation");
-    expect(result.message.toLowerCase()).not.toContain("repair noted");
-  });
-});
-
-describe("ToolDispatcher.createTicket — failure paths", () => {
-  it("returns failure when phone is unparseable", async () => {
-    const { fakes, dispatcher } = makeFakes();
-    const result = await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "abc",
-      deviceType: "laptop",
-      problemDescription: "Screen flickers randomly",
-      urgency: "medium",
-      isInstallation: false,
-    });
-    expect(result.success).toBe(false);
-    expect(result.message.toLowerCase()).toContain("phone");
-    expect(fakes.tickets.create).not.toHaveBeenCalled();
-  });
-
-  it("returns failure when repository errors", async () => {
-    const { dispatcher } = makeFakes({
+    const failing = makeDeps({
       ticketCreate: async () => {
-        throw new Error("DB timeout");
+        throw new Error("insert failed");
       },
     });
-    const result = await dispatcher.createTicket({
-      customerName: "Devam Dixit",
-      customerPhone: "9820261344",
-      deviceType: "laptop",
-      problemDescription: "Screen flickers randomly",
-      urgency: "medium",
-      isInstallation: false,
+    expect(await failing.dispatcher.createTicket(TICKET_ARGS, { conversationId: null })).toEqual({
+      success: false,
+      reason: "save_failed",
     });
-    expect(result.success).toBe(false);
-    expect(result.message).toContain("+91 98202 61344");
+  });
+});
+
+describe("referenceCode", () => {
+  it("produces a short uppercase code from the id", () => {
+    expect(referenceCode("L", "1a2b3c4d-0000-4000-8000-000000000000")).toBe("L-1A2B3C");
   });
 });

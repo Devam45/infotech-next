@@ -16,11 +16,15 @@
     "test:integration": "vitest run --config vitest.integration.config.ts --exclude '**/GeminiLlmAdapter.integration.test.ts'",
     "test:gemini": "vitest run --config vitest.integration.config.ts GeminiLlmAdapter.integration.test.ts",
     "ingest:kb": "tsx --env-file=.env.local scripts/ingest-knowledge.ts",
+    "reindex:products": "tsx --env-file=.env.local scripts/reindex-products.ts",
     "prepare": "husky",
     "eval:agent": "vitest run --config vitest.eval.config.ts",
     "eval:retrieval": "vitest run --config vitest.eval.integration.config.ts",
     "eval:smoke": "vitest run --config vitest.eval.smoke.config.ts",
-    "eval:all": "pnpm eval:agent && pnpm eval:retrieval"
+    "eval:all": "pnpm eval:agent && pnpm eval:retrieval",
+    "sync:faq-kb": "tsx --env-file=.env.local scripts/sync-faq-knowledge.ts",
+    "eval:quality": "vitest run --config vitest.eval.quality.config.ts",
+    "experiment:agents": "tsx --env-file=.env.local scripts/experiment-agents.ts"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
@@ -34,9 +38,16 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.39",
     "@ai-sdk/groq": "^4.0.26",
+    "@ai-sdk/mistral": "^4.0.50",
     "@ai-sdk/react": "^4.0.61",
     "@google/genai": "^2.6.0",
     "@hookform/resolvers": "^5.4.0",
+    "@langfuse/client": "^5.11.1",
+    "@langfuse/otel": "^5.11.1",
+    "@langfuse/tracing": "^5.11.1",
+    "@langfuse/vercel-ai-sdk": "^5.11.1",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/sdk-node": "^0.222.0",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-checkbox": "^1.3.3",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -47,6 +58,7 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.1",
+    "@vercel/functions": "^3.9.9",
     "ai": "^7.0.58",
     "browser-image-compression": "^2.0.2",
     "class-variance-authority": "^0.7.1",

@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { container } from "@/infrastructure/container";
+import { requireOwner } from "@/infrastructure/auth/owner-guard";
+import { auditAdmin, afterFaqChange } from "@/infrastructure/admin-audit";
+import { getI18n } from "@/i18n/server";
 import { logger } from "@/lib/logger";
 import type { FaqEntryInput, FaqCategoryId } from "@/ports/types";
 import { FAQ_CATEGORY_IDS } from "@/ports/types";
@@ -36,10 +39,11 @@ export async function createFaqAction(
   _prev: FaqActionState,
   formData: FormData,
 ): Promise<FaqActionState> {
+  const owner = await requireOwner();
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = CreateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input", message: null };
+    return { error: getI18n().t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -57,14 +61,21 @@ export async function createFaqAction(
       is_published: parsed.data.is_published,
     };
 
-    await container.faqRepository.create(input);
+    const created = await container.faqRepository.create(input);
+    await auditAdmin(owner, {
+      action: "faq.create",
+      entity_type: "faq",
+      entity_id: created.id,
+      after: input,
+    });
+    await afterFaqChange(created.id);
     revalidatePath("/admin/faq");
     revalidatePath("/admin", "layout");
     revalidatePath("/faq");
-    return { error: null, message: "FAQ created." };
+    return { error: null, message: getI18n().t.admin.actions.faqCreated };
   } catch (err) {
     logger.error("[createFaqAction] failed", { err });
-    return { error: err instanceof Error ? err.message : "Create failed", message: null };
+    return { error: getI18n().t.admin.common.failed, message: null };
   }
 }
 
@@ -72,10 +83,11 @@ export async function updateFaqAction(
   _prev: FaqActionState,
   formData: FormData,
 ): Promise<FaqActionState> {
+  const owner = await requireOwner();
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = UpdateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input", message: null };
+    return { error: getI18n().t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -86,14 +98,25 @@ export async function updateFaqAction(
     if (parsed.data.sort_order !== undefined) patch.sort_order = parsed.data.sort_order;
     if (parsed.data.is_published !== undefined) patch.is_published = parsed.data.is_published;
 
+    const before = await container.faqRepository.findById(parsed.data.id);
     await container.faqRepository.update(parsed.data.id, patch);
+    await auditAdmin(owner, {
+      action: "faq.update",
+      entity_type: "faq",
+      entity_id: parsed.data.id,
+      before:
+        before &&
+        Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof typeof before]])),
+      after: patch,
+    });
+    await afterFaqChange(parsed.data.id);
     revalidatePath("/admin/faq");
     revalidatePath("/admin", "layout");
     revalidatePath("/faq");
-    return { error: null, message: "FAQ updated." };
+    return { error: null, message: getI18n().t.admin.actions.faqUpdated };
   } catch (err) {
     logger.error("[updateFaqAction] failed", { err });
-    return { error: err instanceof Error ? err.message : "Update failed", message: null };
+    return { error: getI18n().t.admin.common.updateFailed, message: null };
   }
 }
 
@@ -102,11 +125,20 @@ export async function updateFaqAction(
  * Bound to a small <form> next to each FAQ row.
  */
 export async function togglePublishedAction(formData: FormData): Promise<void> {
+  const owner = await requireOwner();
   const id = String(formData.get("id") ?? "");
   const next = String(formData.get("next") ?? "") === "true";
   if (!id) return;
   try {
     await container.faqRepository.update(id, { is_published: next });
+    await auditAdmin(owner, {
+      action: "faq.publish",
+      entity_type: "faq",
+      entity_id: id,
+      before: { is_published: !next },
+      after: { is_published: next },
+    });
+    await afterFaqChange(id);
     revalidatePath("/admin/faq");
     revalidatePath("/admin", "layout");
     revalidatePath("/faq");
@@ -116,10 +148,14 @@ export async function togglePublishedAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteFaqAction(formData: FormData): Promise<void> {
+  const owner = await requireOwner();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   try {
+    const before = await container.faqRepository.findById(id);
     await container.faqRepository.delete(id);
+    await auditAdmin(owner, { action: "faq.delete", entity_type: "faq", entity_id: id, before });
+    await afterFaqChange(id, true);
     revalidatePath("/admin/faq");
     revalidatePath("/admin", "layout");
     revalidatePath("/faq");

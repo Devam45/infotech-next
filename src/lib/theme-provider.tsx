@@ -1,33 +1,23 @@
 "use client";
 
 import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { useEffect, useState, type ReactNode } from "react";
-
-interface Props {
-  children: ReactNode;
-}
+import type { ReactNode } from "react";
 
 /**
- * Wraps next-themes' provider with a mounted-flag guard so we don't
- * render the (theme-dependent) UI on the server, where we can't know
- * what theme the client will end up on. This prevents hydration
- * mismatches and the brief "wrong theme" flash.
+ * next-themes injects a blocking script that applies the saved theme class
+ * before first paint, so no mounted-guard is needed (and hiding the page
+ * until hydration would delay LCP). Theme-dependent widgets such as
+ * ThemeToggle guard themselves.
  */
-export function ThemeProvider({ children }: Props) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="light"
-      enableSystem={false}
+      defaultTheme="system"
+      enableSystem
       disableTransitionOnChange
     >
-      {mounted ? children : <div style={{ visibility: "hidden" }}>{children}</div>}
+      {children}
     </NextThemesProvider>
   );
 }

@@ -1,0 +1,321 @@
+"use client";
+
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useFormState } from "react-dom";
+import { CheckCircle2, Copy, Loader2, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/i18n/client";
+import { formatDateTime, interpolate } from "@/i18n/format";
+import { validateWeeklyHours } from "@/core/domain/opening-hours";
+import type { ShopSettings, WeeklyHours, Weekday } from "@/ports/types";
+import { WEEKDAYS } from "@/ports/types";
+import { cn } from "@/lib/utils";
+import { saveSettingsAction, type SettingsActionState } from "./actions";
+
+type TextField =
+  | "shop_name"
+  | "short_name"
+  | "tagline"
+  | "owner_name"
+  | "phone_mobile"
+  | "phone_landline"
+  | "email"
+  | "address_street"
+  | "address_locality"
+  | "address_region"
+  | "postal_code"
+  | "country"
+  | "service_area"
+  | "time_zone"
+  | "instagram_url"
+  | "facebook_url";
+
+const INITIAL: SettingsActionState = { status: "idle", message: null };
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <h2 className="font-display text-lg font-semibold">{title}</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+export function SettingsForm({ initial }: { initial: ShopSettings }) {
+  const { t, locale } = useI18n();
+  const s = t.admin.settings;
+  const [state, formAction] = useFormState(saveSettingsAction, INITIAL);
+  const [pending, startTransition] = useTransition();
+  const [values, setValues] = useState(initial);
+  const [brands, setBrands] = useState(initial.brand_partners.join(", "));
+  const [savedAt, setSavedAt] = useState(initial.updated_at);
+
+  useEffect(() => {
+    if (state.status === "saved") setSavedAt(new Date().toISOString());
+  }, [state]);
+
+  const hourErrors = validateWeeklyHours(values.weekly_hours);
+
+  function set<K extends keyof ShopSettings>(key: K, value: ShopSettings[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
+
+  function setHours(day: Weekday, windows: WeeklyHours[Weekday]) {
+    set("weekly_hours", { ...values.weekly_hours, [day]: windows });
+  }
+
+  function numberOrNull(raw: string): number | null {
+    const trimmed = raw.trim();
+    return trimmed === "" || Number.isNaN(Number(trimmed)) ? null : Number(trimmed);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const { updated_at: _ignored, ...rest } = values;
+    const payload = {
+      ...rest,
+      phone_landline: rest.phone_landline?.trim() || null,
+      email: rest.email?.trim() || null,
+      instagram_url: rest.instagram_url?.trim() || null,
+      facebook_url: rest.facebook_url?.trim() || null,
+      brand_partners: brands
+        .split(",")
+        .map((b) => b.trim())
+        .filter(Boolean),
+    };
+    const fd = new FormData();
+    fd.set("payload", JSON.stringify(payload));
+    startTransition(() => formAction(fd));
+  }
+
+  const fieldError = (name: string) =>
+    state.status === "error" && state.field === name ? state.code : undefined;
+
+  const text = (
+    name: TextField,
+    label: string,
+    opts: { hint?: string; type?: string; required?: boolean } = {},
+  ) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>{label}</Label>
+      <Input
+        id={name}
+        type={opts.type ?? "text"}
+        value={(values[name] as string | null) ?? ""}
+        required={opts.required}
+        onChange={(e) => set(name, e.target.value as never)}
+        aria-invalid={Boolean(fieldError(name))}
+      />
+      {opts.hint && <p className="text-xs text-muted-foreground">{opts.hint}</p>}
+      {fieldError(name) && <p className="text-xs text-red-600">{fieldError(name)}</p>}
+    </div>
+  );
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      <Section title={s.identity}>
+        {text("shop_name", s.shopName, { required: true })}
+        {text("short_name", s.shortName, { required: true })}
+        {text("tagline", s.tagline)}
+        {text("owner_name", s.ownerName, { required: true })}
+        <div className="space-y-1.5">
+          <Label htmlFor="founded_year">{s.foundedYear}</Label>
+          <Input
+            id="founded_year"
+            type="number"
+            min={1900}
+            max={2100}
+            value={values.founded_year}
+            onChange={(e) => set("founded_year", Number(e.target.value) || values.founded_year)}
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="quality_policy">{s.qualityPolicy}</Label>
+          <Textarea
+            id="quality_policy"
+            rows={2}
+            value={values.quality_policy}
+            onChange={(e) => set("quality_policy", e.target.value)}
+          />
+        </div>
+      </Section>
+
+      <Section title={s.contact}>
+        {text("phone_mobile", s.phoneMobile, {
+          hint: s.phoneMobileHint,
+          type: "tel",
+          required: true,
+        })}
+        {text("phone_landline", s.phoneLandline, { type: "tel" })}
+        {text("email", s.email, { type: "email" })}
+        {text("instagram_url", s.instagram, { type: "url" })}
+        {text("facebook_url", s.facebook, { type: "url" })}
+      </Section>
+
+      <Section title={s.address}>
+        <div className="sm:col-span-2">{text("address_street", s.street, { required: true })}</div>
+        {text("address_locality", s.locality, { required: true })}
+        {text("address_region", s.region, { required: true })}
+        {text("postal_code", s.postalCode, { required: true })}
+        {text("country", s.country, { required: true })}
+        <div className="space-y-1.5">
+          <Label htmlFor="latitude">{s.latitude}</Label>
+          <Input
+            id="latitude"
+            inputMode="decimal"
+            value={values.latitude ?? ""}
+            onChange={(e) => set("latitude", numberOrNull(e.target.value))}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="longitude">{s.longitude}</Label>
+          <Input
+            id="longitude"
+            inputMode="decimal"
+            value={values.longitude ?? ""}
+            onChange={(e) => set("longitude", numberOrNull(e.target.value))}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground sm:col-span-2">{s.coordsHint}</p>
+      </Section>
+
+      <Section title={s.business}>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="brands">{s.brands}</Label>
+          <Input id="brands" value={brands} onChange={(e) => setBrands(e.target.value)} />
+          <p className="text-xs text-muted-foreground">{s.brandsHint}</p>
+        </div>
+        {text("service_area", s.serviceArea)}
+        {text("time_zone", s.timeZone, { required: true })}
+      </Section>
+
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="font-display text-lg font-semibold">{s.hours}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{s.hoursHint}</p>
+        <ul className="mt-4 divide-y divide-border">
+          {WEEKDAYS.map((day) => {
+            const windows = values.weekly_hours[day] ?? [];
+            const error = hourErrors[day];
+            return (
+              <li key={day} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start">
+                <div className="w-32 shrink-0 pt-2 text-sm font-medium">{t.days[day]}</div>
+                <div className="flex-1 space-y-2">
+                  {windows.length === 0 && (
+                    <p className="pt-2 text-sm text-muted-foreground">{s.closed}</p>
+                  )}
+                  {windows.map((w, i) => (
+                    <div key={i} className="flex flex-wrap items-center gap-2">
+                      <label className="sr-only" htmlFor={`${day}-${i}-open`}>
+                        {s.open}
+                      </label>
+                      <Input
+                        id={`${day}-${i}-open`}
+                        type="time"
+                        value={w.open}
+                        className="w-32"
+                        onChange={(e) =>
+                          setHours(
+                            day,
+                            windows.map((x, j) => (j === i ? { ...x, open: e.target.value } : x)),
+                          )
+                        }
+                      />
+                      <span className="text-muted-foreground">–</span>
+                      <label className="sr-only" htmlFor={`${day}-${i}-close`}>
+                        {s.close}
+                      </label>
+                      <Input
+                        id={`${day}-${i}-close`}
+                        type="time"
+                        value={w.close}
+                        className="w-32"
+                        onChange={(e) =>
+                          setHours(
+                            day,
+                            windows.map((x, j) => (j === i ? { ...x, close: e.target.value } : x)),
+                          )
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={s.removeRange}
+                        onClick={() =>
+                          setHours(
+                            day,
+                            windows.filter((_, j) => j !== i),
+                          )
+                        }
+                      >
+                        <Trash2 className="h-4 w-4 text-red-600" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setHours(day, [...windows, { open: "10:00", close: "20:00" }])}
+                    >
+                      <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                      {s.addRange}
+                    </Button>
+                    {day === "tue" && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const next = { ...values.weekly_hours };
+                          for (const d of ["wed", "thu", "fri", "sat", "sun"] as const)
+                            next[d] = windows.map((x) => ({ ...x }));
+                          set("weekly_hours", next);
+                        }}
+                      >
+                        <Copy className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                        {s.copyToAll}
+                      </Button>
+                    )}
+                  </div>
+                  {error && <p className="text-xs text-red-600">{s.hourErrors[error] ?? error}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur md:bottom-4">
+        <div className="min-w-0 text-sm" aria-live="polite">
+          {state.status === "saved" && (
+            <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {state.message}
+            </span>
+          )}
+          {state.status === "error" && <span className="text-red-600">{state.message}</span>}
+          {state.status === "idle" && (
+            <span className="text-muted-foreground">
+              {interpolate(s.lastSaved, {
+                time: formatDateTime(savedAt, locale, { withTime: true }),
+              })}
+            </span>
+          )}
+        </div>
+        <Button
+          type="submit"
+          disabled={pending || Object.keys(hourErrors).length > 0}
+          className={cn(pending && "opacity-80")}
+        >
+          {pending && <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" />}
+          {pending ? t.admin.common.saving : s.submit}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -35,19 +35,18 @@ function userMsg(text: string): UIMessage {
 }
 
 /**
- * Consume a streaming response from the orchestrator and return the
- * full text. The orchestrator returns a streamText result; we call
- * toUIMessageStreamResponse() to get a Response, then read the body.
+ * Run one conversation through the orchestrator and return the reply text
+ * followed by the tools the agent used (the assertions look for either).
  */
 async function runConversation(messages: UIMessage[]): Promise<string> {
-  const result = await container.agentOrchestrator.process({ messages });
-  const response = result.toUIMessageStreamResponse();
-  const body = await response.text();
+  const { result } = await container.agentOrchestrator.process({ messages, conversationId: null });
+  const { text, tools } = await result.collect();
+  const body = `${text}\n[tools: ${tools.join(", ") || "none"}]`;
 
-  // Log the raw stream for human review
-  console.log("\n--- Stream output ---");
+  // Log the output for human review
+  console.log("\n--- Reply ---");
   console.log(body.slice(0, 500) + (body.length > 500 ? "..." : ""));
-  console.log("--- End stream ---\n");
+  console.log("--- End reply ---\n");
 
   return body;
 }

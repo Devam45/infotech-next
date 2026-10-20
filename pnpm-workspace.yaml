@@ -4,3 +4,6 @@ allowBuilds:
   msw: false
   unrs-resolver: false
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@ai-sdk/mistral@4.0.50'
+  - '@ai-sdk/provider-utils@5.0.47'

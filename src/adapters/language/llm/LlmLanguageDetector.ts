@@ -33,6 +33,7 @@
 import { generateObject, type LanguageModel } from "ai";
 import { z } from "zod";
 import type { ILanguageDetector, DetectedLanguage } from "@/ports/ILanguageDetector";
+import { FAST_CLASSIFICATION, type FastClassificationParams } from "@/adapters/llm/call-options";
 import { logger } from "@/lib/logger";
 
 // ----------------------------------------------------------------------------
@@ -83,13 +84,15 @@ Return ONLY the JSON object. No explanation, no preamble.`;
  * Narrowed to the subset of params and return shape we care about
  * so tests can provide a fake without simulating the full SDK surface.
  */
-export type GenerateLanguageObjectFn = (params: {
-  model: LanguageModel;
-  schema: typeof LanguageResponseSchema;
-  system: string;
-  prompt: string;
-  temperature: number;
-}) => Promise<{ object: DetectedLanguage }>;
+export type GenerateLanguageObjectFn = (
+  params: {
+    model: LanguageModel;
+    schema: typeof LanguageResponseSchema;
+    system: string;
+    prompt: string;
+    temperature: number;
+  } & FastClassificationParams,
+) => Promise<{ object: DetectedLanguage }>;
 
 // We cast through unknown because the SDK's exported generateObject
 // has a broader overload set than the narrow signature above.
@@ -126,6 +129,8 @@ export class LlmLanguageDetector implements ILanguageDetector {
         // temperature 0 because we want deterministic, repeatable
         // classifications for the same input. No creativity needed.
         temperature: 0,
+        ...FAST_CLASSIFICATION,
+        telemetry: { functionId: "lang.detect" },
       });
       return object;
     } catch (err) {

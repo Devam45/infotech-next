@@ -1,18 +1,20 @@
 import { container } from "@/infrastructure/container";
+import { getI18n } from "@/i18n/server";
 import { ProductForm } from "../ProductForm";
 
 export default async function NewProductPage() {
+  const { t } = getI18n();
   const categories = await container.categoryRepository.findAllActive();
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Add product</h1>
-        <p className="text-sm text-gray-500">
-          New product. Embedding for semantic search runs automatically on save.
-        </p>
+        <h1 className="font-display text-2xl font-bold">{t.admin.products.newTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.admin.products.newSubtitle}</p>
       </div>
-      <div className="rounded-md border bg-white p-4 md:p-6">
-        <ProductForm categories={categories} />
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
+        <ProductForm
+          categories={categories.map((c) => ({ id: c.id, label: t.categories[c.slug] ?? c.name }))}
+        />
       </div>
     </div>
   );

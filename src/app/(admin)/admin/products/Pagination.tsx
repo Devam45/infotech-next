@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { getI18n } from "@/i18n/server";
+import { interpolate } from "@/i18n/format";
 
 interface Props {
   currentPage: number;
@@ -19,35 +21,36 @@ function buildHref(searchParams: Record<string, string | undefined>, page: numbe
 
 export function Pagination({ currentPage, totalPages, searchParams }: Props) {
   if (totalPages <= 1) return null;
+  const { t } = getI18n();
 
   const prevDisabled = currentPage <= 1;
   const nextDisabled = currentPage >= totalPages;
 
   return (
     <nav
-      aria-label="Pagination"
-      className="flex items-center justify-between border-t border-gray-200 pt-4"
+      aria-label={t.admin.products.pagination}
+      className="flex items-center justify-between border-t border-border pt-4"
     >
-      <p className="text-sm text-gray-500">
-        Page {currentPage} of {totalPages}
+      <p className="text-sm text-muted-foreground">
+        {interpolate(t.common.pageOf, { page: currentPage, total: totalPages })}
       </p>
       <div className="flex gap-2">
         {prevDisabled ? (
           <Button variant="outline" size="sm" disabled>
-            Previous
+            {t.common.previous}
           </Button>
         ) : (
           <Button variant="outline" size="sm" asChild>
-            <Link href={buildHref(searchParams, currentPage - 1)}>Previous</Link>
+            <Link href={buildHref(searchParams, currentPage - 1)}>{t.common.previous}</Link>
           </Button>
         )}
         {nextDisabled ? (
           <Button variant="outline" size="sm" disabled>
-            Next
+            {t.common.next}
           </Button>
         ) : (
           <Button variant="outline" size="sm" asChild>
-            <Link href={buildHref(searchParams, currentPage + 1)}>Next</Link>
+            <Link href={buildHref(searchParams, currentPage + 1)}>{t.common.next}</Link>
           </Button>
         )}
       </div>

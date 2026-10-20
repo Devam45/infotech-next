@@ -8,6 +8,8 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { buildAgentTools, toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
+
+const CTX = { conversationId: "conv-1" };
 import type { ToolDispatcher } from "./ToolDispatcher";
 
 /**
@@ -63,13 +65,13 @@ function makeFakeDispatcher(): {
 describe("buildAgentTools registry", () => {
   it("returns exactly four tools", () => {
     const { dispatcher } = makeFakeDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     expect(Object.keys(tools)).toHaveLength(4);
   });
 
   it("uses the canonical snake_case tool names from the agent-design spec", () => {
     const { dispatcher } = makeFakeDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     expect(tools).toHaveProperty("query_knowledge");
     expect(tools).toHaveProperty("search_inventory");
     expect(tools).toHaveProperty("create_lead");
@@ -78,7 +80,7 @@ describe("buildAgentTools registry", () => {
 
   it("exposes parameter and result schemas under matching keys", () => {
     const { dispatcher } = makeFakeDispatcher();
-    const toolKeys = Object.keys(buildAgentTools(dispatcher)).sort();
+    const toolKeys = Object.keys(buildAgentTools(dispatcher, CTX)).sort();
     const paramKeys = Object.keys(toolParameterSchemas).sort();
     const resultKeys = Object.keys(toolResultSchemas).sort();
     expect(paramKeys).toEqual(toolKeys);
@@ -93,7 +95,7 @@ describe("buildAgentTools registry", () => {
 describe("buildAgentTools tool wiring", () => {
   it("query_knowledge.execute calls dispatcher.queryKnowledge with the same args", async () => {
     const { dispatcher, spies } = makeFakeDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     const args = { query: "what is RAM", language: "en" as const };
     await tools.query_knowledge.execute!(args, opts("t1"));
     expect(spies.queryKnowledge).toHaveBeenCalledWith(args);
@@ -101,7 +103,7 @@ describe("buildAgentTools tool wiring", () => {
 
   it("search_inventory.execute calls dispatcher.searchInventory", async () => {
     const { dispatcher, spies } = makeFakeDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     const args = { query: "laptop", maxResults: 5 };
     await tools.search_inventory.execute!(args, opts("t2"));
     expect(spies.searchInventory).toHaveBeenCalledWith(args);
@@ -109,7 +111,7 @@ describe("buildAgentTools tool wiring", () => {
 
   it("create_lead.execute calls dispatcher.createLead", async () => {
     const { dispatcher, spies } = makeFakeDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     const args = {
       customerName: "Test",
       customerPhone: "9820261344",
@@ -117,12 +119,12 @@ describe("buildAgentTools tool wiring", () => {
       requirements: {},
     };
     await tools.create_lead.execute!(args, opts("t3"));
-    expect(spies.createLead).toHaveBeenCalledWith(args);
+    expect(spies.createLead).toHaveBeenCalledWith(args, CTX);
   });
 
   it("create_ticket.execute calls dispatcher.createTicket", async () => {
     const { dispatcher, spies } = makeFakeDispatcher();
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     const args = {
       customerName: "Test",
       customerPhone: "9820261344",
@@ -132,7 +134,7 @@ describe("buildAgentTools tool wiring", () => {
       isInstallation: false,
     };
     await tools.create_ticket.execute!(args, opts("t4"));
-    expect(spies.createTicket).toHaveBeenCalledWith(args);
+    expect(spies.createTicket).toHaveBeenCalledWith(args, CTX);
   });
 
   it("passes dispatcher results through to the caller unchanged", async () => {
@@ -142,13 +144,14 @@ describe("buildAgentTools tool wiring", () => {
         {
           docTitle: "RAM Explained",
           docCategory: "specs",
+          language: "en",
           content: "RAM is...",
           similarity: 0.9,
         },
       ],
     };
     spies.queryKnowledge.mockResolvedValueOnce(dispatcherResult);
-    const tools = buildAgentTools(dispatcher);
+    const tools = buildAgentTools(dispatcher, CTX);
     const result = await tools.query_knowledge.execute!(
       { query: "what is RAM", language: "en" as const },
       opts("t1"),
@@ -342,22 +345,17 @@ describe("create_ticket parameters", () => {
 // ---------------------------------------------------------------------------
 
 describe("result schemas", () => {
-  it("query_knowledge result accepts chunks", () => {
+  it("query_knowledge result accepts chunks with their language", () => {
     expect(() =>
       toolResultSchemas.query_knowledge.parse({
         chunks: [
-          {
-            docTitle: "T",
-            docCategory: "c",
-            content: "body",
-            similarity: 0.9,
-          },
+          { docTitle: "T", docCategory: "c", language: "hi", content: "b", similarity: 0.9 },
         ],
       }),
     ).not.toThrow();
   });
 
-  it("search_inventory result accepts nullable price fields", () => {
+  it("search_inventory result accepts nullable price, image and condition fields", () => {
     expect(() =>
       toolResultSchemas.search_inventory.parse({
         products: [
@@ -367,10 +365,13 @@ describe("result schemas", () => {
             brand: null,
             model: null,
             category: "misc",
+            condition: null,
             priceMin: null,
             priceMax: null,
             inStock: false,
             specs: {},
+            imageUrl: null,
+            url: "/inventory/550e8400-e29b-41d4-a716-446655440000",
             similarity: 0.5,
           },
         ],
@@ -378,20 +379,34 @@ describe("result schemas", () => {
     ).not.toThrow();
   });
 
-  it("create_lead result accepts failure without leadId", () => {
-    const r = toolResultSchemas.create_lead.parse({
-      success: false,
-      message: "Could not save",
-    });
-    expect(r.success).toBe(false);
+  it("create_lead result is either a success with reference or a coded failure", () => {
+    expect(
+      toolResultSchemas.create_lead.parse({ success: false, reason: "invalid_phone" }).success,
+    ).toBe(false);
+    expect(
+      toolResultSchemas.create_lead.parse({
+        success: true,
+        leadId: "550e8400-e29b-41d4-a716-446655440000",
+        reference: "L-550E84",
+        customerFirstName: "Asha",
+      }).success,
+    ).toBe(true);
   });
 
-  it("create_ticket result accepts success with ticketId", () => {
+  it("capture results never carry free-text messages", () => {
+    expect(() =>
+      toolResultSchemas.create_lead.parse({ success: false, message: "Could not save" }),
+    ).toThrow();
+  });
+
+  it("create_ticket success includes the kind of request", () => {
     const r = toolResultSchemas.create_ticket.parse({
       success: true,
       ticketId: "550e8400-e29b-41d4-a716-446655440000",
-      message: "ok",
+      reference: "T-550E84",
+      customerFirstName: "Asha",
+      kind: "installation",
     });
-    expect(r.success).toBe(true);
+    expect(r.success && r.kind).toBe("installation");
   });
 });

@@ -7,6 +7,7 @@ import { Upload, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { ProductImage } from "@/ports/types";
+import { useI18n } from "@/i18n/client";
 
 interface Props {
   productId: string;
@@ -22,6 +23,8 @@ const COMPRESS_OPTIONS = {
 };
 
 export function ProductImagesPanel({ productId, initialImages }: Props) {
+  const { t } = useI18n();
+  const im = t.admin.images;
   const [images, setImages] = useState(initialImages);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,15 +46,15 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
         });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.error ?? `Upload failed (${res.status})`);
+          throw new Error(body.error ?? im.uploading);
         }
         const json = (await res.json()) as { image: ProductImage; url: string };
         setImages((prev) => [...prev, { ...json.image, url: json.url }]);
       }
       // Revalidate edit page in case other server-rendered bits need refresh.
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+    } catch {
+      setError(t.admin.common.uploadFailed);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -59,7 +62,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
   }
 
   async function handleDelete(imageId: string) {
-    if (!confirm("Remove this image?")) return;
+    if (!confirm(im.confirmRemove)) return;
     setError(null);
     try {
       const res = await fetch(`/api/admin/products/${productId}/images/${imageId}`, {
@@ -67,19 +70,19 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? `Delete failed (${res.status})`);
+        throw new Error(body.error ?? t.admin.common.deleteFailed);
       }
       setImages((prev) => prev.filter((img) => img.id !== imageId));
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
+    } catch {
+      setError(t.admin.common.deleteFailed);
     }
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Label>Images</Label>
+        <Label>{im.title}</Label>
         <Button
           type="button"
           variant="outline"
@@ -92,7 +95,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
           ) : (
             <Upload className="mr-1 h-4 w-4" />
           )}
-          {uploading ? "Uploading…" : "Add images"}
+          {uploading ? im.uploading : im.add}
         </Button>
         <input
           ref={inputRef}
@@ -114,29 +117,28 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
       )}
 
       {images.length === 0 ? (
-        <p className="rounded-md border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-500">
-          No images yet. Add up to several photos — they&apos;ll be compressed in your browser
-          before upload.
+        <p className="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
+          {im.empty}
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {images.map((img) => (
             <div
               key={img.id}
-              className="group relative aspect-square overflow-hidden rounded-md border border-gray-200 bg-white"
+              className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-muted"
             >
               {/* Using <img> not next/image — these are off-domain URLs from Supabase */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt={img.alt_text ?? ""} className="h-full w-full object-cover" />
               {img.is_primary && (
                 <span className="absolute left-1 top-1 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                  Primary
+                  {im.primary}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => handleDelete(img.id)}
-                aria-label="Remove image"
+                aria-label={im.remove}
                 className="absolute right-1 top-1 rounded-md bg-white/90 p-1 text-red-700 opacity-0 shadow transition-opacity hover:bg-white group-hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -146,10 +148,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
         </div>
       )}
 
-      <p className="text-xs text-gray-500">
-        Photos are compressed in your browser to ≤500KB before upload (max 1920px on the long edge).
-        Supported: JPEG, PNG, WebP, GIF.
-      </p>
+      <p className="text-xs text-muted-foreground">{im.hint}</p>
     </div>
   );
 }

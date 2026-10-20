@@ -6,12 +6,17 @@ import { Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import type { GalleryItem } from "@/ports/types";
+import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
 
 interface Props {
   items: Array<GalleryItem & { beforeUrl: string; afterUrl: string }>;
 }
 
 export function GalleryGrid({ items }: Props) {
+  const { t } = useI18n();
+  const g = t.admin.gallery;
+  const c = t.admin.common;
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -27,29 +32,29 @@ export function GalleryGrid({ items }: Props) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? `Update failed (${res.status})`);
+        throw new Error(body.error ?? c.updateFailed);
       }
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed");
+    } catch {
+      setError(c.updateFailed);
     } finally {
       setPending(null);
     }
   }
 
   async function deleteItem(item: GalleryItem) {
-    if (!confirm(`Delete "${item.title}"? Both images will be removed.`)) return;
+    if (!confirm(interpolate(g.confirmDelete, { title: item.title }))) return;
     setPending(item.id);
     setError(null);
     try {
       const res = await fetch(`/api/admin/gallery/${item.id}`, { method: "DELETE" });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? `Delete failed (${res.status})`);
+        throw new Error(body.error ?? c.deleteFailed);
       }
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
+    } catch {
+      setError(c.deleteFailed);
     } finally {
       setPending(null);
     }
@@ -57,8 +62,8 @@ export function GalleryGrid({ items }: Props) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">
-        No gallery items yet. Click &ldquo;New gallery item&rdquo; to add a before/after pair.
+      <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+        {g.empty}
       </div>
     );
   }
@@ -78,7 +83,7 @@ export function GalleryGrid({ items }: Props) {
         {items.map((item) => (
           <div
             key={item.id}
-            className="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
           >
             <div className="grid grid-cols-2">
               {/* Before */}
@@ -86,11 +91,11 @@ export function GalleryGrid({ items }: Props) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.beforeUrl}
-                  alt={`${item.title} — before`}
+                  alt={`${item.title} — ${g.before}`}
                   className="h-full w-full object-cover"
                 />
                 <span className="absolute left-1 top-1 rounded bg-gray-900/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                  Before
+                  {g.before}
                 </span>
               </div>
               {/* After */}
@@ -98,21 +103,25 @@ export function GalleryGrid({ items }: Props) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.afterUrl}
-                  alt={`${item.title} — after`}
+                  alt={`${item.title} — ${g.after}`}
                   className="h-full w-full object-cover"
                 />
                 <span className="absolute left-1 top-1 rounded bg-green-700/90 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                  After
+                  {g.after}
                 </span>
               </div>
             </div>
 
             <div className="space-y-3 p-3">
               <div>
-                <h3 className="truncate font-medium text-gray-900">{item.title}</h3>
-                <p className="text-xs capitalize text-gray-500">{item.device_type}</p>
+                <h3 className="truncate font-medium">{item.title}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {t.admin.inbox.devices[item.device_type]}
+                </p>
                 {item.description && (
-                  <p className="mt-1 line-clamp-2 text-xs text-gray-600">{item.description}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                    {item.description}
+                  </p>
                 )}
               </div>
 
@@ -122,10 +131,10 @@ export function GalleryGrid({ items }: Props) {
                     checked={item.is_published}
                     onCheckedChange={(c) => togglePublish(item, c)}
                     disabled={pending === item.id}
-                    aria-label="Toggle published"
+                    aria-label={g.togglePublished}
                   />
-                  <span className="text-xs text-gray-600">
-                    {item.is_published ? "Published" : "Unpublished"}
+                  <span className="text-xs text-muted-foreground">
+                    {item.is_published ? c.published : c.unpublished}
                   </span>
                 </div>
                 <Button
@@ -133,7 +142,7 @@ export function GalleryGrid({ items }: Props) {
                   size="sm"
                   onClick={() => deleteItem(item)}
                   disabled={pending === item.id}
-                  aria-label={`Delete ${item.title}`}
+                  aria-label={`${c.delete}: ${item.title}`}
                 >
                   <Trash2 className="h-4 w-4 text-red-600" />
                 </Button>
