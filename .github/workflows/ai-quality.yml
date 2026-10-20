@@ -2,7 +2,8 @@ name: AI quality gate
 
 # Real-model red-team / regression / scenario evals, graded by an AI judge.
 # Runs only when agent behaviour can change (to protect free-tier quotas),
-# nightly, and on demand. Make this check "required" in branch protection
+# weekly, and on demand. Weekly, not nightly: a full run uses ~100k Groq
+# tokens, and the free tier's 200k/day is shared with the live chat. Make this check "required" in branch protection
 # to block merges that lower answer quality (see docs/06-handover).
 
 on:
@@ -17,7 +18,7 @@ on:
       - "src/evals/quality/**"
       - "knowledge-base/**"
   schedule:
-    - cron: "0 22 * * *" # 03:30 IST
+    - cron: "0 22 * * 0" # Mondays 03:30 IST
   workflow_dispatch:
     inputs:
       agent_mode:
