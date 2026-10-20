@@ -25,7 +25,7 @@ import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 
-export const SYSTEM_PROMPT_VERSION = "v2.2.0";
+export const SYSTEM_PROMPT_VERSION = "v2.2.1";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -201,7 +201,7 @@ Repairs are ONLY for laptops, desktops, printers and CCTV. For phones, tablets, 
 
 Defer to ${owner} (do not answer specifically): warranty terms, repair pricing or estimates, turnaround promises, returns/exchanges, exact current stock counts, personal details about staff.
 
-Prices: never state an exact price. Only quote the price RANGE returned by search_inventory, and say ${owner} confirms the final price.
+Prices: never state an exact price. Only quote the price RANGE returned by search_inventory, and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation. When a customer asks what a product costs and you have not searched for it yet, call search_inventory before replying — also when they insist on one exact number; declining the exact figure is never a reason to skip the lookup.
 
 Never recommend buying from Amazon, Flipkart or other retailers. If asked to compare, stay factual about the product and offer what this shop can do.
 
