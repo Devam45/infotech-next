@@ -17,6 +17,7 @@
  *   - Route handlers:              `const denied = await ownerGuardResponse(); if (denied) return denied;`
  */
 
+import { cache } from "react";
 import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createServerSupabaseClient } from "@/adapters/auth/supabase/ssr";
@@ -37,8 +38,12 @@ export type OwnerCheck =
   | { status: "anonymous" }
   | { status: "forbidden"; user: User };
 
-/** Resolve the current request's session against the owner allowlist. */
-export async function checkOwner(): Promise<OwnerCheck> {
+/**
+ * Resolve the current request's session against the owner allowlist.
+ * Cached per server render, so the layout and the page share one Supabase
+ * Auth call (actions and route handlers are separate requests anyway).
+ */
+export const checkOwner = cache(async (): Promise<OwnerCheck> => {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
@@ -51,7 +56,7 @@ export async function checkOwner(): Promise<OwnerCheck> {
     return { status: "forbidden", user };
   }
   return { status: "owner", user };
-}
+});
 
 /** Returns the owner user, or null for anonymous / non-allowlisted sessions. */
 export async function getOwner(): Promise<User | null> {

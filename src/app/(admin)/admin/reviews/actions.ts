@@ -99,10 +99,10 @@ export async function createReviewAction(
   }
 }
 
-export async function deleteReviewAction(formData: FormData): Promise<void> {
+export async function deleteReviewAction(formData: FormData): Promise<{ ok: boolean }> {
   const owner = await requireOwner();
   const id = String(formData.get("id") ?? "");
-  if (!id) return;
+  if (!id) return { ok: false };
   try {
     const before = await container.reviewRepository.findById(id);
     await container.reviewRepository.delete(id);
@@ -114,7 +114,9 @@ export async function deleteReviewAction(formData: FormData): Promise<void> {
     });
     revalidatePath("/admin/reviews");
     revalidatePath("/admin", "layout");
+    return { ok: true };
   } catch (err) {
     logger.error("[deleteReviewAction] failed", { err });
+    return { ok: false };
   }
 }
