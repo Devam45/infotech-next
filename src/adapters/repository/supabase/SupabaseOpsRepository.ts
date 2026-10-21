@@ -79,7 +79,9 @@ export class SupabaseOpsRepository implements IOpsRepository {
     // Fetch a larger window, then drop turns that already have a score.
     const { data, error } = await this.db
       .from("chat_turns")
-      .select("id, trace_id, turn_index, tools, conversation_id, turn_quality_scores(evaluator)")
+      .select(
+        "id, trace_id, turn_index, tools, conversation_id, created_at, turn_quality_scores(evaluator)",
+      )
       .eq("outcome", "answered")
       .eq("cache_hit", false)
       .not("conversation_id", "is", null)
@@ -111,6 +113,7 @@ export class SupabaseOpsRepository implements IOpsRepository {
     return pending.map((row) => ({
       turnId: row.id as string,
       traceId: (row.trace_id as string | null) ?? null,
+      createdAt: row.created_at as string,
       turnIndex: row.turn_index as number,
       tools: (row.tools as string[] | null) ?? [],
       transcript: transcripts.get(row.conversation_id as string) ?? [],

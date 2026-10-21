@@ -35,8 +35,22 @@ function deps(over: Partial<NightlyDeps> = {}): NightlyDeps & { [k: string]: unk
       ]),
       saveIntent: vi.fn(async () => undefined),
       findTurnsToJudge: vi.fn(async () => [
-        { turnId: "t1", traceId: "trace-1", turnIndex: 1, tools: ["search_inventory"], transcript },
-        { turnId: "t2", traceId: null, turnIndex: 2, tools: [], transcript },
+        {
+          turnId: "t1",
+          traceId: "trace-1",
+          turnIndex: 1,
+          tools: ["search_inventory"],
+          transcript,
+          createdAt: "2026-10-19T08:00:00.000Z",
+        },
+        {
+          turnId: "t2",
+          traceId: null,
+          turnIndex: 2,
+          tools: [],
+          transcript,
+          createdAt: "2026-10-19T09:00:00.000Z",
+        },
       ]),
       saveQualityScore: vi.fn(async () => undefined),
     },
@@ -92,6 +106,8 @@ describe("NightlyJobService", () => {
     expect(d.scores.record).toHaveBeenCalledWith(
       expect.objectContaining({ traceId: "trace-1", name: "judge_overall", value: 4 }),
     );
+    // The judge sees the shop as of the answer's time, not the job's.
+    expect(d.getShopContext).toHaveBeenCalledWith(new Date("2026-10-19T08:00:00.000Z"));
     expect(d.copilot!.expireStale).toHaveBeenCalledWith("2026-09-18T21:30:00.000Z");
   });
 

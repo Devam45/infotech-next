@@ -33,7 +33,8 @@ export interface NightlyDeps {
   intentClassifier: IIntentClassifier;
   judge: IAnswerJudge;
   scores: IScoreSink;
-  getShopContext: () => Promise<string>;
+  /** Shop facts for the judge, as of `at` (the time the answer was given). */
+  getShopContext: (at?: Date) => Promise<string>;
   syncFaqKnowledge?: () => Promise<{ upserted: number; removed: number }>;
   deleteExpiredCache?: () => Promise<number>;
   copilot?: Pick<ICopilotActionRepository, "expireStale">;
@@ -121,7 +122,6 @@ export class NightlyJobService {
         this.deps.budgets.judge,
       );
       if (turns.length === 0) return;
-      const shopContext = await this.deps.getShopContext();
       for (const turn of turns) {
         const qa = extractTurn(turn.transcript, turn.turnIndex);
         if (!qa) continue;
@@ -130,7 +130,7 @@ export class NightlyJobService {
           answer: qa.answer,
           history: qa.history,
           toolsUsed: turn.tools,
-          shopContext,
+          shopContext: await this.deps.getShopContext(new Date(turn.createdAt)),
         });
         if (!verdict) continue;
         await this.deps.ops.saveQualityScore({

@@ -16,6 +16,8 @@ export interface TurnToJudge {
   turnIndex: number;
   tools: string[];
   transcript: TranscriptLine[];
+  /** When the answer was given (open/closed claims depend on it). */
+  createdAt: string;
 }
 
 export interface QualityScoreRecord {

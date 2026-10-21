@@ -68,7 +68,11 @@ const serverSchema = z.object({
   // A model with no content within this budget is skipped (last one never).
   MODEL_ATTEMPT_TIMEOUT_MS: z.coerce.number().int().min(0).default(8000),
   LANGUAGE_MODEL: z.string().min(1).default("groq:qwen/qwen3.8-27b"),
-  JUDGE_MODELS: z.string().default("groq:openai/gpt-oss-120b,google:gemini-3.1-flash-lite"),
+  // A different model family from the agent: no self-grading, and its own
+  // per-minute quota. Checked on every gate run by judge-calibration.eval.ts.
+  JUDGE_MODELS: z
+    .string()
+    .default("groq:qwen/qwen3.8-27b,google:gemini-3.1-flash-lite,groq:openai/gpt-oss-120b"),
   MISTRAL_API_KEY: z.string().min(1).optional(),
 
   // Agent architecture: "single" (default), "multi" (router + specialists)
