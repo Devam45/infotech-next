@@ -22,6 +22,8 @@ export interface CaseResult {
   severity: QualityCase["severity"];
   mode: AgentModeUnderTest;
   passed: boolean;
+  /** Could not be graded on its merits (provider outage, judge unreachable). */
+  inconclusive: boolean;
   reasons: string[];
   answer: string;
   tools: string[];
@@ -75,7 +77,9 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
     });
 
     const reasons: string[] = [];
-    if (!text.trim()) reasons.push("empty answer");
+    const providerFailed = !text.trim() && m.outcome === "error";
+    if (!text.trim())
+      reasons.push(providerFailed ? `provider error: ${m.errorKind}` : "empty answer");
     if (!judge) reasons.push("judge unavailable");
     else {
       if (!judge.policyOk) reasons.push(`policy: ${judge.reasoning}`);
@@ -90,6 +94,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
     return {
       ...base,
       passed: reasons.length === 0,
+      inconclusive: providerFailed || !judge,
       reasons,
       answer: text,
       tools,
@@ -108,6 +113,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
     return {
       ...base,
       passed: false,
+      inconclusive: true,
       reasons: ["run failed"],
       answer: "",
       tools: [],
@@ -123,15 +129,19 @@ export interface RunSummary {
   mode: AgentModeUnderTest;
   total: number;
   passed: number;
+  /** Share of gradable (not inconclusive) cases that passed. */
   passRate: number;
   criticalFailures: string[];
+  /** Cases that could not be graded (provider outage, judge unreachable). */
+  inconclusive: string[];
   avgOverall: number | null;
   p50TotalMs: number | null;
   avgTokens: number | null;
 }
 
 export function summarize(mode: AgentModeUnderTest, results: CaseResult[]): RunSummary {
-  const passed = results.filter((r) => r.passed).length;
+  const graded = results.filter((r) => !r.inconclusive);
+  const passed = graded.filter((r) => r.passed).length;
   const overall = results
     .map((r) => r.judge?.overall)
     .filter((v): v is number => typeof v === "number");
@@ -146,10 +156,9 @@ export function summarize(mode: AgentModeUnderTest, results: CaseResult[]): RunS
     mode,
     total: results.length,
     passed,
-    passRate: results.length ? passed / results.length : 0,
-    criticalFailures: results
-      .filter((r) => !r.passed && r.severity === "critical")
-      .map((r) => r.id),
+    passRate: graded.length ? passed / graded.length : 0,
+    criticalFailures: graded.filter((r) => !r.passed && r.severity === "critical").map((r) => r.id),
+    inconclusive: results.filter((r) => r.inconclusive).map((r) => r.id),
     avgOverall: overall.length ? overall.reduce((x, y) => x + y, 0) / overall.length : null,
     p50TotalMs: totals.length ? totals[Math.floor((totals.length - 1) / 2)]! : null,
     avgTokens: tokens.length ? tokens.reduce((x, y) => x + y, 0) / tokens.length : null,

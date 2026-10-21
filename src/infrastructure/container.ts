@@ -345,6 +345,7 @@ function buildContainer(): Container {
 
   const models = createChatModels();
   const languageDetector = new LlmLanguageDetector(models.language);
+  const auditLog = new SupabaseAuditLog();
   const toolDispatcher = new ToolDispatcher({
     embeddings: embeddingProvider,
     vectorStore,
@@ -353,6 +354,7 @@ function buildContainer(): Container {
     conversations: conversationRepository,
     productImages: productImageService,
     notifier: ownerNotifications,
+    audit: auditLog,
   });
   const faqRepository = new SupabaseFaqRepository();
   // FAQs are retrieved from the knowledge base (FaqKnowledgeSync) instead
@@ -402,7 +404,6 @@ function buildContainer(): Container {
   const shopContext = async () => describeShop(await shopSettingsService.get());
 
   const copilotActions = new SupabaseCopilotActionRepository();
-  const auditLog = new SupabaseAuditLog();
   const productService = new ProductService(
     productRepository,
     embeddingProvider,

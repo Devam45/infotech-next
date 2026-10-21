@@ -25,6 +25,7 @@ import type {
 } from "@/ports/IRepository";
 import type { Conversation, DeviceType, Lead, LeadInput, Ticket, TicketInput } from "@/ports/types";
 import type { SupportedLanguage } from "@/ports/ILanguageDetector";
+import type { IAuditLog } from "@/ports/ICopilot";
 import { logger } from "@/lib/logger";
 import { normalizeIndianPhone } from "@/lib/phone-utils";
 import type { z } from "zod";
@@ -67,6 +68,8 @@ export interface ToolDispatcherDeps {
   conversations: IConversationRepository;
   productImages: ProductImageLookup;
   notifier: CaptureNotifier;
+  /** Records leads/tickets the assistant creates (source "agent"). No personal data. */
+  audit?: IAuditLog;
 }
 
 const KNOWLEDGE_LIMIT = 5;
@@ -198,6 +201,14 @@ export class ToolDispatcher {
       return { success: false, reason: "save_failed" };
     }
     logger.info("lead created", { leadId: lead.id });
+    await this.deps.audit?.record({
+      actor: "assistant",
+      source: "agent",
+      action: "lead.create",
+      entity_type: "lead",
+      entity_id: lead.id,
+      after: { status: lead.status, intent: args.intent },
+    });
 
     const conversation = await this.tagConversation(context, {
       customer_name: args.customerName,
@@ -252,6 +263,19 @@ export class ToolDispatcher {
       return { success: false, reason: "save_failed" };
     }
     logger.info("ticket created", { ticketId: ticket.id, deviceType: args.deviceType });
+    await this.deps.audit?.record({
+      actor: "assistant",
+      source: "agent",
+      action: "ticket.create",
+      entity_type: "ticket",
+      entity_id: ticket.id,
+      after: {
+        status: ticket.status,
+        device_type: args.deviceType,
+        urgency: args.urgency,
+        is_installation: args.isInstallation,
+      },
+    });
 
     const conversation = await this.tagConversation(context, {
       customer_name: args.customerName,

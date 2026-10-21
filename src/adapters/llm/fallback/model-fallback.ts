@@ -26,6 +26,11 @@
  *   abandoned and the next model is tried. The last model in the chain is
  *   never timed out — a slow answer beats no answer.
  *
+ *   Circuit breaker: a model that was rate-limited, overloaded or too
+ *   slow is skipped for a while (the provider's Retry-After, else
+ *   `cooldownMs`), so every request and every tool step doesn't wait on
+ *   a model that is known to be down. The last model is never skipped.
+ *
  *   Every result is tagged (provider metadata, see ports/served-model)
  *   with the model that produced it and its attempt number, so per-turn
  *   metrics can record which model answered and how often we failed over.
@@ -59,7 +64,18 @@ export interface ModelFallbackOptions {
    * within this many milliseconds. 0 or undefined disables the timeout.
    */
   attemptTimeoutMs?: number;
+  /**
+   * How long to skip a (non-final) model after a retryable failure or a
+   * timeout when the provider sends no Retry-After. Default 60 s; 0 disables.
+   */
+  cooldownMs?: number;
+  /** Clock, for tests. */
+  now?: () => number;
 }
+
+const DEFAULT_COOLDOWN_MS = 60_000;
+/** Cap for provider Retry-After values (daily quotas can say "try again in 20m"). */
+const MAX_COOLDOWN_MS = 30 * 60_000;
 
 /** A model was too slow to start answering and was skipped. */
 export class ModelAttemptTimeoutError extends Error {
@@ -128,6 +144,30 @@ function isRetryable(err: unknown): boolean {
   if (APICallError.isInstance(err)) return err.isRetryable;
   // Network-level failures (DNS, reset, fetch TypeError) carry no status.
   return err instanceof TypeError;
+}
+
+/** Retry-After header as milliseconds (seconds or an HTTP date), if present. */
+function retryAfterMs(err: APICallError, now: number): number | null {
+  const header = Object.entries(err.responseHeaders ?? {}).find(
+    ([key]) => key.toLowerCase() === "retry-after",
+  )?.[1];
+  if (!header) return null;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return seconds * 1000;
+  const date = Date.parse(header);
+  return Number.isNaN(date) ? null : Math.max(date - now, 0);
+}
+
+/**
+ * How long to skip a model after this failure; 0 = don't skip. Only
+ * capacity problems count (rate limits, overload, timeouts, network) —
+ * a bad request says nothing about the model's availability.
+ */
+function cooldownFor(err: unknown, defaultMs: number, now: number): number {
+  if (defaultMs <= 0) return 0;
+  if (err instanceof ModelAttemptTimeoutError || err instanceof TypeError) return defaultMs;
+  if (!APICallError.isInstance(err) || !err.isRetryable) return 0;
+  return Math.min(retryAfterMs(err, now) ?? defaultMs, MAX_COOLDOWN_MS);
 }
 
 /**
@@ -208,6 +248,17 @@ export function withModelFallback(
   const chain = [primary, ...fallbacks];
 
   const timeoutMs = options.attemptTimeoutMs ?? 0;
+  const cooldownMs = options.cooldownMs ?? DEFAULT_COOLDOWN_MS;
+  const now = options.now ?? Date.now;
+  // shortcut: circuit state lives in this server instance's memory; other
+  // instances learn on their own first failure. Move to a shared store
+  // (e.g. Upstash) if that first slow failover matters at scale.
+  const skipUntil = new Map<number, number>();
+  const isOpen = (i: number) => (skipUntil.get(i) ?? 0) > now();
+  const trip = (i: number, error: unknown) => {
+    const ms = cooldownFor(error, cooldownMs, now());
+    if (ms > 0) skipUntil.set(i, now() + ms);
+  };
   const notify = (from: ChatModel, to: ChatModel, error: unknown) =>
     options.onFallback?.({
       from: describe(from),
@@ -223,6 +274,7 @@ export function withModelFallback(
         let lastError: unknown;
         for (let i = 0; i < chain.length; i++) {
           const isLast = i === chain.length - 1;
+          if (!isLast && isOpen(i)) continue;
           const attempt = startAttempt(
             params.abortSignal,
             describe(chain[i]),
@@ -234,6 +286,7 @@ export function withModelFallback(
             );
             pending.catch(() => undefined);
             const result = await Promise.race([pending, attempt.timedOut]);
+            skipUntil.delete(i);
             return {
               ...result,
               providerMetadata: withServedModel(result.providerMetadata, chain[i], i + 1),
@@ -241,6 +294,7 @@ export function withModelFallback(
           } catch (err) {
             if (!attempt.didTimeOut() && (isAbort(err, params) || isLast)) throw err;
             lastError = err;
+            trip(i, err);
             notify(chain[i], chain[i + 1]!, err);
           } finally {
             attempt.clear();
@@ -257,6 +311,7 @@ export function withModelFallback(
             // The final model always gets to finish (with the caller's signal).
             return tagStream(await chain[i].doStream(params), chain[i], i + 1);
           }
+          if (isOpen(i)) continue;
           const attempt = startAttempt(params.abortSignal, describe(chain[i]), timeoutMs);
           try {
             const opening = Promise.resolve(
@@ -269,13 +324,17 @@ export function withModelFallback(
             const peeked = await Promise.race([peeking, attempt.timedOut]);
             // Content is flowing: from here on only the caller can abort.
             attempt.clear();
-            if ("result" in peeked) return tagStream(peeked.result, chain[i], i + 1);
+            if ("result" in peeked) {
+              skipUntil.delete(i);
+              return tagStream(peeked.result, chain[i], i + 1);
+            }
             lastError = peeked.error;
           } catch (err) {
             attempt.clear();
             if (!attempt.didTimeOut() && isAbort(err, params)) throw err;
             lastError = err;
           }
+          trip(i, lastError);
           notify(chain[i], chain[i + 1]!, lastError);
         }
         throw lastError;

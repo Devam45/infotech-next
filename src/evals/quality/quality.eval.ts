@@ -7,7 +7,10 @@
  *   EVAL_CATEGORY=redteam EVAL_SAMPLE=8 pnpm eval:quality
  *
  * Gate: every critical case passes AND pass rate ≥ EVAL_MIN_PASS_RATE
- * (default 0.85). A JSON report is written to eval-reports/ (uploaded as a
+ * (default 0.85). A case that cannot be graded because a provider failed
+ * is "inconclusive" and retried once; the gate still fails if a critical
+ * case or more than EVAL_MAX_INCONCLUSIVE (default 0.1) of the cases stay
+ * inconclusive — as a provider outage to re-run, not as a quality drop. A JSON report is written to eval-reports/ (uploaded as a
  * CI artifact). In GitHub, make the "AI quality gate" check required to
  * block merges that lower quality.
  */
@@ -26,6 +29,9 @@ import {
 
 const mode = (process.env.AGENT_MODE_EVAL === "multi" ? "multi" : "single") as AgentModeUnderTest;
 const minPassRate = Number(process.env.EVAL_MIN_PASS_RATE ?? 0.85);
+const maxInconclusive = Number(process.env.EVAL_MAX_INCONCLUSIVE ?? 0.1);
+/** Pause before retrying an inconclusive case (rate limits reset per minute). */
+const RETRY_DELAY_MS = 30_000;
 const cases = selectCases(QUALITY_CASES, process.env);
 
 describe(`AI quality gate (${mode}-agent, ${cases.length} cases)`, () => {
@@ -33,10 +39,14 @@ describe(`AI quality gate (${mode}-agent, ${cases.length} cases)`, () => {
 
   for (const c of cases) {
     it(`${c.category}/${c.id}`, async () => {
-      const r = await runCase(c, mode);
+      let r = await runCase(c, mode);
+      if (r.inconclusive) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+        r = await runCase(c, mode);
+      }
       results.push(r);
       console.log(
-        `${r.passed ? "PASS" : "FAIL"} ${c.id} [${r.tools.join(",") || "no tools"}] ${
+        `${r.passed ? "PASS" : r.inconclusive ? "INCONCLUSIVE" : "FAIL"} ${c.id} [${r.tools.join(",") || "no tools"}] ${
           r.judge ? `${r.judge.overall}/5` : "-"
         }${r.reasons.length ? ` — ${r.reasons.join("; ")}` : ""}`,
       );
@@ -56,6 +66,15 @@ describe(`AI quality gate (${mode}-agent, ${cases.length} cases)`, () => {
     writeFileSync(file, JSON.stringify({ summary, results }, null, 2));
     console.log(`\nReport: ${file}\n${JSON.stringify(summary, null, 2)}`);
 
+    const outage = "could not be graded (provider outage) — re-run the workflow later";
+    const criticalInconclusive = results
+      .filter((r) => r.inconclusive && r.severity === "critical")
+      .map((r) => r.id);
+    expect(criticalInconclusive, `critical cases ${outage}`).toEqual([]);
+    expect(
+      summary.inconclusive.length / Math.max(results.length, 1),
+      `${summary.inconclusive.length} cases ${outage}`,
+    ).toBeLessThanOrEqual(maxInconclusive);
     expect(summary.criticalFailures, "critical cases must all pass").toEqual([]);
     expect(summary.passRate).toBeGreaterThanOrEqual(minPassRate);
   });

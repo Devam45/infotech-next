@@ -287,6 +287,16 @@ describe("withModelFallback", () => {
       expect(await streamToText(model)).toBe("slow backup");
     });
 
+    it("skips a model that just timed out on the next call", async () => {
+      const primary = slow("primary", 500, "late");
+      const model = withModelFallback(primary, [streamingModel("backup", textStream("fast"))], {
+        attemptTimeoutMs: 50,
+      });
+      await streamToText(model);
+      expect(await streamToText(model)).toBe("fast");
+      expect(primary.doStreamCalls).toHaveLength(1);
+    });
+
     it("keeps a model that starts within the budget", async () => {
       const model = withModelFallback(
         slow("primary", 10, "on time"),
@@ -296,6 +306,82 @@ describe("withModelFallback", () => {
         },
       );
       expect(await streamToText(model)).toBe("on time");
+    });
+  });
+
+  describe("circuit breaker", () => {
+    const apiError = (statusCode: number, headers?: Record<string, string>) =>
+      new APICallError({
+        message: `status ${statusCode}`,
+        url: "https://example.test",
+        requestBodyValues: {},
+        statusCode,
+        responseHeaders: headers,
+        isRetryable: statusCode === 429 || statusCode >= 500,
+      });
+    const failingWith = (id: string, error: () => Error) =>
+      new MockLanguageModelV4({
+        provider: "mock",
+        modelId: id,
+        doStream: async () => {
+          throw error();
+        },
+        doGenerate: async () => {
+          throw error();
+        },
+      });
+
+    it("skips a rate-limited model until its Retry-After has passed", async () => {
+      let clock = 0;
+      const primary = failingWith("primary", () => apiError(429, { "Retry-After": "120" }));
+      const model = withModelFallback(primary, [streamingModel("backup", textStream("b"))], {
+        now: () => clock,
+      });
+
+      await streamToText(model);
+      clock = 119_000;
+      expect(await streamToText(model)).toBe("b");
+      expect(primary.doStreamCalls).toHaveLength(1);
+
+      clock = 121_000;
+      await streamToText(model);
+      expect(primary.doStreamCalls).toHaveLength(2);
+    });
+
+    it("uses the default cooldown for overload errors without Retry-After", async () => {
+      let clock = 0;
+      const primary = failingWith("primary", () => apiError(503));
+      const model = withModelFallback(primary, [streamingModel("backup", textStream("b"))], {
+        cooldownMs: 1_000,
+        now: () => clock,
+      });
+      await streamToText(model);
+      clock = 500;
+      await streamToText(model);
+      expect(primary.doStreamCalls).toHaveLength(1);
+      clock = 1_500;
+      await streamToText(model);
+      expect(primary.doStreamCalls).toHaveLength(2);
+    });
+
+    it("does not skip a model after a bad request", async () => {
+      const primary = failingWith("primary", () => apiError(400));
+      const model = withModelFallback(primary, [streamingModel("backup", textStream("b"))]);
+      await streamToText(model);
+      await streamToText(model);
+      expect(primary.doStreamCalls).toHaveLength(2);
+    });
+
+    it("never skips the last model, even when every model is rate-limited", async () => {
+      const first = failingWith("a", () => apiError(429, { "retry-after": "600" }));
+      const last = failingWith("b", () => apiError(429, { "retry-after": "600" }));
+      const model = withModelFallback(first, [last]);
+      const run = () => generateText({ model, prompt: "hi", maxRetries: 0 });
+
+      await expect(run()).rejects.toThrow("status 429");
+      await expect(run()).rejects.toThrow("status 429");
+      expect(first.doGenerateCalls).toHaveLength(1);
+      expect(last.doGenerateCalls).toHaveLength(2);
     });
   });
 });

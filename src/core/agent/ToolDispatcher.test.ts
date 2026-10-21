@@ -52,6 +52,7 @@ function makeDeps(
     },
     productImages: { primaryImageUrls: vi.fn(opts.imageUrls ?? (async () => ({}))) },
     notifier: { notifyLead: vi.fn(async () => true), notifyTicket: vi.fn(async () => true) },
+    audit: { record: vi.fn(async () => undefined), list: vi.fn() },
   };
   const dispatcher = new ToolDispatcher(deps as unknown as ToolDispatcherDeps);
   return { deps, dispatcher };
@@ -227,6 +228,19 @@ describe("ToolDispatcher.createLead", () => {
         owner_notes: null,
       }),
     );
+  });
+
+  it("writes an audit entry without personal data", async () => {
+    const { deps, dispatcher } = makeDeps();
+    const lead = makeLead();
+    deps.leads.create.mockResolvedValueOnce(lead);
+    await dispatcher.createLead(LEAD_ARGS, { conversationId: CONVERSATION_ID });
+    expect(deps.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ source: "agent", action: "lead.create", entity_id: lead.id }),
+    );
+    const entry = JSON.stringify(deps.audit.record.mock.calls[0]);
+    expect(entry).not.toContain(LEAD_ARGS.customerName);
+    expect(entry).not.toContain("9876543210");
   });
 
   it("returns a structured success with a reference code", async () => {
