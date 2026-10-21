@@ -195,6 +195,8 @@ export const en = {
     newChatConfirm: "Start a new conversation? The current chat will be cleared.",
     loadingHistory: "Loading conversation…",
     disclaimer: "AI can make mistakes. {owner} confirms prices and bookings.",
+    consentNotice: "Sharing your name or number lets {owner} contact you about your request.",
+    privacyLink: "Privacy policy",
     footerWhatsapp: "Prefer a person? WhatsApp {owner}",
     tools: {
       query_knowledge: "Checking our guides…",
@@ -649,6 +651,7 @@ export const en = {
       copilot: "Copilot",
       insights: "Insights",
       audit: "Audit log",
+      privacy: "Privacy requests",
       dashboard: "Dashboard",
       products: "Products",
       inbox: "Inbox",
@@ -782,6 +785,31 @@ export const en = {
       after: "After",
       viaCopilot: "via Copilot",
       details: "Details",
+    },
+    privacy: {
+      title: "Privacy requests",
+      subtitle:
+        "When a customer asks what we hold about them, or asks us to delete it, look them up by phone number here.",
+      phoneLabel: "Customer's phone number",
+      phonePlaceholder: "e.g. 98765 43210",
+      find: "Find",
+      invalidPhone: "Enter a valid 10-digit mobile number.",
+      nothingFound: "Nothing is stored for this number.",
+      found:
+        "Found {leads} enquiries, {tickets} repair requests and {conversations} chats for this number.",
+      download: "Download their data",
+      exported: "Downloaded. Send this file to the customer, then delete it from your device.",
+      delete: "Delete all their data",
+      confirmTitle: "Delete everything for this number?",
+      confirmBody:
+        "Their enquiries, repair requests, chats and usage records are removed permanently. This can't be undone. Keep invoices separately: tax law requires them.",
+      confirmAction: "Delete permanently",
+      deleted:
+        "Deleted {leads} enquiries, {tickets} repair requests, {conversations} chats and {usage} usage records.",
+      respondNote:
+        "Reply to every request within 30 days (DPDP Act 2023). Every download and deletion is recorded in the Audit log.",
+      retentionNote:
+        "Chats and enquiries that didn't lead to a purchase are deleted automatically after 12 months.",
     },
     common: {
       save: "Save",

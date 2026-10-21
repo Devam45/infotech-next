@@ -13,6 +13,7 @@
  */
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
@@ -300,6 +301,14 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
             {interpolate(t.chat.footerWhatsapp, { owner })}
           </a>
         </div>
+        {/* Consent notice at the point of collection (DPDP); its version is stored
+            with each lead/ticket (core/domain/consent.ts). */}
+        <p className="mt-1 px-1 text-[10px] text-slate-400 dark:text-slate-500">
+          {interpolate(t.chat.consentNotice, { owner })}{" "}
+          <Link href="/privacy" className="underline hover:text-slate-600 dark:hover:text-slate-300">
+            {t.chat.privacyLink}
+          </Link>
+        </p>
       </div>
     </>
   );

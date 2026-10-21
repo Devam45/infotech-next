@@ -17,7 +17,8 @@ export type IconName =
   | "Settings"
   | "Sparkles"
   | "BarChart3"
-  | "History";
+  | "History"
+  | "ShieldCheck";
 
 export type NavKey =
   | "dashboard"
@@ -30,7 +31,8 @@ export type NavKey =
   | "settings"
   | "copilot"
   | "insights"
-  | "audit";
+  | "audit"
+  | "privacy";
 
 export interface NavItem {
   href: string;
@@ -49,5 +51,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/reviews", key: "reviews", icon: "Star" },
   { href: "/admin/faq", key: "faq", icon: "HelpCircle" },
   { href: "/admin/audit", key: "audit", icon: "History" },
+  { href: "/admin/privacy", key: "privacy", icon: "ShieldCheck" },
   { href: "/admin/settings", key: "settings", icon: "Settings" },
 ];

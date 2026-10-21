@@ -19,6 +19,16 @@ Until steps 1–2 are done the site works normally — it just doesn't record me
 
 Both files are safe to run again if something interrupted them.
 
+### 1b. Data protection — migration 0007 (requires `pg_cron`)
+
+1. **Database → Extensions** → search `pg_cron` → enable it (once).
+2. SQL Editor → **+ New query** → paste `infrastructure/db/migrations/0007_data_protection.sql` → **Run**.
+3. **Test it (safe on production):** new query → paste `infrastructure/db/tests/0007_data_protection.test.sql` → **Run**. Expected: `NOTICE: 0007 data protection: all checks passed`. The test runs in a transaction that is rolled back — it leaves nothing behind.
+4. **See what tonight's run would delete:** `select apply_retention(p_dry_run => true);` (nothing is deleted).
+5. **Check the schedule:** `select jobname, schedule, active from cron.job;` → `infotech-retention`, `45 21 * * *`, `true`. Each run appears in Admin → Audit log → System.
+
+Run 0007 **before** deploying the code that uses it: new leads/tickets store `consent_notice_version`, a column 0007 adds.
+
 ## 2. Index the FAQs into the knowledge base — required, once
 
 The assistant now finds FAQ answers by search instead of reading all of them every time. Run once in the project folder:

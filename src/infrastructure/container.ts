@@ -35,6 +35,7 @@ import { LlmRelevanceJudge } from "@/adapters/relevance/llm/LlmRelevanceJudge";
 import { SupabaseAnalyticsRepository } from "@/adapters/repository/supabase/SupabaseAnalyticsRepository";
 import { AnalyticsService } from "@/core/services/AnalyticsService";
 import { SupabaseOpsRepository } from "@/adapters/repository/supabase/SupabaseOpsRepository";
+import { SupabasePrivacyRepository } from "@/adapters/repository/supabase/SupabasePrivacyRepository";
 import { SupabaseInsightsRepository } from "@/adapters/repository/supabase/SupabaseInsightsRepository";
 import type { IInsightsRepository } from "@/ports/IInsightsRepository";
 import { SupabaseSemanticCacheRepository } from "@/adapters/repository/supabase/SupabaseSemanticCacheRepository";
@@ -53,6 +54,7 @@ import type { IAnswerJudge } from "@/ports/IConversationIntelligence";
 import { SemanticCacheService } from "@/core/services/SemanticCacheService";
 import { FaqKnowledgeSync } from "@/core/services/FaqKnowledgeSync";
 import { NightlyJobService } from "@/core/services/NightlyJobService";
+import { PrivacyRequestService } from "@/core/services/PrivacyRequestService";
 import { CopilotService } from "@/core/copilot/CopilotService";
 import { MultiAgentOrchestrator } from "@/core/agent/multi/MultiAgentOrchestrator";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
@@ -175,6 +177,8 @@ export interface Container {
   copilotService: CopilotService;
   copilotActions: ICopilotActionRepository;
   auditLog: IAuditLog;
+  /** Customer data export/deletion requests (DPDP). */
+  privacyRequests: PrivacyRequestService;
   /** Model the copilot agent streams with. */
   copilotModel: LanguageModel;
 
@@ -485,6 +489,7 @@ function buildContainer(): Container {
     copilotService,
     copilotActions,
     auditLog,
+    privacyRequests: new PrivacyRequestService(new SupabasePrivacyRepository(), auditLog),
     copilotModel: models.chat,
 
     languageDetector,

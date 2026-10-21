@@ -123,13 +123,4 @@ export class SupabaseOpsRepository implements IOpsRepository {
       .upsert(record, { onConflict: "turn_id,evaluator" });
     if (error) translateSupabaseError(error, "save quality score");
   }
-
-  async deleteEventsBefore(beforeIso: string): Promise<number> {
-    const { count, error } = await this.db
-      .from("analytics_events")
-      .delete({ count: "exact" })
-      .lt("created_at", beforeIso);
-    if (error) translateSupabaseError(error, "delete old analytics events");
-    return count ?? 0;
-  }
 }

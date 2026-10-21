@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Package,
   Settings,
+  ShieldCheck,
   Sparkles,
   Star,
   type LucideIcon,
@@ -34,6 +35,7 @@ const ICONS: Record<IconName, LucideIcon> = {
   Sparkles,
   BarChart3,
   History,
+  ShieldCheck,
 };
 
 export function NavLink({ item, variant }: { item: NavItem; variant: "sidebar" | "bottom" }) {

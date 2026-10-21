@@ -39,7 +39,6 @@ function deps(over: Partial<NightlyDeps> = {}): NightlyDeps & { [k: string]: unk
         { turnId: "t2", traceId: null, turnIndex: 2, tools: [], transcript },
       ]),
       saveQualityScore: vi.fn(async () => undefined),
-      deleteEventsBefore: vi.fn(async () => 4),
     },
     intentClassifier: {
       classify: vi
@@ -77,7 +76,6 @@ describe("NightlyJobService", () => {
       intentsClassified: 1, // second classification was unavailable → retried next night
       answersJudged: 1, // turn 2 has no answer in the transcript
       faqSync: { upserted: 19, removed: 0 },
-      eventsDeleted: 4,
       cacheExpired: 2,
       proposalsExpired: 1,
       errors: [],
@@ -94,7 +92,6 @@ describe("NightlyJobService", () => {
     expect(d.scores.record).toHaveBeenCalledWith(
       expect.objectContaining({ traceId: "trace-1", name: "judge_overall", value: 4 }),
     );
-    expect(d.ops.deleteEventsBefore).toHaveBeenCalledWith("2025-09-25T21:30:00.000Z");
     expect(d.copilot!.expireStale).toHaveBeenCalledWith("2026-09-18T21:30:00.000Z");
   });
 
@@ -104,7 +101,7 @@ describe("NightlyJobService", () => {
     const summary = await new NightlyJobService(d).run();
     expect(summary.errors).toEqual(["intents: db timeout"]);
     expect(summary.answersJudged).toBe(1);
-    expect(summary.eventsDeleted).toBe(4);
+    expect(summary.cacheExpired).toBe(2);
   });
 
   it("skips judging when the budget is zero", async () => {

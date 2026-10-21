@@ -36,5 +36,4 @@ export interface IOpsRepository {
   /** Answered turns since `sinceIso` without a score from `evaluator`. */
   findTurnsToJudge(sinceIso: string, evaluator: string, limit: number): Promise<TurnToJudge[]>;
   saveQualityScore(record: QualityScoreRecord): Promise<void>;
-  deleteEventsBefore(beforeIso: string): Promise<number>;
 }

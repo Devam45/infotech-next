@@ -117,6 +117,8 @@ export interface Lead {
   notes: string | null;
   owner_notes: string | null;
   status: LeadStatus;
+  /** Which consent notice the customer saw when sharing their details (DPDP). */
+  consent_notice_version?: string | null;
   created_at: ISODateString;
   updated_at: ISODateString;
 }
@@ -143,6 +145,8 @@ export interface Ticket {
   is_installation: boolean;
   status: TicketStatus;
   owner_notes: string | null;
+  /** Which consent notice the customer saw when sharing their details (DPDP). */
+  consent_notice_version?: string | null;
   created_at: ISODateString;
   updated_at: ISODateString;
 }
