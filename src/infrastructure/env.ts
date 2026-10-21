@@ -67,6 +67,9 @@ const serverSchema = z.object({
     ),
   // A model with no content within this budget is skipped (last one never).
   MODEL_ATTEMPT_TIMEOUT_MS: z.coerce.number().int().min(0).default(8000),
+  // 0 = fail over at once on a rate limit (live chat). The AI quality gate
+  // sets it so short per-minute limits are waited out on the main model.
+  MODEL_RATE_LIMIT_WAIT_MS: z.coerce.number().int().min(0).default(0),
   LANGUAGE_MODEL: z.string().min(1).default("groq:qwen/qwen3.8-27b"),
   // A different model family from the agent: no self-grading, and its own
   // per-minute quota. Checked on every gate run by judge-calibration.eval.ts.
@@ -182,6 +185,7 @@ function buildEnv() {
         LANGUAGE_MODEL: process.env.LANGUAGE_MODEL || undefined,
         JUDGE_MODELS: process.env.JUDGE_MODELS || undefined,
         MODEL_ATTEMPT_TIMEOUT_MS: process.env.MODEL_ATTEMPT_TIMEOUT_MS || undefined,
+        MODEL_RATE_LIMIT_WAIT_MS: process.env.MODEL_RATE_LIMIT_WAIT_MS || undefined,
         MISTRAL_API_KEY: process.env.MISTRAL_API_KEY || undefined,
         AGENT_MODE: process.env.AGENT_MODE || undefined,
         AGENT_HISTORY_WINDOW: process.env.AGENT_HISTORY_WINDOW || undefined,

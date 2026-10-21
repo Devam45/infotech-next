@@ -85,7 +85,7 @@ Redeploy after adding variables (**Deployments → … → Redeploy**).
 2. **Actions → AI quality gate → Run workflow** once to check it passes. The JSON report is attached as an artifact.
 3. To block merges that lower quality: **Settings → Branches → Add rule** for `main` → **Require status checks to pass** → select **AI quality gate** (and **Lint, typecheck, build, unit tests**).
 
-The gate runs only on PRs that touch agent code, weekly (Mondays 03:30 IST), and on demand — to protect free quotas. A full run uses about 100k Groq tokens, half of the free tier's 200k/day that the live chat also uses. Tip: a separate free Groq account just for CI (its key in the `GROQ_API_KEY` GitHub secret) keeps CI from ever using the website's allowance.
+The gate runs only on PRs that touch agent code (all critical cases + a few more), weekly (Mondays 03:30 IST, all cases), and on demand. On Groq's free tier it measures the **main model**: short per-minute rate limits are waited out (`MODEL_RATE_LIMIT_WAIT_MS`), and a case a fallback model had to answer counts as inconclusive (`EVAL_REQUIRE_PRIMARY`) — when the daily quota is used up the gate says "re-run later" instead of grading the fallback. A full run takes ~25 min and about 2/3 of Groq's free daily tokens, which the live chat also uses; the gate also checks its own AI judge first (`judge-calibration.eval.ts`). The live chat keeps failing over at once (no waiting) — on busy minutes customers may get a fallback model's answer; Groq's paid Dev tier removes that.
 
 ## 7. Turning features on/off
 

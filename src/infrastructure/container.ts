@@ -281,7 +281,11 @@ function createChatModels() {
   const judgeChain = chain(parseModelList(env.JUDGE_MODELS, "groq")).concat(languageChain);
 
   const wrap = ([first, ...rest]: ChatModel[]) =>
-    withModelFallback(first!, rest, { onFallback, attemptTimeoutMs: env.MODEL_ATTEMPT_TIMEOUT_MS });
+    withModelFallback(first!, rest, {
+      onFallback,
+      attemptTimeoutMs: env.MODEL_ATTEMPT_TIMEOUT_MS,
+      rateLimitWaitMs: env.MODEL_RATE_LIMIT_WAIT_MS,
+    });
   return {
     chat: wrap(chatChain),
     language: wrap(dedupe(languageChain)),

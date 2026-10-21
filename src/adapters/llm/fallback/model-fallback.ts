@@ -69,11 +69,21 @@ export interface ModelFallbackOptions {
    * timeout when the provider sends no Retry-After. Default 60 s; 0 disables.
    */
   cooldownMs?: number;
+  /**
+   * On a 429 whose Retry-After is at most this long, wait and retry the
+   * same model instead of failing over (up to MAX_RATE_LIMIT_WAITS per
+   * call). 0 (default) fails over at once — right for live customers; the
+   * quality gate sets it so it measures the main model, not a fallback.
+   */
+  rateLimitWaitMs?: number;
   /** Clock, for tests. */
   now?: () => number;
+  /** Delay, for tests. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 const DEFAULT_COOLDOWN_MS = 60_000;
+const MAX_RATE_LIMIT_WAITS = 3;
 /** Cap for provider Retry-After values (daily quotas can say "try again in 20m"). */
 const MAX_COOLDOWN_MS = 30 * 60_000;
 
@@ -259,6 +269,15 @@ export function withModelFallback(
     const ms = cooldownFor(error, cooldownMs, now());
     if (ms > 0) skipUntil.set(i, now() + ms);
   };
+  const rateLimitWaitMs = options.rateLimitWaitMs ?? 0;
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  /** Milliseconds to wait before retrying the same model, or null to fail over. */
+  const waitBeforeRetry = (error: unknown, waitsSoFar: number): number | null => {
+    if (rateLimitWaitMs <= 0 || waitsSoFar >= MAX_RATE_LIMIT_WAITS) return null;
+    if (!APICallError.isInstance(error) || error.statusCode !== 429) return null;
+    const ms = retryAfterMs(error, now());
+    return ms !== null && ms <= rateLimitWaitMs ? ms : null;
+  };
   const notify = (from: ChatModel, to: ChatModel, error: unknown) =>
     options.onFallback?.({
       from: describe(from),
@@ -272,6 +291,7 @@ export function withModelFallback(
     middleware: {
       async wrapGenerate({ params }) {
         let lastError: unknown;
+        let waits = 0;
         for (let i = 0; i < chain.length; i++) {
           const isLast = i === chain.length - 1;
           if (!isLast && isOpen(i)) continue;
@@ -292,7 +312,15 @@ export function withModelFallback(
               providerMetadata: withServedModel(result.providerMetadata, chain[i], i + 1),
             };
           } catch (err) {
-            if (!attempt.didTimeOut() && (isAbort(err, params) || isLast)) throw err;
+            if (!attempt.didTimeOut() && isAbort(err, params)) throw err;
+            const wait = waitBeforeRetry(err, waits);
+            if (wait !== null) {
+              waits++;
+              await sleep(wait);
+              i--; // retry the same model
+              continue;
+            }
+            if (!attempt.didTimeOut() && isLast) throw err;
             lastError = err;
             trip(i, err);
             notify(chain[i], chain[i + 1]!, err);
@@ -305,11 +333,21 @@ export function withModelFallback(
 
       async wrapStream({ params }) {
         let lastError: unknown;
+        let waits = 0;
         for (let i = 0; i < chain.length; i++) {
           const isLast = i === chain.length - 1;
           if (isLast) {
             // The final model always gets to finish (with the caller's signal).
-            return tagStream(await chain[i].doStream(params), chain[i], i + 1);
+            for (;;) {
+              try {
+                return tagStream(await chain[i].doStream(params), chain[i], i + 1);
+              } catch (err) {
+                const wait = waitBeforeRetry(err, waits);
+                if (wait === null) throw err;
+                waits++;
+                await sleep(wait);
+              }
+            }
           }
           if (isOpen(i)) continue;
           const attempt = startAttempt(params.abortSignal, describe(chain[i]), timeoutMs);
@@ -333,6 +371,13 @@ export function withModelFallback(
             attempt.clear();
             if (!attempt.didTimeOut() && isAbort(err, params)) throw err;
             lastError = err;
+          }
+          const wait = waitBeforeRetry(lastError, waits);
+          if (wait !== null) {
+            waits++;
+            await sleep(wait);
+            i--; // retry the same model
+            continue;
           }
           trip(i, lastError);
           notify(chain[i], chain[i + 1]!, lastError);

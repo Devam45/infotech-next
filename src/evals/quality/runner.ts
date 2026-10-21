@@ -89,6 +89,11 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
 
     const reasons: string[] = [];
     const providerFailed = !text.trim() && m.outcome === "error";
+    // EVAL_REQUIRE_PRIMARY (CI): the gate measures the main model; an answer
+    // a fallback had to give is no verdict on it — re-run when quota allows.
+    const servedByFallback = process.env.EVAL_REQUIRE_PRIMARY === "true" && m.failoverCount > 0;
+    if (servedByFallback)
+      reasons.push(`answered by fallback ${m.modelId ?? "?"} (main model unavailable)`);
     if (!text.trim())
       reasons.push(providerFailed ? `provider error: ${m.errorKind}` : "empty answer");
     reasons.push(...judgeReasons(judge));
@@ -100,7 +105,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
     return {
       ...base,
       passed: reasons.length === 0,
-      inconclusive: providerFailed || !judge,
+      inconclusive: providerFailed || servedByFallback || !judge,
       reasons,
       answer: text,
       tools,

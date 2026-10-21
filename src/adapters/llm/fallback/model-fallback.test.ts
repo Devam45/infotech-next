@@ -372,6 +372,37 @@ describe("withModelFallback", () => {
       expect(primary.doStreamCalls).toHaveLength(2);
     });
 
+    it("waits out a short rate limit and retries the same model when enabled", async () => {
+      let calls = 0;
+      const primary = new MockLanguageModelV4({
+        provider: "mock",
+        modelId: "primary",
+        doStream: async () => {
+          calls++;
+          if (calls === 1) throw apiError(429, { "retry-after": "2" });
+          return { stream: simulateReadableStream({ chunks: textStream("from primary") }) };
+        },
+      });
+      const backup = streamingModel("backup", textStream("from backup"));
+      const sleep = vi.fn(async () => undefined);
+      const model = withModelFallback(primary, [backup], { rateLimitWaitMs: 30_000, sleep });
+
+      expect(await streamToText(model)).toBe("from primary");
+      expect(sleep).toHaveBeenCalledWith(2_000);
+      expect(backup.doStreamCalls).toHaveLength(0);
+    });
+
+    it("still fails over when the rate limit outlasts the wait budget", async () => {
+      const primary = failingWith("primary", () => apiError(429, { "retry-after": "159" }));
+      const sleep = vi.fn(async () => undefined);
+      const model = withModelFallback(primary, [streamingModel("backup", textStream("b"))], {
+        rateLimitWaitMs: 30_000,
+        sleep,
+      });
+      expect(await streamToText(model)).toBe("b");
+      expect(sleep).not.toHaveBeenCalled();
+    });
+
     it("never skips the last model, even when every model is rate-limited", async () => {
       const first = failingWith("a", () => apiError(429, { "retry-after": "600" }));
       const last = failingWith("b", () => apiError(429, { "retry-after": "600" }));
