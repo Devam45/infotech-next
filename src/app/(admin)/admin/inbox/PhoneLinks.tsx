@@ -23,7 +23,7 @@ export function PhoneLinks({ phone, greeting }: { phone: string; greeting: strin
   }
 
   const chip =
-    "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors";
+    "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition-colors";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <a

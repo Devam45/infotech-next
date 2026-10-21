@@ -1,14 +1,13 @@
 "use client";
 
 /**
- * Language switcher — stores the choice in a cookie via a server action,
- * then refreshes the route so server components re-render in the new
- * language. The same component is used in the admin header.
+ * Language switcher: en / हि / म as a segmented control. Each option is a
+ * full 44px target; the choice is stored in a cookie by a server action
+ * and the page re-renders in that language.
  */
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Languages, Loader2 } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { setLocaleAction } from "@/i18n/actions";
 import { isTrackedPath } from "@/components/analytics/click-tracking";
@@ -25,16 +24,9 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={t.language.change}
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/80 p-0.5 text-xs backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/80",
-        className,
-      )}
+      aria-busy={pending}
+      className={cn("inline-flex bg-paper p-0.5", pending && "opacity-60", className)}
     >
-      {pending ? (
-        <Loader2 className="mx-1.5 h-3.5 w-3.5 animate-spin text-slate-400" aria-hidden="true" />
-      ) : (
-        <Languages className="mx-1.5 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-      )}
       {LOCALES.map((l) => (
         <button
           key={l}
@@ -54,10 +46,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             });
           }}
           className={cn(
-            "min-w-[28px] rounded-full px-2 py-1 font-semibold transition-colors",
-            l === locale
-              ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-              : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700",
+            "h-10 min-w-10 px-2 text-sm font-semibold transition-colors",
+            l === locale ? "bg-ink text-paper" : "text-ink-soft hover:text-ink",
           )}
         >
           <span aria-hidden="true">{LOCALE_META[l].short}</span>

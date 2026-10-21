@@ -68,7 +68,7 @@ export function DailyOutcomesChart({
           x={pad.left - 6}
           y={pad.top + 4}
           textAnchor="end"
-          className="fill-muted-foreground text-[10px]"
+          className="fill-muted-foreground text-[13px]"
         >
           {max}
         </text>
@@ -76,7 +76,7 @@ export function DailyOutcomesChart({
           x={pad.left - 6}
           y={pad.top + plotH}
           textAnchor="end"
-          className="fill-muted-foreground text-[10px]"
+          className="fill-muted-foreground text-[13px]"
         >
           0
         </text>
@@ -120,7 +120,7 @@ export function DailyOutcomesChart({
                   x={x + barW / 2}
                   y={height - 6}
                   textAnchor="middle"
-                  className="fill-muted-foreground text-[10px]"
+                  className="fill-muted-foreground text-[13px]"
                 >
                   {d.day.slice(5)}
                 </text>
@@ -129,7 +129,7 @@ export function DailyOutcomesChart({
           );
         })}
       </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
         {OUTCOME_ORDER.map((o) => (
           <span key={o} className="inline-flex items-center gap-1.5">
             <span
@@ -152,7 +152,7 @@ export function BarList({ rows }: { rows: Array<{ label: string; count: number }
   return (
     <ul className="space-y-2">
       {rows.map((r) => (
-        <li key={r.label} className="text-xs" title={`${r.label}: ${r.count}`}>
+        <li key={r.label} className="text-[13px]" title={`${r.label}: ${r.count}`}>
           <div className="flex justify-between gap-3">
             <span className="truncate font-mono">{r.label}</span>
             <span className="shrink-0 tabular-nums text-muted-foreground">

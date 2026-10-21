@@ -125,32 +125,37 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <JsonLd data={productJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <Breadcrumb
           category={
             category && categoryLabel ? { name: categoryLabel, slug: category.slug } : undefined
           }
           productName={product.name}
         />
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <ProductGallery images={galleryImages} productName={name} />
-          <ProductInfo
-            product={{
-              name: product.name,
-              displayName: name,
-              brand: product.brand,
-              model: product.model,
-              description: product.description,
-              condition: product.condition,
-              isFeatured: product.is_featured,
-              inStock: product.quantity > 0,
-              priceMin: product.price_min,
-              priceMax: product.price_max,
-              specs: Object.entries(product.specs ?? {})
-                .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== "")
-                .map(([k, v]) => [k, String(v)] as [string, string]),
-            }}
-          />
+        {/* Phones read the title and price first; desktops see the photos beside them. */}
+        <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="order-2 lg:sticky lg:top-20 lg:order-1 lg:self-start">
+            <ProductGallery images={galleryImages} productName={name} />
+          </div>
+          <div className="order-1 lg:order-2">
+            <ProductInfo
+              product={{
+                name: product.name,
+                displayName: name,
+                brand: product.brand,
+                model: product.model,
+                description: product.description,
+                condition: product.condition,
+                isFeatured: product.is_featured,
+                inStock: product.quantity > 0,
+                priceMin: product.price_min,
+                priceMax: product.price_max,
+                specs: Object.entries(product.specs ?? {})
+                  .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== "")
+                  .map(([k, v]) => [k, String(v)] as [string, string]),
+              }}
+            />
+          </div>
         </div>
         <RelatedProducts product={product} />
       </div>

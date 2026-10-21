@@ -3,195 +3,99 @@
 @tailwind utilities;
 
 /* ============================================================
-   PERFORMANCE — INF-087
+   DESIGN TOKENS — "Stone and blueprint" (see DESIGN.md)
+   A stone ground, paper panels, near-black ink and ONE accent: the
+   ISS logo blue. Values are "r g b" triplets so Tailwind can add
+   alpha: rgb(var(--c-ink) / 0.6). Light is the default (customers on
+   phones in daylight, the owner at a shop counter); dark is the same
+   stationery printed in reverse.
    ============================================================ */
-
-/* CSS containment for fixed background layers — tells the browser
-   these layers don't affect layout, enabling paint isolation.
-   Improves FCP and reduces repaint scope on scroll. */
-.atmosphere-layer {
-  contain: strict;
-}
-
-/* Framer-motion elements that animate transform/opacity are hinted
-   as composited layers so the browser can offload them to the GPU.
-   Applied only to elements that actually move — not everything. */
-.motion-safe {
-  will-change: transform, opacity;
-}
-
-/* ============================================================
-   TYPOGRAPHY & AI ACCENTS
-   ============================================================ */
-
-/* Display font for headings site-wide; Devanagari falls back to Noto. */
-h1,
-h2,
-h3 {
-  font-family: var(--font-display), var(--font-deva), system-ui, sans-serif;
-}
-
-/* Hindi/Marathi read better with slightly more line height. */
-:lang(hi),
-:lang(mr) {
-  line-height: 1.7;
-}
-
-/* Animated "working…" text used for live AI tool activity. */
-.shimmer-text {
-  background: linear-gradient(
-    90deg,
-    currentColor 40%,
-    rgb(255 255 255 / 0.9) 50%,
-    currentColor 60%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 2.2s linear infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shimmer-text,
-  .animate-gradient-x {
-    animation: none;
-  }
-}
-
-/* ============================================================
-   ACCESSIBILITY — INF-086
-   ============================================================ */
-
-/* Skip-to-content link — visually hidden until focused.
-   Lets keyboard users jump past the sticky nav directly to
-   the main content area without tabbing through every nav item. */
-.skip-to-content {
-  @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none;
-}
-
-/* Global focus-visible ring — ensures keyboard focus is always
-   clearly visible across all interactive elements.
-   Using brand-accent so it's distinct from the blue brand color. */
-:focus-visible {
-  outline: 2px solid theme("colors.brand-accent.DEFAULT");
-  outline-offset: 2px;
-}
-
-/* Remove the ring from elements that already style their own focus
-   (shadcn inputs, selects etc. use focus-visible:ring-* utilities) */
-[data-radix-collection-item]:focus-visible,
-[role="option"]:focus-visible {
-  outline: none;
-}
 
 @layer base {
-  /*
-   * Component theme tokens (shadcn), as raw OKLCH components so Tailwind
-   * can add opacity: `bg-primary/90` -> oklch(var(--primary) / 0.9).
-   * Values mirror the public site's slate palette (--bg-base, --text-*,
-   * --border-subtle below) and brand blue, so admin and public screens
-   * read as one product.
-   */
   :root {
-    --background: 0.984 0.003 247.858; /* slate-50 */
-    --foreground: 0.208 0.042 265.755; /* slate-900 */
+    --c-bg: 223 222 219; /* stone ground  #dfdedb */
+    --c-paper: 246 245 241; /* paper panels #f6f5f1 */
+    --c-sheet: 233 233 230; /* one tone step #e9e9e6 */
+    --c-ink: 38 37 30; /* #26251e */
+    --c-ink-soft: 88 86 78; /* #58564e — 6:1 on paper */
+    --c-line: 196 194 187; /* form fields and tables only */
+    --c-accent: 30 64 175; /* ISS blue #1e40af */
+    --c-accent-ink: 255 255 255;
+    --c-ok: 21 101 52; /* #156534 */
+    --c-danger: 176 36 26; /* #b0241a */
+    --c-wa: 7 94 84; /* WhatsApp dark green #075e54 */
 
-    --card: 1 0 0;
-    --card-foreground: 0.208 0.042 265.755;
+    /* Legacy public tokens, mapped onto the palette. */
+    --bg-base: var(--c-bg);
+    --bg-surface: var(--c-paper);
+    --text-primary: var(--c-ink);
+    --text-secondary: var(--c-ink-soft);
+    --border-subtle: var(--c-line);
 
-    --popover: 1 0 0;
-    --popover-foreground: 0.208 0.042 265.755;
+    /* Component theme tokens (shadcn), same palette. The admin is an
+       app surface: a lighter ground, paper cards, quiet borders. */
+    --background: 236 235 231;
+    --foreground: var(--c-ink);
+    --card: 249 248 245;
+    --card-foreground: var(--c-ink);
+    --popover: 249 248 245;
+    --popover-foreground: var(--c-ink);
+    --primary: var(--c-accent);
+    --primary-foreground: var(--c-accent-ink);
+    --secondary: 226 225 220;
+    --secondary-foreground: var(--c-ink);
+    --muted: 226 225 220;
+    --muted-foreground: var(--c-ink-soft);
+    --accent: 226 225 220;
+    --accent-foreground: var(--c-ink);
+    --destructive: var(--c-danger);
+    --destructive-foreground: 255 255 255;
+    --border: 216 214 208;
+    --input: var(--c-line);
+    --ring: var(--c-accent);
+    --radius: 0.25rem;
 
-    --primary: 0.424 0.199 265.638; /* brand #1E40AF */
-    --primary-foreground: 0.985 0 0;
+    --chart-1: var(--c-accent);
+    --chart-2: 180 83 9;
+    --chart-3: 15 118 110;
+    --chart-4: 21 128 61;
+    --chart-5: 161 98 7;
 
-    --secondary: 0.968 0.007 247.896; /* slate-100 */
-    --secondary-foreground: 0.208 0.042 265.755;
-
-    --muted: 0.968 0.007 247.896;
-    --muted-foreground: 0.446 0.043 257.281; /* slate-600 */
-
-    --accent: 0.968 0.007 247.896;
-    --accent-foreground: 0.208 0.042 265.755;
-
-    --destructive: 0.577 0.245 27.325;
-    --destructive-foreground: 0.985 0 0;
-
-    --border: 0.929 0.013 255.508; /* slate-200 */
-    --input: 0.929 0.013 255.508;
-    --ring: 0.546 0.245 262.881; /* blue-600 */
-
-    --radius: 0.5rem;
-
-    --chart-1: 0.546 0.245 262.881;
-    --chart-2: 0.705 0.213 47.604;
-    --chart-3: 0.606 0.25 292.717;
-    --chart-4: 0.696 0.17 162.48;
-    --chart-5: 0.828 0.189 84.429;
-
-    --sidebar: 1 0 0;
-    --sidebar-foreground: 0.208 0.042 265.755;
-    --sidebar-primary: 0.424 0.199 265.638;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.968 0.007 247.896;
-    --sidebar-accent-foreground: 0.208 0.042 265.755;
-    --sidebar-border: 0.929 0.013 255.508;
-    --sidebar-ring: 0.546 0.245 262.881;
+    --sidebar: 249 248 245;
+    --sidebar-foreground: var(--c-ink);
+    --sidebar-primary: var(--c-accent);
+    --sidebar-primary-foreground: var(--c-accent-ink);
+    --sidebar-accent: 226 225 220;
+    --sidebar-accent-foreground: var(--c-ink);
+    --sidebar-border: 216 214 208;
+    --sidebar-ring: var(--c-accent);
   }
 
   .dark {
-    --background: 0.208 0.042 265.755; /* slate-900 */
-    --foreground: 0.968 0.007 247.896; /* slate-100 */
+    --c-bg: 21 21 18;
+    --c-paper: 32 32 28;
+    --c-sheet: 42 42 37;
+    --c-ink: 236 235 229;
+    --c-ink-soft: 172 170 161;
+    --c-line: 72 71 64;
+    --c-accent: 147 172 255;
+    --c-accent-ink: 14 18 34;
+    --c-ok: 110 210 150;
+    --c-danger: 255 138 128;
+    --c-wa: 7 94 84;
 
-    --card: 0.279 0.041 260.031; /* slate-800 */
-    --card-foreground: 0.968 0.007 247.896;
+    --background: 21 21 18;
+    --card: 32 32 28;
+    --popover: 32 32 28;
+    --secondary: 42 42 37;
+    --muted: 42 42 37;
+    --accent: 42 42 37;
+    --border: 56 55 49;
+    --destructive-foreground: 21 21 18;
 
-    --popover: 0.279 0.041 260.031;
-    --popover-foreground: 0.968 0.007 247.896;
-
-    --primary: 0.546 0.245 262.881; /* blue-600 */
-    --primary-foreground: 0.985 0 0;
-
-    --secondary: 0.372 0.044 257.287; /* slate-700 */
-    --secondary-foreground: 0.968 0.007 247.896;
-
-    --muted: 0.372 0.044 257.287;
-    --muted-foreground: 0.704 0.04 256.788; /* slate-400 */
-
-    --accent: 0.372 0.044 257.287;
-    --accent-foreground: 0.968 0.007 247.896;
-
-    --destructive: 0.637 0.237 25.331;
-    --destructive-foreground: 0.985 0 0;
-
-    --border: 0.372 0.044 257.287; /* slate-700 */
-    --input: 0.446 0.043 257.281; /* slate-600 */
-    --ring: 0.707 0.165 254.624; /* blue-400 */
-
-    --chart-1: 0.623 0.214 259.815;
-    --chart-2: 0.75 0.183 55.934;
-    --chart-3: 0.702 0.183 293.541;
-    --chart-4: 0.765 0.177 163.223;
-    --chart-5: 0.828 0.189 84.429;
-
-    --sidebar: 0.279 0.041 260.031;
-    --sidebar-foreground: 0.968 0.007 247.896;
-    --sidebar-primary: 0.546 0.245 262.881;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.372 0.044 257.287;
-    --sidebar-accent-foreground: 0.968 0.007 247.896;
-    --sidebar-border: 0.372 0.044 257.287;
-    --sidebar-ring: 0.707 0.165 254.624;
+    --sidebar: 32 32 28;
+    --sidebar-accent: 42 42 37;
+    --sidebar-border: 56 55 49;
   }
 }
 
@@ -199,41 +103,65 @@ h3 {
   * {
     @apply border-border;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
-  }
-}
-
-@layer base {
-  :root {
-    /* Light mode palette */
-    --bg-base: 250 251 252; /* #FAFBFC */
-    --bg-surface: 255 255 255;
-    --text-primary: 15 23 42; /* #0F172A */
-    --text-secondary: 71 85 105;
-    --border-subtle: 226 232 240;
-
-    /* Mesh-gradient blob colors (light mode) */
-    --mesh-1: 249 115 22;
-    --mesh-2: 30 64 175;
-    --mesh-3: 168 85 247;
-    --mesh-opacity: 0.35; /* was 0.15 — crank up so color actually shows */
+    line-height: 1.55;
+    font-feature-settings: "kern" 1;
   }
 
-  .dark {
-    --bg-base: 15 23 42; /* #0F172A */
-    --bg-surface: 30 41 59;
-    --text-primary: 241 245 249;
-    --text-secondary: 148 163 184;
-    --border-subtle: 51 65 85;
-
-    --mesh-1: 251 146 60;
-    --mesh-2: 96 165 250;
-    --mesh-3: 192 132 252;
-    --mesh-opacity: 0.25; /* was 0.12 — dark mode needs less but still visible */
+  /* Headings: the same face, condensed — the printed-ticket voice. */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-stretch: 82%;
+    letter-spacing: -0.012em;
+    line-height: 1.02;
+    text-wrap: balance;
   }
 
-  /* View Transition for theme toggle — clicking morphs colors across the page */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Hindi/Marathi read better with more line height and no condensing. */
+  :lang(hi),
+  :lang(mr) {
+    line-height: 1.7;
+  }
+  :lang(hi) :is(h1, h2, h3, .font-display),
+  :lang(mr) :is(h1, h2, h3, .font-display) {
+    font-stretch: 100%;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  /* Browser surfaces carry the palette too. */
+  ::selection {
+    background: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-ink));
+  }
+  input,
+  textarea {
+    caret-color: rgb(var(--c-accent));
+  }
+  * {
+    scrollbar-color: rgb(var(--c-ink) / 0.35) transparent;
+    scrollbar-width: thin;
+  }
+  .tabular,
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* View Transition for the theme toggle. */
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
@@ -247,22 +175,130 @@ h3 {
   }
 }
 
-/* Grid overlay — used in the atmosphere layer */
-.atmosphere-grid {
-  background-image: radial-gradient(circle, rgb(var(--text-primary) / 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(circle at center, black, transparent 80%);
-  -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);
+/* ============================================================
+   PRINTED OBJECTS — the stationery the public site is built from
+   ============================================================ */
+
+@layer components {
+  /* A row of round perforation dots (4px+) — the tear line of a slip. */
+  .perforation {
+    border-top: 4px dotted rgb(var(--c-ink) / 0.28);
+  }
+  .perforation-y {
+    border-left: 4px dotted rgb(var(--c-ink) / 0.28);
+  }
+
+  /* A ticket with semicircular notches cut into both side edges at
+     --notch-at (default 50%). The mask is a shape, not a visible fill. */
+  .ticket {
+    --notch: 14px;
+    --notch-at: 50%;
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 0 var(--notch-at), #0000 98%, #000) left / 51% 100%
+        no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--notch-at), #0000 98%, #000) right / 51% 100%
+        no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 0 var(--notch-at), #0000 98%, #000) left / 51% 100%
+        no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--notch-at), #0000 98%, #000) right / 51% 100%
+        no-repeat;
+  }
+
+  /* A coupon: notches cut into its top and bottom edges where the
+     vertical perforation runs (tablet and up; phones stack it). */
+  @media (min-width: 768px) {
+    .coupon {
+      --cut: 53.5%;
+      -webkit-mask:
+        radial-gradient(18px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+        radial-gradient(18px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+      mask:
+        radial-gradient(18px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+        radial-gradient(18px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    }
+  }
+
+  /* The striped band across the top of a slip: filled bars, no lines. */
+  .stripe-band {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgb(var(--c-ink)) 0 28px,
+      transparent 28px 56px
+    );
+  }
 }
 
-/* Smooth scrolling but respect reduced motion */
+/* ============================================================
+   MOTION — content is visible by default; movement is an addition.
+   No element waits for JavaScript to appear (the hero is the LCP).
+   ============================================================ */
+
+/* Movement only — never opacity: text is fully readable on every frame,
+   even in a throttled background tab or on a slow phone. */
+@keyframes rise {
+  from {
+    transform: translateY(var(--rise, 22px));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page-load entrance; stagger with style="--d: 120ms". */
+  .enter {
+    animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Scroll entrance via the native scroll timeline; where unsupported
+     the content is simply there. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+/* "Working…" text for live AI tool activity: a gentle opacity breath. */
+.shimmer-text {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+/* Skip-to-content link — visually hidden until focused. */
+.skip-to-content {
+  @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink focus:outline-none;
+}
+
+/* One visible focus ring everywhere: the accent, offset from the edge. */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 3px;
+}
+[data-radix-collection-item]:focus-visible,
+[role="option"]:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-/* Disable all animations for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

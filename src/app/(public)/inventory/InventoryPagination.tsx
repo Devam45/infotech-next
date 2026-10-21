@@ -61,13 +61,13 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
       {hasPrev ? (
         <Link
           href={buildHref(baseQuery, currentPage - 1)}
-          className="inline-flex h-10 items-center gap-1 rounded-full border border-slate-200/60 bg-white/80 px-4 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md transition-colors hover:border-brand-accent/40 hover:text-brand-accent dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-200"
+          className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           {t.common.previous}
         </Link>
       ) : (
-        <span className="inline-flex h-10 items-center gap-1 rounded-full border border-slate-200/40 bg-white/40 px-4 text-sm font-medium text-slate-400 backdrop-blur-md dark:border-slate-700/40 dark:bg-slate-800/40 dark:text-slate-600">
+        <span className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink-soft">
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           {t.common.previous}
         </span>
@@ -77,17 +77,14 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
       <div className="hidden items-center gap-1.5 sm:flex">
         {items.map((item, idx) =>
           item === "..." ? (
-            <span
-              key={`ellipsis-${idx}`}
-              className="px-2 text-sm text-slate-400 dark:text-slate-500"
-            >
+            <span key={`ellipsis-${idx}`} className="px-2 text-sm text-ink-soft">
               …
             </span>
           ) : item === currentPage ? (
             <span
               key={item}
               aria-current="page"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white shadow-md dark:bg-brand-light dark:text-slate-900"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-ink"
             >
               {item}
             </span>
@@ -95,7 +92,7 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
             <Link
               key={item}
               href={buildHref(baseQuery, item)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/60 bg-white/80 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md transition-colors hover:border-brand-accent/40 hover:text-brand-accent dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-200"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-paper text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
             >
               {item}
             </Link>
@@ -104,7 +101,7 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
       </div>
 
       {/* Mobile: just show "Page X of Y" */}
-      <span className="text-sm text-slate-600 dark:text-slate-400 sm:hidden">
+      <span className="text-sm text-ink-soft sm:hidden">
         {interpolate(t.common.pageOf, { page: currentPage, total: totalPages })}
       </span>
 
@@ -112,13 +109,13 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
       {hasNext ? (
         <Link
           href={buildHref(baseQuery, currentPage + 1)}
-          className="inline-flex h-10 items-center gap-1 rounded-full border border-slate-200/60 bg-white/80 px-4 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md transition-colors hover:border-brand-accent/40 hover:text-brand-accent dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-200"
+          className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
         >
           {t.common.next}
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : (
-        <span className="inline-flex h-10 items-center gap-1 rounded-full border border-slate-200/40 bg-white/40 px-4 text-sm font-medium text-slate-400 backdrop-blur-md dark:border-slate-700/40 dark:bg-slate-800/40 dark:text-slate-600">
+        <span className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink-soft">
           {t.common.next}
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </span>

@@ -13,7 +13,7 @@ export default async function EditFaqPage({ params }: { params: { id: string } }
         <h1 className="font-display text-2xl font-bold">{t.admin.faq.editTitle}</h1>
         <p className="text-sm text-muted-foreground">{t.admin.faq.editSubtitle}</p>
       </div>
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
+      <div className="rounded-md border border-border bg-card p-4 md:p-6">
         <FaqForm initial={faq} />
       </div>
     </div>

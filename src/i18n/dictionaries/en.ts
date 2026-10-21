@@ -56,6 +56,7 @@ export const en = {
   },
 
   common: {
+    photoOnRequest: "Photo on request",
     skipToContent: "Skip to content",
     logoAlt: "{shop} logo",
     loading: "Loading…",
@@ -139,6 +140,8 @@ export const en = {
   },
 
   footer: {
+    invite: "Come see it in person.",
+    directions: "Get directions",
     about:
       "Family-run computer shop in {locality}. Authorized dealer for {brands} — with honest repairs and on-site service.",
     visitUs: "Visit us",
@@ -151,6 +154,8 @@ export const en = {
   },
 
   fab: {
+    call: "Call",
+    actionsLabel: "Contact the shop",
     chat: "Open AI chat assistant",
     chatTooltip: "Ask AI · Chat with us",
     whatsapp: "Chat with us on WhatsApp",
@@ -176,7 +181,7 @@ export const en = {
 
   chat: {
     title: "AI Assistant",
-    statusIdle: "Online · Laptops, repairs, shop questions",
+    statusIdle: "AI assistant · laptops, repairs, shop questions",
     statusBusy: "Thinking…",
     greetingTitle: "Hi! I'm the {shortName} assistant.",
     greetingBody:
@@ -242,6 +247,9 @@ export const en = {
   },
 
   hero: {
+    title: "Laptops, repairs & CCTV in {locality}",
+    counterTitle: "On the counter today",
+    useExample: "Use this question",
     eyebrow: "{locality}'s trusted computer shop · since {year}",
     words: ["Computers.", "Repairs.", "Solutions."],
     subtitle:
@@ -318,6 +326,12 @@ export const en = {
     swipeHint: "← swipe to read more →",
   },
 
+  photos: {
+    shopFront: "The front of {shop} with its signboard",
+    ownerCounter: "{owner} at the counter of {shop}",
+    repairBench: "The repair bench at {shop}",
+    shopInterior: "Inside {shop}",
+  },
   owner: {
     eyebrow: "Serving {locality} since {year}",
     title: "A shop that picks up the phone.",
@@ -590,7 +604,7 @@ export const en = {
       },
       {
         title: "2. What we collect",
-        body: "- **When you message us** (WhatsApp, email, phone): your name, contact details and your message, including any photos of a device.\n- **When you use the AI assistant**: the messages you type or dictate, the assistant's replies, the language you use, and — only if you choose to share them — your name, phone number and what you need. Voice input is converted to text by your browser; we never receive audio.\n- **When you become a customer**: your name, contact details, the items or services involved and a GST billing name if requested. Card details are handled by your bank or payment app, never stored by us.\n- **When you browse the site**: standard hosting logs (IP address, browser, pages visited) kept by our hosting provider for security.\n- **How the assistant and site are used**: anonymous usage events linked to a random ID, not to your name — for example opening the chat, tapping WhatsApp or call, catalogue searches (including the words searched), 👍/👎 ratings of answers, and technical details of each reply (which AI model answered, how long it took, its length). We don't store your IP address with any of these.",
+        body: "- **When you message us** (WhatsApp, email, phone): your name, contact details and your message, including any photos of a device.\n- **When you use the AI assistant**: the messages you type or dictate, the assistant's replies, the language you use, and — only if you choose to share them — your name, phone number and what you need. Voice input is converted to text by your browser; we never receive audio.\n- **When you become a customer**: your name, contact details, the items or services involved and a GST billing name if requested. Card details are handled by your bank or payment app, never stored by us.\n- **When you browse the site**: standard hosting logs (IP address, browser, pages visited) kept by our hosting provider for security.\n- **How the assistant and site are used**: anonymous usage events linked to a random ID, not to your name — for example opening the chat, tapping WhatsApp or call, catalogue searches (including the words searched), thumbs-up / thumbs-down ratings of answers, and technical details of each reply (which AI model answered, how long it took, its length). We don't store your IP address with any of these.",
       },
       {
         title: "3. Why we collect it",
@@ -648,6 +662,10 @@ export const en = {
     signOut: "Sign out",
     viewSite: "View site",
     nav: {
+      more: "More",
+      groupDaily: "Every day",
+      groupSite: "Website",
+      groupRecords: "Records & settings",
       copilot: "Copilot",
       insights: "Insights",
       audit: "Audit log",

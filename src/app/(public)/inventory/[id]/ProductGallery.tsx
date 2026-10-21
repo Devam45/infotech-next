@@ -51,9 +51,9 @@ export function ProductGallery({ images, productName }: Props) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-br from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-900">
-        <Package className="h-24 w-24 text-slate-300 dark:text-slate-600" aria-hidden="true" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">{t.product.noImages}</p>
+      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 bg-paper">
+        <Package className="h-16 w-16 text-ink/25" aria-hidden="true" />
+        <p className="text-sm text-ink-soft">{t.product.noImages}</p>
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function ProductGallery({ images, productName }: Props) {
   return (
     <div>
       {/* Main image */}
-      <div className="group relative aspect-square overflow-hidden rounded-3xl border border-slate-200/60 bg-white/80 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60">
+      <div className="group relative aspect-[4/3] overflow-hidden bg-paper">
         <Image
           src={selected.url}
           alt={`${productName} — ${interpolate(t.product.thumbnail, { n: selectedIdx + 1 })}`}
@@ -75,7 +75,7 @@ export function ProductGallery({ images, productName }: Props) {
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-700 opacity-0 shadow-md transition-opacity duration-200 hover:bg-white group-hover:opacity-100 dark:bg-slate-900/90 dark:text-slate-200"
+          className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center bg-paper text-ink opacity-0 transition-opacity duration-200 hover:bg-paper group-hover:opacity-100"
           aria-label={t.product.gallery}
         >
           <ZoomIn className="h-4 w-4" />
@@ -90,10 +90,10 @@ export function ProductGallery({ images, productName }: Props) {
               key={img.id}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className={`relative aspect-square overflow-hidden rounded-lg border transition-all ${
+              className={`relative aspect-square overflow-hidden bg-paper transition-opacity ${
                 idx === selectedIdx
-                  ? "border-brand-accent shadow-md ring-2 ring-brand-accent/30"
-                  : "border-slate-200/60 hover:border-slate-300 dark:border-slate-700/60 dark:hover:border-slate-600"
+                  ? "outline outline-[3px] outline-brand"
+                  : "opacity-70 hover:opacity-100"
               }`}
               aria-label={interpolate(t.product.thumbnail, { n: idx + 1 })}
               aria-current={idx === selectedIdx ? "true" : undefined}
@@ -110,14 +110,14 @@ export function ProductGallery({ images, productName }: Props) {
           role="dialog"
           aria-modal="true"
           aria-label={t.product.gallery}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/95 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90"
           onClick={() => setLightboxOpen(false)}
         >
           {/* Close button */}
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
-            className="absolute right-4 top-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
+            className="absolute right-4 top-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
             aria-label={t.common.close}
           >
             <X className="h-6 w-6" />
@@ -132,7 +132,7 @@ export function ProductGallery({ images, productName }: Props) {
                   e.stopPropagation();
                   setSelectedIdx((i) => (i - 1 + images.length) % images.length);
                 }}
-                className="absolute left-4 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                className="absolute left-4 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
                 aria-label={t.common.previous}
               >
                 <ChevronLeft className="h-6 w-6" />
@@ -143,7 +143,7 @@ export function ProductGallery({ images, productName }: Props) {
                   e.stopPropagation();
                   setSelectedIdx((i) => (i + 1) % images.length);
                 }}
-                className="absolute right-4 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                className="absolute right-4 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
                 aria-label={t.common.next}
               >
                 <ChevronRight className="h-6 w-6" />
@@ -164,7 +164,7 @@ export function ProductGallery({ images, productName }: Props) {
 
           {/* Counter */}
           {images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-1.5 text-sm text-white backdrop-blur-md">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/15 px-4 py-1.5 text-sm text-white">
               {selectedIdx + 1} / {images.length}
             </div>
           )}

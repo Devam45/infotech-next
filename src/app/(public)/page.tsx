@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { HomeHero } from "./HomeHero";
+import { HomeCounter } from "./HomeCounter";
 import { HomeServices } from "./HomeServices";
 import { HomePartners } from "./HomePartners";
 import { HomeFeaturedProducts } from "./HomeFeaturedProducts";
@@ -25,7 +26,13 @@ export const dynamic = "force-dynamic";
 export default function HomePage() {
   return (
     <>
-      <HomeHero />
+      <HomeHero
+        aside={
+          <Suspense fallback={null}>
+            <HomeCounter />
+          </Suspense>
+        }
+      />
       <HomeServices />
       <HomePartners />
       {/* Suspense boundaries stream DB-backed sections independently. */}

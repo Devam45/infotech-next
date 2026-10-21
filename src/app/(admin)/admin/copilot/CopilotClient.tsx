@@ -92,7 +92,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
         </section>
       )}
 
-      <section className="rounded-3xl border border-border bg-card shadow-sm">
+      <section className="border border-border bg-card">
         <div
           className="flex max-h-[60vh] min-h-[16rem] flex-col gap-4 overflow-y-auto p-4"
           aria-live="polite"
@@ -106,7 +106,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
                     key={ex}
                     type="button"
                     onClick={() => send(ex)}
-                    className="rounded-full border border-border bg-background px-3 py-1.5 text-xs transition-colors hover:border-brand/50 hover:text-brand"
+                    className="border border-border bg-background px-3 py-1.5 text-[13px] transition-colors hover:border-brand/50 hover:text-brand"
                   >
                     {ex}
                   </button>
@@ -128,14 +128,14 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
                     return m.role === "user" ? (
                       <div
                         key={i}
-                        className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gradient-to-br from-brand to-brand-light px-4 py-2 text-sm text-white"
+                        className="max-w-[85%] whitespace-pre-wrap rounded-br-md bg-brand px-4 py-2 text-sm text-brand-ink"
                       >
                         {part.text}
                       </div>
                     ) : (
                       <div
                         key={i}
-                        className="max-w-[92%] rounded-2xl rounded-bl-md border border-border bg-background px-4 py-2 text-sm"
+                        className="max-w-[92%] rounded-bl-md border border-border bg-background px-4 py-2 text-sm"
                       >
                         <Markdown text={part.text} />
                       </div>
@@ -148,7 +148,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
                       return (
                         <p
                           key={part.toolCallId}
-                          className="flex items-center gap-2 text-xs text-muted-foreground"
+                          className="flex items-center gap-2 text-[13px] text-muted-foreground"
                         >
                           <Loader2 className="h-3 w-3 animate-spin" /> {c.working}
                         </p>
@@ -158,7 +158,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
                     return out.proposed ? (
                       <ProposalCard key={part.toolCallId} view={out} />
                     ) : (
-                      <p key={part.toolCallId} className="text-xs text-rose-600 dark:text-rose-400">
+                      <p key={part.toolCallId} className="text-[13px] text-danger">
                         {interpolate(c.notProposed, { error: out.error })}
                       </p>
                     );
@@ -170,7 +170,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
                     return (
                       <p
                         key={part.toolCallId}
-                        className="flex items-center gap-2 text-xs text-muted-foreground"
+                        className="flex items-center gap-2 text-[13px] text-muted-foreground"
                       >
                         <Loader2 className="h-3 w-3 animate-spin" /> {c.tools[name as ReadTool]}
                       </p>
@@ -181,7 +181,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
               </div>
             ))
           )}
-          {error && <p className="text-xs text-rose-600 dark:text-rose-400">{c.error}</p>}
+          {error && <p className="text-[13px] text-danger">{c.error}</p>}
         </div>
 
         <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-border p-3">
@@ -194,14 +194,14 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
             maxLength={2000}
             placeholder={c.placeholder}
             aria-label={c.inputLabel}
-            className="max-h-32 min-h-[40px] flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="max-h-32 min-h-[40px] flex-1 resize-none border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {busy ? (
             <button
               type="button"
               onClick={() => void stop()}
               aria-label={c.stop}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground"
+              className="flex h-10 w-10 items-center justify-center bg-muted text-foreground"
             >
               <Square className="h-4 w-4" />
             </button>
@@ -210,7 +210,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
               type="submit"
               aria-label={c.send}
               disabled={!input.trim()}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-40"
+              className="flex h-10 w-10 items-center justify-center bg-primary text-primary-foreground disabled:opacity-40"
             >
               <ArrowUp className="h-4 w-4" />
             </button>

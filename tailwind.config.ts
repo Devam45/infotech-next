@@ -18,64 +18,79 @@ const config: Config = {
     },
     extend: {
       colors: {
-        border: "oklch(var(--border) / <alpha-value>)",
-        input: "oklch(var(--input) / <alpha-value>)",
-        ring: "oklch(var(--ring) / <alpha-value>)",
-        background: "oklch(var(--background) / <alpha-value>)",
-        foreground: "oklch(var(--foreground) / <alpha-value>)",
+        border: "rgb(var(--border) / <alpha-value>)",
+        input: "rgb(var(--input) / <alpha-value>)",
+        ring: "rgb(var(--ring) / <alpha-value>)",
+        background: "rgb(var(--background) / <alpha-value>)",
+        foreground: "rgb(var(--foreground) / <alpha-value>)",
         primary: {
-          DEFAULT: "oklch(var(--primary) / <alpha-value>)",
-          foreground: "oklch(var(--primary-foreground) / <alpha-value>)",
+          DEFAULT: "rgb(var(--primary) / <alpha-value>)",
+          foreground: "rgb(var(--primary-foreground) / <alpha-value>)",
         },
         secondary: {
-          DEFAULT: "oklch(var(--secondary) / <alpha-value>)",
-          foreground: "oklch(var(--secondary-foreground) / <alpha-value>)",
+          DEFAULT: "rgb(var(--secondary) / <alpha-value>)",
+          foreground: "rgb(var(--secondary-foreground) / <alpha-value>)",
         },
-        destructive: "oklch(var(--destructive) / <alpha-value>)",
+        destructive: "rgb(var(--destructive) / <alpha-value>)",
         muted: {
-          DEFAULT: "oklch(var(--muted) / <alpha-value>)",
-          foreground: "oklch(var(--muted-foreground) / <alpha-value>)",
+          DEFAULT: "rgb(var(--muted) / <alpha-value>)",
+          foreground: "rgb(var(--muted-foreground) / <alpha-value>)",
         },
         accent: {
-          DEFAULT: "oklch(var(--accent) / <alpha-value>)",
-          foreground: "oklch(var(--accent-foreground) / <alpha-value>)",
+          DEFAULT: "rgb(var(--accent) / <alpha-value>)",
+          foreground: "rgb(var(--accent-foreground) / <alpha-value>)",
         },
         popover: {
-          DEFAULT: "oklch(var(--popover) / <alpha-value>)",
-          foreground: "oklch(var(--popover-foreground) / <alpha-value>)",
+          DEFAULT: "rgb(var(--popover) / <alpha-value>)",
+          foreground: "rgb(var(--popover-foreground) / <alpha-value>)",
         },
         card: {
-          DEFAULT: "oklch(var(--card) / <alpha-value>)",
-          foreground: "oklch(var(--card-foreground) / <alpha-value>)",
+          DEFAULT: "rgb(var(--card) / <alpha-value>)",
+          foreground: "rgb(var(--card-foreground) / <alpha-value>)",
         },
         chart: {
-          "1": "oklch(var(--chart-1) / <alpha-value>)",
-          "2": "oklch(var(--chart-2) / <alpha-value>)",
-          "3": "oklch(var(--chart-3) / <alpha-value>)",
-          "4": "oklch(var(--chart-4) / <alpha-value>)",
-          "5": "oklch(var(--chart-5) / <alpha-value>)",
+          "1": "rgb(var(--chart-1) / <alpha-value>)",
+          "2": "rgb(var(--chart-2) / <alpha-value>)",
+          "3": "rgb(var(--chart-3) / <alpha-value>)",
+          "4": "rgb(var(--chart-4) / <alpha-value>)",
+          "5": "rgb(var(--chart-5) / <alpha-value>)",
         },
         sidebar: {
-          DEFAULT: "oklch(var(--sidebar) / <alpha-value>)",
-          foreground: "oklch(var(--sidebar-foreground) / <alpha-value>)",
-          primary: "oklch(var(--sidebar-primary) / <alpha-value>)",
-          "primary-foreground": "oklch(var(--sidebar-primary-foreground) / <alpha-value>)",
-          accent: "oklch(var(--sidebar-accent) / <alpha-value>)",
-          "accent-foreground": "oklch(var(--sidebar-accent-foreground) / <alpha-value>)",
-          border: "oklch(var(--sidebar-border) / <alpha-value>)",
-          ring: "oklch(var(--sidebar-ring) / <alpha-value>)",
+          DEFAULT: "rgb(var(--sidebar) / <alpha-value>)",
+          foreground: "rgb(var(--sidebar-foreground) / <alpha-value>)",
+          primary: "rgb(var(--sidebar-primary) / <alpha-value>)",
+          "primary-foreground": "rgb(var(--sidebar-primary-foreground) / <alpha-value>)",
+          accent: "rgb(var(--sidebar-accent) / <alpha-value>)",
+          "accent-foreground": "rgb(var(--sidebar-accent-foreground) / <alpha-value>)",
+          border: "rgb(var(--sidebar-border) / <alpha-value>)",
+          ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
-        // Public-site brand palette (INF-056) — NOT the shadcn 'accent' above,
-        // which is reserved for component theming. These are direct values,
-        // not CSS vars, because they don't shift between light/dark modes —
-        // the brand-blue and coral stay constant.
+        // "Stone and blueprint" palette (DESIGN.md): stone ground, paper
+        // panels, near-black ink and one accent — ISS's own logo blue. All
+        // are theme-aware tokens (globals.css), so light/dark swap together.
+        stone: "rgb(var(--c-bg) / <alpha-value>)",
+        paper: "rgb(var(--c-paper) / <alpha-value>)",
+        sheet: "rgb(var(--c-sheet) / <alpha-value>)",
+        ink: {
+          DEFAULT: "rgb(var(--c-ink) / <alpha-value>)",
+          soft: "rgb(var(--c-ink-soft) / <alpha-value>)",
+        },
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        ok: "rgb(var(--c-ok) / <alpha-value>)",
+        danger: "rgb(var(--c-danger) / <alpha-value>)",
+        // WhatsApp's own dark green: white text on it passes AA (7:1).
+        wa: "rgb(var(--c-wa) / <alpha-value>)",
         brand: {
-          DEFAULT: "#1E40AF",
-          light: "#60A5FA",
+          DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
+          ink: "rgb(var(--c-accent-ink) / <alpha-value>)",
+          // Legacy alias: one accent only — it maps to the same blue.
+          light: "rgb(var(--c-accent) / <alpha-value>)",
         },
+        // Legacy alias kept so untouched screens still compile; it is the
+        // same single accent now (the old orange is retired).
         "brand-accent": {
-          DEFAULT: "#F97316",
-          light: "#FB923C",
+          DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
+          light: "rgb(var(--c-accent) / <alpha-value>)",
         },
       },
       borderRadius: {
@@ -85,7 +100,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "var(--font-deva)", "system-ui", "sans-serif"],
+        // Same family as the text; headings get the condensed width in CSS.
+        display: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
       },
       keyframes: {
         "gradient-x": {

@@ -62,7 +62,7 @@ export function GalleryGrid({ items }: Props) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+      <div className="rounded-md border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
         {g.empty}
       </div>
     );
@@ -81,10 +81,7 @@ export function GalleryGrid({ items }: Props) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <div
-            key={item.id}
-            className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-          >
+          <div key={item.id} className="overflow-hidden rounded-md border border-border bg-card">
             <div className="grid grid-cols-2">
               {/* Before */}
               <div className="relative aspect-square">
@@ -94,7 +91,7 @@ export function GalleryGrid({ items }: Props) {
                   alt={`${item.title} — ${g.before}`}
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-1 top-1 rounded bg-gray-900/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                <span className="absolute left-1 top-1 rounded bg-gray-900/80 px-1.5 py-0.5 text-[13px] font-medium text-white">
                   {g.before}
                 </span>
               </div>
@@ -106,7 +103,7 @@ export function GalleryGrid({ items }: Props) {
                   alt={`${item.title} — ${g.after}`}
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-1 top-1 rounded bg-green-700/90 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                <span className="absolute left-1 top-1 rounded bg-green-700/90 px-1.5 py-0.5 text-[13px] font-medium text-white">
                   {g.after}
                 </span>
               </div>
@@ -115,11 +112,11 @@ export function GalleryGrid({ items }: Props) {
             <div className="space-y-3 p-3">
               <div>
                 <h3 className="truncate font-medium">{item.title}</h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   {t.admin.inbox.devices[item.device_type]}
                 </p>
                 {item.description && (
-                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                  <p className="mt-1 line-clamp-2 text-[13px] text-muted-foreground">
                     {item.description}
                   </p>
                 )}
@@ -133,7 +130,7 @@ export function GalleryGrid({ items }: Props) {
                     disabled={pending === item.id}
                     aria-label={g.togglePublished}
                   />
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-[13px] text-muted-foreground">
                     {item.is_published ? c.published : c.unpublished}
                   </span>
                 </div>

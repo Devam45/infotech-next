@@ -43,23 +43,23 @@ function StatCard({
     <Link
       href={href}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md",
-        attention ? "border-amber-300 dark:border-amber-700" : "border-border",
+        "group relative overflow-hidden border bg-card p-5 transition-colors",
+        attention ? "border-line" : "border-border",
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-brand-light/15 dark:text-brand-light">
+        <span className="flex h-10 w-10 items-center justify-center bg-brand/10 text-brand">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         {attention && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+          <span className="bg-sheet px-2 py-0.5 text-[13px] font-semibold text-ink">
             {attentionLabel}
           </span>
         )}
       </div>
       <p className="mt-4 font-display text-3xl font-bold tabular-nums">{value}</p>
       <p className="mt-0.5 text-sm font-medium">{title}</p>
-      <p className="text-xs text-muted-foreground">{hint}</p>
+      <p className="text-[13px] text-muted-foreground">{hint}</p>
       <ArrowRight
         className="absolute bottom-5 right-5 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
         aria-hidden="true"
@@ -167,7 +167,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
+        <section className="border border-border bg-card p-5 lg:col-span-2">
           <h2 className="font-display text-lg font-semibold">{a.recentTitle}</h2>
           {latest.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">{a.recentEmpty}</p>
@@ -181,10 +181,8 @@ export default async function AdminDashboardPage() {
                   >
                     <span
                       className={cn(
-                        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                        item.kind === "lead"
-                          ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
-                          : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+                        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center",
+                        item.kind === "lead" ? "bg-brand/10 text-brand" : "bg-muted text-ink",
                       )}
                     >
                       {item.kind === "lead" ? (
@@ -196,16 +194,16 @@ export default async function AdminDashboardPage() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="truncate font-medium">{item.name}</span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-[13px] text-muted-foreground">
                           {item.kind === "lead" ? a.lead : a.ticket}
                         </span>
-                        {item.isNew && <span className="h-2 w-2 rounded-full bg-brand-accent" />}
+                        {item.isNew && <span className="h-2 w-2 rounded-full bg-brand" />}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
                         {item.summary}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-[13px] text-muted-foreground">
                       {formatRelative(item.at, locale)}
                     </span>
                   </Link>
@@ -216,7 +214,7 @@ export default async function AdminDashboardPage() {
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="border border-border bg-card p-5">
             <h2 className="font-display text-lg font-semibold">{a.quickTitle}</h2>
             <ul className="mt-3 grid gap-2">
               {quick.map(({ href, label, icon: Icon, external }) => (
@@ -224,9 +222,9 @@ export default async function AdminDashboardPage() {
                   <Link
                     href={href}
                     target={external ? "_blank" : undefined}
-                    className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm font-medium transition-colors hover:border-brand/40 hover:bg-muted"
+                    className="flex items-center gap-3 border border-border px-3 py-2.5 text-sm font-medium transition-colors hover:border-brand/40 hover:bg-muted"
                   >
-                    <Icon className="h-4 w-4 text-brand dark:text-brand-light" aria-hidden="true" />
+                    <Icon className="h-4 w-4 text-brand" aria-hidden="true" />
                     {label}
                   </Link>
                 </li>
@@ -234,16 +232,12 @@ export default async function AdminDashboardPage() {
             </ul>
           </section>
 
-          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand via-brand-light to-brand-accent p-5 text-white shadow-lg">
-            <Sparkles className="h-6 w-6" aria-hidden="true" />
-            <h2 className="mt-3 font-display text-lg font-semibold">{a.assistantTitle}</h2>
-            <p className="mt-1 text-sm text-white/90">{a.assistantBody}</p>
-            <p className="mt-3 text-xs text-white/75">
-              {interpolate(a.assistantModels, {
-                primary: container.agentModels.primary,
-                fallbacks: container.agentModels.fallbacks.join(", "),
-              })}
-            </p>
+          <section className="bg-card p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+              <Sparkles className="h-5 w-5 text-brand" aria-hidden="true" />
+              {a.assistantTitle}
+            </h2>
+            <p className="mt-1 text-[15px] text-muted-foreground">{a.assistantBody}</p>
           </section>
         </div>
       </div>

@@ -42,7 +42,7 @@ export default async function InboxPage({ searchParams }: PageProps) {
   const convo = (id: string | null) => (id ? (byId.get(id) ?? null) : null);
 
   const empty = (text: string) => (
-    <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+    <div className="rounded-md border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );

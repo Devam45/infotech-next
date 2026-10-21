@@ -25,10 +25,10 @@ function ProductDetailSkeleton() {
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
         {/* Gallery */}
         <div className="space-y-3">
-          <Skeleton className="aspect-square w-full rounded-2xl" />
+          <Skeleton className="aspect-square w-full" />
           <div className="grid grid-cols-4 gap-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="aspect-square rounded-lg" />
+              <Skeleton key={i} className="aspect-square" />
             ))}
           </div>
         </div>
@@ -61,8 +61,8 @@ function ProductDetailSkeleton() {
           </div>
           {/* CTA buttons */}
           <div className="flex gap-3 pt-4">
-            <Skeleton className="h-12 flex-1 rounded-xl" />
-            <Skeleton className="h-12 w-12 rounded-xl" />
+            <Skeleton className="h-12 flex-1" />
+            <Skeleton className="h-12 w-12" />
           </div>
         </div>
       </div>
@@ -72,10 +72,7 @@ function ProductDetailSkeleton() {
         <Skeleton className="mb-6 h-7 w-48" />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 dark:border-slate-700/60 dark:bg-slate-800/60"
-            >
+            <div key={i} className="flex flex-col overflow-hidden bg-paper">
               <Skeleton className="aspect-[4/3] w-full rounded-none" />
               <div className="flex flex-col gap-2 p-4">
                 <Skeleton className="h-3 w-16" />

@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function FaqItemSkeleton({ wide }: { wide?: boolean }) {
   return (
-    <div className="rounded-xl border border-slate-200/60 bg-white/80 p-5 dark:border-slate-700/60 dark:bg-slate-800/60">
+    <div className="bg-paper p-5">
       <div className="flex items-center justify-between">
         <Skeleton className={`h-5 ${wide ? "w-3/4" : "w-2/3"}`} />
         <Skeleton className="h-5 w-5 shrink-0 rounded-full" />

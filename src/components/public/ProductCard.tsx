@@ -1,15 +1,18 @@
 "use client";
 
 /**
- * Public product card — used on the home page, inventory and related
- * products. Shows photo, brand, name, up to three key specs, the public
- * price label (ranges only, ADR-007) and stock state, plus an "Ask AI"
- * shortcut that opens the assistant about this product.
+ * A product as the shop's rate tag: the picture, the name, the key specs as
+ * one readable line, and a perforated stub with notched edges carrying the
+ * price range, stock and "Ask AI". The whole tag links to the product; the
+ * Ask button sits above that link.
+ *
+ * Without a photo the picture area becomes a typographic plate (the brand
+ * set large, "Photo on request") — never a stand-in product image.
  */
 
 import Image from "next/image";
 import Link from "next/link";
-import { Package, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { ProductCardData } from "./product-card-data";
 import { useI18n } from "@/i18n/client";
 import { interpolate, publicPriceLabel } from "@/i18n/format";
@@ -17,98 +20,113 @@ import { useChatController } from "@/components/public/chat/ChatProvider";
 import { cn } from "@/lib/utils";
 import { productTitle } from "@/lib/product-title";
 
-export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
+/** Height of the price stub; the notches are cut at its top edge. */
+const STUB_PX = 84;
+
+export function ProductCard({
+  product,
+  priority = false,
+  stretch = false,
+  className,
+}: {
+  product: ProductCardData;
+  priority?: boolean;
+  /** Let the picture take the card's spare height (e.g. beside the hero). */
+  stretch?: boolean;
+  className?: string;
+}) {
   const { t, locale } = useI18n();
   const { openChat } = useChatController();
   const title = productTitle(product.brand, product.name);
+  const label = product.isFeatured
+    ? t.common.featured
+    : product.condition === "refurbished"
+      ? t.inventory.refurbished
+      : null;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/60 bg-white/80 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent/40 hover:shadow-xl dark:border-slate-700/60 dark:bg-slate-800/60">
-      <Link
-        href={`/inventory/${product.id}`}
-        className="absolute inset-0 z-10 rounded-3xl"
-        aria-label={title}
-      />
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-slate-100 to-slate-50 dark:from-slate-700/60 dark:to-slate-800/60">
+    <article
+      className={cn("ticket group relative flex h-full flex-col bg-paper", className)}
+      style={{ ["--notch-at" as string]: `calc(100% - ${STUB_PX}px)`, ["--notch" as string]: "12px" }}
+    >
+      <Link href={`/inventory/${product.id}`} className="absolute inset-0 z-10" aria-label={title} />
+
+      <div
+        className={cn(
+          "relative overflow-hidden bg-sheet",
+          stretch ? "aspect-[4/3] flex-1 lg:aspect-auto lg:min-h-[16rem]" : "aspect-[4/3]",
+        )}
+      >
         {product.imageUrl ? (
           <Image
             src={product.imageUrl}
             alt={title}
             fill
             priority={priority}
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-slate-300 dark:text-slate-600">
-            <Package className="h-14 w-14" aria-hidden="true" />
+          <div className="flex h-full flex-col items-start justify-end p-5">
+            <span className="font-display text-[clamp(2.5rem,6vw,3.5rem)] font-extrabold uppercase leading-none text-ink/15">
+              {product.brand ?? product.name.split(" ")[0]}
+            </span>
+            <span className="mt-2 text-[13px] font-medium text-ink-soft">
+              {t.common.photoOnRequest}
+            </span>
           </div>
         )}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {product.isFeatured && (
-            <span className="rounded-full bg-brand-accent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-md">
-              {t.common.featured}
-            </span>
-          )}
-          {product.condition === "refurbished" && (
-            <span className="rounded-full bg-violet-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-md">
-              {t.inventory.refurbished}
-            </span>
-          )}
-        </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        {product.brand && (
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {product.brand}
+      <div className={cn("flex flex-col px-5 pb-4 pt-4", !stretch && "flex-1")}>
+        {(product.brand || label) && (
+          <p className="text-[13px] font-medium text-ink-soft">
+            {[product.brand, label].filter(Boolean).join(" · ")}
           </p>
         )}
-        <h3 className="mt-1 line-clamp-2 font-display text-sm font-semibold text-slate-900 dark:text-white">
+        <h3 className="mt-0.5 line-clamp-2 font-display text-xl font-bold text-ink transition-colors group-hover:text-brand">
           {product.name}
         </h3>
         {product.keySpecs.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-1">
-            {product.keySpecs.map(([k, v]) => (
-              <li
-                key={k}
-                className="max-w-full truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-700/60 dark:text-slate-300"
-                title={`${k}: ${v}`}
-              >
-                {v}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-2 line-clamp-2 text-[15px] leading-snug text-ink-soft">
+            {product.keySpecs.map(([, v]) => v).join(" · ")}
+          </p>
         )}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div>
-            <p className="text-base font-bold text-brand dark:text-brand-light">
-              {publicPriceLabel(product.priceMin, product.priceMax, locale, {
-                onRequest: t.common.priceOnRequest,
-                approx: t.common.approxPrice,
-              })}
-            </p>
-            <p
-              className={cn(
-                "mt-0.5 text-xs font-medium",
-                product.inStock
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400",
-              )}
-            >
-              {product.inStock ? t.common.inStock : t.common.outOfStock}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openChat(interpolate(t.chat.askAboutProduct, { product: title }))}
-            className="relative z-20 inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-accent/30 bg-brand-accent/5 px-2.5 py-1.5 text-[11px] font-semibold text-brand-accent transition-colors hover:bg-brand-accent hover:text-white"
-            aria-label={`${t.common.askAi}: ${title}`}
+      </div>
+
+      <div
+        className="perforation mx-3 flex items-center justify-between gap-3 px-2"
+        style={{ height: STUB_PX }}
+      >
+        <div className="min-w-0">
+          <p className="tabular truncate font-display text-[22px] font-bold text-ink">
+            {publicPriceLabel(product.priceMin, product.priceMax, locale, {
+              onRequest: t.common.priceOnRequest,
+              approx: t.common.approxPrice,
+            })}
+          </p>
+          <p
+            className={cn(
+              "flex items-center gap-1.5 text-[13px] font-medium",
+              product.inStock ? "text-ok" : "text-danger",
+            )}
           >
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            {t.common.askAi}
-          </button>
+            <span
+              aria-hidden="true"
+              className={cn("h-1.5 w-1.5 rounded-full", product.inStock ? "bg-ok" : "bg-danger")}
+            />
+            {product.inStock ? t.common.inStock : t.common.outOfStock}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => openChat(interpolate(t.chat.askAboutProduct, { product: title }))}
+          className="relative z-20 inline-flex h-11 shrink-0 items-center gap-1.5 bg-sheet px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-brand hover:text-brand-ink"
+          aria-label={`${t.common.askAi}: ${title}`}
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          {t.common.askAi}
+        </button>
       </div>
     </article>
   );

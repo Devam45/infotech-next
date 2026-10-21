@@ -29,34 +29,23 @@ export default async function PrivacyPage() {
   return (
     <div className="relative">
       <section className="mx-auto max-w-4xl px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-        <div className="inline-flex items-center gap-2 rounded-full border border-brand-accent/20 bg-brand-accent/5 px-4 py-1.5 text-xs font-medium text-brand-accent">
-          <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-          {t.privacy.eyebrow}
-        </div>
-        <h1 className="mt-6 font-display text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-6xl">
-          {t.privacy.titleLead}{" "}
-          <span className="bg-gradient-to-r from-brand-accent via-brand to-brand-accent bg-clip-text text-transparent">
-            {t.privacy.titleAccent}
-          </span>
+        <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+          {t.privacy.titleLead} {t.privacy.titleAccent}
         </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-          {t.privacy.intro}
-        </p>
-        <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{t.privacy.intro}</p>
+        <p className="mt-4 text-[15px] text-ink-soft">
           {interpolate(t.privacy.lastUpdated, { date: t.privacy.updatedDate })}
         </p>
         {t.privacy.englishPrevails && (
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {t.privacy.englishPrevails}
-          </p>
+          <p className="mt-2 text-[13px] text-ink-soft">{t.privacy.englishPrevails}</p>
         )}
       </section>
 
       <article className="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="space-y-12 text-base leading-relaxed text-slate-700 dark:text-slate-300">
+        <div className="space-y-12 text-base leading-relaxed text-ink">
           {t.privacy.sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <section key={section.title} className="rise">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
                 {section.title}
               </h2>
               <div className="mt-4">
@@ -66,7 +55,7 @@ export default async function PrivacyPage() {
           ))}
 
           <section>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
               {t.privacy.contactTitle}
             </h2>
             <p className="mt-4">{t.privacy.contactBody}</p>
@@ -74,23 +63,23 @@ export default async function PrivacyPage() {
               {shop.email && (
                 <a
                   href={`mailto:${shop.email}`}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200/60 bg-white/70 p-4 transition-colors hover:border-brand-accent/40 dark:border-slate-700/60 dark:bg-slate-800/40"
+                  className="flex items-center gap-3 bg-paper p-4 transition-colors hover:border-brand/40"
                 >
-                  <Mail className="h-5 w-5 text-brand-accent" aria-hidden="true" />
+                  <Mail className="h-5 w-5 text-brand" aria-hidden="true" />
                   <span>
-                    <span className="block text-xs text-slate-500">{t.privacy.email}</span>
-                    <span className="font-medium text-slate-900 dark:text-white">{shop.email}</span>
+                    <span className="block text-[13px] text-ink-soft">{t.privacy.email}</span>
+                    <span className="font-medium text-ink">{shop.email}</span>
                   </span>
                 </a>
               )}
               <Link
                 href="/contact"
-                className="flex items-center gap-3 rounded-2xl border border-slate-200/60 bg-white/70 p-4 transition-colors hover:border-brand-accent/40 dark:border-slate-700/60 dark:bg-slate-800/40"
+                className="flex items-center gap-3 bg-paper p-4 transition-colors hover:border-brand/40"
               >
-                <MessageCircle className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                <MessageCircle className="h-5 w-5 text-ok" aria-hidden="true" />
                 <span>
-                  <span className="block text-xs text-slate-500">{t.privacy.whatsappCall}</span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="block text-[13px] text-ink-soft">{t.privacy.whatsappCall}</span>
+                  <span className="font-medium text-ink">
                     {formatIndianPhoneForDisplay(shop.phone_mobile)}
                   </span>
                 </span>
@@ -102,7 +91,7 @@ export default async function PrivacyPage() {
         <div className="mt-16 text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent hover:underline"
+            className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand hover:underline"
           >
             <ArrowRight className="h-4 w-4 rotate-180" aria-hidden="true" />
             {t.privacy.backHome}

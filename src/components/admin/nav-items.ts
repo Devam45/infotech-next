@@ -34,23 +34,44 @@ export type NavKey =
   | "audit"
   | "privacy";
 
+export type NavGroup = "daily" | "site" | "records";
+
 export interface NavItem {
   href: string;
   key: NavKey;
   icon: IconName;
+  group: NavGroup;
+  /** Shown as a tab in the phone bottom bar; the rest live under "More". */
+  primary?: boolean;
 }
 
+export const NAV_GROUPS: Array<{
+  id: NavGroup;
+  label: "groupDaily" | "groupSite" | "groupRecords";
+}> = [
+  { id: "daily", label: "groupDaily" },
+  { id: "site", label: "groupSite" },
+  { id: "records", label: "groupRecords" },
+];
+
+// Ordered by how often the owner needs them at the counter.
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/admin", key: "dashboard", icon: "LayoutDashboard" },
-  { href: "/admin/copilot", key: "copilot", icon: "Sparkles" },
-  { href: "/admin/products", key: "products", icon: "Package" },
-  { href: "/admin/inbox", key: "inbox", icon: "Inbox" },
-  { href: "/admin/transcripts", key: "transcripts", icon: "MessageSquare" },
-  { href: "/admin/insights", key: "insights", icon: "BarChart3" },
-  { href: "/admin/gallery", key: "gallery", icon: "Images" },
-  { href: "/admin/reviews", key: "reviews", icon: "Star" },
-  { href: "/admin/faq", key: "faq", icon: "HelpCircle" },
-  { href: "/admin/audit", key: "audit", icon: "History" },
-  { href: "/admin/privacy", key: "privacy", icon: "ShieldCheck" },
-  { href: "/admin/settings", key: "settings", icon: "Settings" },
+  { href: "/admin", key: "dashboard", icon: "LayoutDashboard", group: "daily", primary: true },
+  { href: "/admin/inbox", key: "inbox", icon: "Inbox", group: "daily", primary: true },
+  { href: "/admin/products", key: "products", icon: "Package", group: "daily", primary: true },
+  {
+    href: "/admin/transcripts",
+    key: "transcripts",
+    icon: "MessageSquare",
+    group: "daily",
+    primary: true,
+  },
+  { href: "/admin/copilot", key: "copilot", icon: "Sparkles", group: "daily" },
+  { href: "/admin/reviews", key: "reviews", icon: "Star", group: "site" },
+  { href: "/admin/gallery", key: "gallery", icon: "Images", group: "site" },
+  { href: "/admin/faq", key: "faq", icon: "HelpCircle", group: "site" },
+  { href: "/admin/insights", key: "insights", icon: "BarChart3", group: "records" },
+  { href: "/admin/audit", key: "audit", icon: "History", group: "records" },
+  { href: "/admin/privacy", key: "privacy", icon: "ShieldCheck", group: "records" },
+  { href: "/admin/settings", key: "settings", icon: "Settings", group: "records" },
 ];

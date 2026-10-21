@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Inter, Noto_Sans_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -14,18 +14,20 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["600", "700", "800"],
+// One family (Ek Type's Anek) in matching Latin and Devanagari cuts, so
+// English, Hindi and Marathi share one voice. The width axis gives the
+// condensed, printed-ticket display style (font-stretch) from the same file.
+const anek = Anek_Latin({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--font-sans",
   display: "swap",
 });
 // Only fetched when Devanagari glyphs actually render (Hindi / Marathi).
-const deva = Noto_Sans_Devanagari({
+const deva = Anek_Devanagari({
   subsets: ["devanagari"],
+  axes: ["wdth"],
   variable: "--font-deva",
-  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: false,
 });
@@ -99,9 +101,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preconnect" href={supabaseOrigin} />
         <link rel="dns-prefetch" href={supabaseOrigin} />
       </head>
-      <body
-        className={cn(inter.variable, jakarta.variable, deva.variable, "font-sans antialiased")}
-      >
+      <body className={cn(anek.variable, deva.variable, "font-sans antialiased")}>
         <JsonLd data={localBusinessJsonLd(settings, siteDescription(t, settings))} />
         {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks). */}
         <a href="#main-content" className="skip-to-content">

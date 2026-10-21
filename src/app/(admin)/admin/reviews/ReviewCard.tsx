@@ -73,25 +73,25 @@ export function ReviewCard({ review }: Props) {
   const formattedDate = formatDateTime(review.created_at, locale, { withTime: true });
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <div className="rounded-md border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="truncate font-semibold">{review.customer_name}</h3>
             <StarRating rating={review.rating} />
             {!flags.is_approved && (
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+              <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[13px] font-medium text-amber-700">
                 {c.pending}
               </span>
             )}
             {flags.is_featured && (
-              <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+              <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[13px] font-medium text-blue-700">
                 {c.featured}
               </span>
             )}
           </div>
           <p className="mt-2 text-sm">{review.comment}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{formattedDate}</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">{formattedDate}</p>
         </div>
         <Button
           variant="ghost"
@@ -125,7 +125,7 @@ export function ReviewCard({ review }: Props) {
       </div>
 
       {(state.error ?? deleteError) && (
-        <p role="alert" className="mt-2 text-xs text-red-700">
+        <p role="alert" className="mt-2 text-[13px] text-red-700">
           {state.error ?? deleteError}
         </p>
       )}

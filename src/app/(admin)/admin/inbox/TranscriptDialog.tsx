@@ -61,7 +61,7 @@ export function TranscriptDialog({ open, onOpenChange, conversation, customerNam
                   key={i}
                   className={cn("flex flex-col gap-1", isUser ? "items-end" : "items-start")}
                 >
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-[13px] font-medium text-muted-foreground">
                     {isUser ? customerName : tr.assistant}
                     {m.timestamp && ` · ${formatDateTime(m.timestamp, locale, { withTime: true })}`}
                   </span>
@@ -70,7 +70,7 @@ export function TranscriptDialog({ open, onOpenChange, conversation, customerNam
                       {m.tools.map((tool) => (
                         <span
                           key={tool}
-                          className="rounded-full bg-brand-accent/10 px-2 py-0.5 text-[10px] font-semibold text-brand-accent"
+                          className="bg-brand/10 px-2 py-0.5 text-[13px] font-semibold text-brand"
                         >
                           {tr.tools[tool] ?? tool}
                         </span>
@@ -80,9 +80,9 @@ export function TranscriptDialog({ open, onOpenChange, conversation, customerNam
                   {m.content && (
                     <div
                       className={cn(
-                        "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+                        "max-w-[85%] px-3.5 py-2 text-sm leading-relaxed",
                         isUser
-                          ? "whitespace-pre-wrap rounded-br-md bg-brand text-white"
+                          ? "whitespace-pre-wrap rounded-br-md bg-brand text-brand-ink"
                           : "rounded-bl-md border border-border bg-card",
                       )}
                     >
@@ -95,7 +95,7 @@ export function TranscriptDialog({ open, onOpenChange, conversation, customerNam
           )}
         </div>
 
-        <p className="border-t border-border px-6 py-3 text-xs text-muted-foreground">
+        <p className="border-t border-border px-6 py-3 text-[13px] text-muted-foreground">
           {tr.footer}
         </p>
       </DialogContent>

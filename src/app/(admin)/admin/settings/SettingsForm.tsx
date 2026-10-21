@@ -37,7 +37,7 @@ const INITIAL: SettingsActionState = { status: "idle", message: null };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <section className="border border-border bg-card p-5">
       <h2 className="font-display text-lg font-semibold">{title}</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
@@ -109,8 +109,8 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
         onChange={(e) => set(name, e.target.value as never)}
         aria-invalid={Boolean(fieldError(name))}
       />
-      {opts.hint && <p className="text-xs text-muted-foreground">{opts.hint}</p>}
-      {fieldError(name) && <p className="text-xs text-red-600">{fieldError(name)}</p>}
+      {opts.hint && <p className="text-[13px] text-muted-foreground">{opts.hint}</p>}
+      {fieldError(name) && <p className="text-[13px] text-danger">{fieldError(name)}</p>}
     </div>
   );
 
@@ -179,20 +179,20 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
             onChange={(e) => set("longitude", numberOrNull(e.target.value))}
           />
         </div>
-        <p className="text-xs text-muted-foreground sm:col-span-2">{s.coordsHint}</p>
+        <p className="text-[13px] text-muted-foreground sm:col-span-2">{s.coordsHint}</p>
       </Section>
 
       <Section title={s.business}>
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="brands">{s.brands}</Label>
           <Input id="brands" value={brands} onChange={(e) => setBrands(e.target.value)} />
-          <p className="text-xs text-muted-foreground">{s.brandsHint}</p>
+          <p className="text-[13px] text-muted-foreground">{s.brandsHint}</p>
         </div>
         {text("service_area", s.serviceArea)}
         {text("time_zone", s.timeZone, { required: true })}
       </Section>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <section className="border border-border bg-card p-5">
         <h2 className="font-display text-lg font-semibold">{s.hours}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{s.hoursHint}</p>
         <ul className="mt-4 divide-y divide-border">
@@ -251,7 +251,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
                           )
                         }
                       >
-                        <Trash2 className="h-4 w-4 text-red-600" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
                       </Button>
                     </div>
                   ))}
@@ -282,7 +282,9 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
                       </Button>
                     )}
                   </div>
-                  {error && <p className="text-xs text-red-600">{s.hourErrors[error] ?? error}</p>}
+                  {error && (
+                    <p className="text-[13px] text-danger">{s.hourErrors[error] ?? error}</p>
+                  )}
                 </div>
               </li>
             );
@@ -290,15 +292,15 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
         </ul>
       </section>
 
-      <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur md:bottom-4">
+      <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 border border-border bg-card/95 p-4 md:bottom-4">
         <div className="min-w-0 text-sm" aria-live="polite">
           {state.status === "saved" && (
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 text-ok">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               {state.message}
             </span>
           )}
-          {state.status === "error" && <span className="text-red-600">{state.message}</span>}
+          {state.status === "error" && <span className="text-danger">{state.message}</span>}
           {state.status === "idle" && (
             <span className="text-muted-foreground">
               {interpolate(s.lastSaved, {

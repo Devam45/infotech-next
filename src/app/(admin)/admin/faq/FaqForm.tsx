@@ -75,7 +75,7 @@ export function FaqForm({ initial }: Props) {
       {state.error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {state.error}
         </div>
@@ -109,7 +109,7 @@ export function FaqForm({ initial }: Props) {
           maxLength={500}
           required
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {interpolate(f.characters, { count: question.length, max: 500 })}
         </p>
       </div>
@@ -126,7 +126,7 @@ export function FaqForm({ initial }: Props) {
           maxLength={5000}
           required
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {interpolate(f.characters, { count: answer.length, max: 5000 })}
         </p>
       </div>
@@ -143,7 +143,9 @@ export function FaqForm({ initial }: Props) {
             value={sortOrder}
             onChange={(e) => setSortOrder(Number(e.target.value) || 0)}
           />
-          <p className="text-xs text-muted-foreground">{isEdit ? f.sortHintEdit : f.sortHintNew}</p>
+          <p className="text-[13px] text-muted-foreground">
+            {isEdit ? f.sortHintEdit : f.sortHintNew}
+          </p>
         </div>
 
         <div className="space-y-1.5">

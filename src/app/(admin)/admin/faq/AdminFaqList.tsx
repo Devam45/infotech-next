@@ -42,7 +42,7 @@ export function AdminFaqList({ items }: Props) {
   const c = t.admin.common;
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+      <div className="border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
         {f.empty}
       </div>
     );
@@ -67,16 +67,11 @@ export function AdminFaqList({ items }: Props) {
         const entries = grouped[catId];
 
         return (
-          <section
-            key={catId}
-            className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-          >
+          <section key={catId} className="overflow-hidden border border-border bg-card">
             <header className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3">
-              <Icon className="h-4 w-4 text-brand-accent" aria-hidden="true" />
-              <h2 className="text-sm font-semibold uppercase tracking-wider">
-                {t.faq.categories[catId]}
-              </h2>
-              <span className="ml-2 text-xs text-muted-foreground">
+              <Icon className="h-4 w-4 text-brand" aria-hidden="true" />
+              <h2 className="text-sm font-semibold">{t.faq.categories[catId]}</h2>
+              <span className="ml-2 text-[13px] text-muted-foreground">
                 {interpolate(f.entries, { count: entries.length })}
               </span>
             </header>
@@ -89,17 +84,17 @@ export function AdminFaqList({ items }: Props) {
                   <li key={item.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] text-muted-foreground">
                           #{item.sort_order}
                         </span>
                         {!item.is_published && (
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                          <span className="rounded bg-sheet px-1.5 py-0.5 text-[13px] font-medium text-ink">
                             {c.unpublished}
                           </span>
                         )}
                         <p className="line-clamp-1 text-sm font-medium">{item.question}</p>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      <p className="mt-1 line-clamp-2 text-[13px] text-muted-foreground">
                         {item.answer}
                       </p>
                     </div>
@@ -158,7 +153,7 @@ export function AdminFaqList({ items }: Props) {
                           title={c.delete}
                           aria-label={c.delete}
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                          <Trash2 className="h-3.5 w-3.5 text-danger" />
                         </Button>
                       </form>
                     </div>

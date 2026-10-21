@@ -1,18 +1,23 @@
 import { getI18n } from "@/i18n/server";
 import { NavLink } from "./NavLink";
 import { NAV_ITEMS } from "./nav-items";
+import { AdminMoreSheet } from "./AdminMoreSheet";
 
-/** Mobile navigation: every section, horizontally scrollable on narrow phones. */
+/**
+ * Phone navigation: the four things the owner does at the counter as tabs,
+ * everything else under "More" — nothing scrolls off-screen.
+ */
 export function AdminBottomNav() {
   const { t } = getI18n();
   return (
     <nav
       aria-label={t.admin.nav.label}
-      className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {NAV_ITEMS.map((item) => (
+      {NAV_ITEMS.filter((item) => item.primary).map((item) => (
         <NavLink key={item.href} item={item} variant="bottom" />
       ))}
+      <AdminMoreSheet />
     </nav>
   );
 }

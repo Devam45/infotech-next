@@ -53,7 +53,7 @@ function FilePicker({
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") ref.current?.click();
         }}
-        className="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted/40 hover:bg-muted"
+        className="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-border bg-muted/40 hover:bg-muted"
       >
         {state.url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +61,7 @@ function FilePicker({
         ) : (
           <div className="text-center text-muted-foreground">
             <ImageIcon className="mx-auto h-8 w-8" />
-            <p className="mt-1 text-xs">{hint}</p>
+            <p className="mt-1 text-[13px]">{hint}</p>
           </div>
         )}
       </div>
@@ -150,7 +150,7 @@ export function GalleryItemForm() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {error}
         </div>
@@ -182,10 +182,10 @@ export function GalleryItemForm() {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-border p-3">
+        <div className="flex items-center justify-between rounded-md border border-border p-3">
           <div>
             <Label className="font-medium">{t.admin.common.published}</Label>
-            <p className="text-xs text-muted-foreground">{g.publishedHint}</p>
+            <p className="text-[13px] text-muted-foreground">{g.publishedHint}</p>
           </div>
           <Switch checked={isPublished} onCheckedChange={setIsPublished} />
         </div>
@@ -217,7 +217,7 @@ export function GalleryItemForm() {
         />
       </div>
 
-      <p className="text-xs text-muted-foreground">{g.hint}</p>
+      <p className="text-[13px] text-muted-foreground">{g.hint}</p>
 
       <div className="flex justify-end gap-2 border-t pt-4">
         <Button type="submit" disabled={submitting}>

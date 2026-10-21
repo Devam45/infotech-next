@@ -19,8 +19,7 @@ interface Props {
 
 const ALL_VALUE = "__all__";
 
-const selectClass =
-  "h-9 w-auto min-w-[150px] rounded-full border-slate-200/60 bg-white/80 px-4 text-sm shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/60";
+const selectClass = "h-11 w-auto min-w-[160px] border-0 bg-paper px-4 text-[15px]";
 
 export function InventoryFilters({ categories, brands }: Props) {
   const { t } = useI18n();
@@ -62,13 +61,9 @@ export function InventoryFilters({ categories, brands }: Props) {
         <label htmlFor="inventory-search" className="sr-only">
           {t.inventory.searchLabel}
         </label>
-        <div
-          aria-hidden="true"
-          className="absolute -inset-0.5 rounded-[1.1rem] bg-gradient-to-r from-brand/40 via-brand-accent/40 to-brand/40 opacity-0 blur transition-opacity duration-300 group-focus-within:opacity-100"
-        />
-        <div className="relative flex items-center rounded-2xl border border-slate-200/60 bg-white/90 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-800/80">
+        <div className="flex items-center bg-paper outline-2 outline-offset-2 outline-brand focus-within:outline">
           <Search
-            className="pointer-events-none ml-4 h-5 w-5 shrink-0 text-slate-400"
+            className="pointer-events-none ml-4 h-5 w-5 shrink-0 text-ink-soft"
             aria-hidden="true"
           />
           <input
@@ -78,7 +73,7 @@ export function InventoryFilters({ categories, brands }: Props) {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t.inventory.searchPlaceholder}
             maxLength={200}
-            className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base text-slate-900 outline-none placeholder:text-slate-400 dark:text-white [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {searchInput && (
             <button
@@ -87,7 +82,7 @@ export function InventoryFilters({ categories, brands }: Props) {
                 setSearchInput("");
                 if (currentQ) updateParams({ q: null, page: null });
               }}
-              className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              className="inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:text-ink"
               aria-label={t.inventory.clearSearch}
             >
               <X className="h-4 w-4" />
@@ -95,7 +90,8 @@ export function InventoryFilters({ categories, brands }: Props) {
           )}
           <button
             type="submit"
-            className="m-2 inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            aria-label={t.common.search}
+            className="m-1.5 inline-flex h-11 items-center gap-1.5 bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-ink/85"
           >
             {pending ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -105,15 +101,15 @@ export function InventoryFilters({ categories, brands }: Props) {
             <span className="hidden sm:inline">{t.common.search}</span>
           </button>
         </div>
-        <p className="mt-2 flex items-center justify-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-          <Sparkles className="h-3 w-3 text-brand-accent" aria-hidden="true" />
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-soft">
+          <Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
           {t.inventory.semanticHint}
         </p>
       </form>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+        <div className="flex items-center gap-1.5 text-[15px] font-medium text-ink-soft">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           {t.inventory.filter}
         </div>
         <Select
@@ -152,7 +148,7 @@ export function InventoryFilters({ categories, brands }: Props) {
               setSearchInput("");
               startTransition(() => router.push("/inventory"));
             }}
-            className="h-9 rounded-full px-3 text-xs font-medium text-slate-600 transition-colors hover:text-brand-accent dark:text-slate-300"
+            className="h-11 px-3 text-[15px] font-semibold text-ink underline decoration-2 underline-offset-4 transition-colors hover:text-brand"
           >
             {t.inventory.clearAll}
           </button>
