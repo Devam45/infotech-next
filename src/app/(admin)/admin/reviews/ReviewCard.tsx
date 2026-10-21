@@ -24,18 +24,33 @@ export function ReviewCard({ review }: Props) {
   const c = t.admin.common;
   const [pending, setPending] = useState(false);
   const [state, formAction] = useFormState<UpdateState, FormData>(updateReviewAction, INITIAL);
+  // Shown immediately on click; the server's answer confirms or reverts it.
+  const [flags, setFlags] = useState({
+    is_approved: review.is_approved,
+    is_featured: review.is_featured,
+  });
+  const [removed, setRemoved] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setFlags({ is_approved: review.is_approved, is_featured: review.is_featured });
+  }, [review.is_approved, review.is_featured]);
 
   const lastResponseRef = useRef(state);
   useEffect(() => {
     if (state !== lastResponseRef.current) {
       setPending(false);
       lastResponseRef.current = state;
+      if (state.error) {
+        setFlags({ is_approved: review.is_approved, is_featured: review.is_featured });
+      }
     }
-  }, [state]);
+  }, [state, review.is_approved, review.is_featured]);
 
   function update(patch: { is_approved?: boolean; is_featured?: boolean }) {
     const fd = new FormData();
     fd.set("payload", JSON.stringify({ id: review.id, ...patch }));
+    setFlags((f) => ({ ...f, ...patch }));
     setPending(true);
     formAction(fd);
   }
@@ -44,8 +59,16 @@ export function ReviewCard({ review }: Props) {
     if (!confirm(interpolate(r.confirmDelete, { name: review.customer_name }))) return;
     const fd = new FormData();
     fd.set("id", review.id);
-    await deleteReviewAction(fd);
+    setDeleteError(null);
+    setRemoved(true);
+    const result = await deleteReviewAction(fd).catch(() => ({ ok: false }));
+    if (!result.ok) {
+      setRemoved(false);
+      setDeleteError(c.failed);
+    }
   }
+
+  if (removed) return null;
 
   const formattedDate = formatDateTime(review.created_at, locale, { withTime: true });
 
@@ -56,12 +79,12 @@ export function ReviewCard({ review }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="truncate font-semibold">{review.customer_name}</h3>
             <StarRating rating={review.rating} />
-            {!review.is_approved && (
+            {!flags.is_approved && (
               <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
                 {c.pending}
               </span>
             )}
-            {review.is_featured && (
+            {flags.is_featured && (
               <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
                 {c.featured}
               </span>
@@ -83,7 +106,7 @@ export function ReviewCard({ review }: Props) {
       <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-border pt-3">
         <div className="flex items-center gap-2">
           <Switch
-            checked={review.is_approved}
+            checked={flags.is_approved}
             onCheckedChange={(c) => update({ is_approved: c })}
             disabled={pending}
             aria-label={r.toggleApproved}
@@ -92,7 +115,7 @@ export function ReviewCard({ review }: Props) {
         </div>
         <div className="flex items-center gap-2">
           <Switch
-            checked={review.is_featured}
+            checked={flags.is_featured}
             onCheckedChange={(c) => update({ is_featured: c })}
             disabled={pending}
             aria-label={r.toggleFeatured}
@@ -101,7 +124,11 @@ export function ReviewCard({ review }: Props) {
         </div>
       </div>
 
-      {state.error && <p className="mt-2 text-xs text-red-700">{state.error}</p>}
+      {(state.error ?? deleteError) && (
+        <p role="alert" className="mt-2 text-xs text-red-700">
+          {state.error ?? deleteError}
+        </p>
+      )}
     </div>
   );
 }

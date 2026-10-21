@@ -2,8 +2,8 @@
  * Refreshes the Supabase session cookie on each request, so an expiring JWT
  * is silently rotated and the user stays signed in. Required by @supabase/ssr.
  *
- * The matcher excludes static assets and Next internals — middleware runs only
- * on real navigations and API calls.
+ * Only the admin area and login use the session, so public pages and the
+ * chat API skip this auth round trip entirely.
  */
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -18,8 +18,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    // Run on everything except static files and the favicon.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/login"],
 };
