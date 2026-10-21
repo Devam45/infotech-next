@@ -25,7 +25,11 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       role="group"
       aria-label={t.language.change}
       aria-busy={pending}
-      className={cn("inline-flex bg-paper p-0.5", pending && "opacity-60", className)}
+      className={cn(
+        "inline-flex rounded-full border border-line/70 bg-paper/70 p-1",
+        pending && "opacity-60",
+        className,
+      )}
     >
       {LOCALES.map((l) => (
         <button
@@ -46,8 +50,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             });
           }}
           className={cn(
-            "h-10 min-w-10 px-2 text-sm font-semibold transition-colors",
-            l === locale ? "bg-ink text-paper" : "text-ink-soft hover:text-ink",
+            "h-9 min-w-9 rounded-full px-2 text-sm font-semibold transition-colors",
+            l === locale ? "bg-ink text-paper" : "text-ink-soft hover:bg-sheet hover:text-ink",
           )}
         >
           <span aria-hidden="true">{LOCALE_META[l].short}</span>

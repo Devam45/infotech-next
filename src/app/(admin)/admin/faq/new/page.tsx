@@ -9,7 +9,7 @@ export default function NewFaqPage() {
         <h1 className="font-display text-2xl font-bold">{t.admin.faq.newTitle}</h1>
         <p className="text-sm text-muted-foreground">{t.admin.faq.newSubtitle}</p>
       </div>
-      <div className="rounded-md border border-border bg-card p-4 md:p-6">
+      <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft md:p-6">
         <FaqForm />
       </div>
     </div>

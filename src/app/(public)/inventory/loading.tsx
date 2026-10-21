@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden bg-paper">
+    <div className="flex flex-col overflow-hidden rounded-3xl bg-paper">
       {/* Image area — 4:3 aspect */}
       <Skeleton className="aspect-[4/3] w-full rounded-none" />
       {/* Content */}

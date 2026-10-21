@@ -73,7 +73,7 @@ export function ReviewCard({ review }: Props) {
   const formattedDate = formatDateTime(review.created_at, locale, { withTime: true });
 
   return (
-    <div className="rounded-md border border-border bg-card p-4 sm:p-5">
+    <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

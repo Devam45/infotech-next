@@ -24,7 +24,7 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
         {isFiltered ? (
           <Link
             href="/gallery"
-            className="inline-flex items-center gap-2 bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform"
           >
             {t.gallery.seeAll}
           </Link>
@@ -32,7 +32,7 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
           <button
             type="button"
             onClick={() => openChat(t.gallery.askRepairPrompt)}
-            className="inline-flex items-center gap-2 bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             {t.gallery.askRepair}
@@ -40,7 +40,7 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
         )}
         <Link
           href="/contact"
-          className="inline-flex items-center gap-2 bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-paper"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-paper"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {t.gallery.askUs}

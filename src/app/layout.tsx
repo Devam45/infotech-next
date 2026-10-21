@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Anek_Devanagari, Anek_Latin } from "next/font/google";
+import { Anek_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -14,19 +14,16 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// One family (Ek Type's Anek) in matching Latin and Devanagari cuts, so
-// English, Hindi and Marathi share one voice. The width axis gives the
-// condensed, printed-ticket display style (font-stretch) from the same file.
-const anek = Anek_Latin({
+// Plus Jakarta Sans for Latin: open, friendly and modern at every size.
+// Devanagari glyphs fall through to Anek Devanagari (Hindi / Marathi),
+// which is only fetched when those glyphs actually render.
+const sans = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
   variable: "--font-sans",
   display: "swap",
 });
-// Only fetched when Devanagari glyphs actually render (Hindi / Marathi).
 const deva = Anek_Devanagari({
   subsets: ["devanagari"],
-  axes: ["wdth"],
   variable: "--font-deva",
   display: "swap",
   preload: false,
@@ -82,8 +79,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f7fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#080d1c" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -101,7 +98,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preconnect" href={supabaseOrigin} />
         <link rel="dns-prefetch" href={supabaseOrigin} />
       </head>
-      <body className={cn(anek.variable, deva.variable, "font-sans antialiased")}>
+      <body className={cn(sans.variable, deva.variable, "font-sans antialiased")}>
         <JsonLd data={localBusinessJsonLd(settings, siteDescription(t, settings))} />
         {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks). */}
         <a href="#main-content" className="skip-to-content">

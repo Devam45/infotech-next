@@ -245,7 +245,6 @@ export const hi: Dictionary = {
 
   hero: {
     title: "{locality} में लैपटॉप, रिपेयर और CCTV",
-    counterTitle: "आज काउंटर पर",
     useExample: "यह सवाल लिखें",
     eyebrow: "{locality} की भरोसेमंद कंप्यूटर दुकान · {year} से",
     words: ["कंप्यूटर।", "रिपेयर।", "समाधान।"],

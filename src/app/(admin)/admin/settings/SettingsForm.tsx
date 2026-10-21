@@ -37,7 +37,7 @@ const INITIAL: SettingsActionState = { status: "idle", message: null };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border border-border bg-card p-5">
+    <section className="rounded-2xl border border-line/70 bg-card p-5 shadow-soft">
       <h2 className="font-display text-lg font-semibold">{title}</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
@@ -192,7 +192,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
         {text("time_zone", s.timeZone, { required: true })}
       </Section>
 
-      <section className="border border-border bg-card p-5">
+      <section className="rounded-2xl border border-line/70 bg-card p-5 shadow-soft">
         <h2 className="font-display text-lg font-semibold">{s.hours}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{s.hoursHint}</p>
         <ul className="mt-4 divide-y divide-border">
@@ -292,7 +292,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
         </ul>
       </section>
 
-      <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 border border-border bg-card/95 p-4 md:bottom-4">
+      <div className="shadow-soft/95 sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 bg-card p-4 md:bottom-4">
         <div className="min-w-0 text-sm" aria-live="polite">
           {state.status === "saved" && (
             <span className="inline-flex items-center gap-1.5 text-ok">

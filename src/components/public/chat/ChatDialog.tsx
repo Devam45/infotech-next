@@ -43,9 +43,11 @@ import { whatsappUrl } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 import { ChatMessage, canRateMessage } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
+import { IsoLaptop } from "@/components/public/three-d/IsoDevices";
 
+/** Header buttons sit on the gradient, so they are white in both themes. */
 const ICON_BUTTON =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft transition-colors hover:bg-sheet hover:text-ink";
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white";
 
 export function ChatDialog() {
   const { isOpen, closeChat } = useChatController();
@@ -60,7 +62,7 @@ export function ChatDialog() {
           data-analytics-surface="chat"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-paper outline-none",
-            "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(700px,calc(100vh-8rem))] sm:w-[430px] sm:shadow-2xl sm:shadow-ink/25",
+            "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(700px,calc(100vh-8rem))] sm:w-[430px] sm:rounded-[1.75rem] sm:border sm:border-line/70 sm:shadow-lift",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             "data-[state=open]:slide-in-from-bottom-4 data-[state=closed]:slide-out-to-bottom-4",
           )}
@@ -157,17 +159,21 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
 
   return (
     <>
-      {/* Header: the slip's top — the striped band, the shop, its live hours. */}
-      <div aria-hidden="true" className="stripe-band h-2 shrink-0" />
-      <div className="flex items-center gap-3 px-4 py-3">
-        <span className="flex h-11 shrink-0 items-center bg-[#f6f5f1] px-1.5">
+      {/* Header: the shop and its live hours on the brand gradient. */}
+      <div className="bg-gradient-brand relative isolate shrink-0 overflow-hidden text-white">
+      <div
+        aria-hidden="true"
+        className="absolute -right-10 -top-16 -z-10 h-40 w-40 rounded-full bg-white/20 blur-2xl"
+      />
+      <div className="flex items-center gap-3 px-4 pt-4">
+        <span className="flex h-11 shrink-0 items-center rounded-xl bg-white px-1.5 shadow-soft">
           <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
         </span>
         <div className="min-w-0 flex-1">
-          <DialogPrimitive.Title className="font-display text-lg font-bold leading-tight text-ink">
+          <DialogPrimitive.Title className="font-display text-lg font-bold leading-tight">
             {t.chat.title}
           </DialogPrimitive.Title>
-          <p className="truncate text-[13px] text-ink-soft">
+          <p className="truncate text-[13px] text-white/80">
             {isBusy ? t.chat.statusBusy : t.chat.statusIdle}
           </p>
         </div>
@@ -188,14 +194,15 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="px-4 pb-3">
-        <OpenNowBadge className="h-8 bg-sheet text-[13px]" />
+      <div className="px-4 pb-4 pt-2">
+        <OpenNowBadge className="h-8 bg-white text-[13px]" />
+      </div>
       </div>
 
       {/* Messages */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto bg-sheet px-4 py-5"
+        className="flex-1 overflow-y-auto bg-sheet/50 px-4 py-5"
         data-testid="chat-messages"
         role="log"
         aria-live="off"
@@ -239,7 +246,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               <button
                 type="button"
                 onClick={() => void regenerate()}
-                className="inline-flex h-11 items-center gap-1.5 px-3 font-semibold text-ink hover:bg-sheet"
+                className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 font-semibold text-ink hover:bg-sheet"
               >
                 <RotateCw className="h-4 w-4" aria-hidden="true" /> {t.common.retry}
               </button>
@@ -249,8 +256,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       </AnimatePresence>
 
       {/* Composer */}
-      <div className="perforation mx-3 px-1 pb-3 pt-3">
-        <div className="flex items-end gap-1.5 bg-sheet p-1.5 pl-3 outline-2 outline-offset-2 outline-brand focus-within:outline">
+      <div className="border-t border-line/70 px-3 pb-3 pt-3">
+        <div className="flex items-end gap-1.5 rounded-2xl border border-line bg-paper p-1.5 pl-3 shadow-soft transition-colors focus-within:border-brand">
           <textarea
             ref={inputRef}
             value={text}
@@ -270,8 +277,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               aria-label={speech.listening ? t.chat.voice.stop : t.chat.voice.start}
               aria-pressed={speech.listening}
               className={cn(
-                "inline-flex h-11 w-11 shrink-0 items-center justify-center transition-colors",
-                speech.listening ? "bg-danger text-paper" : "text-ink-soft hover:bg-paper hover:text-ink",
+                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors",
+                speech.listening ? "bg-danger text-paper" : "text-ink-soft hover:bg-sheet hover:text-ink",
               )}
             >
               <Mic className="h-5 w-5" aria-hidden="true" />
@@ -282,7 +289,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               type="button"
               onClick={() => void stop()}
               aria-label={t.chat.stop}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-paper"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper"
             >
               <Square className="h-4 w-4 fill-current" aria-hidden="true" />
             </button>
@@ -292,7 +299,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               onClick={() => send(text)}
               disabled={!text.trim()}
               aria-label={t.chat.send}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-brand text-brand-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="bg-gradient-brand inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-glow transition-opacity disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -326,7 +333,8 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
   const shop = useShop();
   return (
     <div className="flex h-full flex-col justify-end">
-      <p className="font-display text-[1.75rem] font-bold leading-tight text-ink">
+      <IsoLaptop title="" className="mb-4 w-32" />
+      <p className="font-display text-[1.75rem] font-extrabold leading-tight text-ink">
         {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
       </p>
       <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-soft">
@@ -339,7 +347,7 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
               type="button"
               onClick={() => onPick(s)}
               data-track="suggestion_clicked"
-              className="group flex min-h-12 w-full items-center justify-between gap-3 bg-paper px-4 text-left text-[15px] text-ink transition-colors hover:bg-ink hover:text-paper"
+              className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-line/70 bg-paper px-4 text-left text-[15px] text-ink shadow-soft transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand"
             >
               {s}
               <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
@@ -357,7 +365,7 @@ function ThinkingDots() {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="flex w-fit items-center gap-1 bg-paper px-4 py-3"
+      className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md bg-paper px-4 py-3 shadow-soft"
     >
       {[0, 0.15, 0.3].map((delay) => (
         <motion.span

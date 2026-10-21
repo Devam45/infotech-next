@@ -248,7 +248,6 @@ export const en = {
 
   hero: {
     title: "Laptops, repairs & CCTV in {locality}",
-    counterTitle: "On the counter today",
     useExample: "Use this question",
     eyebrow: "{locality}'s trusted computer shop · since {year}",
     words: ["Computers.", "Repairs.", "Solutions."],

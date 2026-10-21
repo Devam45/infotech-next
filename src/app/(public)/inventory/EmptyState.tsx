@@ -34,7 +34,7 @@ export function EmptyState({ searchTerm }: { searchTerm?: string }) {
             onClick={() =>
               openChat(interpolate(t.inventory.empty.askAiPrompt, { query: searchTerm }))
             }
-            className="inline-flex items-center gap-2 bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition-transform"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition-transform"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             {t.inventory.empty.askAi}
@@ -42,7 +42,7 @@ export function EmptyState({ searchTerm }: { searchTerm?: string }) {
         )}
         <Link
           href="/inventory"
-          className="inline-flex items-center gap-2 bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform"
+          className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           {t.inventory.empty.clear}
@@ -51,7 +51,7 @@ export function EmptyState({ searchTerm }: { searchTerm?: string }) {
           href={whatsappUrl(shop.phone_mobile, waMessage)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-line hover:text-ok"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-line hover:text-ok"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {t.inventory.empty.whatsapp}

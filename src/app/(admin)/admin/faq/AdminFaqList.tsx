@@ -67,7 +67,10 @@ export function AdminFaqList({ items }: Props) {
         const entries = grouped[catId];
 
         return (
-          <section key={catId} className="overflow-hidden border border-border bg-card">
+          <section
+            key={catId}
+            className="overflow-hidden rounded-2xl border border-line/70 bg-card shadow-soft"
+          >
             <header className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3">
               <Icon className="h-4 w-4 text-brand" aria-hidden="true" />
               <h2 className="text-sm font-semibold">{t.faq.categories[catId]}</h2>

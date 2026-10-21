@@ -61,13 +61,13 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
       {hasPrev ? (
         <Link
           href={buildHref(baseQuery, currentPage - 1)}
-          className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
+          className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           {t.common.previous}
         </Link>
       ) : (
-        <span className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink-soft">
+        <span className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink-soft">
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           {t.common.previous}
         </span>
@@ -109,13 +109,13 @@ export function InventoryPagination({ currentPage, totalPages, baseQuery }: Prop
       {hasNext ? (
         <Link
           href={buildHref(baseQuery, currentPage + 1)}
-          className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
+          className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
         >
           {t.common.next}
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : (
-        <span className="inline-flex h-10 items-center gap-1 bg-paper px-4 text-sm font-medium text-ink-soft">
+        <span className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink-soft">
           {t.common.next}
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </span>

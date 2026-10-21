@@ -63,7 +63,7 @@ export default async function PrivacyPage() {
               {shop.email && (
                 <a
                   href={`mailto:${shop.email}`}
-                  className="flex items-center gap-3 bg-paper p-4 transition-colors hover:border-brand/40"
+                  className="flex items-center gap-3 rounded-2xl border border-line/70 bg-paper p-4 shadow-soft transition-colors hover:border-brand/40"
                 >
                   <Mail className="h-5 w-5 text-brand" aria-hidden="true" />
                   <span>
@@ -74,7 +74,7 @@ export default async function PrivacyPage() {
               )}
               <Link
                 href="/contact"
-                className="flex items-center gap-3 bg-paper p-4 transition-colors hover:border-brand/40"
+                className="flex items-center gap-3 rounded-2xl border border-line/70 bg-paper p-4 shadow-soft transition-colors hover:border-brand/40"
               >
                 <MessageCircle className="h-5 w-5 text-ok" aria-hidden="true" />
                 <span>

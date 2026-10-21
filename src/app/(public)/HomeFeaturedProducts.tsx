@@ -1,10 +1,5 @@
-/**
- * Featured stock, as rate tags. The first featured product that has a real
- * photo goes "on the counter" in the hero (HomeCounter); this section shows
- * the rest, so nothing is listed twice.
- */
+/** Featured stock: up to four products, those with real photos first. */
 
-import { cache } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { container } from "@/infrastructure/container";
@@ -13,7 +8,7 @@ import type { Product } from "@/ports/types";
 import { ProductCard } from "@/components/public/ProductCard";
 import { toProductCardData } from "@/components/public/product-card-data";
 
-const MAX_CARDS = 5;
+const MAX_CARDS = 4;
 const MIN_FEATURED = 3;
 
 export async function getFeaturedProducts(): Promise<Product[]> {
@@ -24,21 +19,13 @@ export async function getFeaturedProducts(): Promise<Product[]> {
   return [...featured, ...newest.filter((p) => !seen.has(p.id))].slice(0, MAX_CARDS);
 }
 
-/**
- * Featured products with their photos, and which one is on the counter.
- * Cached per request: the hero and this section share one set of queries.
- */
-export const getShopWindow = cache(async () => {
-  const products = await getFeaturedProducts();
-  const imageUrls = await container.productImageService.primaryImageUrls(products.map((p) => p.id));
-  const counter = products.find((p) => imageUrls[p.id]) ?? products[0] ?? null;
-  return { products, imageUrls, counter };
-});
-
 export async function HomeFeaturedProducts() {
-  const { products, imageUrls, counter } = await getShopWindow();
-  const rest = products.filter((p) => p.id !== counter?.id).slice(0, 4);
-  if (rest.length === 0) return null;
+  const featured = await getFeaturedProducts();
+  if (featured.length === 0) return null;
+  const imageUrls = await container.productImageService.primaryImageUrls(featured.map((p) => p.id));
+  const products = [...featured].sort(
+    (a, b) => Number(!imageUrls[a.id]) - Number(!imageUrls[b.id]),
+  );
   const { t } = getI18n();
 
   return (
@@ -63,7 +50,7 @@ export async function HomeFeaturedProducts() {
       </div>
 
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {rest.map((product) => (
+        {products.map((product) => (
           <ProductCard
             key={product.id}
             className="rise"

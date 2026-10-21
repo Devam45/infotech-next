@@ -76,7 +76,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
   return (
     <div
       ref={containerRef}
-      className="group relative aspect-[4/3] w-full select-none overflow-hidden bg-sheet"
+      className="group relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl bg-sheet"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -108,10 +108,10 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
       </div>
 
       {/* Labels */}
-      <div className="pointer-events-none absolute left-3 top-3 bg-ink px-2.5 py-1 text-[13px] font-semibold text-paper">
+      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[13px] font-semibold text-paper">
         {t.gallery.before}
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 bg-brand px-2.5 py-1 text-[13px] font-semibold text-white">
+      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[13px] font-semibold text-white">
         {t.gallery.after}
       </div>
 

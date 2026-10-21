@@ -19,7 +19,8 @@ interface Props {
 
 const ALL_VALUE = "__all__";
 
-const selectClass = "h-11 w-auto min-w-[160px] border-0 bg-paper px-4 text-[15px]";
+const selectClass =
+  "h-11 w-auto min-w-[160px] rounded-full border border-line/70 bg-paper px-4 text-[15px] shadow-soft";
 
 export function InventoryFilters({ categories, brands }: Props) {
   const { t } = useI18n();
@@ -61,7 +62,7 @@ export function InventoryFilters({ categories, brands }: Props) {
         <label htmlFor="inventory-search" className="sr-only">
           {t.inventory.searchLabel}
         </label>
-        <div className="flex items-center bg-paper outline-2 outline-offset-2 outline-brand focus-within:outline">
+        <div className="flex items-center rounded-2xl border border-line/70 bg-paper shadow-soft transition-colors focus-within:border-brand">
           <Search
             className="pointer-events-none ml-4 h-5 w-5 shrink-0 text-ink-soft"
             aria-hidden="true"
@@ -91,7 +92,7 @@ export function InventoryFilters({ categories, brands }: Props) {
           <button
             type="submit"
             aria-label={t.common.search}
-            className="m-1.5 inline-flex h-11 items-center gap-1.5 bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-ink/85"
+            className="m-1.5 inline-flex h-11 items-center gap-1.5 rounded-xl bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-ink/85"
           >
             {pending ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -167,7 +167,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="border border-border bg-card p-5 lg:col-span-2">
+        <section className="rounded-2xl border border-line/70 bg-card p-5 shadow-soft lg:col-span-2">
           <h2 className="font-display text-lg font-semibold">{a.recentTitle}</h2>
           {latest.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">{a.recentEmpty}</p>
@@ -214,7 +214,7 @@ export default async function AdminDashboardPage() {
         </section>
 
         <div className="space-y-6">
-          <section className="border border-border bg-card p-5">
+          <section className="rounded-2xl border border-line/70 bg-card p-5 shadow-soft">
             <h2 className="font-display text-lg font-semibold">{a.quickTitle}</h2>
             <ul className="mt-3 grid gap-2">
               {quick.map(({ href, label, icon: Icon, external }) => (

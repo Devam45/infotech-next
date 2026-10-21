@@ -37,10 +37,10 @@ export default async function EditProductPage({ params, searchParams }: Props) {
           {t.admin.products.saved}
         </div>
       )}
-      <div className="rounded-md border border-border bg-card p-4 md:p-6">
+      <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft md:p-6">
         <ProductImagesPanel productId={product.id} initialImages={images} />
       </div>
-      <div className="rounded-md border border-border bg-card p-4 md:p-6">
+      <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft md:p-6">
         <ProductForm
           categories={categories.map((c) => ({ id: c.id, label: t.categories[c.slug] ?? c.name }))}
           product={product}

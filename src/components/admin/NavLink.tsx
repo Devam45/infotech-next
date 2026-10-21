@@ -65,13 +65,13 @@ export function NavLink({
         aria-current={isActive ? "page" : undefined}
         className={cn(
           "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[13px] font-semibold transition-colors",
-          isActive ? "text-ink" : "text-muted-foreground hover:text-ink",
+          isActive ? "text-brand" : "text-muted-foreground hover:text-ink",
         )}
       >
         <span
           className={cn(
-            "flex h-8 w-12 items-center justify-center transition-colors",
-            isActive && "bg-ink text-paper",
+            "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+            isActive && "bg-brand/15 text-brand",
           )}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
@@ -87,8 +87,8 @@ export function NavLink({
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 px-3 text-[15px] font-medium transition-colors",
-        isActive ? "bg-ink text-paper" : "text-ink hover:bg-muted",
+        "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors",
+        isActive ? "bg-brand text-brand-ink shadow-glow" : "text-ink hover:bg-muted",
       )}
     >
       <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />

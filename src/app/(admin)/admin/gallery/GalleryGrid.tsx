@@ -81,7 +81,10 @@ export function GalleryGrid({ items }: Props) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <div key={item.id} className="overflow-hidden rounded-md border border-border bg-card">
+          <div
+            key={item.id}
+            className="overflow-hidden rounded-2xl border border-line/70 bg-card shadow-soft"
+          >
             <div className="grid grid-cols-2">
               {/* Before */}
               <div className="relative aspect-square">

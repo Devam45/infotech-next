@@ -3,99 +3,94 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN TOKENS — "Stone and blueprint" (see DESIGN.md)
-   A stone ground, paper panels, near-black ink and ONE accent: the
-   ISS logo blue. Values are "r g b" triplets so Tailwind can add
-   alpha: rgb(var(--c-ink) / 0.6). Light is the default (customers on
-   phones in daylight, the owner at a shop counter); dark is the same
-   stationery printed in reverse.
+   DESIGN TOKENS — "Daylight showroom"
+   Light: a cool blue-white ground, white cards, slate ink, the ISS blue
+   with a cyan and violet companion for gradients and 3D shading.
+   Dark: deep navy (never black), the same family lifted to glow.
+   Values are "r g b" triplets so Tailwind can add alpha.
    ============================================================ */
 
 @layer base {
   :root {
-    --c-bg: 223 222 219; /* stone ground  #dfdedb */
-    --c-paper: 246 245 241; /* paper panels #f6f5f1 */
-    --c-sheet: 233 233 230; /* one tone step #e9e9e6 */
-    --c-ink: 38 37 30; /* #26251e */
-    --c-ink-soft: 88 86 78; /* #58564e — 6:1 on paper */
-    --c-line: 196 194 187; /* form fields and tables only */
-    --c-accent: 30 64 175; /* ISS blue #1e40af */
+    --c-bg: 245 247 252; /* #f5f7fc */
+    --c-paper: 255 255 255;
+    --c-sheet: 236 241 251; /* blue-tinted fill #ecf1fb */
+    --c-ink: 15 23 42; /* slate-900 */
+    --c-ink-soft: 71 85 105; /* slate-600, 7.5:1 on white */
+    --c-line: 221 228 240;
+    --c-accent: 37 99 235; /* #2563eb — white text 5.2:1 */
     --c-accent-ink: 255 255 255;
-    --c-ok: 21 101 52; /* #156534 */
-    --c-danger: 176 36 26; /* #b0241a */
-    --c-wa: 7 94 84; /* WhatsApp dark green #075e54 */
+    --c-accent-2: 6 182 212; /* cyan #06b6d4 */
+    --c-accent-3: 124 58 237; /* violet #7c3aed */
+    --c-warm: 245 158 11; /* amber, stars and highlights */
+    --c-ok: 21 128 61;
+    --c-danger: 220 38 38;
+    --c-wa: 15 122 110; /* WhatsApp green, white text 5.2:1 */
 
-    /* Legacy public tokens, mapped onto the palette. */
+    /* Shadows are tinted with the brand, never grey. */
+    --shadow-color: 37 64 140;
+
     --bg-base: var(--c-bg);
     --bg-surface: var(--c-paper);
     --text-primary: var(--c-ink);
     --text-secondary: var(--c-ink-soft);
     --border-subtle: var(--c-line);
 
-    /* Component theme tokens (shadcn), same palette. The admin is an
-       app surface: a lighter ground, paper cards, quiet borders. */
-    --background: 236 235 231;
+    --background: var(--c-bg);
     --foreground: var(--c-ink);
-    --card: 249 248 245;
+    --card: var(--c-paper);
     --card-foreground: var(--c-ink);
-    --popover: 249 248 245;
+    --popover: var(--c-paper);
     --popover-foreground: var(--c-ink);
     --primary: var(--c-accent);
     --primary-foreground: var(--c-accent-ink);
-    --secondary: 226 225 220;
+    --secondary: var(--c-sheet);
     --secondary-foreground: var(--c-ink);
-    --muted: 226 225 220;
+    --muted: var(--c-sheet);
     --muted-foreground: var(--c-ink-soft);
-    --accent: 226 225 220;
+    --accent: var(--c-sheet);
     --accent-foreground: var(--c-ink);
     --destructive: var(--c-danger);
     --destructive-foreground: 255 255 255;
-    --border: 216 214 208;
-    --input: var(--c-line);
+    --border: var(--c-line);
+    --input: 203 213 230;
     --ring: var(--c-accent);
-    --radius: 0.25rem;
+    --radius: 0.875rem;
 
     --chart-1: var(--c-accent);
-    --chart-2: 180 83 9;
-    --chart-3: 15 118 110;
-    --chart-4: 21 128 61;
-    --chart-5: 161 98 7;
+    --chart-2: var(--c-accent-2);
+    --chart-3: var(--c-accent-3);
+    --chart-4: 22 163 74;
+    --chart-5: var(--c-warm);
 
-    --sidebar: 249 248 245;
+    --sidebar: var(--c-paper);
     --sidebar-foreground: var(--c-ink);
     --sidebar-primary: var(--c-accent);
     --sidebar-primary-foreground: var(--c-accent-ink);
-    --sidebar-accent: 226 225 220;
+    --sidebar-accent: var(--c-sheet);
     --sidebar-accent-foreground: var(--c-ink);
-    --sidebar-border: 216 214 208;
+    --sidebar-border: var(--c-line);
     --sidebar-ring: var(--c-accent);
   }
 
   .dark {
-    --c-bg: 21 21 18;
-    --c-paper: 32 32 28;
-    --c-sheet: 42 42 37;
-    --c-ink: 236 235 229;
-    --c-ink-soft: 172 170 161;
-    --c-line: 72 71 64;
-    --c-accent: 147 172 255;
-    --c-accent-ink: 14 18 34;
-    --c-ok: 110 210 150;
-    --c-danger: 255 138 128;
-    --c-wa: 7 94 84;
+    --c-bg: 8 13 28; /* #080d1c */
+    --c-paper: 15 23 42; /* #0f172a */
+    --c-sheet: 24 34 58;
+    --c-ink: 232 238 249;
+    --c-ink-soft: 155 168 192;
+    --c-line: 36 48 74;
+    --c-accent: 96 165 250; /* #60a5fa, dark text 7.9:1 */
+    --c-accent-ink: 8 13 28;
+    --c-accent-2: 34 211 238;
+    --c-accent-3: 167 139 250;
+    --c-warm: 251 191 36;
+    --c-ok: 74 222 128;
+    --c-danger: 248 113 113;
+    --shadow-color: 0 0 0;
 
-    --background: 21 21 18;
-    --card: 32 32 28;
-    --popover: 32 32 28;
-    --secondary: 42 42 37;
-    --muted: 42 42 37;
-    --accent: 42 42 37;
-    --border: 56 55 49;
-    --destructive-foreground: 21 21 18;
-
-    --sidebar: 32 32 28;
-    --sidebar-accent: 42 42 37;
-    --sidebar-border: 56 55 49;
+    --input: 48 63 94;
+    --destructive-foreground: 8 13 28;
   }
 }
 
@@ -115,14 +110,12 @@
     font-feature-settings: "kern" 1;
   }
 
-  /* Headings: the same face, condensed — the printed-ticket voice. */
   h1,
   h2,
   h3,
   .font-display {
-    font-stretch: 82%;
-    letter-spacing: -0.012em;
-    line-height: 1.02;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
     text-wrap: balance;
   }
 
@@ -137,8 +130,7 @@
   }
   :lang(hi) :is(h1, h2, h3, .font-display),
   :lang(mr) :is(h1, h2, h3, .font-display) {
-    font-stretch: 100%;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: 0;
   }
 
@@ -176,56 +168,70 @@
 }
 
 /* ============================================================
-   PRINTED OBJECTS — the stationery the public site is built from
+   SURFACES — cards, glass, gradients, depth
    ============================================================ */
 
 @layer components {
-  /* A row of round perforation dots (4px+) — the tear line of a slip. */
-  .perforation {
-    border-top: 4px dotted rgb(var(--c-ink) / 0.28);
-  }
-  .perforation-y {
-    border-left: 4px dotted rgb(var(--c-ink) / 0.28);
-  }
-
-  /* A ticket with semicircular notches cut into both side edges at
-     --notch-at (default 50%). The mask is a shape, not a visible fill. */
-  .ticket {
-    --notch: 14px;
-    --notch-at: 50%;
-    -webkit-mask:
-      radial-gradient(circle var(--notch) at 0 var(--notch-at), #0000 98%, #000) left / 51% 100%
-        no-repeat,
-      radial-gradient(circle var(--notch) at 100% var(--notch-at), #0000 98%, #000) right / 51% 100%
-        no-repeat;
-    mask:
-      radial-gradient(circle var(--notch) at 0 var(--notch-at), #0000 98%, #000) left / 51% 100%
-        no-repeat,
-      radial-gradient(circle var(--notch) at 100% var(--notch-at), #0000 98%, #000) right / 51% 100%
-        no-repeat;
+  /* A white card lifted off the ground by a soft brand-tinted shadow. */
+  .surface {
+    background: rgb(var(--c-paper));
+    border: 1px solid rgb(var(--c-line) / 0.7);
+    border-radius: 1.25rem;
+    box-shadow:
+      0 1px 2px rgb(var(--shadow-color) / 0.05),
+      0 12px 32px -12px rgb(var(--shadow-color) / 0.18);
   }
 
-  /* A coupon: notches cut into its top and bottom edges where the
-     vertical perforation runs (tablet and up; phones stack it). */
-  @media (min-width: 768px) {
-    .coupon {
-      --cut: 53.5%;
-      -webkit-mask:
-        radial-gradient(18px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-        radial-gradient(18px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-      mask:
-        radial-gradient(18px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-        radial-gradient(18px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-    }
+  /* Frosted glass over the aurora: for the header, floating chips, chat. */
+  .glass {
+    background: rgb(var(--c-paper) / 0.72);
+    border: 1px solid rgb(var(--c-paper) / 0.6);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+  }
+  .dark .glass {
+    border-color: rgb(var(--c-line) / 0.8);
   }
 
-  /* The striped band across the top of a slip: filled bars, no lines. */
-  .stripe-band {
-    background-image: repeating-linear-gradient(
-      90deg,
-      rgb(var(--c-ink)) 0 28px,
-      transparent 28px 56px
+  /* Blue → cyan → violet, clipped to text. */
+  .text-gradient {
+    background: linear-gradient(
+      100deg,
+      rgb(var(--c-accent)) 0%,
+      rgb(var(--c-accent-2)) 55%,
+      rgb(var(--c-accent-3)) 100%
     );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* A fill that carries white text, so it keeps its deep values in both
+     themes (white on every stop passes AA). */
+  .bg-gradient-brand {
+    background: linear-gradient(125deg, #2563eb 0%, #6d28d9 60%, #0e7490 115%);
+  }
+
+  /* Soft pastel light behind a section: three blurred colour pools. */
+  .aurora {
+    background:
+      radial-gradient(40rem 26rem at 12% 8%, rgb(var(--c-accent) / 0.16), transparent 70%),
+      radial-gradient(34rem 24rem at 88% 18%, rgb(var(--c-accent-3) / 0.13), transparent 70%),
+      radial-gradient(38rem 26rem at 60% 100%, rgb(var(--c-accent-2) / 0.14), transparent 70%);
+  }
+
+  /* A faint dotted floor under 3D objects. */
+  .dot-grid {
+    background-image: radial-gradient(rgb(var(--c-ink) / 0.09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+
+  /* 3D stage helpers for tilt cards. */
+  .stage {
+    perspective: 1100px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
   }
 }
 
@@ -242,7 +248,23 @@
   }
 }
 
+/* Floating devices: a slow bob with a little turn. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 2deg));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .float {
+    animation: float var(--t, 7s) ease-in-out infinite;
+    animation-delay: var(--d, 0ms);
+  }
+
   /* Page-load entrance; stagger with style="--d: 120ms". */
   .enter {
     animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;

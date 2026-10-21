@@ -90,7 +90,7 @@ export function PrivacyRequests() {
   const nothing = summary !== null && summary.leads + summary.tickets + summary.conversations === 0;
 
   return (
-    <section className="space-y-4 border border-border bg-card p-4 sm:p-6">
+    <section className="space-y-4 rounded-2xl border border-line/70 bg-card p-4 shadow-soft sm:p-6">
       <form onSubmit={onFind} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1.5">
           <Label htmlFor="privacy-phone">{p.phoneLabel}</Label>

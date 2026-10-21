@@ -27,13 +27,13 @@ export function AdminMoreSheet() {
       <Dialog.Trigger
         className={cn(
           "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[13px] font-semibold transition-colors",
-          inSheet ? "text-ink" : "text-muted-foreground hover:text-ink",
+          inSheet ? "text-brand" : "text-muted-foreground hover:text-ink",
         )}
       >
         <span
           className={cn(
-            "flex h-8 w-12 items-center justify-center",
-            inSheet && "bg-ink text-paper",
+            "flex h-8 w-14 items-center justify-center rounded-full",
+            inSheet && "bg-brand/15 text-brand",
           )}
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
@@ -44,7 +44,7 @@ export function AdminMoreSheet() {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
+          className="fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] shadow-lift data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
         >
           <div className="flex items-center justify-between px-5 pt-4">
             <Dialog.Title className="font-display text-xl font-bold">
@@ -52,7 +52,7 @@ export function AdminMoreSheet() {
             </Dialog.Title>
             <Dialog.Close
               aria-label={t.admin.common.cancel}
-              className="inline-flex h-11 w-11 items-center justify-center hover:bg-muted"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </Dialog.Close>

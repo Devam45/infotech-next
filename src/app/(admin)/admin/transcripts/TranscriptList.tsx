@@ -17,7 +17,7 @@ export function TranscriptList({ conversations }: { conversations: Conversation[
 
   return (
     <>
-      <ul className="divide-y divide-border overflow-hidden border border-border bg-card">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-line/70 bg-card shadow-soft">
         {conversations.map((c) => {
           const messages = c.messages.filter(isStoredMessage);
           const firstQuestion = messages.find((m) => m.role === "user")?.content ?? "";

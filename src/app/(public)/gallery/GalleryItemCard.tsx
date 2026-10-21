@@ -29,7 +29,7 @@ export function GalleryItemCard({
   }).format(new Date(item.created_at));
 
   return (
-    <article className="rise bg-paper p-4 sm:p-6">
+    <article className="rise rounded-3xl border border-line/70 bg-paper p-4 shadow-soft sm:p-6">
       <BeforeAfterSlider
         beforeUrl={beforeUrl}
         afterUrl={afterUrl}
@@ -37,7 +37,7 @@ export function GalleryItemCard({
       />
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-1.5 bg-brand/10 px-2.5 py-1 text-[13px] font-semibold text-brand">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[13px] font-semibold text-brand">
             <DeviceIcon className="h-3 w-3" aria-hidden="true" />
             {deviceLabel}
           </div>

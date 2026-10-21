@@ -130,7 +130,7 @@ export function ProductsTableClient({ products, categories }: Props) {
         </div>
       )}
 
-      <div className="hidden overflow-x-auto rounded-md border border-border bg-card md:block">
+      <div className="hidden overflow-x-auto rounded-2xl border border-line/70 bg-card shadow-soft md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -189,7 +189,7 @@ export function ProductsTableClient({ products, categories }: Props) {
         {products.map((x) => (
           <li
             key={x.id}
-            className="flex items-start gap-3 rounded-md border border-border bg-card p-4"
+            className="flex items-start gap-3 rounded-2xl border border-line/70 bg-card p-4 shadow-soft"
           >
             <Checkbox
               checked={selected.has(x.id)}

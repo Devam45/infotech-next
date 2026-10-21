@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Authorized brands, printed on a card the way a programme lists its
- * patrons: a paper card, slightly tilted, on a blue field that crops it.
- * Which brands appear comes from shop settings.
+ * Authorized brands: each one a glass tile on a soft gradient band, with
+ * the promise (manufacturer warranty) beside them. Which brands appear
+ * comes from shop settings.
  */
 
+import { BadgeCheck } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { useShop } from "@/components/providers/ShopProvider";
 
@@ -15,25 +16,32 @@ export function HomePartners() {
   if (shop.brand_partners.length === 0) return null;
 
   return (
-    <section className="h-[34rem] overflow-hidden bg-brand px-4 pt-16 sm:h-[38rem] sm:pt-20">
-      <div className="rise mx-auto w-full max-w-2xl rotate-[-1.5deg] bg-paper px-7 pb-40 pt-12 text-center sm:px-14">
-        <h2 className="font-display text-[clamp(1.9rem,1.4rem+1.8vw,2.75rem)] font-bold text-ink">
-          {t.partners.title}
-        </h2>
-        <p className="mx-auto mt-4 max-w-md text-[17px] text-ink-soft">{t.partners.subtitle}</p>
-        <p className="mx-auto mt-8 max-w-lg font-display text-[clamp(1.6rem,1.2rem+1.4vw,2.25rem)] font-bold leading-[1.5] text-ink">
-          {shop.brand_partners.map((brand, i) => (
-            <span key={brand}>
-              {i > 0 && (
-                <span className="px-2 text-ink-soft" aria-hidden="true">
-                  ·
-                </span>
-              )}
-              <span className="whitespace-nowrap">{brand}</span>
-            </span>
+    <section className="px-4 sm:px-6 lg:px-8">
+      <div className="aurora rise mx-auto grid max-w-7xl items-center gap-10 rounded-[2rem] border border-line/70 bg-paper px-6 py-14 sm:px-12 lg:grid-cols-[1fr_1.2fr]">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">
+            <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+            {t.partners.eyebrow}
+          </p>
+          <h2 className="mt-5 font-display text-[clamp(2rem,1.5rem+2vw,3.25rem)] font-extrabold text-ink">
+            {t.partners.title}
+          </h2>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-ink-soft">
+            {t.partners.subtitle}
+          </p>
+          <p className="mt-4 max-w-md text-[15px] text-ink-soft">{t.partners.footnote}</p>
+        </div>
+
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {shop.brand_partners.map((brand) => (
+            <li
+              key={brand}
+              className="glass flex h-24 items-center justify-center rounded-2xl font-display text-2xl font-extrabold text-ink shadow-soft transition-transform duration-300 hover:-translate-y-1"
+            >
+              {brand}
+            </li>
           ))}
-        </p>
-        <p className="mx-auto mt-8 max-w-sm text-[15px] text-ink-soft">{t.partners.footnote}</p>
+        </ul>
       </div>
     </section>
   );

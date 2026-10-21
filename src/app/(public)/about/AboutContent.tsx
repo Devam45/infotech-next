@@ -1,5 +1,6 @@
 "use client";
 
+import { PageArt } from "@/components/public/three-d/PageArt";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Award, MapPin, Phone } from "lucide-react";
@@ -14,7 +15,7 @@ import { SHOP_PHOTOS } from "@/lib/photos";
 // Sections render visible on the server; the scroll entrance is CSS (.rise).
 const reveal = { className: "rise" } as const;
 
-const card = "bg-paper";
+const card = "rounded-3xl border border-line/70 bg-paper shadow-soft";
 
 export function AboutContent() {
   const { t, locale } = useI18n();
@@ -33,18 +34,21 @@ export function AboutContent() {
 
   return (
     <div className="relative">
-      <section className="mx-auto max-w-4xl px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-        <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-          {t.about.titleWords.join(" ")}
-        </h1>
-        <motion.p
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7, duration: 0.6 }}
-          className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-soft"
-        >
-          {interpolate(t.about.intro, vars)}
-        </motion.p>
+      <section className="mx-auto flex max-w-6xl items-center gap-10 px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="min-w-0 flex-1">
+          <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+            {t.about.titleWords.join(" ")}
+          </h1>
+          <motion.p
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7, duration: 0.6 }}
+            className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-soft"
+          >
+            {interpolate(t.about.intro, vars)}
+          </motion.p>
+        </div>
+        <PageArt devices={["desktop", "router", "chip"]} />
       </section>
 
       <section className="rise mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
@@ -82,7 +86,7 @@ export function AboutContent() {
                 key={value.title}
                 {...reveal}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="bg-paper p-7"
+                className="rounded-3xl border border-line/70 bg-paper p-7 shadow-soft"
               >
                 <h3 className="font-display text-2xl font-bold text-ink">{value.title}</h3>
                 <p className="mt-2 text-[17px] leading-relaxed text-ink-soft">
@@ -129,7 +133,7 @@ export function AboutContent() {
       <section className="rise mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <motion.div {...reveal} className={`${card} p-8`}>
           <div className="flex items-center gap-3">
-            <div className="inline-flex h-12 w-12 items-center justify-center bg-brand/10">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10">
               <MapPin className="h-6 w-6 text-brand" aria-hidden="true" />
             </div>
             <div>

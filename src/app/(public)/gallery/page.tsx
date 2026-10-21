@@ -1,3 +1,4 @@
+import { PageArt } from "@/components/public/three-d/PageArt";
 import { container } from "@/infrastructure/container";
 import { pageMetadata } from "@/infrastructure/seo";
 import { translateTexts } from "@/infrastructure/translation";
@@ -66,11 +67,14 @@ export default async function GalleryPage({ searchParams }: PageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-      <div className="enter max-w-3xl">
-        <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-          {t.gallery.title}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
+      <div className="flex items-center justify-between gap-10">
+        <div className="enter max-w-3xl">
+          <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+            {t.gallery.title}
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
+        </div>
+        <PageArt devices={["chip", "laptop", "printer"]} />
       </div>
 
       {counts.all > 0 && (

@@ -51,7 +51,7 @@ export function ProductGallery({ images, productName }: Props) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 bg-paper">
+      <div className="aurora flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-3xl border border-line/70 bg-paper">
         <Package className="h-16 w-16 text-ink/25" aria-hidden="true" />
         <p className="text-sm text-ink-soft">{t.product.noImages}</p>
       </div>
@@ -63,7 +63,7 @@ export function ProductGallery({ images, productName }: Props) {
   return (
     <div>
       {/* Main image */}
-      <div className="group relative aspect-[4/3] overflow-hidden bg-paper">
+      <div className="surface group relative aspect-[4/3] overflow-hidden rounded-3xl">
         <Image
           src={selected.url}
           alt={`${productName} — ${interpolate(t.product.thumbnail, { n: selectedIdx + 1 })}`}
@@ -75,7 +75,7 @@ export function ProductGallery({ images, productName }: Props) {
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center bg-paper text-ink opacity-0 transition-opacity duration-200 hover:bg-paper group-hover:opacity-100"
+          className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink opacity-0 shadow-soft transition-opacity duration-200 hover:bg-paper group-hover:opacity-100"
           aria-label={t.product.gallery}
         >
           <ZoomIn className="h-4 w-4" />
@@ -90,7 +90,7 @@ export function ProductGallery({ images, productName }: Props) {
               key={img.id}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className={`relative aspect-square overflow-hidden bg-paper transition-opacity ${
+              className={`relative aspect-square overflow-hidden rounded-xl bg-paper transition-opacity ${
                 idx === selectedIdx
                   ? "outline outline-[3px] outline-brand"
                   : "opacity-70 hover:opacity-100"
@@ -164,7 +164,7 @@ export function ProductGallery({ images, productName }: Props) {
 
           {/* Counter */}
           {images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/15 px-4 py-1.5 text-sm text-white">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-4 py-1.5 text-sm text-white">
               {selectedIdx + 1} / {images.length}
             </div>
           )}

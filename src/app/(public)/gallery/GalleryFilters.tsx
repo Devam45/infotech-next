@@ -47,15 +47,17 @@ export function GalleryFilters({
               )
             }
             className={cn(
-              "inline-flex h-11 items-center gap-2 px-4 text-[15px] font-medium transition-colors",
-              isActive ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-sheet",
+              "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors",
+              isActive
+                ? "bg-brand text-brand-ink shadow-glow"
+                : "border border-line/70 bg-paper text-ink hover:bg-sheet",
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
             {key === "all" ? t.gallery.all : t.gallery.devices[key]}
             <span
               className={cn(
-                "px-1.5 py-0.5 text-[13px] font-semibold",
+                "rounded-full px-2 py-0.5 text-[13px] font-semibold",
                 isActive ? "bg-paper text-ink" : "bg-sheet",
               )}
             >

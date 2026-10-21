@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The product's price ticket: brand line, name, then a notched ticket stub
- * with the price range, stock, the owner's price note and the ways to act —
+ * The product's buying card: brand line, name, then a lifted card with the
+ * price range, stock, the owner's price note and the ways to act —
  * WhatsApp first (how customers actually buy), call, ask the assistant,
  * directions. Then why buy here, the description and a real spec table.
  */
@@ -30,7 +30,7 @@ export interface ProductInfoData {
 }
 
 const ACTION =
-  "inline-flex h-12 items-center justify-center gap-2 px-5 text-[15px] font-semibold transition-[background-color,transform] duration-150 active:translate-y-px";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition-[background-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.98]";
 
 export function ProductInfo({ product }: { product: ProductInfoData }) {
   const { t, locale } = useI18n();
@@ -53,11 +53,8 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
         {[...meta, product.model].filter(Boolean).join(" · ")}
       </p>
 
-      <div
-        className="ticket mt-8 bg-paper"
-        style={{ ["--notch-at" as string]: "112px", ["--notch" as string]: "14px" }}
-      >
-        <div className="flex h-[112px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6">
+      <div className="surface mt-8 overflow-hidden rounded-3xl">
+        <div className="aurora flex min-h-[112px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-5">
           <p className="tabular font-display text-[clamp(1.9rem,1.5rem+1.4vw,2.6rem)] font-extrabold text-ink">
             {publicPriceLabel(product.priceMin, product.priceMax, locale, {
               onRequest: t.common.priceOnRequest,
@@ -66,8 +63,8 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
           </p>
           <p
             className={cn(
-              "flex items-center gap-2 text-[15px] font-semibold",
-              product.inStock ? "text-ok" : "text-danger",
+              "flex items-center gap-2 rounded-full px-3 py-1 text-[15px] font-semibold",
+              product.inStock ? "bg-ok/10 text-ok" : "bg-danger/10 text-danger",
             )}
           >
             <span
@@ -78,7 +75,7 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
           </p>
         </div>
 
-        <div className="perforation mx-3 px-3 pb-6 pt-5">
+        <div className="border-t border-line/70 px-6 pb-6 pt-5">
           <p className="text-[15px] text-ink-soft">
             {product.inStock
               ? interpolate(t.product.priceNote, { owner })
@@ -89,14 +86,14 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
               href={whatsappUrl(shop.phone_mobile, waMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${ACTION} bg-wa text-white hover:bg-wa/90 sm:col-span-2`}
+              className={`${ACTION} bg-wa text-white shadow-soft hover:bg-wa/90 sm:col-span-2`}
             >
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
               {t.product.whatsapp}
             </a>
             <a
               href={telUrl(shop.phone_mobile)}
-              className={`${ACTION} bg-ink text-paper hover:bg-ink/85`}
+              className={`${ACTION} border border-line bg-paper text-ink hover:bg-sheet`}
             >
               <Phone className="h-5 w-5" aria-hidden="true" />
               {t.product.call}
@@ -106,7 +103,7 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
               onClick={() =>
                 openChat(interpolate(t.product.askAiPrompt, { product: product.displayName }))
               }
-              className={`${ACTION} bg-sheet text-ink hover:bg-brand hover:text-brand-ink`}
+              className={`${ACTION} bg-gradient-brand text-white shadow-glow`}
             >
               <Sparkles className="h-5 w-5" aria-hidden="true" />
               {t.product.askAi}
@@ -126,7 +123,10 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
 
       <ul className="mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-3">
         {t.product.trust.map((item) => (
-          <li key={item} className="flex items-start gap-2 text-[15px] text-ink">
+          <li
+            key={item}
+            className="flex items-start gap-2 rounded-2xl bg-paper px-3 py-2.5 text-[15px] text-ink"
+          >
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
             {item}
           </li>
@@ -145,7 +145,7 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
       {product.specs.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold text-ink">{t.product.specs}</h2>
-          <table className="mt-4 w-full bg-paper text-[15px]">
+          <table className="surface mt-4 w-full border-separate border-spacing-0 overflow-hidden rounded-2xl text-[15px]">
             <tbody>
               {product.specs.map(([key, value]) => (
                 <tr key={key} className="border-b border-line last:border-0">

@@ -28,7 +28,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:bg-paper hover:text-ink"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-paper/70 text-ink-soft transition-colors hover:bg-sheet hover:text-ink"
       aria-label={isDark ? t.theme.toLight : t.theme.toDark}
     >
       {isDark ? (

@@ -90,7 +90,9 @@ export function ChatMessage({
               key={i}
               className={cn(
                 "max-w-[88%] break-words px-4 py-3 text-[15px] leading-relaxed",
-                isUser ? "whitespace-pre-wrap bg-ink text-paper" : "bg-paper text-ink",
+                isUser
+                  ? "bg-gradient-brand whitespace-pre-wrap rounded-2xl rounded-br-md text-white shadow-soft"
+                  : "rounded-2xl rounded-bl-md border border-line/60 bg-paper text-ink shadow-soft",
               )}
             >
               {isUser ? part.text : <Markdown text={part.text} />}
@@ -145,7 +147,7 @@ function ToolActivity({ name, failed }: { name: ToolName; failed: boolean }) {
   const Icon = TOOL_ICONS[name] ?? Search;
   if (failed) return null;
   return (
-    <div className="inline-flex min-h-9 items-center gap-2 bg-paper px-3 text-[13px] font-medium text-ink-soft">
+    <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-paper px-3 text-[13px] font-medium text-ink-soft shadow-soft">
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       <span className="shimmer-text">
         {interpolate(t.chat.tools[name], { owner: shop.owner_name.split(" ")[0] ?? "" })}
@@ -173,7 +175,7 @@ function ProductResults({
         return (
           <article
             key={p.id}
-            className="flex w-48 shrink-0 snap-start flex-col overflow-hidden bg-paper"
+            className="flex w-48 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line/60 bg-paper shadow-soft"
           >
             <div className="relative aspect-[4/3] bg-sheet">
               {p.imageUrl ? (
@@ -211,14 +213,14 @@ function ProductResults({
               <div className="mt-auto flex gap-1.5 pt-2">
                 <Link
                   href={p.url}
-                  className="inline-flex h-11 flex-1 items-center justify-center bg-ink px-2 text-sm font-semibold text-paper transition-colors hover:bg-ink/85"
+                  className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-ink px-2 text-sm font-semibold text-paper transition-colors hover:bg-ink/85"
                 >
                   {t.chat.product.view}
                 </Link>
                 <button
                   type="button"
                   onClick={() => onAsk(interpolate(t.chat.askAboutProduct, { product: title }))}
-                  className="inline-flex h-11 items-center bg-sheet px-3 text-sm font-semibold text-ink transition-colors hover:bg-brand hover:text-brand-ink"
+                  className="inline-flex h-11 items-center rounded-xl bg-brand/10 px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-brand-ink"
                   aria-label={`${t.chat.product.ask}: ${title}`}
                 >
                   {t.chat.product.ask}
@@ -245,7 +247,7 @@ function KnowledgeSources({ result }: { result: QueryKnowledgeResult }) {
       {titles.slice(0, 3).map((title) => (
         <span
           key={title}
-          className="bg-paper px-2 py-0.5 text-[13px] text-ink-soft"
+          className="rounded-full bg-paper px-2.5 py-0.5 text-[13px] text-ink-soft"
         >
           {title}
         </span>
@@ -267,7 +269,7 @@ function CaptureCard({
 
   if (!result?.success) {
     return (
-      <div role="alert" className="flex max-w-[88%] items-center gap-2 bg-paper px-4 py-3 text-[15px] text-danger">
+      <div role="alert" className="flex max-w-[88%] items-center gap-2 rounded-2xl bg-paper px-4 py-3 text-[15px] text-danger">
         <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
         {t.chat.capture.failed}
       </div>
@@ -282,15 +284,14 @@ function CaptureCard({
         : t.chat.capture.ticketTitle;
 
   return (
-    // The confirmation is the shop's job card: striped band, notched edge,
-    // the reference large (tabular figures, not a code face).
+    // The confirmation card: a gradient edge and the reference set large
+    // (tabular figures, not a code face).
     <motion.div
       initial={{ y: 8, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="ticket w-full max-w-[88%] bg-paper"
-      style={{ ["--notch-at" as string]: "62%", ["--notch" as string]: "10px" }}
+      className="w-full max-w-[88%] overflow-hidden rounded-2xl border border-line/60 bg-paper shadow-soft"
     >
-      <div aria-hidden="true" className="stripe-band h-2" />
+      <div aria-hidden="true" className="bg-gradient-brand h-1.5" />
       <div className="px-5 pb-4 pt-4">
         <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-ok" aria-hidden="true" />
@@ -300,7 +301,7 @@ function CaptureCard({
           {interpolate(t.chat.capture.reference, { ref: result.reference })}
         </p>
       </div>
-      <p className="perforation mx-3 px-2 pb-4 pt-3 text-[15px] text-ink-soft">
+      <p className="mx-3 border-t border-dashed border-line px-2 pb-4 pt-3 text-[15px] text-ink-soft">
         {t.chat.capture.followUp}
       </p>
     </motion.div>

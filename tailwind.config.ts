@@ -65,9 +65,9 @@ const config: Config = {
           border: "rgb(var(--sidebar-border) / <alpha-value>)",
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
-        // "Stone and blueprint" palette (DESIGN.md): stone ground, paper
-        // panels, near-black ink and one accent — ISS's own logo blue. All
-        // are theme-aware tokens (globals.css), so light/dark swap together.
+        // "Daylight showroom" palette (globals.css): ground, white cards,
+        // slate ink, ISS blue with cyan and violet companions. All are
+        // theme-aware tokens, so light/dark swap together.
         stone: "rgb(var(--c-bg) / <alpha-value>)",
         paper: "rgb(var(--c-paper) / <alpha-value>)",
         sheet: "rgb(var(--c-sheet) / <alpha-value>)",
@@ -83,24 +83,31 @@ const config: Config = {
         brand: {
           DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
           ink: "rgb(var(--c-accent-ink) / <alpha-value>)",
-          // Legacy alias: one accent only — it maps to the same blue.
+          // Legacy alias, same blue.
           light: "rgb(var(--c-accent) / <alpha-value>)",
         },
-        // Legacy alias kept so untouched screens still compile; it is the
-        // same single accent now (the old orange is retired).
+        aqua: "rgb(var(--c-accent-2) / <alpha-value>)",
+        iris: "rgb(var(--c-accent-3) / <alpha-value>)",
+        warm: "rgb(var(--c-warm) / <alpha-value>)",
+        // Legacy alias kept so untouched screens still compile.
         "brand-accent": {
-          DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
-          light: "rgb(var(--c-accent) / <alpha-value>)",
+          DEFAULT: "rgb(var(--c-accent-3) / <alpha-value>)",
+          light: "rgb(var(--c-accent-3) / <alpha-value>)",
         },
       },
+      boxShadow: {
+        soft: "0 1px 2px rgb(var(--shadow-color) / 0.05), 0 12px 32px -12px rgb(var(--shadow-color) / 0.18)",
+        lift: "0 2px 4px rgb(var(--shadow-color) / 0.06), 0 28px 56px -18px rgb(var(--shadow-color) / 0.30)",
+        glow: "0 10px 30px -8px rgb(var(--c-accent) / 0.55)",
+      },
       borderRadius: {
+        "4xl": "2rem",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
-        // Same family as the text; headings get the condensed width in CSS.
         display: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
       },
       keyframes: {

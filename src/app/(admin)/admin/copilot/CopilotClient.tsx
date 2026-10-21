@@ -92,7 +92,7 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
         </section>
       )}
 
-      <section className="border border-border bg-card">
+      <section className="rounded-2xl border border-line/70 bg-card shadow-soft">
         <div
           className="flex max-h-[60vh] min-h-[16rem] flex-col gap-4 overflow-y-auto p-4"
           aria-live="polite"

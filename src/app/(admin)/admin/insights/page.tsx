@@ -27,7 +27,7 @@ function seconds(ms: number | null, template: string): string {
 
 function Kpi({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="rounded-md border border-border bg-card p-4">
+    <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft">
       <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</p>
       {detail && <p className="mt-0.5 text-[13px] text-muted-foreground">{detail}</p>}
@@ -37,7 +37,7 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail?: 
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-md border border-border bg-card p-4">
+    <section className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft">
       <h2 className="mb-3 text-sm font-semibold">{title}</h2>
       {children}
     </section>
@@ -87,7 +87,7 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           ))}
           <a
             href={`/api/admin/insights/export?days=${days}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[13px] font-medium hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-2xl rounded-full border border-line/70 bg-card px-3 py-1 text-[13px] font-medium shadow-soft hover:bg-muted"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {i.exportCsv}

@@ -84,7 +84,7 @@ export function InboxCard<S extends string>(props: Props<S>) {
   const current = props.statuses.find((s) => s.value === props.status);
 
   return (
-    <article className="rounded-md border border-border bg-card p-4 transition-colors sm:p-5">
+    <article className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft transition-colors sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="truncate font-semibold">{props.customerName}</h2>
         <span

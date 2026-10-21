@@ -68,7 +68,10 @@ export default async function AuditPage({ searchParams }: PageProps) {
       ) : (
         <ul className="space-y-2">
           {entries.map((e) => (
-            <li key={e.id} className="border border-border bg-card p-3 text-sm">
+            <li
+              key={e.id}
+              className="rounded-2xl border border-line/70 bg-card p-3 text-sm shadow-soft"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-medium">
                   <span className="font-mono text-[13px]">{e.action}</span>

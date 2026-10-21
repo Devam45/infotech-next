@@ -1,5 +1,6 @@
 "use client";
 
+import { PageArt } from "@/components/public/three-d/PageArt";
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -43,51 +44,54 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
 
   return (
     <div className="relative">
-      <section className="mx-auto max-w-4xl px-4 pb-10 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-        <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-          {t.faq.titleLead} {t.faq.titleAccent}
-        </h1>
-        <motion.p
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.6 }}
-          className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"
-        >
-          {t.faq.subtitle}
-        </motion.p>
+      <section className="mx-auto flex max-w-6xl items-center gap-10 px-4 pb-10 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="min-w-0 flex-1">
+          <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+            {t.faq.titleLead} {t.faq.titleAccent}
+          </h1>
+          <motion.p
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.6 }}
+            className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"
+          >
+            {t.faq.subtitle}
+          </motion.p>
 
-        <form onSubmit={ask} className="group relative mt-8" role="search">
-          <label htmlFor="faq-ask" className="sr-only">
-            {t.faq.askLabel}
-          </label>
-          <div
-            aria-hidden="true"
-            className="absolute -inset-0.5 bg-brand opacity-0 blur transition-opacity group-focus-within:opacity-100"
-          />
-          <div className="relative flex items-center bg-paper">
-            <Sparkles className="ml-4 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-            <input
-              id="faq-ask"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder={t.faq.askPlaceholder}
-              maxLength={300}
-              className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none placeholder:text-ink-soft"
+          <form onSubmit={ask} className="group relative mt-8" role="search">
+            <label htmlFor="faq-ask" className="sr-only">
+              {t.faq.askLabel}
+            </label>
+            <div
+              aria-hidden="true"
+              className="absolute -inset-0.5 rounded-2xl bg-brand opacity-0 blur transition-opacity group-focus-within:opacity-100"
             />
-            <button
-              type="submit"
-              className="m-2 inline-flex h-10 items-center gap-1.5 bg-brand px-4 text-[15px] font-semibold text-brand-ink"
-            >
-              {t.faq.askButton}
-            </button>
-          </div>
-        </form>
-        {translated && faqs.length > 0 && (
-          <p className="mt-3 inline-flex items-center gap-1 text-[13px] text-ink-soft">
-            <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.contact.aiTranslated}
-          </p>
-        )}
+            <div className="relative flex items-center rounded-2xl border border-line/70 bg-paper shadow-soft">
+              <Sparkles className="ml-4 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              <input
+                id="faq-ask"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder={t.faq.askPlaceholder}
+                maxLength={300}
+                className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none placeholder:text-ink-soft"
+              />
+              <button
+                type="submit"
+                className="m-2 inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-[15px] font-semibold text-brand-ink"
+              >
+                {t.faq.askButton}
+              </button>
+            </div>
+          </form>
+          {translated && faqs.length > 0 && (
+            <p className="mt-3 inline-flex items-center gap-1 text-[13px] text-ink-soft">
+              <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.contact.aiTranslated}
+            </p>
+          )}
+        </div>
+        <PageArt devices={["laptop", "chip", "printer"]} />
       </section>
 
       {groups.length === 0 ? (
@@ -105,7 +109,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
                   <li key={id}>
                     <a
                       href={`#${id}`}
-                      className="inline-flex items-center gap-2 bg-paper px-4 py-2 text-[15px] font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
+                      className="inline-flex items-center gap-2 rounded-full border border-line/70 bg-paper px-4 py-2 text-[15px] font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
                     >
                       <Icon className="h-4 w-4 text-brand" aria-hidden="true" />
                       {t.faq.categories[id]}
@@ -122,7 +126,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
               return (
                 <section key={id} id={id} className="rise scroll-mt-28 py-8">
                   <div className="flex items-center gap-3">
-                    <div className="inline-flex h-10 w-10 items-center justify-center bg-brand/10">
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10">
                       <Icon className="h-5 w-5 text-brand" aria-hidden="true" />
                     </div>
                     <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
@@ -133,7 +137,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
                     {items.map((item) => (
                       <details
                         key={item.id}
-                        className="rise group bg-paper transition-colors hover:bg-sheet"
+                        className="rise group rounded-2xl border border-line/70 bg-paper shadow-soft transition-colors hover:bg-sheet"
                       >
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-base font-medium text-ink">
                           {item.question}

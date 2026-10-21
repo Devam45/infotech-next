@@ -15,7 +15,7 @@ import { getI18n } from "@/i18n/server";
 export function AdminHeader({ userEmail }: { userEmail: string }) {
   const { t } = getI18n();
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 bg-background/95 px-4 md:px-8">
+    <header className="glass sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-x-0 border-t-0 border-b-line/60 px-4 md:px-8">
       <OpenNowBadge className="bg-card" />
       <div className="flex items-center gap-1.5">
         <LanguageSwitcher className="hidden bg-card sm:inline-flex" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageArt } from "@/components/public/three-d/PageArt";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -48,7 +49,7 @@ interface Method {
 }
 
 const cardClass =
-  "group relative flex h-full w-full flex-col overflow-hidden bg-paper p-6 text-left transition-colors duration-300 hover:border-brand/40";
+  "group relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-paper p-6 text-left shadow-soft transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lift";
 
 export function ContactContent({
   faqs,
@@ -127,21 +128,24 @@ export function ContactContent({
 
   return (
     <div className="relative">
-      <section className="mx-auto max-w-4xl px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-        <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-          {t.contact.titleLead} {t.contact.titleAccent}
-        </h1>
-        <motion.p
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.6 }}
-          className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"
-        >
-          {t.contact.subtitle}
-        </motion.p>
-        <div className="mt-6">
-          <OpenNowBadge />
+      <section className="mx-auto flex max-w-6xl items-center gap-10 px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="min-w-0 flex-1">
+          <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+            {t.contact.titleLead} {t.contact.titleAccent}
+          </h1>
+          <motion.p
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.6 }}
+            className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"
+          >
+            {t.contact.subtitle}
+          </motion.p>
+          <div className="mt-6">
+            <OpenNowBadge />
+          </div>
         </div>
+        <PageArt devices={["laptop", "cctv", "router"]} />
       </section>
 
       <section className="rise mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -155,7 +159,7 @@ export function ContactContent({
                   className={`absolute inset-0 bg-sheet ${m.accent} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
                 />
                 <div className="relative flex h-full flex-col">
-                  <div className="inline-flex h-12 w-12 items-center justify-center bg-sheet transition-colors group-hover:bg-paper">
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sheet transition-colors group-hover:bg-paper">
                     <Icon className={`h-6 w-6 ${m.iconColor}`} aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 font-display text-lg font-semibold text-ink">{m.title}</h2>
@@ -200,7 +204,7 @@ export function ContactContent({
 
       <section className="rise mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="overflow-hidden bg-paper lg:col-span-2">
+          <div className="overflow-hidden rounded-3xl border border-line/70 bg-paper shadow-soft lg:col-span-2">
             <div className="aspect-[16/10] w-full">
               <iframe
                 src={mapsEmbedUrl(shop.shop_name, shop, shop)}
@@ -213,7 +217,7 @@ export function ContactContent({
             </div>
           </div>
           <div className="flex flex-col gap-6">
-            <div className="flex flex-col bg-paper p-6">
+            <div className="flex flex-col rounded-3xl border border-line/70 bg-paper p-6 shadow-soft">
               <Image
                 src={SHOP_PHOTOS.shopFront.src}
                 width={SHOP_PHOTOS.shopFront.width}
@@ -243,7 +247,7 @@ export function ContactContent({
                 </a>
               )}
             </div>
-            <div className="bg-paper p-6">
+            <div className="rounded-3xl border border-line/70 bg-paper p-6 shadow-soft">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="inline-flex items-center gap-2 font-display text-xl font-semibold text-ink">
                   <Clock className="h-5 w-5 text-brand" aria-hidden="true" />
@@ -277,7 +281,7 @@ export function ContactContent({
             {faqs.map((faq) => (
               <details
                 key={faq.id}
-                className="group bg-paper transition-colors hover:border-brand/40"
+                className="group rounded-3xl border border-line/70 bg-paper shadow-soft transition-colors hover:border-brand/40"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-base font-medium text-ink">
                   {faq.question}

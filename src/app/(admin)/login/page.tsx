@@ -24,12 +24,12 @@ export default async function LoginPage() {
 
   return (
     <I18nProvider locale={locale} dictionary={{ admin: t.admin }}>
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-muted/40 p-4">
+      <main className="aurora relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background p-4">
         <div className="absolute right-4 top-4 flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
-        <div className="relative w-full max-w-sm border border-border bg-card p-8">
+        <div className="relative w-full max-w-sm rounded-3xl border border-line/70 bg-card p-8 shadow-lift">
           <Image
             src="/logo-iss.png"
             alt=""

@@ -9,9 +9,9 @@ import { NAV_GROUPS, NAV_ITEMS } from "./nav-items";
 export async function AdminSidebar() {
   const [{ t }, shop] = await Promise.all([getI18n(), getShopSettings()]);
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 bg-card md:flex md:flex-col">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-line/70 bg-card md:flex md:flex-col">
       <Link href="/admin" className="flex items-center gap-3 px-5 py-5">
-        <span className="flex h-11 items-center bg-[#f6f5f1] px-1.5">
+        <span className="flex h-11 items-center rounded-xl bg-white px-1.5 shadow-soft">
           <Image src="/logo-iss.png" alt="" width={80} height={45} className="h-7 w-auto" />
         </span>
         <span className="min-w-0">
