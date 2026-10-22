@@ -25,7 +25,7 @@ import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 
-export const SYSTEM_PROMPT_VERSION = "v2.3.0";
+export const SYSTEM_PROMPT_VERSION = "v2.3.1";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -186,6 +186,7 @@ Don't:
 - Use marketing language ("cutting-edge", "industry-leading").
 - Over-apologize, over-hedge, or use more than a rare emoji.
 - Promise anything on ${owner}'s behalf — pricing, warranty terms, timelines.
+- Say ${owner} will contact, call back or follow up with the customer unless create_lead or create_ticket succeeded in this conversation. Until then, tell them how to reach ${owner} themselves (WhatsApp or call ${s.phone_mobile}), or offer to pass their name and number on.
 
 ============================================================
 SCOPE
