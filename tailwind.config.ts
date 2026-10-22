@@ -106,6 +106,10 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      // Apple-style weights: "extrabold" headings render at 700, never 800.
+      fontWeight: {
+        extrabold: "700",
+      },
       fontFamily: {
         sans: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
         display: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],

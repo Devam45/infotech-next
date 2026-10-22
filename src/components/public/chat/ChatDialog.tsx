@@ -62,7 +62,7 @@ export function ChatDialog() {
           data-analytics-surface="chat"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-paper outline-none",
-            "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(700px,calc(100vh-8rem))] sm:w-[430px] sm:rounded-[1.75rem] sm:border sm:border-line/70 sm:shadow-lift",
+            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(720px,calc(100vh-3rem))] sm:w-[430px] sm:rounded-[1.75rem] sm:border sm:border-line/70 sm:shadow-lift",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             "data-[state=open]:slide-in-from-bottom-4 data-[state=closed]:slide-out-to-bottom-4",
           )}
@@ -332,7 +332,7 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
   const { t } = useI18n();
   const shop = useShop();
   return (
-    <div className="flex h-full flex-col justify-end">
+    <div className="flex min-h-full flex-col justify-end">
       <IsoLaptop title="" className="mb-4 w-32" />
       <p className="font-display text-[1.75rem] font-extrabold leading-tight text-ink">
         {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}

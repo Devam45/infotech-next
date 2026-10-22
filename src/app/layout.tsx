@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Anek_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -14,15 +14,15 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// Plus Jakarta Sans for Latin: open, friendly and modern at every size.
-// Devanagari glyphs fall through to Anek Devanagari (Hindi / Marathi),
+// Inter for Latin: the closest open face to Apple's system type.
+// Devanagari glyphs fall through to Noto Sans Devanagari (Hindi / Marathi),
 // which is only fetched when those glyphs actually render.
-const sans = Plus_Jakarta_Sans({
+const sans = Inter({
   subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
   display: "swap",
 });
-const deva = Anek_Devanagari({
+const deva = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
   variable: "--font-deva",
   display: "swap",
@@ -79,8 +79,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#080d1c" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   width: "device-width",
   initialScale: 1,

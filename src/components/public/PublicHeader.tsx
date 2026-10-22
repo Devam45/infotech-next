@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Site header: a frosted-glass bar — the shop's label, the pages as pills,
- * today's hours, language and theme. Phones show the label and the menu only; hours and
+ * Site header: a thin frosted bar, always — the shop's label, the pages as
+ * plain links (the current one in full ink), today's hours, language and
+ * theme. Phones show the label and the menu only; hours and
  * languages live in the menu sheet and the bottom action bar does calling.
  */
 
@@ -37,32 +38,32 @@ export function PublicHeader() {
     <header
       data-analytics-surface="header"
       className={cn(
-        "sticky top-0 z-40 w-full border-b transition-[background-color,border-color,box-shadow] duration-300",
-        scrolled ? "glass border-line/60 shadow-soft" : "border-transparent bg-transparent",
+        "glass sticky top-0 z-40 w-full border-x-0 border-t-0 transition-[border-color] duration-300",
+        scrolled ? "border-b-line/60" : "border-b-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3">
           {/* The logo always sits on its own light label, so the navy mark
               reads in dark mode too. */}
-          <span className="flex h-11 items-center rounded-xl bg-white px-2 shadow-soft">
+          <span className="flex h-10 items-center rounded-lg bg-white px-1.5">
             <Image
               src="/logo-iss.png"
               alt={interpolate(t.common.logoAlt, { shop: shop.shop_name })}
               width={120}
               height={68}
               priority
-              className="h-8 w-auto"
+              className="h-7 w-auto"
             />
           </span>
-          <span className="truncate font-display text-xl font-extrabold text-ink">
+          <span className="truncate font-display text-lg font-semibold text-ink">
             {shop.short_name}
           </span>
         </Link>
 
         <nav
           aria-label={t.nav.main}
-          className="hidden items-center gap-0.5 rounded-full border border-line/70 bg-paper/70 p-1 md:flex"
+          className="hidden items-center md:flex"
         >
           {PUBLIC_NAV.map((item) => {
             const active = isActivePath(pathname, item.href);
@@ -72,8 +73,8 @@ export function PublicHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-10 items-center whitespace-nowrap rounded-full px-3 text-[15px] font-semibold transition-colors lg:px-4",
-                  active ? "bg-brand text-brand-ink shadow-glow" : "text-ink-soft hover:bg-sheet hover:text-ink",
+                  "flex h-11 items-center whitespace-nowrap px-3 text-[15px] transition-colors lg:px-4",
+                  active ? "font-semibold text-ink" : "text-ink-soft hover:text-ink",
                 )}
               >
                 {t.nav[item.key]}

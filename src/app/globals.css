@@ -12,13 +12,13 @@
 
 @layer base {
   :root {
-    --c-bg: 245 247 252; /* #f5f7fc */
+    --c-bg: 255 255 255;
     --c-paper: 255 255 255;
-    --c-sheet: 236 241 251; /* blue-tinted fill #ecf1fb */
-    --c-ink: 15 23 42; /* slate-900 */
-    --c-ink-soft: 71 85 105; /* slate-600, 7.5:1 on white */
-    --c-line: 221 228 240;
-    --c-accent: 37 99 235; /* #2563eb — white text 5.2:1 */
+    --c-sheet: 245 245 247; /* Apple grey #f5f5f7 */
+    --c-ink: 29 29 31; /* #1d1d1f */
+    --c-ink-soft: 110 110 115; /* #6e6e73, 4.6:1 on #f5f5f7 */
+    --c-line: 210 210 215;
+    --c-accent: 0 113 227; /* Apple blue #0071e3, white text 4.7:1 */
     --c-accent-ink: 255 255 255;
     --c-accent-2: 6 182 212; /* cyan #06b6d4 */
     --c-accent-3: 124 58 237; /* violet #7c3aed */
@@ -74,14 +74,14 @@
   }
 
   .dark {
-    --c-bg: 8 13 28; /* #080d1c */
-    --c-paper: 15 23 42; /* #0f172a */
-    --c-sheet: 24 34 58;
-    --c-ink: 232 238 249;
-    --c-ink-soft: 155 168 192;
-    --c-line: 36 48 74;
-    --c-accent: 96 165 250; /* #60a5fa, dark text 7.9:1 */
-    --c-accent-ink: 8 13 28;
+    --c-bg: 0 0 0;
+    --c-paper: 22 22 23; /* #161617 */
+    --c-sheet: 29 29 31; /* #1d1d1f */
+    --c-ink: 245 245 247;
+    --c-ink-soft: 161 161 166;
+    --c-line: 66 66 69;
+    --c-accent: 41 151 255; /* #2997ff, black text 7.2:1 */
+    --c-accent-ink: 0 0 0;
     --c-accent-2: 34 211 238;
     --c-accent-3: 167 139 250;
     --c-warm: 251 191 36;
@@ -114,8 +114,8 @@
   h2,
   h3,
   .font-display {
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    letter-spacing: -0.03em;
+    line-height: 1.07;
     text-wrap: balance;
   }
 
@@ -175,11 +175,12 @@
   /* A white card lifted off the ground by a soft brand-tinted shadow. */
   .surface {
     background: rgb(var(--c-paper));
-    border: 1px solid rgb(var(--c-line) / 0.7);
-    border-radius: 1.25rem;
-    box-shadow:
-      0 1px 2px rgb(var(--shadow-color) / 0.05),
-      0 12px 32px -12px rgb(var(--shadow-color) / 0.18);
+    border: 1px solid rgb(var(--c-line) / 0.45);
+    border-radius: 1.75rem;
+    box-shadow: 0 4px 28px -6px rgb(0 0 0 / 0.08);
+  }
+  .dark .surface {
+    box-shadow: none;
   }
 
   /* Frosted glass over the aurora: for the header, floating chips, chat. */
@@ -194,13 +195,9 @@
   }
 
   /* Blue → cyan → violet, clipped to text. */
+  /* Blue → violet → pink → amber, the "intelligence" spectrum. */
   .text-gradient {
-    background: linear-gradient(
-      100deg,
-      rgb(var(--c-accent)) 0%,
-      rgb(var(--c-accent-2)) 55%,
-      rgb(var(--c-accent-3)) 100%
-    );
+    background: linear-gradient(100deg, #0071e3 0%, #7c3aed 38%, #db2777 72%, #f59e0b 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -209,7 +206,38 @@
   /* A fill that carries white text, so it keeps its deep values in both
      themes (white on every stop passes AA). */
   .bg-gradient-brand {
-    background: linear-gradient(125deg, #2563eb 0%, #6d28d9 60%, #0e7490 115%);
+    background: linear-gradient(125deg, #0071e3 0%, #6d28d9 60%, #be185d 115%);
+  }
+
+  /* A glowing spectrum ring around a field (the Ask AI bar). */
+  .ring-spectrum {
+    position: relative;
+    isolation: isolate;
+  }
+  .ring-spectrum::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from var(--spin, 0deg), #0071e3, #7c3aed, #db2777, #f59e0b, #0071e3);
+    filter: blur(0.5px);
+  }
+  .ring-spectrum::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -2;
+    border-radius: inherit;
+    background: conic-gradient(from var(--spin, 0deg), #0071e3, #7c3aed, #db2777, #f59e0b, #0071e3);
+    filter: blur(28px);
+    opacity: 0.45;
+  }
+
+  /* An endless horizontal strip; the content is rendered twice. */
+  .marquee {
+    display: flex;
+    width: max-content;
   }
 
   /* Soft pastel light behind a section: three blurred colour pools. */
@@ -259,7 +287,34 @@
   }
 }
 
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-ring {
+  to {
+    --spin: 360deg;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .ring-spectrum::before,
+  .ring-spectrum::after {
+    animation: spin-ring 6s linear infinite;
+  }
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+
   .float {
     animation: float var(--t, 7s) ease-in-out infinite;
     animation-delay: var(--d, 0ms);

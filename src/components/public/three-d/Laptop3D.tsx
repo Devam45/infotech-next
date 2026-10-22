@@ -3,8 +3,9 @@
 /**
  * The hero's real 3D laptop (three.js, loaded only by HeroStage). Built
  * from rounded boxes, so there is no model file to download. The lid opens
- * on arrival; the laptop then floats, turns toward the pointer and with
- * the scroll. Rendering pauses when it is off screen or the tab is hidden;
+ * and the laptop turns to face the visitor as its stage scrolls into view;
+ * it floats and leans toward the pointer. Rendering pauses when it is off
+ * screen or the tab is hidden;
  * visitors who ask for reduced motion get one still, open frame.
  */
 
@@ -244,20 +245,24 @@ export default function Laptop3D({ title, tiles, onReady }: Props) {
 
     let frame = 0;
     let ready = false;
+    let opened = 0.25;
     const start = performance.now();
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
       const t = (now - start) / 1000;
 
-      // Lid: closed → open over 1.6s, easing out, after a short beat.
-      const p = Math.min(Math.max((t - 0.25) / 1.6, 0), 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      hinge.rotation.x = LID_CLOSED + (LID_OPEN - LID_CLOSED) * eased;
+      // Scroll progress of the stage: 0 when its top meets the bottom of the
+      // window, 1 once it has risen 90% of the window. The lid starts a
+      // quarter open so the first frame already reads as a laptop.
+      const top = el.getBoundingClientRect().top;
+      const p = Math.min(Math.max((window.innerHeight - top) / (window.innerHeight * 0.9), 0), 1);
+      const target = 0.25 + 0.75 * (1 - Math.pow(1 - p, 2));
+      opened += (target - opened) * 0.1;
+      hinge.rotation.x = LID_CLOSED + (LID_OPEN - LID_CLOSED) * opened;
 
-      const scroll = Math.min(window.scrollY / window.innerHeight, 1);
-      const targetY = -0.5 + pointer.x * 0.3 + scroll * 0.7;
-      const targetX = 0.05 + pointer.y * 0.08;
+      const targetY = -0.6 * (1 - p) + pointer.x * 0.2;
+      const targetX = 0.05 + pointer.y * 0.06;
       laptop.rotation.y += (targetY - laptop.rotation.y) * 0.06;
       laptop.rotation.x += (targetX - laptop.rotation.x) * 0.06;
       laptop.position.y = Math.sin(t * 1.1) * 0.06;
