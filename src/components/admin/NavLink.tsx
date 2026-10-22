@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Package,
   Settings,
+  ShieldCheck,
   Sparkles,
   Star,
   type LucideIcon,
@@ -34,30 +35,48 @@ const ICONS: Record<IconName, LucideIcon> = {
   Sparkles,
   BarChart3,
   History,
+  ShieldCheck,
 };
 
-export function NavLink({ item, variant }: { item: NavItem; variant: "sidebar" | "bottom" }) {
+/** Whether a nav item is the current page (sections match their sub-pages). */
+export function isActiveItem(pathname: string, href: string): boolean {
+  return pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+}
+
+export function NavLink({
+  item,
+  variant,
+  onNavigate,
+}: {
+  item: NavItem;
+  variant: "sidebar" | "bottom" | "sheet";
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const { t } = useI18n();
-  const isActive =
-    pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+  const isActive = isActiveItem(pathname, item.href);
   const Icon = ICONS[item.icon];
   const label = t.admin.nav[item.key];
 
-  if (variant === "sidebar") {
+  if (variant === "bottom") {
     return (
       <Link
         href={item.href}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
-          isActive
-            ? "bg-gradient-to-r from-brand to-brand-light text-white shadow-md shadow-brand/20"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[13px] font-semibold transition-colors",
+          isActive ? "text-brand" : "text-muted-foreground hover:text-ink",
         )}
       >
-        <Icon className="h-4 w-4" aria-hidden="true" />
-        <span>{label}</span>
+        <span
+          className={cn(
+            "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+            isActive && "bg-brand/15 text-brand",
+          )}
+        >
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <span className="max-w-full truncate px-1">{label}</span>
       </Link>
     );
   }
@@ -65,23 +84,15 @@ export function NavLink({ item, variant }: { item: NavItem; variant: "sidebar" |
   return (
     <Link
       href={item.href}
+      onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex min-w-[68px] flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors",
-        isActive
-          ? "text-brand dark:text-brand-light"
-          : "text-muted-foreground hover:text-foreground",
+        "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors",
+        isActive ? "bg-brand text-brand-ink shadow-glow" : "text-ink hover:bg-muted",
       )}
     >
-      <span
-        className={cn(
-          "flex h-7 w-10 items-center justify-center rounded-full transition-colors",
-          isActive && "bg-brand/10 dark:bg-brand-light/15",
-        )}
-      >
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <span className="max-w-full truncate">{label}</span>
+      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+      <span>{label}</span>
     </Link>
   );
 }

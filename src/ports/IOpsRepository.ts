@@ -16,6 +16,8 @@ export interface TurnToJudge {
   turnIndex: number;
   tools: string[];
   transcript: TranscriptLine[];
+  /** When the answer was given (open/closed claims depend on it). */
+  createdAt: string;
 }
 
 export interface QualityScoreRecord {
@@ -36,5 +38,4 @@ export interface IOpsRepository {
   /** Answered turns since `sinceIso` without a score from `evaluator`. */
   findTurnsToJudge(sinceIso: string, evaluator: string, limit: number): Promise<TurnToJudge[]>;
   saveQualityScore(record: QualityScoreRecord): Promise<void>;
-  deleteEventsBefore(beforeIso: string): Promise<number>;
 }

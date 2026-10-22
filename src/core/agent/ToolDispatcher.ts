@@ -28,6 +28,7 @@ import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import type { IAuditLog } from "@/ports/ICopilot";
 import { logger } from "@/lib/logger";
 import { normalizeIndianPhone } from "@/lib/phone-utils";
+import { CONSENT_NOTICE_VERSION } from "@/core/domain/consent";
 import type { z } from "zod";
 import type { toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
 
@@ -191,6 +192,7 @@ export class ToolDispatcher {
       notes: args.notes ?? null,
       owner_notes: null,
       status: "new",
+      consent_notice_version: CONSENT_NOTICE_VERSION,
     };
 
     let lead: Lead;
@@ -253,6 +255,7 @@ export class ToolDispatcher {
       is_installation: args.isInstallation,
       status: "new",
       owner_notes: null,
+      consent_notice_version: CONSENT_NOTICE_VERSION,
     };
 
     let ticket: Ticket;

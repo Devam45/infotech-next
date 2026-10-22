@@ -50,7 +50,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
             href={href(1, s)}
             aria-current={source === s ? "page" : undefined}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              "border px-3 py-1 text-[13px] font-medium transition-colors",
               source === s
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card hover:bg-muted",
@@ -62,28 +62,31 @@ export default async function AuditPage({ searchParams }: PageProps) {
       </nav>
 
       {entries.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+        <div className="border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
           {a.empty}
         </div>
       ) : (
         <ul className="space-y-2">
           {entries.map((e) => (
-            <li key={e.id} className="rounded-2xl border border-border bg-card p-3 text-sm">
+            <li
+              key={e.id}
+              className="rounded-2xl border border-line/70 bg-card p-3 text-sm shadow-soft"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-medium">
-                  <span className="font-mono text-xs">{e.action}</span>
+                  <span className="font-mono text-[13px]">{e.action}</span>
                   {e.entity_id && (
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="ml-2 text-[13px] text-muted-foreground">
                       {e.entity_type} · {e.entity_id.slice(0, 8)}
                     </span>
                   )}
                   {e.source === "copilot" && (
-                    <span className="ml-2 rounded-full bg-brand-accent/10 px-2 py-0.5 text-[10px] font-semibold text-brand-accent">
+                    <span className="ml-2 bg-brand/10 px-2 py-0.5 text-[13px] font-semibold text-brand">
                       {a.viaCopilot}
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   {formatDateTime(e.created_at, locale, {
                     timeZone: settings.time_zone,
                     withTime: true,
@@ -93,19 +96,19 @@ export default async function AuditPage({ searchParams }: PageProps) {
               </div>
               {(e.before !== null || e.after !== null) && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs text-muted-foreground">
+                  <summary className="cursor-pointer text-[13px] text-muted-foreground">
                     {a.details}
                   </summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <div>
-                      <p className="text-[11px] font-semibold text-muted-foreground">{a.before}</p>
-                      <pre className="mt-1 max-h-48 overflow-auto rounded-lg bg-muted p-2 text-[11px]">
+                      <p className="text-[13px] font-semibold text-muted-foreground">{a.before}</p>
+                      <pre className="mt-1 max-h-48 overflow-auto bg-muted p-2 text-[13px]">
                         {json(e.before)}
                       </pre>
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold text-muted-foreground">{a.after}</p>
-                      <pre className="mt-1 max-h-48 overflow-auto rounded-lg bg-muted p-2 text-[11px]">
+                      <p className="text-[13px] font-semibold text-muted-foreground">{a.after}</p>
+                      <pre className="mt-1 max-h-48 overflow-auto bg-muted p-2 text-[13px]">
                         {json(e.after)}
                       </pre>
                     </div>

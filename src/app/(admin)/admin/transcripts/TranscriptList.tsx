@@ -17,7 +17,7 @@ export function TranscriptList({ conversations }: { conversations: Conversation[
 
   return (
     <>
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-line/70 bg-card shadow-soft">
         {conversations.map((c) => {
           const messages = c.messages.filter(isStoredMessage);
           const firstQuestion = messages.find((m) => m.role === "user")?.content ?? "";
@@ -29,18 +29,18 @@ export function TranscriptList({ conversations }: { conversations: Conversation[
                 onClick={() => setOpenId(c.id)}
                 className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60"
               >
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand dark:text-brand-light">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center bg-brand/10 text-brand">
                   <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{name}</span>
                     {c.detected_intent && c.detected_intent !== "unknown" && (
-                      <span className="rounded-full bg-brand-accent/10 px-2 py-0.5 text-[11px] font-semibold text-brand-accent">
+                      <span className="bg-brand/10 px-2 py-0.5 text-[13px] font-semibold text-brand">
                         {tr.intents[c.detected_intent] ?? c.detected_intent}
                       </span>
                     )}
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                    <span className="bg-muted px-2 py-0.5 text-[13px] text-muted-foreground">
                       {isLocale(c.language) ? LOCALE_META[c.language].nativeName : c.language}
                     </span>
                   </span>
@@ -48,7 +48,7 @@ export function TranscriptList({ conversations }: { conversations: Conversation[
                     {firstQuestion}
                   </span>
                 </span>
-                <span className="shrink-0 text-right text-xs text-muted-foreground">
+                <span className="shrink-0 text-right text-[13px] text-muted-foreground">
                   <span className="block">{formatRelative(c.updated_at, locale)}</span>
                   <span className="block">
                     {interpolate(tr.messages, { count: messages.length })}

@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function GalleryCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 dark:border-slate-700/60 dark:bg-slate-800/60">
+    <div className="overflow-hidden rounded-3xl bg-paper">
       {/* Before/after image pair */}
       <div className="grid grid-cols-2">
         <Skeleton className="aspect-square rounded-none" />

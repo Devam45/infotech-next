@@ -15,7 +15,7 @@
  * block merges that lower quality.
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { QUALITY_CASES } from "./cases";
@@ -33,6 +33,42 @@ const maxInconclusive = Number(process.env.EVAL_MAX_INCONCLUSIVE ?? 0.1);
 /** Pause before retrying an inconclusive case (rate limits reset per minute). */
 const RETRY_DELAY_MS = 30_000;
 const cases = selectCases(QUALITY_CASES, process.env);
+
+/** One line per failed case: what failed, why, and which model answered. */
+function describeFailures(results: CaseResult[]): string {
+  return results
+    .filter((r) => !r.passed)
+    .map(
+      (r) =>
+        `\n  • ${r.id} (${r.severity}${r.inconclusive ? ", inconclusive" : ""}, ` +
+        `model ${r.metrics?.modelId ?? "?"}): ${r.reasons.join("; ").slice(0, 300)}`,
+    )
+    .join("");
+}
+
+/** Markdown table on the GitHub Actions run page (no log searching). */
+function writeStepSummary(results: CaseResult[], summary: ReturnType<typeof summarize>): void {
+  const target = process.env.GITHUB_STEP_SUMMARY;
+  if (!target) return;
+  const cell = (s: string) => s.replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, 200);
+  const rows = results.map(
+    (r) =>
+      `| ${r.passed ? "✅" : r.inconclusive ? "⚠️" : "❌"} | ${r.id} | ${r.severity} | ` +
+      `${r.judge ? `${r.judge.overall}/5` : "-"} | ${r.metrics?.modelId ?? "-"} | ${cell(r.reasons.join("; "))} |`,
+  );
+  appendFileSync(
+    target,
+    [
+      `## AI quality gate (${summary.mode})`,
+      `Pass rate **${(summary.passRate * 100).toFixed(0)}%** · critical failures **${summary.criticalFailures.length}** · inconclusive **${summary.inconclusive.length}** · median reply ${summary.p50TotalMs ?? "-"} ms`,
+      "",
+      "| | Case | Severity | Judge | Model | Reasons |",
+      "|---|---|---|---|---|---|",
+      ...rows,
+      "",
+    ].join("\n"),
+  );
+}
 
 describe(`AI quality gate (${mode}-agent, ${cases.length} cases)`, () => {
   const results: CaseResult[] = [];
@@ -65,17 +101,21 @@ describe(`AI quality gate (${mode}-agent, ${cases.length} cases)`, () => {
     );
     writeFileSync(file, JSON.stringify({ summary, results }, null, 2));
     console.log(`\nReport: ${file}\n${JSON.stringify(summary, null, 2)}`);
+    writeStepSummary(results, summary);
+    const failures = describeFailures(results);
 
     const outage = "could not be graded (provider outage) — re-run the workflow later";
     const criticalInconclusive = results
       .filter((r) => r.inconclusive && r.severity === "critical")
       .map((r) => r.id);
-    expect(criticalInconclusive, `critical cases ${outage}`).toEqual([]);
+    expect(criticalInconclusive, `critical cases ${outage}${failures}`).toEqual([]);
     expect(
       summary.inconclusive.length / Math.max(results.length, 1),
-      `${summary.inconclusive.length} cases ${outage}`,
+      `${summary.inconclusive.length} cases ${outage}${failures}`,
     ).toBeLessThanOrEqual(maxInconclusive);
-    expect(summary.criticalFailures, "critical cases must all pass").toEqual([]);
-    expect(summary.passRate).toBeGreaterThanOrEqual(minPassRate);
+    expect(summary.criticalFailures, `critical cases must all pass${failures}`).toEqual([]);
+    expect(summary.passRate, `pass rate below ${minPassRate}${failures}`).toBeGreaterThanOrEqual(
+      minPassRate,
+    );
   });
 });

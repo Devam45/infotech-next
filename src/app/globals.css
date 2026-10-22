@@ -3,195 +3,94 @@
 @tailwind utilities;
 
 /* ============================================================
-   PERFORMANCE — INF-087
+   DESIGN TOKENS — "Daylight showroom"
+   Light: a cool blue-white ground, white cards, slate ink, the ISS blue
+   with a cyan and violet companion for gradients and 3D shading.
+   Dark: deep navy (never black), the same family lifted to glow.
+   Values are "r g b" triplets so Tailwind can add alpha.
    ============================================================ */
-
-/* CSS containment for fixed background layers — tells the browser
-   these layers don't affect layout, enabling paint isolation.
-   Improves FCP and reduces repaint scope on scroll. */
-.atmosphere-layer {
-  contain: strict;
-}
-
-/* Framer-motion elements that animate transform/opacity are hinted
-   as composited layers so the browser can offload them to the GPU.
-   Applied only to elements that actually move — not everything. */
-.motion-safe {
-  will-change: transform, opacity;
-}
-
-/* ============================================================
-   TYPOGRAPHY & AI ACCENTS
-   ============================================================ */
-
-/* Display font for headings site-wide; Devanagari falls back to Noto. */
-h1,
-h2,
-h3 {
-  font-family: var(--font-display), var(--font-deva), system-ui, sans-serif;
-}
-
-/* Hindi/Marathi read better with slightly more line height. */
-:lang(hi),
-:lang(mr) {
-  line-height: 1.7;
-}
-
-/* Animated "working…" text used for live AI tool activity. */
-.shimmer-text {
-  background: linear-gradient(
-    90deg,
-    currentColor 40%,
-    rgb(255 255 255 / 0.9) 50%,
-    currentColor 60%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 2.2s linear infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shimmer-text,
-  .animate-gradient-x {
-    animation: none;
-  }
-}
-
-/* ============================================================
-   ACCESSIBILITY — INF-086
-   ============================================================ */
-
-/* Skip-to-content link — visually hidden until focused.
-   Lets keyboard users jump past the sticky nav directly to
-   the main content area without tabbing through every nav item. */
-.skip-to-content {
-  @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none;
-}
-
-/* Global focus-visible ring — ensures keyboard focus is always
-   clearly visible across all interactive elements.
-   Using brand-accent so it's distinct from the blue brand color. */
-:focus-visible {
-  outline: 2px solid theme("colors.brand-accent.DEFAULT");
-  outline-offset: 2px;
-}
-
-/* Remove the ring from elements that already style their own focus
-   (shadcn inputs, selects etc. use focus-visible:ring-* utilities) */
-[data-radix-collection-item]:focus-visible,
-[role="option"]:focus-visible {
-  outline: none;
-}
 
 @layer base {
-  /*
-   * Component theme tokens (shadcn), as raw OKLCH components so Tailwind
-   * can add opacity: `bg-primary/90` -> oklch(var(--primary) / 0.9).
-   * Values mirror the public site's slate palette (--bg-base, --text-*,
-   * --border-subtle below) and brand blue, so admin and public screens
-   * read as one product.
-   */
   :root {
-    --background: 0.984 0.003 247.858; /* slate-50 */
-    --foreground: 0.208 0.042 265.755; /* slate-900 */
+    --c-bg: 255 255 255;
+    --c-paper: 255 255 255;
+    --c-sheet: 245 245 247; /* Apple grey #f5f5f7 */
+    --c-ink: 29 29 31; /* #1d1d1f */
+    --c-ink-soft: 110 110 115; /* #6e6e73, 4.6:1 on #f5f5f7 */
+    --c-line: 210 210 215;
+    --c-accent: 0 113 227; /* Apple blue #0071e3, white text 4.7:1 */
+    --c-accent-ink: 255 255 255;
+    --c-accent-2: 6 182 212; /* cyan #06b6d4 */
+    --c-accent-3: 124 58 237; /* violet #7c3aed */
+    --c-warm: 245 158 11; /* amber, stars and highlights */
+    --c-ok: 21 128 61;
+    --c-danger: 220 38 38;
+    --c-wa: 15 122 110; /* WhatsApp green, white text 5.2:1 */
 
-    --card: 1 0 0;
-    --card-foreground: 0.208 0.042 265.755;
+    /* Shadows are tinted with the brand, never grey. */
+    --shadow-color: 37 64 140;
 
-    --popover: 1 0 0;
-    --popover-foreground: 0.208 0.042 265.755;
+    --bg-base: var(--c-bg);
+    --bg-surface: var(--c-paper);
+    --text-primary: var(--c-ink);
+    --text-secondary: var(--c-ink-soft);
+    --border-subtle: var(--c-line);
 
-    --primary: 0.424 0.199 265.638; /* brand #1E40AF */
-    --primary-foreground: 0.985 0 0;
+    --background: var(--c-bg);
+    --foreground: var(--c-ink);
+    --card: var(--c-paper);
+    --card-foreground: var(--c-ink);
+    --popover: var(--c-paper);
+    --popover-foreground: var(--c-ink);
+    --primary: var(--c-accent);
+    --primary-foreground: var(--c-accent-ink);
+    --secondary: var(--c-sheet);
+    --secondary-foreground: var(--c-ink);
+    --muted: var(--c-sheet);
+    --muted-foreground: var(--c-ink-soft);
+    --accent: var(--c-sheet);
+    --accent-foreground: var(--c-ink);
+    --destructive: var(--c-danger);
+    --destructive-foreground: 255 255 255;
+    --border: var(--c-line);
+    --input: 203 213 230;
+    --ring: var(--c-accent);
+    --radius: 0.875rem;
 
-    --secondary: 0.968 0.007 247.896; /* slate-100 */
-    --secondary-foreground: 0.208 0.042 265.755;
+    --chart-1: var(--c-accent);
+    --chart-2: var(--c-accent-2);
+    --chart-3: var(--c-accent-3);
+    --chart-4: 22 163 74;
+    --chart-5: var(--c-warm);
 
-    --muted: 0.968 0.007 247.896;
-    --muted-foreground: 0.446 0.043 257.281; /* slate-600 */
-
-    --accent: 0.968 0.007 247.896;
-    --accent-foreground: 0.208 0.042 265.755;
-
-    --destructive: 0.577 0.245 27.325;
-    --destructive-foreground: 0.985 0 0;
-
-    --border: 0.929 0.013 255.508; /* slate-200 */
-    --input: 0.929 0.013 255.508;
-    --ring: 0.546 0.245 262.881; /* blue-600 */
-
-    --radius: 0.5rem;
-
-    --chart-1: 0.546 0.245 262.881;
-    --chart-2: 0.705 0.213 47.604;
-    --chart-3: 0.606 0.25 292.717;
-    --chart-4: 0.696 0.17 162.48;
-    --chart-5: 0.828 0.189 84.429;
-
-    --sidebar: 1 0 0;
-    --sidebar-foreground: 0.208 0.042 265.755;
-    --sidebar-primary: 0.424 0.199 265.638;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.968 0.007 247.896;
-    --sidebar-accent-foreground: 0.208 0.042 265.755;
-    --sidebar-border: 0.929 0.013 255.508;
-    --sidebar-ring: 0.546 0.245 262.881;
+    --sidebar: var(--c-paper);
+    --sidebar-foreground: var(--c-ink);
+    --sidebar-primary: var(--c-accent);
+    --sidebar-primary-foreground: var(--c-accent-ink);
+    --sidebar-accent: var(--c-sheet);
+    --sidebar-accent-foreground: var(--c-ink);
+    --sidebar-border: var(--c-line);
+    --sidebar-ring: var(--c-accent);
   }
 
   .dark {
-    --background: 0.208 0.042 265.755; /* slate-900 */
-    --foreground: 0.968 0.007 247.896; /* slate-100 */
+    --c-bg: 0 0 0;
+    --c-paper: 22 22 23; /* #161617 */
+    --c-sheet: 29 29 31; /* #1d1d1f */
+    --c-ink: 245 245 247;
+    --c-ink-soft: 161 161 166;
+    --c-line: 66 66 69;
+    --c-accent: 41 151 255; /* #2997ff, black text 7.2:1 */
+    --c-accent-ink: 0 0 0;
+    --c-accent-2: 34 211 238;
+    --c-accent-3: 167 139 250;
+    --c-warm: 251 191 36;
+    --c-ok: 74 222 128;
+    --c-danger: 248 113 113;
+    --shadow-color: 0 0 0;
 
-    --card: 0.279 0.041 260.031; /* slate-800 */
-    --card-foreground: 0.968 0.007 247.896;
-
-    --popover: 0.279 0.041 260.031;
-    --popover-foreground: 0.968 0.007 247.896;
-
-    --primary: 0.546 0.245 262.881; /* blue-600 */
-    --primary-foreground: 0.985 0 0;
-
-    --secondary: 0.372 0.044 257.287; /* slate-700 */
-    --secondary-foreground: 0.968 0.007 247.896;
-
-    --muted: 0.372 0.044 257.287;
-    --muted-foreground: 0.704 0.04 256.788; /* slate-400 */
-
-    --accent: 0.372 0.044 257.287;
-    --accent-foreground: 0.968 0.007 247.896;
-
-    --destructive: 0.637 0.237 25.331;
-    --destructive-foreground: 0.985 0 0;
-
-    --border: 0.372 0.044 257.287; /* slate-700 */
-    --input: 0.446 0.043 257.281; /* slate-600 */
-    --ring: 0.707 0.165 254.624; /* blue-400 */
-
-    --chart-1: 0.623 0.214 259.815;
-    --chart-2: 0.75 0.183 55.934;
-    --chart-3: 0.702 0.183 293.541;
-    --chart-4: 0.765 0.177 163.223;
-    --chart-5: 0.828 0.189 84.429;
-
-    --sidebar: 0.279 0.041 260.031;
-    --sidebar-foreground: 0.968 0.007 247.896;
-    --sidebar-primary: 0.546 0.245 262.881;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.372 0.044 257.287;
-    --sidebar-accent-foreground: 0.968 0.007 247.896;
-    --sidebar-border: 0.372 0.044 257.287;
-    --sidebar-ring: 0.707 0.165 254.624;
+    --input: 48 63 94;
+    --destructive-foreground: 8 13 28;
   }
 }
 
@@ -199,41 +98,62 @@ h3 {
   * {
     @apply border-border;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
-  }
-}
-
-@layer base {
-  :root {
-    /* Light mode palette */
-    --bg-base: 250 251 252; /* #FAFBFC */
-    --bg-surface: 255 255 255;
-    --text-primary: 15 23 42; /* #0F172A */
-    --text-secondary: 71 85 105;
-    --border-subtle: 226 232 240;
-
-    /* Mesh-gradient blob colors (light mode) */
-    --mesh-1: 249 115 22;
-    --mesh-2: 30 64 175;
-    --mesh-3: 168 85 247;
-    --mesh-opacity: 0.35; /* was 0.15 — crank up so color actually shows */
+    line-height: 1.55;
+    font-feature-settings: "kern" 1;
   }
 
-  .dark {
-    --bg-base: 15 23 42; /* #0F172A */
-    --bg-surface: 30 41 59;
-    --text-primary: 241 245 249;
-    --text-secondary: 148 163 184;
-    --border-subtle: 51 65 85;
-
-    --mesh-1: 251 146 60;
-    --mesh-2: 96 165 250;
-    --mesh-3: 192 132 252;
-    --mesh-opacity: 0.25; /* was 0.12 — dark mode needs less but still visible */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    letter-spacing: -0.03em;
+    line-height: 1.07;
+    text-wrap: balance;
   }
 
-  /* View Transition for theme toggle — clicking morphs colors across the page */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Hindi/Marathi read better with more line height and no condensing. */
+  :lang(hi),
+  :lang(mr) {
+    line-height: 1.7;
+  }
+  :lang(hi) :is(h1, h2, h3, .font-display),
+  :lang(mr) :is(h1, h2, h3, .font-display) {
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  /* Browser surfaces carry the palette too. */
+  ::selection {
+    background: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-ink));
+  }
+  input,
+  textarea {
+    caret-color: rgb(var(--c-accent));
+  }
+  * {
+    scrollbar-color: rgb(var(--c-ink) / 0.35) transparent;
+    scrollbar-width: thin;
+  }
+  .tabular,
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* View Transition for the theme toggle. */
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
@@ -247,22 +167,215 @@ h3 {
   }
 }
 
-/* Grid overlay — used in the atmosphere layer */
-.atmosphere-grid {
-  background-image: radial-gradient(circle, rgb(var(--text-primary) / 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(circle at center, black, transparent 80%);
-  -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);
+/* ============================================================
+   SURFACES — cards, glass, gradients, depth
+   ============================================================ */
+
+@layer components {
+  /* A white card lifted off the ground by a soft brand-tinted shadow. */
+  .surface {
+    background: rgb(var(--c-paper));
+    border: 1px solid rgb(var(--c-line) / 0.45);
+    border-radius: 1.75rem;
+    box-shadow: 0 4px 28px -6px rgb(0 0 0 / 0.08);
+  }
+  .dark .surface {
+    box-shadow: none;
+  }
+
+  /* Frosted glass over the aurora: for the header, floating chips, chat. */
+  .glass {
+    background: rgb(var(--c-paper) / 0.72);
+    border: 1px solid rgb(var(--c-paper) / 0.6);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+  }
+  .dark .glass {
+    border-color: rgb(var(--c-line) / 0.8);
+  }
+
+  /* Blue → cyan → violet, clipped to text. */
+  /* Blue → violet → pink → amber, the "intelligence" spectrum. */
+  .text-gradient {
+    background: linear-gradient(100deg, #0071e3 0%, #7c3aed 38%, #db2777 72%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* A fill that carries white text, so it keeps its deep values in both
+     themes (white on every stop passes AA). */
+  .bg-gradient-brand {
+    background: linear-gradient(125deg, #0071e3 0%, #6d28d9 60%, #be185d 115%);
+  }
+
+  /* A glowing spectrum ring around a field (the Ask AI bar). */
+  .ring-spectrum {
+    position: relative;
+    isolation: isolate;
+  }
+  .ring-spectrum::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from var(--spin, 0deg), #0071e3, #7c3aed, #db2777, #f59e0b, #0071e3);
+    filter: blur(0.5px);
+  }
+  .ring-spectrum::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -2;
+    border-radius: inherit;
+    background: conic-gradient(from var(--spin, 0deg), #0071e3, #7c3aed, #db2777, #f59e0b, #0071e3);
+    filter: blur(28px);
+    opacity: 0.45;
+  }
+
+  /* An endless horizontal strip; the content is rendered twice. */
+  .marquee {
+    display: flex;
+    width: max-content;
+  }
+
+  /* Soft pastel light behind a section: three blurred colour pools. */
+  .aurora {
+    background:
+      radial-gradient(40rem 26rem at 12% 8%, rgb(var(--c-accent) / 0.16), transparent 70%),
+      radial-gradient(34rem 24rem at 88% 18%, rgb(var(--c-accent-3) / 0.13), transparent 70%),
+      radial-gradient(38rem 26rem at 60% 100%, rgb(var(--c-accent-2) / 0.14), transparent 70%);
+  }
+
+  /* A faint dotted floor under 3D objects. */
+  .dot-grid {
+    background-image: radial-gradient(rgb(var(--c-ink) / 0.09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+
+  /* 3D stage helpers for tilt cards. */
+  .stage {
+    perspective: 1100px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
 }
 
-/* Smooth scrolling but respect reduced motion */
+/* ============================================================
+   MOTION — content is visible by default; movement is an addition.
+   No element waits for JavaScript to appear (the hero is the LCP).
+   ============================================================ */
+
+/* Movement only — never opacity: text is fully readable on every frame,
+   even in a throttled background tab or on a slow phone. */
+@keyframes rise {
+  from {
+    transform: translateY(var(--rise, 22px));
+  }
+}
+
+/* Floating devices: a slow bob with a little turn. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 2deg));
+  }
+}
+
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-ring {
+  to {
+    --spin: 360deg;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring-spectrum::before,
+  .ring-spectrum::after {
+    animation: spin-ring 6s linear infinite;
+  }
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+
+  .float {
+    animation: float var(--t, 7s) ease-in-out infinite;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Page-load entrance; stagger with style="--d: 120ms". */
+  .enter {
+    animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Scroll entrance via the native scroll timeline; where unsupported
+     the content is simply there. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+/* "Working…" text for live AI tool activity: a gentle opacity breath. */
+.shimmer-text {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+/* Skip-to-content link — visually hidden until focused. */
+.skip-to-content {
+  @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink focus:outline-none;
+}
+
+/* One visible focus ring everywhere: the accent, offset from the edge. */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 3px;
+}
+[data-radix-collection-item]:focus-visible,
+[role="option"]:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-/* Disable all animations for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

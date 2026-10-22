@@ -57,15 +57,15 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
       aria-pressed={vote === value}
       title={label}
       className={cn(
-        "rounded-lg p-1.5 transition-colors",
+        "inline-flex h-11 w-11 items-center justify-center transition-colors",
         vote === value
           ? value === 1
-            ? "text-emerald-600 dark:text-emerald-400"
-            : "text-rose-600 dark:text-rose-400"
-          : "text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200",
+            ? "text-ok"
+            : "text-danger"
+          : "text-ink-soft hover:bg-sheet hover:text-ink",
       )}
     >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" fill={vote === value ? "currentColor" : "none"} />
+      <Icon className="h-4 w-4" aria-hidden="true" fill={vote === value ? "currentColor" : "none"} />
     </button>
   );
 
@@ -74,7 +74,7 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
       {button(1, t.chat.feedback.helpful, ThumbsUp)}
       {button(-1, t.chat.feedback.notHelpful, ThumbsDown)}
       {vote !== null && (
-        <span className="ml-1 text-[11px] text-slate-400" role="status">
+        <span className="ml-1 text-[13px] text-ink-soft" role="status">
           {t.chat.feedback.thanks}
         </span>
       )}

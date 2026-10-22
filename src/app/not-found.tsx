@@ -27,7 +27,7 @@ export default function NotFound() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex select-none items-center justify-center"
       >
-        <span className="font-display text-[16rem] font-black leading-none text-brand/5 dark:text-brand-light/5 sm:text-[22rem]">
+        <span className="font-display text-[16rem] font-black leading-none text-brand/5 sm:text-[22rem]">
           {t.errors.notFoundCode}
         </span>
       </div>
@@ -37,25 +37,23 @@ export default function NotFound() {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 flex max-w-md flex-col items-center"
       >
-        <h1 className="font-display text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
           {t.errors.notFoundTitle}
         </h1>
-        <p className="mt-4 text-base text-slate-600 dark:text-slate-400">{t.errors.notFoundBody}</p>
+        <p className="mt-4 text-base text-ink-soft">{t.errors.notFoundBody}</p>
         <ul className="mt-8 grid w-full gap-3">
           {links.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="group flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white/80 px-4 py-3.5 text-left shadow-sm backdrop-blur-md transition-all hover:border-brand/30 hover:shadow-md dark:border-slate-700/70 dark:bg-slate-800/60"
+                className="group flex items-center gap-4 bg-paper px-4 py-3.5 text-left transition-colors hover:border-brand/30"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-brand-light/10 dark:text-brand-light">
+                <span className="flex h-9 w-9 items-center justify-center bg-brand/10 text-brand">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="flex-1 text-sm font-semibold text-slate-900 dark:text-white">
-                  {label}
-                </span>
+                <span className="flex-1 text-sm font-semibold text-ink">{label}</span>
                 <ArrowRight
-                  className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1"
+                  className="h-4 w-4 text-ink-soft transition-transform group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </Link>
@@ -66,7 +64,7 @@ export default function NotFound() {
           href={whatsappUrl(shop.phone_mobile, t.wa.notFound)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-ok hover:underline"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {t.common.whatsappUs}

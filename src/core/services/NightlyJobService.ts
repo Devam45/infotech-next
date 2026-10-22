@@ -24,7 +24,6 @@ import type { ICopilotActionRepository } from "@/ports/ICopilot";
 import { logger } from "@/lib/logger";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const EVENT_RETENTION_DAYS = 365;
 export const PROPOSAL_EXPIRY_DAYS = 7;
 const CLASSIFY_LOOKBACK_DAYS = 14;
 const JUDGE_LOOKBACK_DAYS = 2;
@@ -34,7 +33,8 @@ export interface NightlyDeps {
   intentClassifier: IIntentClassifier;
   judge: IAnswerJudge;
   scores: IScoreSink;
-  getShopContext: () => Promise<string>;
+  /** Shop facts for the judge, as of `at` (the time the answer was given). */
+  getShopContext: (at?: Date) => Promise<string>;
   syncFaqKnowledge?: () => Promise<{ upserted: number; removed: number }>;
   deleteExpiredCache?: () => Promise<number>;
   copilot?: Pick<ICopilotActionRepository, "expireStale">;
@@ -48,7 +48,6 @@ export interface NightlySummary {
   intentsClassified: number;
   answersJudged: number;
   faqSync: { upserted: number; removed: number } | null;
-  eventsDeleted: number;
   cacheExpired: number;
   proposalsExpired: number;
   errors: string[];
@@ -87,7 +86,6 @@ export class NightlyJobService {
       intentsClassified: 0,
       answersJudged: 0,
       faqSync: null,
-      eventsDeleted: 0,
       cacheExpired: 0,
       proposalsExpired: 0,
       errors: [],
@@ -124,7 +122,6 @@ export class NightlyJobService {
         this.deps.budgets.judge,
       );
       if (turns.length === 0) return;
-      const shopContext = await this.deps.getShopContext();
       for (const turn of turns) {
         const qa = extractTurn(turn.transcript, turn.turnIndex);
         if (!qa) continue;
@@ -133,7 +130,7 @@ export class NightlyJobService {
           answer: qa.answer,
           history: qa.history,
           toolsUsed: turn.tools,
-          shopContext,
+          shopContext: await this.deps.getShopContext(new Date(turn.createdAt)),
         });
         if (!verdict) continue;
         await this.deps.ops.saveQualityScore({
@@ -162,9 +159,8 @@ export class NightlyJobService {
       if (this.deps.syncFaqKnowledge) summary.faqSync = await this.deps.syncFaqKnowledge();
     });
 
-    await step("event_retention", async () => {
-      summary.eventsDeleted = await this.deps.ops.deleteEventsBefore(ago(EVENT_RETENTION_DAYS));
-    });
+    // Personal-data retention runs inside the database (apply_retention via
+    // pg_cron, migration 0007), so it never depends on this job running.
 
     await step("cache_expiry", async () => {
       if (this.deps.deleteExpiredCache) summary.cacheExpired = await this.deps.deleteExpiredCache();

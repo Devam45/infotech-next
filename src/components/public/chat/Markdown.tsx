@@ -108,10 +108,10 @@ export function Markdown({ text }: { text: string }) {
         return (
           <List
             key={i}
-            className={`space-y-1 pl-5 ${block.kind === "ul" ? "list-disc" : "list-decimal"} marker:text-brand-accent`}
-          >
-            {block.items.map((item, j) => (
-              <li key={j}>{renderInline(item, `${i}-${j}`)}</li>
+            className={`space-y-1 pl-5 ${block.kind === "ul" ? "list-disc" : "list-decimal"} marker:text-brand`}
+ >
+ {block.items.map((item, j) => (
+ <li key={j}>{renderInline(item,`${i}-${j}`)}</li>
             ))}
           </List>
         );

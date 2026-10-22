@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60">
+    <div className="flex flex-col overflow-hidden rounded-3xl bg-paper">
       {/* Image area — 4:3 aspect */}
       <Skeleton className="aspect-[4/3] w-full rounded-none" />
       {/* Content */}
@@ -45,10 +45,10 @@ export default function InventoryLoading() {
       {/* Filter bar */}
       <div className="mx-auto mt-10 max-w-4xl">
         <div className="flex flex-wrap gap-3">
-          <Skeleton className="h-10 w-48 rounded-xl" />
-          <Skeleton className="h-10 w-36 rounded-xl" />
-          <Skeleton className="h-10 w-36 rounded-xl" />
-          <Skeleton className="h-10 w-24 rounded-xl" />
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="h-10 w-36" />
+          <Skeleton className="h-10 w-36" />
+          <Skeleton className="h-10 w-24" />
         </div>
       </div>
 

@@ -56,19 +56,17 @@ export function ProposalCard({ view }: { view: ProposalView }) {
   return (
     <div
       className={cn(
-        "w-full rounded-2xl border bg-card p-4 shadow-sm",
-        status === "approved" && "border-emerald-500/50",
+        "w-full border bg-card p-4",
+        status === "approved" && "border-line",
         status === "rejected" && "opacity-70",
-        status === "failed" && "border-rose-500/50",
+        status === "failed" && "border-line",
       )}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
-        {c.kinds[view.kind]}
-      </p>
+      <p className="text-[13px] font-semibold text-brand">{c.kinds[view.kind]}</p>
       <p className="mt-1 text-sm font-semibold">{view.summary}</p>
       {view.changes.length > 0 && (
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-[13px]">
             <thead className="text-muted-foreground">
               <tr>
                 <th className="py-1 pr-3 font-medium">{c.proposal.field}</th>
@@ -79,7 +77,7 @@ export function ProposalCard({ view }: { view: ProposalView }) {
             <tbody>
               {view.changes.map((ch) => (
                 <tr key={ch.field} className="border-t border-border align-top">
-                  <td className="py-1.5 pr-3 font-mono text-[11px]">{ch.field}</td>
+                  <td className="py-1.5 pr-3 font-mono text-[13px]">{ch.field}</td>
                   <td className="max-w-[12rem] break-words py-1.5 pr-3 text-muted-foreground line-through decoration-rose-400/60">
                     {show(ch.from)}
                   </td>
@@ -106,11 +104,9 @@ export function ProposalCard({ view }: { view: ProposalView }) {
           <p
             role="status"
             className={cn(
-              "text-xs font-medium",
-              status === "approved"
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-muted-foreground",
-              status === "failed" && "text-rose-600 dark:text-rose-400",
+              "text-[13px] font-medium",
+              status === "approved" ? "text-ok" : "text-muted-foreground",
+              status === "failed" && "text-danger",
             )}
           >
             {statusText[status]}

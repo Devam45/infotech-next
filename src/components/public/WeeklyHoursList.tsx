@@ -22,7 +22,9 @@ export function WeeklyHoursList({
   className?: string;
 }) {
   return (
-    <table className={cn("text-sm", className)}>
+    // Colours inherit from the surrounding surface (paper or the ink footer);
+    // a closed day is told by its word, not by colour alone.
+    <table className={cn("text-[15px]", className)}>
       <tbody>
         {groupWeeklyHours(hours).map((group) => {
           const first = t.days[group.days[0]!];
@@ -43,15 +45,12 @@ export function WeeklyHoursList({
             <tr key={group.days.join("-")} className="align-top">
               <th
                 scope="row"
-                className="py-1 pr-4 text-left font-medium text-slate-700 dark:text-slate-300"
+                className="py-1 pr-5 text-left font-semibold"
               >
                 {label}
               </th>
               <td
-                className={cn(
-                  "py-1 tabular-nums text-slate-600 dark:text-slate-400",
-                  group.windows.length === 0 && "text-rose-600 dark:text-rose-400",
-                )}
+                className={cn("py-1 tabular-nums", group.windows.length === 0 && "italic")}
               >
                 {value}
               </td>

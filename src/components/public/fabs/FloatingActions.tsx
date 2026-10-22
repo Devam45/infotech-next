@@ -1,9 +1,24 @@
+"use client";
+
+import { useChatController } from "@/components/public/chat/ChatProvider";
+import { cn } from "@/lib/utils";
 import { WhatsAppFab } from "./WhatsAppFab";
 import { ChatFab } from "./ChatFab";
 
+/**
+ * Floating actions on tablet and desktop; phones use MobileActionBar.
+ * Hidden while the chat is open, so they never sit under the panel.
+ */
 export function FloatingActions() {
+  const { isOpen } = useChatController();
   return (
-    <div data-analytics-surface="fab" className="fixed bottom-4 right-4 z-40 flex flex-col gap-3 sm:bottom-6 sm:right-6">
+    <div
+      data-analytics-surface="fab"
+      className={cn(
+        "fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-2 md:flex",
+        isOpen && "md:hidden",
+      )}
+    >
       <ChatFab />
       <WhatsAppFab />
     </div>

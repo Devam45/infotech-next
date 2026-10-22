@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { HomeHero } from "./HomeHero";
 import { HomeServices } from "./HomeServices";
+import { HomeAsk } from "./HomeAsk";
 import { HomePartners } from "./HomePartners";
 import { HomeFeaturedProducts } from "./HomeFeaturedProducts";
 import { HomeReviews } from "./HomeReviews";
@@ -27,11 +28,12 @@ export default function HomePage() {
     <>
       <HomeHero />
       <HomeServices />
-      <HomePartners />
       {/* Suspense boundaries stream DB-backed sections independently. */}
       <Suspense fallback={<HomeFeaturedProductsSkeleton />}>
         <HomeFeaturedProducts />
       </Suspense>
+      <HomeAsk />
+      <HomePartners />
       <Suspense fallback={<HomeReviewsSkeleton />}>
         <HomeReviews />
       </Suspense>

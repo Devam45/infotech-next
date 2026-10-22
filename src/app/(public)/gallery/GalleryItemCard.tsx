@@ -29,7 +29,7 @@ export function GalleryItemCard({
   }).format(new Date(item.created_at));
 
   return (
-    <article className="rounded-3xl border border-slate-200/60 bg-white/70 p-4 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-xl dark:border-slate-700/60 dark:bg-slate-800/40 sm:p-6">
+    <article className="rise rounded-3xl border border-line/70 bg-paper p-4 shadow-soft sm:p-6">
       <BeforeAfterSlider
         beforeUrl={beforeUrl}
         afterUrl={afterUrl}
@@ -37,20 +37,16 @@ export function GalleryItemCard({
       />
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-brand-accent">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[13px] font-semibold text-brand">
             <DeviceIcon className="h-3 w-3" aria-hidden="true" />
             {deviceLabel}
           </div>
-          <h2 className="mt-2 font-display text-base font-semibold text-slate-900 dark:text-white">
-            {item.title}
-          </h2>
+          <h2 className="mt-2 font-display text-base font-semibold text-ink">{item.title}</h2>
           {item.description && (
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              {item.description}
-            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{item.description}</p>
           )}
         </div>
-        <p className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{date}</p>
+        <p className="shrink-0 text-[13px] text-ink-soft">{date}</p>
       </div>
     </article>
   );

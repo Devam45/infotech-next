@@ -55,7 +55,7 @@ export function ProductsFilters({ categories, brands }: Props) {
   const hasFilters = params.get("q") || params.get("category") || params.get("brand");
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <div className="space-y-3 rounded-2xl border border-line/70 bg-card p-4 shadow-soft">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1">
           <Label htmlFor="search">{p.searchLabel}</Label>
@@ -123,7 +123,7 @@ export function ProductsFilters({ categories, brands }: Props) {
         </div>
       </div>
 
-      {isPending && <p className="text-xs text-muted-foreground">{p.updating}</p>}
+      {isPending && <p className="text-[13px] text-muted-foreground">{p.updating}</p>}
     </div>
   );
 }

@@ -124,17 +124,17 @@ export function NewReviewDialog() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded-xl border border-border p-3">
+            <div className="flex items-center justify-between rounded-md border border-border p-3">
               <div>
                 <Label className="font-medium">{t.admin.common.approved}</Label>
-                <p className="text-xs text-muted-foreground">{r.approvedHint}</p>
+                <p className="text-[13px] text-muted-foreground">{r.approvedHint}</p>
               </div>
               <Switch checked={approved} onCheckedChange={setApproved} />
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-border p-3">
+            <div className="flex items-center justify-between rounded-md border border-border p-3">
               <div>
                 <Label className="font-medium">{t.admin.common.featured}</Label>
-                <p className="text-xs text-muted-foreground">{r.featuredHint}</p>
+                <p className="text-[13px] text-muted-foreground">{r.featuredHint}</p>
               </div>
               <Switch
                 checked={featured}
@@ -149,7 +149,7 @@ export function NewReviewDialog() {
           {state.error && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+              className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
             >
               {state.error}
             </p>

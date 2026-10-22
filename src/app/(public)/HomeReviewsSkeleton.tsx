@@ -17,10 +17,7 @@ export function HomeReviewsSkeleton() {
         {/* 3-card grid */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-2xl border border-slate-200/60 bg-white/80 p-5 dark:border-slate-700/60 dark:bg-slate-800/60"
-            >
+            <div key={i} className="bg-paper p-5">
               {/* Star row */}
               <div className="mb-3 flex gap-1">
                 {Array.from({ length: 5 }).map((_, j) => (
@@ -32,7 +29,7 @@ export function HomeReviewsSkeleton() {
               <Skeleton className="mb-2 h-4 w-full" />
               <Skeleton className="mb-4 h-4 w-3/4" />
               {/* Reviewer */}
-              <div className="flex items-center gap-3 border-t border-slate-100 pt-3 dark:border-slate-700/60">
+              <div className="flex items-center gap-3 border-t border-line pt-3">
                 <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
                 <div className="space-y-1.5">
                   <Skeleton className="h-3.5 w-24" />

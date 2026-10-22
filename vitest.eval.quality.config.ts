@@ -20,7 +20,8 @@ export default defineConfig({
     include: ["src/evals/quality/**/*.eval.ts"],
     globals: true,
     fileParallelism: false,
-    testTimeout: 180000,
+    // A case may wait out several rate limits and be retried once.
+    testTimeout: 480000,
     setupFiles: ["./vitest.integration.setup.ts"],
   },
   resolve: {

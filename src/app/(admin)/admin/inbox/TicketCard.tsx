@@ -57,14 +57,14 @@ export function TicketCard({
         <>
           <span
             className={cn(
-              "rounded-full border px-2 py-0.5 text-xs font-medium",
+              "rounded-full border px-2 py-0.5 text-[13px] font-medium",
               URGENCY[ticket.urgency],
             )}
           >
             {interpolate(ib.urgency, { level: ib.urgencyLevels[ticket.urgency] })}
           </span>
           {ticket.is_installation && (
-            <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300">
+            <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[13px] font-medium text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300">
               {ib.installation}
             </span>
           )}
@@ -77,7 +77,7 @@ export function TicketCard({
       </p>
       <p className="text-muted-foreground">{ticket.problem_description}</p>
       {ticket.preferred_time && (
-        <p className="text-xs text-muted-foreground">⏰ {ticket.preferred_time}</p>
+        <p className="text-[13px] text-muted-foreground">⏰ {ticket.preferred_time}</p>
       )}
     </InboxCard>
   );

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Inter, Noto_Sans_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -14,18 +14,17 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["600", "700", "800"],
+// Inter for Latin: the closest open face to Apple's system type.
+// Devanagari glyphs fall through to Noto Sans Devanagari (Hindi / Marathi),
+// which is only fetched when those glyphs actually render.
+const sans = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-sans",
   display: "swap",
 });
-// Only fetched when Devanagari glyphs actually render (Hindi / Marathi).
 const deva = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
   variable: "--font-deva",
-  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: false,
 });
@@ -81,7 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -99,9 +98,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preconnect" href={supabaseOrigin} />
         <link rel="dns-prefetch" href={supabaseOrigin} />
       </head>
-      <body
-        className={cn(inter.variable, jakarta.variable, deva.variable, "font-sans antialiased")}
-      >
+      <body className={cn(sans.variable, deva.variable, "font-sans antialiased")}>
         <JsonLd data={localBusinessJsonLd(settings, siteDescription(t, settings))} />
         {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks). */}
         <a href="#main-content" className="skip-to-content">

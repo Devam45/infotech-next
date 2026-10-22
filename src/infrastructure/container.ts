@@ -35,6 +35,7 @@ import { LlmRelevanceJudge } from "@/adapters/relevance/llm/LlmRelevanceJudge";
 import { SupabaseAnalyticsRepository } from "@/adapters/repository/supabase/SupabaseAnalyticsRepository";
 import { AnalyticsService } from "@/core/services/AnalyticsService";
 import { SupabaseOpsRepository } from "@/adapters/repository/supabase/SupabaseOpsRepository";
+import { SupabasePrivacyRepository } from "@/adapters/repository/supabase/SupabasePrivacyRepository";
 import { SupabaseInsightsRepository } from "@/adapters/repository/supabase/SupabaseInsightsRepository";
 import type { IInsightsRepository } from "@/ports/IInsightsRepository";
 import { SupabaseSemanticCacheRepository } from "@/adapters/repository/supabase/SupabaseSemanticCacheRepository";
@@ -53,6 +54,7 @@ import type { IAnswerJudge } from "@/ports/IConversationIntelligence";
 import { SemanticCacheService } from "@/core/services/SemanticCacheService";
 import { FaqKnowledgeSync } from "@/core/services/FaqKnowledgeSync";
 import { NightlyJobService } from "@/core/services/NightlyJobService";
+import { PrivacyRequestService } from "@/core/services/PrivacyRequestService";
 import { CopilotService } from "@/core/copilot/CopilotService";
 import { MultiAgentOrchestrator } from "@/core/agent/multi/MultiAgentOrchestrator";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
@@ -175,6 +177,8 @@ export interface Container {
   copilotService: CopilotService;
   copilotActions: ICopilotActionRepository;
   auditLog: IAuditLog;
+  /** Customer data export/deletion requests (DPDP). */
+  privacyRequests: PrivacyRequestService;
   /** Model the copilot agent streams with. */
   copilotModel: LanguageModel;
 
@@ -185,7 +189,7 @@ export interface Container {
   agentOrchestrator: AgentOrchestrator;
   multiAgentOrchestrator: MultiAgentOrchestrator;
   /** Plain-text shop facts for AI graders. */
-  shopContext: () => Promise<string>;
+  shopContext: (at?: Date) => Promise<string>;
 
   // Rate limiting
   chatBurstLimiter: IRateLimiter;
@@ -277,7 +281,11 @@ function createChatModels() {
   const judgeChain = chain(parseModelList(env.JUDGE_MODELS, "groq")).concat(languageChain);
 
   const wrap = ([first, ...rest]: ChatModel[]) =>
-    withModelFallback(first!, rest, { onFallback, attemptTimeoutMs: env.MODEL_ATTEMPT_TIMEOUT_MS });
+    withModelFallback(first!, rest, {
+      onFallback,
+      attemptTimeoutMs: env.MODEL_ATTEMPT_TIMEOUT_MS,
+      rateLimitWaitMs: env.MODEL_RATE_LIMIT_WAIT_MS,
+    });
   return {
     chat: wrap(chatChain),
     language: wrap(dedupe(languageChain)),
@@ -295,8 +303,12 @@ function dedupe(models: ChatModel[]): ChatModel[] {
   });
 }
 
-/** Plain-text shop facts for AI graders (nightly judge, quality evals). */
-function describeShop(s: ShopSettings): string {
+/**
+ * Plain-text shop facts for AI graders (nightly judge, quality evals), as
+ * of `at` — the agent is told the time, so "we're closed now" is only
+ * gradable if the judge knows when the answer was given.
+ */
+function describeShop(s: ShopSettings, at: Date): string {
   const hours = Object.entries(s.weekly_hours)
     .map(
       ([day, windows]) =>
@@ -308,6 +320,7 @@ function describeShop(s: ShopSettings): string {
     `Owner: ${s.owner_name}. Phone/WhatsApp: ${formatIndianPhoneForDisplay(s.phone_mobile)}.`,
     s.phone_landline && `Landline: ${s.phone_landline}.`,
     `Hours (${s.time_zone}): ${hours}.`,
+    `Time of the answer: ${at.toLocaleString("en-IN", { timeZone: s.time_zone, weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false })} (${s.time_zone}).`,
     `Authorized brands: ${s.brand_partners.join(", ")}.`,
     `Services: laptops, desktops, printers, accessories, repairs, CCTV installation.`,
   ]
@@ -401,7 +414,7 @@ function buildContainer(): Container {
   const opsRepository = new SupabaseOpsRepository();
   const answerJudge = new LlmAnswerJudge(models.judge);
   const intentClassifier = new LlmIntentClassifier(models.language);
-  const shopContext = async () => describeShop(await shopSettingsService.get());
+  const shopContext = async (at = new Date()) => describeShop(await shopSettingsService.get(), at);
 
   const copilotActions = new SupabaseCopilotActionRepository();
   const productService = new ProductService(
@@ -479,12 +492,13 @@ function buildContainer(): Container {
         deleteExpiredCache: () => semanticCache.deleteExpired(),
         copilot: copilotActions,
         budgets: { intents: env.NIGHTLY_INTENT_BATCH, judge: env.NIGHTLY_JUDGE_SAMPLE },
-        evaluator: "judge-v1",
+        evaluator: "judge-v2",
         judgeModel: env.JUDGE_MODELS.split(",")[0]?.trim() || null,
       }),
     copilotService,
     copilotActions,
     auditLog,
+    privacyRequests: new PrivacyRequestService(new SupabasePrivacyRepository(), auditLog),
     copilotModel: models.chat,
 
     languageDetector,

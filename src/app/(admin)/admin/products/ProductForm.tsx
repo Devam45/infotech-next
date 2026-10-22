@@ -115,7 +115,7 @@ export function ProductForm({ categories, product }: Props) {
       {serverState.error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {serverState.error}
         </div>
@@ -125,7 +125,7 @@ export function ProductForm({ categories, product }: Props) {
       <div className="space-y-1">
         <Label htmlFor="name">{f.name}</Label>
         <Input id="name" {...form.register("name")} />
-        {fieldErr("name") && <p className="text-xs text-red-600">{fieldErr("name")}</p>}
+        {fieldErr("name") && <p className="text-[13px] text-red-600">{fieldErr("name")}</p>}
       </div>
 
       {/* Brand + Model */}
@@ -163,7 +163,7 @@ export function ProductForm({ categories, product }: Props) {
             )}
           />
           {fieldErr("category_id") && (
-            <p className="text-xs text-red-600">{fieldErr("category_id")}</p>
+            <p className="text-[13px] text-red-600">{fieldErr("category_id")}</p>
           )}
         </div>
         <div className="space-y-1">
@@ -198,7 +198,9 @@ export function ProductForm({ categories, product }: Props) {
               setValueAs: (v) => (v === "" || v === null ? null : Number(v)),
             })}
           />
-          {fieldErr("price_min") && <p className="text-xs text-red-600">{fieldErr("price_min")}</p>}
+          {fieldErr("price_min") && (
+            <p className="text-[13px] text-red-600">{fieldErr("price_min")}</p>
+          )}
         </div>
         <div className="space-y-1">
           <Label htmlFor="price_max">{f.priceMax}</Label>
@@ -224,7 +226,7 @@ export function ProductForm({ categories, product }: Props) {
         </div>
       </div>
 
-      <p className="-mt-3 text-xs text-muted-foreground">{f.priceHint}</p>
+      <p className="-mt-3 text-[13px] text-muted-foreground">{f.priceHint}</p>
 
       {/* Description */}
       <div className="space-y-1">
@@ -246,7 +248,7 @@ export function ProductForm({ categories, product }: Props) {
             {f.addSpec}
           </Button>
         </div>
-        {fields.length === 0 && <p className="text-xs text-muted-foreground">{f.noSpecs}</p>}
+        {fields.length === 0 && <p className="text-[13px] text-muted-foreground">{f.noSpecs}</p>}
         {fields.map((field, index) => (
           <div key={field.id} className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
             <Input placeholder={f.specKey} {...form.register(`specs.${index}.key` as const)} />
@@ -270,10 +272,10 @@ export function ProductForm({ categories, product }: Props) {
           control={form.control}
           name="is_active"
           render={({ field }) => (
-            <div className="flex items-center justify-between rounded-xl border border-border p-3">
+            <div className="flex items-center justify-between rounded-md border border-border p-3">
               <div>
                 <Label className="font-medium">{f.activeLabel}</Label>
-                <p className="text-xs text-muted-foreground">{f.activeHint}</p>
+                <p className="text-[13px] text-muted-foreground">{f.activeHint}</p>
               </div>
               <Switch checked={field.value} onCheckedChange={field.onChange} />
             </div>
@@ -283,10 +285,10 @@ export function ProductForm({ categories, product }: Props) {
           control={form.control}
           name="is_featured"
           render={({ field }) => (
-            <div className="flex items-center justify-between rounded-xl border border-border p-3">
+            <div className="flex items-center justify-between rounded-md border border-border p-3">
               <div>
                 <Label className="font-medium">{f.featuredLabel}</Label>
-                <p className="text-xs text-muted-foreground">{f.featuredHint}</p>
+                <p className="text-[13px] text-muted-foreground">{f.featuredHint}</p>
               </div>
               <Switch checked={field.value} onCheckedChange={field.onChange} />
             </div>

@@ -56,6 +56,7 @@ export const en = {
   },
 
   common: {
+    photoOnRequest: "Photo on request",
     skipToContent: "Skip to content",
     logoAlt: "{shop} logo",
     loading: "Loading…",
@@ -139,6 +140,8 @@ export const en = {
   },
 
   footer: {
+    invite: "Come see it in person.",
+    directions: "Get directions",
     about:
       "Family-run computer shop in {locality}. Authorized dealer for {brands} — with honest repairs and on-site service.",
     visitUs: "Visit us",
@@ -151,6 +154,8 @@ export const en = {
   },
 
   fab: {
+    call: "Call",
+    actionsLabel: "Contact the shop",
     chat: "Open AI chat assistant",
     chatTooltip: "Ask AI · Chat with us",
     whatsapp: "Chat with us on WhatsApp",
@@ -176,7 +181,7 @@ export const en = {
 
   chat: {
     title: "AI Assistant",
-    statusIdle: "Online · Laptops, repairs, shop questions",
+    statusIdle: "AI assistant · laptops, repairs, shop questions",
     statusBusy: "Thinking…",
     greetingTitle: "Hi! I'm the {shortName} assistant.",
     greetingBody:
@@ -195,6 +200,8 @@ export const en = {
     newChatConfirm: "Start a new conversation? The current chat will be cleared.",
     loadingHistory: "Loading conversation…",
     disclaimer: "AI can make mistakes. {owner} confirms prices and bookings.",
+    consentNotice: "Sharing your name or number lets {owner} contact you about your request.",
+    privacyLink: "Privacy policy",
     footerWhatsapp: "Prefer a person? WhatsApp {owner}",
     tools: {
       query_knowledge: "Checking our guides…",
@@ -240,6 +247,8 @@ export const en = {
   },
 
   hero: {
+    title: "Laptops, repairs & CCTV in {locality}",
+    useExample: "Use this question",
     eyebrow: "{locality}'s trusted computer shop · since {year}",
     words: ["Computers.", "Repairs.", "Solutions."],
     subtitle:
@@ -316,6 +325,12 @@ export const en = {
     swipeHint: "← swipe to read more →",
   },
 
+  photos: {
+    shopFront: "The front of {shop} with its signboard",
+    ownerCounter: "{owner} at the counter of {shop}",
+    repairBench: "The repair bench at {shop}",
+    shopInterior: "Inside {shop}",
+  },
   owner: {
     eyebrow: "Serving {locality} since {year}",
     title: "A shop that picks up the phone.",
@@ -588,7 +603,7 @@ export const en = {
       },
       {
         title: "2. What we collect",
-        body: "- **When you message us** (WhatsApp, email, phone): your name, contact details and your message, including any photos of a device.\n- **When you use the AI assistant**: the messages you type or dictate, the assistant's replies, the language you use, and — only if you choose to share them — your name, phone number and what you need. Voice input is converted to text by your browser; we never receive audio.\n- **When you become a customer**: your name, contact details, the items or services involved and a GST billing name if requested. Card details are handled by your bank or payment app, never stored by us.\n- **When you browse the site**: standard hosting logs (IP address, browser, pages visited) kept by our hosting provider for security.\n- **How the assistant and site are used**: anonymous usage events linked to a random ID, not to your name — for example opening the chat, tapping WhatsApp or call, catalogue searches (including the words searched), 👍/👎 ratings of answers, and technical details of each reply (which AI model answered, how long it took, its length). We don't store your IP address with any of these.",
+        body: "- **When you message us** (WhatsApp, email, phone): your name, contact details and your message, including any photos of a device.\n- **When you use the AI assistant**: the messages you type or dictate, the assistant's replies, the language you use, and — only if you choose to share them — your name, phone number and what you need. Voice input is converted to text by your browser; we never receive audio.\n- **When you become a customer**: your name, contact details, the items or services involved and a GST billing name if requested. Card details are handled by your bank or payment app, never stored by us.\n- **When you browse the site**: standard hosting logs (IP address, browser, pages visited) kept by our hosting provider for security.\n- **How the assistant and site are used**: anonymous usage events linked to a random ID, not to your name — for example opening the chat, tapping WhatsApp or call, catalogue searches (including the words searched), thumbs-up / thumbs-down ratings of answers, and technical details of each reply (which AI model answered, how long it took, its length). We don't store your IP address with any of these.",
       },
       {
         title: "3. Why we collect it",
@@ -646,9 +661,14 @@ export const en = {
     signOut: "Sign out",
     viewSite: "View site",
     nav: {
+      more: "More",
+      groupDaily: "Every day",
+      groupSite: "Website",
+      groupRecords: "Records & settings",
       copilot: "Copilot",
       insights: "Insights",
       audit: "Audit log",
+      privacy: "Privacy requests",
       dashboard: "Dashboard",
       products: "Products",
       inbox: "Inbox",
@@ -782,6 +802,31 @@ export const en = {
       after: "After",
       viaCopilot: "via Copilot",
       details: "Details",
+    },
+    privacy: {
+      title: "Privacy requests",
+      subtitle:
+        "When a customer asks what we hold about them, or asks us to delete it, look them up by phone number here.",
+      phoneLabel: "Customer's phone number",
+      phonePlaceholder: "e.g. 98765 43210",
+      find: "Find",
+      invalidPhone: "Enter a valid 10-digit mobile number.",
+      nothingFound: "Nothing is stored for this number.",
+      found:
+        "Found {leads} enquiries, {tickets} repair requests and {conversations} chats for this number.",
+      download: "Download their data",
+      exported: "Downloaded. Send this file to the customer, then delete it from your device.",
+      delete: "Delete all their data",
+      confirmTitle: "Delete everything for this number?",
+      confirmBody:
+        "Their enquiries, repair requests, chats and usage records are removed permanently. This can't be undone. Keep invoices separately: tax law requires them.",
+      confirmAction: "Delete permanently",
+      deleted:
+        "Deleted {leads} enquiries, {tickets} repair requests, {conversations} chats and {usage} usage records.",
+      respondNote:
+        "Reply to every request within 30 days (DPDP Act 2023). Every download and deletion is recorded in the Audit log.",
+      retentionNote:
+        "Chats and enquiries that didn't lead to a purchase are deleted automatically after 12 months.",
     },
     common: {
       save: "Save",

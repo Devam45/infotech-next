@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": ["src/app/globals.css"],
+        "createdAt": "2026-10-22T14:22:45.989Z",
+        "reason": "Claude decided: user chose the Apple-style reference and asked for more colour and wow; the .text-gradient class is used only on the hero's last word, the Ask AI headline and the stat numbers"
+      }
+    ]
+  }
+}
