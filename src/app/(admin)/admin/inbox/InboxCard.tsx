@@ -84,14 +84,16 @@ export function InboxCard<S extends string>(props: Props<S>) {
   const current = props.statuses.find((s) => s.value === props.status);
 
   return (
-    <article className="rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5">
+    <article className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft transition-colors sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="truncate font-semibold">{props.customerName}</h2>
-        <span className={cn("rounded-full border px-2 py-0.5 text-xs font-medium", current?.tone)}>
+        <span
+          className={cn("rounded-full border px-2 py-0.5 text-[13px] font-medium", current?.tone)}
+        >
           {current?.label ?? props.status}
         </span>
         {props.badges}
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ml-auto text-[13px] text-muted-foreground">
           {formatDateTime(props.createdAt, locale, { withTime: true })}
         </span>
       </div>
@@ -154,12 +156,12 @@ export function InboxCard<S extends string>(props: Props<S>) {
       )}
 
       {state.message && (
-        <p role="status" className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="mt-2 text-[13px] text-emerald-700 dark:text-emerald-400">
           {state.message}
         </p>
       )}
       {state.error && (
-        <p role="alert" className="mt-2 text-xs text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-2 text-[13px] text-red-700 dark:text-red-400">
           {state.error}
         </p>
       )}

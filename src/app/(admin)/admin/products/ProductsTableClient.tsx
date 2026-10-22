@@ -80,7 +80,7 @@ export function ProductsTableClient({ products, categories }: Props) {
   const statusPill = (active: boolean) => (
     <span
       className={cn(
-        "rounded-full px-2 py-0.5 text-xs font-medium",
+        "rounded-full px-2 py-0.5 text-[13px] font-medium",
         active
           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
           : "bg-muted text-muted-foreground",
@@ -95,7 +95,7 @@ export function ProductsTableClient({ products, categories }: Props) {
       {state.message && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+          className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
         >
           {state.message}
         </div>
@@ -103,14 +103,14 @@ export function ProductsTableClient({ products, categories }: Props) {
       {state.error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           {state.error}
         </div>
       )}
 
       {count > 0 && (
-        <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-card px-4 py-2.5 text-sm shadow-md">
+        <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand/30 bg-card px-4 py-2.5 text-sm">
           <span className="font-medium">{interpolate(p.selected, { count })}</span>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
@@ -130,7 +130,7 @@ export function ProductsTableClient({ products, categories }: Props) {
         </div>
       )}
 
-      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card shadow-sm md:block">
+      <div className="hidden overflow-x-auto rounded-2xl border border-line/70 bg-card shadow-soft md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -168,7 +168,7 @@ export function ProductsTableClient({ products, categories }: Props) {
                   >
                     {x.name}
                   </Link>
-                  {x.model && <div className="text-xs text-muted-foreground">{x.model}</div>}
+                  {x.model && <div className="text-[13px] text-muted-foreground">{x.model}</div>}
                 </TableCell>
                 <TableCell>{categoryName(x.category_id)}</TableCell>
                 <TableCell>{x.brand ?? c.none}</TableCell>
@@ -189,7 +189,7 @@ export function ProductsTableClient({ products, categories }: Props) {
         {products.map((x) => (
           <li
             key={x.id}
-            className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
+            className="flex items-start gap-3 rounded-2xl border border-line/70 bg-card p-4 shadow-soft"
           >
             <Checkbox
               checked={selected.has(x.id)}
@@ -201,25 +201,25 @@ export function ProductsTableClient({ products, categories }: Props) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{x.name}</p>
-                  {x.model && <p className="text-xs text-muted-foreground">{x.model}</p>}
+                  {x.model && <p className="text-[13px] text-muted-foreground">{x.model}</p>}
                 </div>
                 {statusPill(x.is_active)}
               </div>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">{p.columns.category}</dt>
+                  <dt className="text-[13px] text-muted-foreground">{p.columns.category}</dt>
                   <dd>{categoryName(x.category_id)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">{p.columns.brand}</dt>
+                  <dt className="text-[13px] text-muted-foreground">{p.columns.brand}</dt>
                   <dd>{x.brand ?? c.none}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">{p.columns.price}</dt>
+                  <dt className="text-[13px] text-muted-foreground">{p.columns.price}</dt>
                   <dd>{price(x)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">{p.columns.stock}</dt>
+                  <dt className="text-[13px] text-muted-foreground">{p.columns.stock}</dt>
                   <dd className={x.quantity === 0 ? "text-red-600" : ""}>{x.quantity}</dd>
                 </div>
               </dl>

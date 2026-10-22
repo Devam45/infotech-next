@@ -30,7 +30,7 @@ export default async function TranscriptsPage({ searchParams }: PageProps) {
         <p className="text-sm text-muted-foreground">{t.admin.transcripts.subtitle}</p>
       </div>
       {conversations.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+        <div className="rounded-md border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
           {t.admin.transcripts.empty}
         </div>
       ) : (

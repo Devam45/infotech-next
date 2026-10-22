@@ -76,7 +76,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
   return (
     <div
       ref={containerRef}
-      className="group relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800"
+      className="group relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl bg-sheet"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -108,16 +108,16 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
       </div>
 
       {/* Labels */}
-      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[13px] font-semibold text-paper">
         {t.gallery.before}
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-brand-accent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-md">
+      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[13px] font-semibold text-white">
         {t.gallery.after}
       </div>
 
       {/* Slider divider line */}
       <div
-        className={`pointer-events-none absolute inset-y-0 w-[3px] bg-white shadow-lg transition-opacity ${isDragging ? "opacity-100" : "opacity-90"}`}
+        className={`pointer-events-none absolute inset-y-0 w-[3px] bg-paper transition-opacity ${isDragging ? "opacity-100" : "opacity-90"}`}
         style={{ left: `calc(${position}% - 1.5px)` }}
       />
 
@@ -130,7 +130,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
         aria-valuenow={Math.round(position)}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-white bg-white text-slate-700 shadow-xl transition-all focus:outline-none focus:ring-4 focus:ring-brand-accent/50 ${isDragging ? "scale-110" : "group-hover:scale-105"}`}
+        className={`absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-white bg-paper text-ink transition-colors focus:outline-none focus:ring-4 focus:ring-brand/50 ${isDragging ? "scale-110" : ""}`}
         style={{ left: `${position}%` }}
       >
         <GripVertical className="h-5 w-5" />

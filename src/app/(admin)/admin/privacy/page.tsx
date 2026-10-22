@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <p className="text-sm text-muted-foreground">{p.subtitle}</p>
       </div>
       <PrivacyRequests />
-      <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+      <ul className="list-disc space-y-1 pl-5 text-[13px] text-muted-foreground">
         <li>{p.respondNote}</li>
         <li>{p.retentionNote}</li>
       </ul>

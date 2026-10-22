@@ -35,15 +35,15 @@ export default function RouteError({ error, reset }: Props) {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="flex max-w-md flex-col items-center"
       >
-        <h1 className="font-display text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
           {t.errors.errorTitle}
         </h1>
-        <p className="mt-4 text-base text-slate-600 dark:text-slate-400">{t.errors.errorBody}</p>
+        <p className="mt-4 text-base text-ink-soft">{t.errors.errorBody}</p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-md shadow-brand/25 transition-transform hover:scale-[1.02] dark:bg-brand-light dark:text-slate-900"
+            className="inline-flex items-center gap-2 bg-brand px-6 py-3 text-sm font-semibold text-brand-ink transition-transform"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             {t.errors.tryAgain}
@@ -52,14 +52,14 @@ export default function RouteError({ error, reset }: Props) {
             href={whatsappUrl(shop.phone_mobile, t.wa.error)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="inline-flex items-center gap-2 bg-paper px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-line hover:text-ok"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             {t.common.whatsappUs}
           </a>
         </div>
         {error.digest && (
-          <p className="mt-8 text-xs text-slate-500">
+          <p className="mt-8 text-[13px] text-ink-soft">
             {interpolate(t.errors.errorRef, { ref: error.digest })}
           </p>
         )}

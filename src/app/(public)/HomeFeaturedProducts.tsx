@@ -1,5 +1,7 @@
+/** Featured stock: up to four products, those with real photos first. */
+
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { container } from "@/infrastructure/container";
 import { getI18n } from "@/i18n/server";
 import type { Product } from "@/ports/types";
@@ -9,8 +11,7 @@ import { toProductCardData } from "@/components/public/product-card-data";
 const MAX_CARDS = 4;
 const MIN_FEATURED = 3;
 
-async function getFeaturedProducts(): Promise<Product[]> {
-  // Owner-curated featured items first, topped up with the newest listings.
+export async function getFeaturedProducts(): Promise<Product[]> {
   const featured = await container.productRepository.findFeatured(MAX_CARDS);
   if (featured.length >= MIN_FEATURED) return featured;
   const newest = await container.productRepository.find({ is_active: true });
@@ -19,44 +20,43 @@ async function getFeaturedProducts(): Promise<Product[]> {
 }
 
 export async function HomeFeaturedProducts() {
-  const products = await getFeaturedProducts();
-  if (products.length === 0) return null;
+  const featured = await getFeaturedProducts();
+  if (featured.length === 0) return null;
+  const imageUrls = await container.productImageService.primaryImageUrls(featured.map((p) => p.id));
+  const products = [...featured].sort(
+    (a, b) => Number(!imageUrls[a.id]) - Number(!imageUrls[b.id]),
+  );
   const { t } = getI18n();
-  const imageUrls = await container.productImageService.primaryImageUrls(products.map((p) => p.id));
 
   return (
-    <section className="relative bg-gradient-to-b from-transparent via-white/40 to-transparent py-20 dark:via-slate-900/20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
-              {t.featured.eyebrow}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-              {t.featured.title}
-            </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
-              {t.featured.subtitle}
-            </p>
+    <section className="bg-sheet">
+      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <h2 className="rise font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] font-extrabold text-ink lg:col-span-7">
+            {t.featured.title}
+          </h2>
+          <div className="rise lg:col-span-5">
+            <p className="text-lg text-ink-soft">{t.featured.subtitle}</p>
+            <Link
+              href="/inventory"
+              className="group mt-3 inline-flex min-h-11 items-center gap-1 text-[17px] font-medium text-brand hover:underline"
+            >
+              {t.featured.viewAll}
+              <ChevronRight
+                className="h-5 w-5 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
-          <Link
-            href="/inventory"
-            className="group inline-flex items-center gap-1 text-sm font-semibold text-brand-accent hover:text-brand-accent/80"
-          >
-            {t.featured.viewAll}
-            <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product, index) => (
+        {/* Phones swipe a row of cards; wider screens see the grid. */}
+        <div className="-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {products.map((product) => (
             <ProductCard
               key={product.id}
+              className="rise w-[78%] shrink-0 snap-center sm:w-auto"
               product={toProductCardData(product, imageUrls[product.id] ?? null)}
-              priority={index === 0}
             />
           ))}
         </div>

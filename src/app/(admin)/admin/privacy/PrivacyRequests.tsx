@@ -90,7 +90,7 @@ export function PrivacyRequests() {
   const nothing = summary !== null && summary.leads + summary.tickets + summary.conversations === 0;
 
   return (
-    <section className="space-y-4 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+    <section className="space-y-4 rounded-2xl border border-line/70 bg-card p-4 shadow-soft sm:p-6">
       <form onSubmit={onFind} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1.5">
           <Label htmlFor="privacy-phone">{p.phoneLabel}</Label>
@@ -116,14 +116,14 @@ export function PrivacyRequests() {
 
       <div aria-live="polite" className="space-y-3">
         {error && (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
-        {message && <p className="text-sm text-emerald-700 dark:text-emerald-400">{message}</p>}
+        {message && <p className="text-sm text-ok">{message}</p>}
         {nothing && <p className="text-sm text-muted-foreground">{p.nothingFound}</p>}
         {summary && !nothing && (
-          <div className="space-y-3 rounded-2xl border border-border bg-background p-4">
+          <div className="space-y-3 border border-border bg-background p-4">
             <p className="text-sm">
               {interpolate(p.found, {
                 leads: summary.leads,
@@ -141,7 +141,7 @@ export function PrivacyRequests() {
                 variant="outline"
                 onClick={() => setConfirming(true)}
                 disabled={busy}
-                className="border-red-300 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
+                className="border-line text-danger hover:bg-sheet"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 {p.delete}

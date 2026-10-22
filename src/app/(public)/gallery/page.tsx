@@ -1,3 +1,4 @@
+import { PageArt } from "@/components/public/three-d/PageArt";
 import { container } from "@/infrastructure/container";
 import { pageMetadata } from "@/infrastructure/seo";
 import { translateTexts } from "@/infrastructure/translation";
@@ -65,17 +66,15 @@ export default async function GalleryPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
-          {t.gallery.eyebrow}
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-          {t.gallery.title}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-          {t.gallery.subtitle}
-        </p>
+    <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+      <div className="flex items-center justify-between gap-10">
+        <div className="enter max-w-3xl">
+          <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+            {t.gallery.title}
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
+        </div>
+        <PageArt devices={["chip", "laptop", "printer"]} />
       </div>
 
       {counts.all > 0 && (
@@ -86,7 +85,7 @@ export default async function GalleryPage({ searchParams }: PageProps) {
 
       {sorted.length > 0 ? (
         <>
-          <p className="mt-8 text-center text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-8 text-center text-[15px] text-ink-soft">
             {sorted.length === 1
               ? t.gallery.countOne
               : interpolate(t.gallery.countMany, { count: sorted.length })}

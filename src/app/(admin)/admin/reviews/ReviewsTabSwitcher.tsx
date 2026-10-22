@@ -24,7 +24,7 @@ export function ReviewsTabSwitcher({
   ];
 
   return (
-    <div role="tablist" className="inline-flex items-center gap-1 rounded-xl bg-muted p-1">
+    <div role="tablist" className="inline-flex items-center gap-1 rounded-md bg-muted p-1">
       {tabs.map(({ value, count, icon: Icon }) => (
         <Link
           key={value}
@@ -34,13 +34,13 @@ export function ReviewsTabSwitcher({
           className={cn(
             "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
             active === value
-              ? "bg-card text-foreground shadow-sm"
+              ? "bg-card text-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
           {t.admin.reviews.tabs[value]}
-          <span className="rounded-full bg-brand/10 px-1.5 text-xs font-semibold text-brand dark:text-brand-light">
+          <span className="rounded-full bg-brand/10 px-1.5 text-[13px] font-semibold text-brand dark:text-brand">
             {count}
           </span>
         </Link>

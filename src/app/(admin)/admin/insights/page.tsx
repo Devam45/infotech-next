@@ -27,17 +27,17 @@ function seconds(ms: number | null, template: string): string {
 
 function Kpi({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+    <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft">
+      <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</p>
-      {detail && <p className="mt-0.5 text-[11px] text-muted-foreground">{detail}</p>}
+      {detail && <p className="mt-0.5 text-[13px] text-muted-foreground">{detail}</p>}
     </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-4">
+    <section className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft">
       <h2 className="mb-3 text-sm font-semibold">{title}</h2>
       {children}
     </section>
@@ -69,14 +69,14 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           <p className="text-sm text-muted-foreground">{i.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">{i.period}</span>
+          <span className="text-[13px] text-muted-foreground">{i.period}</span>
           {RANGES.map((d) => (
             <Link
               key={d}
               href={`/admin/insights?days=${d}`}
               aria-current={d === days ? "page" : undefined}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium",
+                "rounded-full border px-3 py-1 text-[13px] font-medium",
                 d === days
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card hover:bg-muted",
@@ -87,7 +87,7 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           ))}
           <a
             href={`/api/admin/insights/export?days=${days}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-2xl rounded-full border border-line/70 bg-card px-3 py-1 text-[13px] font-medium shadow-soft hover:bg-muted"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {i.exportCsv}
@@ -96,11 +96,11 @@ export default async function InsightsPage({ searchParams }: PageProps) {
       </div>
 
       {!data ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
           {i.unavailable}
         </div>
       ) : data.turns === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
           {i.empty}
         </div>
       ) : (
@@ -180,11 +180,11 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           <Section title={i.sections.daily}>
             <DailyOutcomesChart daily={data.daily} labels={i.outcomes} title={i.sections.daily} />
             <details className="mt-3">
-              <summary className="cursor-pointer text-xs text-muted-foreground">
+              <summary className="cursor-pointer text-[13px] text-muted-foreground">
                 {i.tableView}
               </summary>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full text-left text-xs tabular-nums">
+                <table className="w-full text-left text-[13px] tabular-nums">
                   <thead className="text-muted-foreground">
                     <tr>
                       <th className="py-1 pr-3 font-medium">{i.day}</th>
@@ -224,7 +224,7 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           {data.modes.length > 0 && (
             <Section title={i.sections.modes}>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs tabular-nums">
+                <table className="w-full text-left text-[13px] tabular-nums">
                   <thead className="text-muted-foreground">
                     <tr>
                       <th className="py-1 pr-3 font-medium">{i.modeTable.mode}</th>
@@ -261,7 +261,7 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           <div className="grid gap-3 lg:grid-cols-2">
             <Section title={i.sections.unmet}>
               {data.unmetQueries.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{i.noData}</p>
+                <p className="text-[13px] text-muted-foreground">{i.noData}</p>
               ) : (
                 <BarList
                   rows={data.unmetQueries.map((q) => ({ label: q.query, count: q.count }))}
@@ -270,9 +270,9 @@ export default async function InsightsPage({ searchParams }: PageProps) {
             </Section>
             <Section title={i.sections.lowRated}>
               {data.dislikedAnswers.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{i.noData}</p>
+                <p className="text-[13px] text-muted-foreground">{i.noData}</p>
               ) : (
-                <ul className="space-y-1.5 text-xs">
+                <ul className="space-y-1.5 text-[13px]">
                   {data.dislikedAnswers.map((d) => (
                     <li key={d.messageId} className="flex justify-between gap-3">
                       <span className="text-muted-foreground">{d.day}</span>
@@ -291,7 +291,7 @@ export default async function InsightsPage({ searchParams }: PageProps) {
             </Section>
           </div>
 
-          <p className="text-[11px] text-muted-foreground">{i.definitions}</p>
+          <p className="text-[13px] text-muted-foreground">{i.definitions}</p>
         </>
       )}
     </div>

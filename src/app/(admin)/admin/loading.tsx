@@ -20,12 +20,12 @@ export default function AdminLoading() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-24 rounded-2xl" />
+          <Skeleton key={i} className="h-24 rounded-md" />
         ))}
       </div>
       <div className="space-y-3">
         {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-20 rounded-2xl" />
+          <Skeleton key={i} className="h-20 rounded-md" />
         ))}
       </div>
     </div>

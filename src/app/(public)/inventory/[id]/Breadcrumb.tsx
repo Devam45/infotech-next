@@ -11,11 +11,11 @@ export function Breadcrumb({ category, productName }: Props) {
   const { t } = getI18n();
   return (
     <nav aria-label={t.product.breadcrumb} className="mb-6 text-sm">
-      <ol className="flex flex-wrap items-center gap-1.5 text-slate-500 dark:text-slate-400">
+      <ol className="flex flex-wrap items-center gap-1.5 text-ink-soft">
         <li>
           <Link
             href="/"
-            className="inline-flex items-center gap-1 transition-colors hover:text-brand-accent"
+            className="inline-flex items-center gap-1 transition-colors hover:text-brand"
           >
             <Home className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sr-only">{t.product.home}</span>
@@ -25,7 +25,7 @@ export function Breadcrumb({ category, productName }: Props) {
           <ChevronRight className="h-3.5 w-3.5" />
         </li>
         <li>
-          <Link href="/inventory" className="transition-colors hover:text-brand-accent">
+          <Link href="/inventory" className="transition-colors hover:text-brand">
             {t.product.inventory}
           </Link>
         </li>
@@ -37,7 +37,7 @@ export function Breadcrumb({ category, productName }: Props) {
             <li>
               <Link
                 href={`/inventory?category=${category.slug}`}
-                className="transition-colors hover:text-brand-accent"
+                className="transition-colors hover:text-brand"
               >
                 {category.name}
               </Link>
@@ -47,10 +47,7 @@ export function Breadcrumb({ category, productName }: Props) {
         <li aria-hidden="true">
           <ChevronRight className="h-3.5 w-3.5" />
         </li>
-        <li
-          className="line-clamp-1 max-w-[200px] font-medium text-slate-700 dark:text-slate-300"
-          title={productName}
-        >
+        <li className="line-clamp-1 max-w-[200px] font-medium text-ink" title={productName}>
           {productName}
         </li>
       </ol>

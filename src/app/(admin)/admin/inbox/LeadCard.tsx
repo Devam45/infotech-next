@@ -58,7 +58,7 @@ export function LeadCard({
       {requirements.length > 0 && (
         <dl className="flex flex-wrap gap-1.5">
           {requirements.map(([k, v]) => (
-            <div key={k} className="rounded-lg bg-muted px-2 py-0.5 text-xs">
+            <div key={k} className="rounded-lg bg-muted px-2 py-0.5 text-[13px]">
               <dt className="inline text-muted-foreground">{k}: </dt>
               <dd className="inline">{stringify(v)}</dd>
             </div>

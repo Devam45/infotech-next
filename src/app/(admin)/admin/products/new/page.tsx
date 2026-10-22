@@ -11,7 +11,7 @@ export default async function NewProductPage() {
         <h1 className="font-display text-2xl font-bold">{t.admin.products.newTitle}</h1>
         <p className="text-sm text-muted-foreground">{t.admin.products.newSubtitle}</p>
       </div>
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
+      <div className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft md:p-6">
         <ProductForm
           categories={categories.map((c) => ({ id: c.id, label: t.categories[c.slug] ?? c.name }))}
         />

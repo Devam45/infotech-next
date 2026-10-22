@@ -117,7 +117,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
       )}
 
       {images.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-md border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
           {im.empty}
         </p>
       ) : (
@@ -125,13 +125,13 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
           {images.map((img) => (
             <div
               key={img.id}
-              className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-muted"
+              className="group relative aspect-square overflow-hidden rounded-md border border-border bg-muted"
             >
               {/* Using <img> not next/image — these are off-domain URLs from Supabase */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt={img.alt_text ?? ""} className="h-full w-full object-cover" />
               {img.is_primary && (
-                <span className="absolute left-1 top-1 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                <span className="absolute left-1 top-1 rounded bg-blue-600 px-1.5 py-0.5 text-[13px] font-medium text-white">
                   {im.primary}
                 </span>
               )}
@@ -148,7 +148,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground">{im.hint}</p>
+      <p className="text-[13px] text-muted-foreground">{im.hint}</p>
     </div>
   );
 }

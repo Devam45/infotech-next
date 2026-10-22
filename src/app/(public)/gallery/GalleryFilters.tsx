@@ -27,22 +27,19 @@ export function GalleryFilters({
   const { t } = useI18n();
   const router = useRouter();
   const [, startTransition] = useTransition();
+  // Only offer filters that lead somewhere (the active one always stays).
+  const shown = FILTERS.filter(({ key }) => key === "all" || key === active || counts[key] > 0);
+  if (shown.length <= 1) return null;
 
   return (
-    <div
-      role="group"
-      aria-label={t.gallery.filters}
-      className="flex flex-wrap items-center justify-center gap-2"
-    >
-      {FILTERS.map(({ key, icon: Icon }) => {
+    <div role="group" aria-label={t.gallery.filters} className="flex flex-wrap items-center gap-2">
+      {shown.map(({ key, icon: Icon }) => {
         const count = counts[key];
         const isActive = active === key;
-        const disabled = count === 0 && key !== "all";
         return (
           <button
             key={key}
             type="button"
-            disabled={disabled}
             aria-pressed={isActive}
             onClick={() =>
               startTransition(() =>
@@ -50,20 +47,18 @@ export function GalleryFilters({
               )
             }
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all",
+              "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors",
               isActive
-                ? "border-brand-accent bg-brand-accent text-white shadow-md"
-                : disabled
-                  ? "border-slate-200/40 bg-white/30 text-slate-400 dark:border-slate-700/40 dark:bg-slate-800/30 dark:text-slate-600"
-                  : "border-slate-200/60 bg-white/70 text-slate-700 shadow-sm backdrop-blur-md hover:border-brand-accent/40 hover:text-brand-accent dark:border-slate-700/60 dark:bg-slate-800/40 dark:text-slate-200",
+                ? "bg-brand text-brand-ink shadow-glow"
+                : "border border-line/70 bg-paper text-ink hover:bg-sheet",
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
             {key === "all" ? t.gallery.all : t.gallery.devices[key]}
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-                isActive ? "bg-white/20" : "bg-slate-100 dark:bg-slate-700/60",
+                "rounded-full px-2 py-0.5 text-[13px] font-semibold",
+                isActive ? "bg-paper text-ink" : "bg-sheet",
               )}
             >
               {count}

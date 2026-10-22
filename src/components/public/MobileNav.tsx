@@ -1,12 +1,23 @@
 "use client";
 
+/**
+ * Phone menu: a tall paper sheet with today's status, the language choice
+ * and the pages in large type. Focus moves to the close button on open,
+ * Escape and the backdrop close it, and page scroll is locked meanwhile.
+ */
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 import { PUBLIC_NAV, isActivePath } from "./nav-items-public";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { OpenNowBadge } from "./OpenNowBadge";
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function MobileNav() {
   const { t } = useI18n();
@@ -14,19 +25,14 @@ export function MobileNav() {
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Close on route change
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  // Focus the close button when drawer opens (WCAG 2.1 SC 2.4.3 — focus order)
   useEffect(() => {
-    if (open) {
-      closeRef.current?.focus();
-    }
+    if (open) closeRef.current?.focus();
   }, [open]);
 
-  // Close on Escape key (WCAG 2.1 SC 2.1.2 — no keyboard trap)
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -36,7 +42,6 @@ export function MobileNav() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  // Prevent body scroll when drawer is open
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -52,15 +57,14 @@ export function MobileNav() {
         aria-label={t.nav.openMenu}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-paper/70 text-ink transition-colors hover:bg-sheet md:hidden"
       >
-        <Menu className="h-4 w-4" />
+        <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
 
       <AnimatePresence>
         {open && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -68,10 +72,9 @@ export function MobileNav() {
               transition={{ duration: 0.2 }}
               onClick={() => setOpen(false)}
               aria-hidden="true"
-              className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
             />
 
-            {/* Panel — dialog role for screen readers */}
             <motion.aside
               id="mobile-nav-panel"
               role="dialog"
@@ -80,49 +83,46 @@ export function MobileNav() {
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 right-0 top-0 z-50 w-[85%] max-w-sm bg-white p-6 shadow-2xl dark:bg-slate-900"
+              transition={{ duration: 0.35, ease: EASE }}
+              className="fixed bottom-0 right-0 top-0 z-50 flex w-[88%] max-w-sm flex-col rounded-l-3xl bg-paper shadow-lift"
             >
-              <div className="mb-8 flex items-center justify-between">
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {t.nav.menu}
-                </span>
+              <div className="flex h-16 items-center justify-between px-5">
+                <OpenNowBadge className="bg-sheet" />
                 <button
                   ref={closeRef}
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={t.nav.closeMenu}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-sheet"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
-              <nav aria-label={t.nav.mobile} className="space-y-1">
-                {PUBLIC_NAV.map((item, i) => {
+
+              <nav aria-label={t.nav.mobile} className="flex-1 overflow-y-auto px-5 pt-4">
+                {PUBLIC_NAV.map((item) => {
                   const active = isActivePath(pathname, item.href);
                   return (
-                    <motion.div
+                    <Link
                       key={item.href}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 + i * 0.05 }}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "my-0.5 flex min-h-14 items-center rounded-2xl px-4 font-display text-2xl font-bold transition-colors",
+                        active ? "bg-brand/10 text-brand" : "text-ink hover:bg-sheet",
+                      )}
                     >
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active ? "page" : undefined}
-                        className={`block rounded-xl px-3 py-2.5 text-base font-medium transition-colors ${
-                          active
-                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                            : "text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
-                        }`}
-                      >
-                        {t.nav[item.key]}
-                      </Link>
-                    </motion.div>
+                      {t.nav[item.key]}
+                    </Link>
                   );
                 })}
               </nav>
+
+              <div className="m-3 rounded-2xl bg-sheet px-5 py-5">
+                <p className="mb-2 text-sm text-ink-soft">{t.language.change}</p>
+                <LanguageSwitcher className="bg-paper" />
+              </div>
             </motion.aside>
           </>
         )}

@@ -21,10 +21,7 @@ export function HomeFeaturedProductsSkeleton() {
         {/* 4-card grid */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 dark:border-slate-700/60 dark:bg-slate-800/60"
-            >
+            <div key={i} className="flex flex-col overflow-hidden rounded-3xl bg-paper">
               <Skeleton className="aspect-[4/3] w-full rounded-none" />
               <div className="flex flex-col gap-2 p-4">
                 <Skeleton className="h-3 w-16" />
