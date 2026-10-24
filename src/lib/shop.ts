@@ -65,3 +65,25 @@ export function splitWordmark(shortName: string): [string, string] {
   const [first = "", ...rest] = shortName.trim().split(/\s+/);
   return [first, rest.join(" ")];
 }
+
+/**
+ * Whether a link in an assistant answer may be clickable: tel:/mailto:, a
+ * page on this site, or one of the outbound links this app itself builds
+ * above (WhatsApp chats and Google Maps). Any other host — the kind a
+ * prompt injection would slip into an answer — stays plain text.
+ * `currentHost` is the page's own host when known (browser only).
+ */
+export function isAllowedAnswerLink(href: string, currentHost?: string): boolean {
+  if (/^(tel|mailto):/i.test(href)) return true;
+  if (href.startsWith("/") && !href.startsWith("//")) return true;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:") return false;
+  if (currentHost && url.host === currentHost) return true;
+  if (url.hostname === "wa.me") return true;
+  return url.hostname === "www.google.com" && url.pathname.startsWith("/maps");
+}
