@@ -17,6 +17,8 @@
 
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
+import { withoutThinkTags } from "@/adapters/llm/strip-reasoning";
+import { PromptGuard } from "@/adapters/llm-tasks/PromptGuard";
 import { createMistral } from "@ai-sdk/mistral";
 import {
   parseModelList,
@@ -259,7 +261,7 @@ function createChatModels() {
   const build = (spec: ModelSpec): ChatModel => {
     const factory = providers[spec.provider];
     if (!factory) throw new Error(`No API key for model provider "${spec.provider}"`);
-    return factory(spec.modelId) as ChatModel;
+    return withoutThinkTags(factory(spec.modelId) as ChatModel);
   };
   const chain = (specs: ModelSpec[]) => usableSpecs(specs, hasKey).map(build);
 
@@ -286,10 +288,15 @@ function createChatModels() {
       attemptTimeoutMs: env.MODEL_ATTEMPT_TIMEOUT_MS,
       rateLimitWaitMs: env.MODEL_RATE_LIMIT_WAIT_MS,
     });
+  // One model, no fallback: when it is down the turn goes ahead without it.
+  const [guard] = env.PROMPT_GUARD_MODEL
+    ? chain([parseModelSpec(env.PROMPT_GUARD_MODEL, "groq")])
+    : [];
   return {
     chat: wrap(chatChain),
     language: wrap(dedupe(languageChain)),
     judge: wrap(dedupe(judgeChain)),
+    guard: guard ?? null,
   };
 }
 
@@ -375,6 +382,8 @@ function buildContainer(): Container {
   const agentOrchestrator = new AgentOrchestrator({
     model: models.chat,
     languageDetector,
+    injectionGuard: models.guard ? new PromptGuard(models.guard) : undefined,
+    injectionThreshold: env.PROMPT_GUARD_THRESHOLD,
     toolDispatcher,
     getShopSettings: () => shopSettingsService.get(),
     historyWindow: env.AGENT_HISTORY_WINDOW,
