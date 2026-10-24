@@ -3,11 +3,13 @@
  *
  * Supports what the system prompt asks the model to use: paragraphs,
  * bullet and numbered lists, **bold**, *italic*, `code`, and links.
- * Builds React elements (never innerHTML), and only renders links with
- * http(s), tel: or mailto: targets — anything else stays plain text.
+ * Builds React elements (never innerHTML), and only makes a link clickable
+ * when isAllowedAnswerLink approves it (tel:, mailto:, this site, WhatsApp,
+ * Google Maps) — anything else stays plain text.
  */
 
 import { Fragment, type ReactNode } from "react";
+import { isAllowedAnswerLink } from "@/lib/shop";
 
 type Block =
   | { kind: "p"; lines: string[] }
@@ -16,7 +18,6 @@ type Block =
 
 const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
-const SAFE_HREF = /^(https?:\/\/|tel:|mailto:)/i;
 
 export function parseBlocks(source: string): Block[] {
   const blocks: Block[] = [];
@@ -65,7 +66,7 @@ export function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
     } else if (token.startsWith("[")) {
       const [, label = "", href = ""] = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(token) ?? [];
       out.push(
-        SAFE_HREF.test(href) ? (
+        isAllowedAnswerLink(href, typeof window === "undefined" ? undefined : window.location.host) ? (
           <a
             key={key}
             href={href}

@@ -30,6 +30,16 @@ describe("Markdown", () => {
     expect(container.textContent).toContain("bad");
   });
 
+  it("keeps links to unknown hosts as plain text", () => {
+    const { container } = render(
+      <Markdown text="[pay here](https://evil.example/pay) or [WhatsApp](https://wa.me/919000000001)" />,
+    );
+    const links = container.querySelectorAll("a");
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute("href")).toBe("https://wa.me/919000000001");
+    expect(container.textContent).toContain("pay here");
+  });
+
   it("never injects raw HTML", () => {
     const { container } = render(<Markdown text={'<img src=x onerror="alert(1)">'} />);
     expect(container.querySelector("img")).toBeNull();

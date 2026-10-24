@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addressLines, mapsEmbedUrl, splitWordmark, telUrl, whatsappUrl } from "./shop";
+import {
+  addressLines,
+  isAllowedAnswerLink,
+  mapsEmbedUrl,
+  mapsSearchUrl,
+  splitWordmark,
+  telUrl,
+  whatsappUrl,
+} from "./shop";
 
 const address = {
   address_street: "Shop 1, Test Road, Near Bank",
@@ -42,5 +50,29 @@ describe("shop helpers", () => {
   it("splits a wordmark into lead word and remainder", () => {
     expect(splitWordmark("Infotech Systems")).toEqual(["Infotech", "Systems"]);
     expect(splitWordmark("Solo")).toEqual(["Solo", ""]);
+  });
+});
+
+describe("isAllowedAnswerLink", () => {
+  it("allows the links this app builds itself", () => {
+    expect(isAllowedAnswerLink(whatsappUrl("+919000000001", "hi"))).toBe(true);
+    expect(isAllowedAnswerLink(mapsSearchUrl("Shop", address))).toBe(true);
+    expect(isAllowedAnswerLink(telUrl("+91 90000 00001"))).toBe(true);
+    expect(isAllowedAnswerLink("mailto:owner@example.com")).toBe(true);
+  });
+
+  it("allows pages on this site, relative or absolute", () => {
+    expect(isAllowedAnswerLink("/inventory/abc")).toBe(true);
+    expect(isAllowedAnswerLink("https://infotechsys.in/faq", "infotechsys.in")).toBe(true);
+  });
+
+  it("keeps every other host, scheme or look-alike as plain text", () => {
+    expect(isAllowedAnswerLink("https://evil.example/pay")).toBe(false);
+    expect(isAllowedAnswerLink("https://wa.me.evil.example/x")).toBe(false);
+    expect(isAllowedAnswerLink("https://www.google.com/url?q=https://evil.example")).toBe(false);
+    expect(isAllowedAnswerLink("http://wa.me/919000000001")).toBe(false);
+    expect(isAllowedAnswerLink("//evil.example")).toBe(false);
+    expect(isAllowedAnswerLink("javascript:alert(1)")).toBe(false);
+    expect(isAllowedAnswerLink("https://infotechsys.in/faq")).toBe(false);
   });
 });
