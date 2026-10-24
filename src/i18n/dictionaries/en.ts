@@ -257,6 +257,7 @@ export const en = {
     contact: "Get in touch",
     askLabel: "Ask our AI assistant",
     askPlaceholder: "e.g. a light laptop for college under ₹50,000",
+    askPlaceholderShort: "e.g. college laptop under ₹50,000",
     askButton: "Ask",
     askHint: "Answers from our real stock and guides — in English, हिन्दी or मराठी.",
     examples: [
@@ -325,6 +326,19 @@ export const en = {
     swipeHint: "← swipe to read more →",
   },
 
+  table: {
+    label: "The demo table",
+    display: "Display {n}",
+    inStock: "{count} in stock",
+    askForOptions: "Ask Rahul for today's options",
+    repairNote: "Laptops, desktops, printers and CCTV",
+    laptopNote: "New and refurbished, every budget",
+    cctvNote: "Home and shop cameras, planned and installed",
+    printerNote: "Inkjet, laser and ink-tank models",
+    open: "Have a look",
+    hintScroll: "Scroll to walk the table",
+    hintSwipe: "Swipe the table",
+  },
   photos: {
     shopFront: "The front of {shop} with its signboard",
     ownerCounter: "{owner} at the counter of {shop}",

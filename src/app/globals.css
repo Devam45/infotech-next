@@ -3,32 +3,46 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN TOKENS — "Daylight showroom"
-   Light: a cool blue-white ground, white cards, slate ink, the ISS blue
-   with a cyan and violet companion for gradients and 3D shading.
-   Dark: deep navy (never black), the same family lifted to glow.
+   DESIGN TOKENS — "The Demo Table"
+   The site is a computer shop's display table: aluminium laptops on
+   white laminate, each screen a vivid two-hue demo wallpaper. Walls take
+   the light of the screens: pale tints by day (light), deep coloured
+   glow after hours (dark) — never plain white, never navy.
    Values are "r g b" triplets so Tailwind can add alpha.
    ============================================================ */
 
 @layer base {
   :root {
-    --c-bg: 255 255 255;
-    --c-paper: 255 255 255;
-    --c-sheet: 245 245 247; /* Apple grey #f5f5f7 */
-    --c-ink: 29 29 31; /* #1d1d1f */
-    --c-ink-soft: 110 110 115; /* #6e6e73, 4.6:1 on #f5f5f7 */
-    --c-line: 210 210 215;
-    --c-accent: 0 113 227; /* Apple blue #0071e3, white text 4.7:1 */
+    --c-bg: 244 242 248; /* showroom floor */
+    --c-paper: 255 255 255; /* laminate, card stock */
+    --c-sheet: 236 233 243;
+    --c-ink: 22 19 31;
+    --c-ink-soft: 78 72 96; /* 7.6:1 on white */
+    --c-line: 218 213 230;
+    --c-accent: 36 87 230; /* ISS blue, white text 5.4:1 */
     --c-accent-ink: 255 255 255;
-    --c-accent-2: 6 182 212; /* cyan #06b6d4 */
-    --c-accent-3: 124 58 237; /* violet #7c3aed */
-    --c-warm: 245 158 11; /* amber, stars and highlights */
+    --c-accent-2: 0 140 175;
+    --c-accent-3: 123 47 247;
+    --c-warm: 245 158 11;
     --c-ok: 21 128 61;
-    --c-danger: 220 38 38;
+    --c-danger: 200 30 60;
     --c-wa: 15 122 110; /* WhatsApp green, white text 5.2:1 */
 
-    /* Shadows are tinted with the brand, never grey. */
-    --shadow-color: 37 64 140;
+    /* The four demo screens: each a hue pair, and the wall tint it casts. */
+    --scr-coral-a: #ff4d6d;
+    --scr-coral-b: #ffb703;
+    --scr-violet-a: #7b2ff7;
+    --scr-violet-b: #00c2ff;
+    --scr-mint-a: #00a676;
+    --scr-mint-b: #c6f432;
+    --scr-sunset-a: #ff7a00;
+    --scr-sunset-b: #ff2e93;
+    --wall-coral: 255 228 224;
+    --wall-violet: 236 228 255;
+    --wall-mint: 218 246 233;
+    --wall-sunset: 255 236 214;
+
+    --shadow-color: 40 20 70;
 
     --bg-base: var(--c-bg);
     --bg-surface: var(--c-paper);
@@ -53,7 +67,7 @@
     --destructive: var(--c-danger);
     --destructive-foreground: 255 255 255;
     --border: var(--c-line);
-    --input: 203 213 230;
+    --input: 200 194 216;
     --ring: var(--c-accent);
     --radius: 0.875rem;
 
@@ -73,24 +87,29 @@
     --sidebar-ring: var(--c-accent);
   }
 
+  /* After hours: the shop lights are off, the screens light the room. */
   .dark {
-    --c-bg: 0 0 0;
-    --c-paper: 22 22 23; /* #161617 */
-    --c-sheet: 29 29 31; /* #1d1d1f */
-    --c-ink: 245 245 247;
-    --c-ink-soft: 161 161 166;
-    --c-line: 66 66 69;
-    --c-accent: 41 151 255; /* #2997ff, black text 7.2:1 */
-    --c-accent-ink: 0 0 0;
-    --c-accent-2: 34 211 238;
-    --c-accent-3: 167 139 250;
+    --c-bg: 14 12 20;
+    --c-paper: 28 24 38;
+    --c-sheet: 38 33 52;
+    --c-ink: 245 243 251;
+    --c-ink-soft: 184 177 204;
+    --c-line: 62 55 82;
+    --c-accent: 130 166 255;
+    --c-accent-ink: 14 12 20;
+    --c-accent-2: 64 210 240;
+    --c-accent-3: 178 140 255;
     --c-warm: 251 191 36;
     --c-ok: 74 222 128;
-    --c-danger: 248 113 113;
+    --c-danger: 255 120 140;
+    --wall-coral: 52 14 26;
+    --wall-violet: 32 18 66;
+    --wall-mint: 8 42 32;
+    --wall-sunset: 54 28 8;
     --shadow-color: 0 0 0;
 
-    --input: 48 63 94;
-    --destructive-foreground: 8 13 28;
+    --input: 74 66 98;
+    --destructive-foreground: 14 12 20;
   }
 }
 
@@ -168,98 +187,326 @@
 }
 
 /* ============================================================
-   SURFACES — cards, glass, gradients, depth
+   SHOP MATERIALS — walls, screens, aluminium, card-stock tags
    ============================================================ */
 
 @layer components {
-  /* A white card lifted off the ground by a soft brand-tinted shadow. */
+  /* Card stock: the spec tags, product cards and notes on the table. */
   .surface {
     background: rgb(var(--c-paper));
-    border: 1px solid rgb(var(--c-line) / 0.45);
-    border-radius: 1.75rem;
-    box-shadow: 0 4px 28px -6px rgb(0 0 0 / 0.08);
-  }
-  .dark .surface {
-    box-shadow: none;
+    border: 1px solid rgb(var(--c-line) / 0.6);
+    border-radius: 1.25rem;
+    box-shadow:
+      0 2px 4px rgb(var(--shadow-color) / 0.06),
+      0 18px 40px -18px rgb(var(--shadow-color) / 0.28);
   }
 
-  /* Frosted glass over the aurora: for the header, floating chips, chat. */
+  /* The header and docks: the shop's glass front, frosted. */
   .glass {
-    background: rgb(var(--c-paper) / 0.72);
+    background: rgb(var(--c-paper) / 0.78);
     border: 1px solid rgb(var(--c-paper) / 0.6);
-    -webkit-backdrop-filter: saturate(160%) blur(16px);
-    backdrop-filter: saturate(160%) blur(16px);
+    -webkit-backdrop-filter: saturate(170%) blur(18px);
+    backdrop-filter: saturate(170%) blur(18px);
   }
   .dark .glass {
+    background: rgb(var(--c-paper) / 0.7);
     border-color: rgb(var(--c-line) / 0.8);
   }
 
-  /* Blue → cyan → violet, clipped to text. */
-  /* Blue → violet → pink → amber, the "intelligence" spectrum. */
-  .text-gradient {
-    background: linear-gradient(100deg, #0071e3 0%, #7c3aed 38%, #db2777 72%, #f59e0b 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Walls: each section is painted with the light of one demo screen. */
+  .wall-coral {
+    background: rgb(var(--wall-coral));
+    --glow-a: var(--scr-coral-a);
+    --glow-b: var(--scr-coral-b);
+  }
+  .wall-violet {
+    background: rgb(var(--wall-violet));
+    --glow-a: var(--scr-violet-a);
+    --glow-b: var(--scr-violet-b);
+  }
+  .wall-mint {
+    background: rgb(var(--wall-mint));
+    --glow-a: var(--scr-mint-a);
+    --glow-b: var(--scr-mint-b);
+  }
+  .wall-sunset {
+    background: rgb(var(--wall-sunset));
+    --glow-a: var(--scr-sunset-a);
+    --glow-b: var(--scr-sunset-b);
+  }
+  .wall-coral,
+  .wall-violet,
+  .wall-mint,
+  .wall-sunset {
+    transition: background-color 700ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* A fill that carries white text, so it keeps its deep values in both
-     themes (white on every stop passes AA). */
-  .bg-gradient-brand {
-    background: linear-gradient(125deg, #0071e3 0%, #6d28d9 60%, #be185d 115%);
-  }
-
-  /* A glowing spectrum ring around a field (the Ask AI bar). */
-  .ring-spectrum {
-    position: relative;
-    isolation: isolate;
-  }
-  .ring-spectrum::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    z-index: -1;
-    border-radius: inherit;
-    background: conic-gradient(from var(--spin, 0deg), #0071e3, #7c3aed, #db2777, #f59e0b, #0071e3);
-    filter: blur(0.5px);
-  }
-  .ring-spectrum::after {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    z-index: -2;
-    border-radius: inherit;
-    background: conic-gradient(from var(--spin, 0deg), #0071e3, #7c3aed, #db2777, #f59e0b, #0071e3);
-    filter: blur(28px);
-    opacity: 0.45;
-  }
-
-  /* An endless horizontal strip; the content is rendered twice. */
-  .marquee {
-    display: flex;
-    width: max-content;
-  }
-
-  /* Soft pastel light behind a section: three blurred colour pools. */
+  /* Screen light spilling onto a wall: two pools of the screen's hues. */
   .aurora {
+    background-image:
+      radial-gradient(
+        42rem 26rem at 18% 0%,
+        color-mix(in srgb, var(--glow-a, #7b2ff7) 22%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        40rem 26rem at 88% 20%,
+        color-mix(in srgb, var(--glow-b, #00c2ff) 20%, transparent),
+        transparent 70%
+      );
+  }
+
+  /* A demo wallpaper: the two hues of one screen with soft light blooms. */
+  .wallpaper {
     background:
-      radial-gradient(40rem 26rem at 12% 8%, rgb(var(--c-accent) / 0.16), transparent 70%),
-      radial-gradient(34rem 24rem at 88% 18%, rgb(var(--c-accent-3) / 0.13), transparent 70%),
-      radial-gradient(38rem 26rem at 60% 100%, rgb(var(--c-accent-2) / 0.14), transparent 70%);
+      radial-gradient(60% 80% at 80% 10%, rgb(255 255 255 / 0.35), transparent 60%),
+      radial-gradient(
+        70% 90% at 0% 100%,
+        color-mix(in srgb, var(--hue-b) 80%, white),
+        transparent 60%
+      ),
+      linear-gradient(135deg, var(--hue-a), var(--hue-b));
   }
 
-  /* A faint dotted floor under 3D objects. */
-  .dot-grid {
-    background-image: radial-gradient(rgb(var(--c-ink) / 0.09) 1px, transparent 1.2px);
-    background-size: 22px 22px;
+  /* A fill that carries white text in both themes (chat bubbles, docks). */
+  .bg-gradient-brand {
+    background: linear-gradient(125deg, #2457e6 0%, #7b2ff7 70%, #c01f73 120%);
   }
 
-  /* 3D stage helpers for tilt cards. */
-  .stage {
-    perspective: 1100px;
-  }
-  .preserve-3d {
+  /* ---- The demo laptop, in CSS 3D ---------------------------------- */
+  /* Every unit on the table is open and switched on. The one in focus is
+     at full brightness with its light on the table; the rest show the
+     same wallpaper dimmed, like a demo unit idling. */
+  .laptop {
+    --lean: 14deg;
+    position: relative;
     transform-style: preserve-3d;
+    aspect-ratio: 16 / 11;
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .laptop[data-awake="true"] {
+    --lean: 6deg;
+  }
+
+  /* Lid: black glass bezel inside a thin brushed-aluminium rim, a camera
+     dot at the top, a hinge bar at the bottom. */
+  .laptop-lid {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 72%;
+    transform-origin: 50% 100%;
+    transform: rotateX(var(--lean));
+    transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1);
+    border-radius: 14px 14px 5px 5px;
+    padding: 2.6% 2.6% 4%;
+    background: #0b0b11;
+    box-shadow:
+      0 0 0 3px #c7ccd6,
+      0 0 0 4px #9aa1ae,
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 22px 40px -24px rgb(var(--shadow-color) / 0.55);
+  }
+  .laptop-lid::before {
+    content: "";
+    position: absolute;
+    top: 1.1%;
+    left: 50%;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: -0.2rem;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 35%, #4b5a78, #10131c 70%);
+  }
+  .laptop-lid::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: -3px;
+    height: 7px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(#6b7280, #9ca3af 45%, #4b5563);
+  }
+  .laptop-screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #07070b;
+  }
+  /* The glass: a soft diagonal reflection over whatever is on screen. */
+  .laptop-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      rgb(255 255 255 / 0.2) 0 16%,
+      rgb(255 255 255 / 0.05) 16% 30%,
+      transparent 30%
+    );
+  }
+  .laptop-screen > .screen-on {
+    position: absolute;
+    inset: 0;
+    filter: brightness(0.8);
+    transition: filter 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .laptop[data-awake="true"] .screen-on {
+    filter: none;
+  }
+
+  /* Deck: brushed aluminium, a dark keyboard well, a trackpad, and a
+     front edge with the power light. */
+  .laptop-deck {
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    top: 72%;
+    height: 40%;
+    transform-origin: 50% 0;
+    transform: rotateX(60deg);
+    border-radius: 4px 4px 18px 18px;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, rgb(0 0 0 / 0.03) 1px 3px),
+      linear-gradient(#d7dbe3, #b4bac6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 3px 0 #8f96a3,
+      0 4px 0 #6b7280;
+  }
+  .laptop-keys {
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    top: 9%;
+    height: 50%;
+    border-radius: 4px;
+    background: repeating-linear-gradient(90deg, #1f232c 0 6.4%, transparent 6.4% 7.4%), #8c93a0;
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 18%, transparent 18% 25%);
+    mask: repeating-linear-gradient(180deg, #000 0 18%, transparent 18% 25%);
+  }
+  .laptop-pad {
+    position: absolute;
+    left: 36%;
+    right: 36%;
+    bottom: 10%;
+    height: 26%;
+    border-radius: 5px;
+    background: linear-gradient(#c9ced8, #bcc2cd);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+  /* A dealer sticker on the palm rest. */
+  .laptop-sticker {
+    position: absolute;
+    left: 13%;
+    bottom: 12%;
+    padding: 0.15em 0.5em;
+    border-radius: 3px;
+    font:
+      700 clamp(0.5rem, 0.7vw, 0.7rem) / 1.2 var(--font-display),
+      sans-serif;
+    color: #fff;
+    background: linear-gradient(135deg, #1d4ed8, #0b2a8a);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+  }
+  .laptop-led {
+    position: absolute;
+    right: 6%;
+    bottom: 3%;
+    width: 0.4rem;
+    height: 0.15rem;
+    border-radius: 999px;
+    background: #4b5563;
+    transition:
+      background-color 400ms ease,
+      box-shadow 400ms ease;
+  }
+  .laptop[data-awake="true"] .laptop-led {
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+  }
+
+  /* The screen's light on the laminate: dim for idling units, full for
+     the one in focus. */
+  .laptop-spill {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: 80%;
+    height: 44%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--hue-a) 60%, transparent),
+      transparent
+    );
+    filter: blur(18px);
+    opacity: 0.25;
+    transition: opacity 900ms ease;
+    pointer-events: none;
+  }
+  .laptop[data-awake="true"] .laptop-spill {
+    opacity: 0.85;
+  }
+
+  /* The white laminate table: top surface, a glossy line where light
+     catches its edge, and a visible front edge with thickness. After
+     hours the same white laminate reads dim, lit only by the screens. */
+  .table-top {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 30%),
+      linear-gradient(180deg, #ffffff, #ebe8f1);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255),
+      0 -1px 0 rgb(0 0 0 / 0.06);
+  }
+  .table-top::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 14px;
+    background: linear-gradient(#d9d5e1, #b9b4c4);
+    box-shadow: 0 10px 30px -10px rgb(var(--shadow-color) / 0.5);
+  }
+  .dark .table-top {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 30%),
+      linear-gradient(180deg, #8d879a, #5d5769);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35);
+  }
+  .dark .table-top::after {
+    background: linear-gradient(#4a4555, #34303d);
+  }
+
+  /* Card-stock spec tag, hung from its punched hole. */
+  .spec-tag {
+    transform-origin: 1.6rem 0.9rem;
+    background-image: radial-gradient(rgb(0 0 0 / 0.025) 1px, transparent 1.2px);
+    background-size: 3px 3px;
+  }
+  .dark .spec-tag {
+    --c-paper: 176 169 188;
+    --c-line: 140 132 156;
+    --c-bg: 120 112 136;
+    --c-ink: 22 19 31;
+    --c-ink-soft: 52 46 66;
+    --c-accent: 22 48 150;
+    --c-accent-ink: 255 255 255;
+    --c-ok: 6 70 30;
+    --c-danger: 120 10 30;
+  }
+  .spec-tag::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: 1.25rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: rgb(var(--c-bg));
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
   }
 }
 
@@ -276,48 +523,52 @@
   }
 }
 
-/* Floating devices: a slow bob with a little turn. */
-@keyframes float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+/* Demo loop: the light bloom on an awake screen drifts, like a demo
+   wallpaper's slow animation. */
+@keyframes demo-drift {
+  0% {
+    background-position:
+      0% 0%,
+      0% 100%,
+      0 0;
   }
-  50% {
-    transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 2deg));
+  100% {
+    background-position:
+      60% 30%,
+      30% 70%,
+      0 0;
   }
 }
 
-@property --spin {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes spin-ring {
-  to {
-    --spin: 360deg;
+/* A spec tag swinging once on its cable when its laptop wakes. */
+@keyframes tag-swing {
+  0% {
+    transform: rotate(0deg);
   }
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
+  25% {
+    transform: rotate(7deg);
+  }
+  55% {
+    transform: rotate(-4.5deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: rotate(0deg);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ring-spectrum::before,
-  .ring-spectrum::after {
-    animation: spin-ring 6s linear infinite;
+  .laptop[data-awake="true"] .wallpaper {
+    background-size:
+      160% 160%,
+      160% 160%,
+      100% 100%;
+    animation: demo-drift 9s ease-in-out infinite alternate;
   }
-  .marquee {
-    animation: marquee 40s linear infinite;
-  }
-  .marquee:hover {
-    animation-play-state: paused;
-  }
-
-  .float {
-    animation: float var(--t, 7s) ease-in-out infinite;
-    animation-delay: var(--d, 0ms);
+  .spec-tag[data-awake="true"] {
+    animation: tag-swing 1.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
   }
 
   /* Page-load entrance; stagger with style="--d: 120ms". */

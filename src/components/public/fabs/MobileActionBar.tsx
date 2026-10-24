@@ -4,7 +4,8 @@
  * Phone-only floating dock: the three ways customers actually reach the
  * shop — call, WhatsApp, ask the assistant — in the thumb zone. It replaces
  * floating buttons on phones; the layout reserves its height, so it never
- * covers the end of a page.
+ * covers the end of a page, and it slides away while the home table (which
+ * holds WhatsApp and Ask itself) is on screen.
  */
 
 import { MessageCircle, Phone, Sparkles } from "lucide-react";
@@ -25,7 +26,7 @@ export function MobileActionBar() {
     <nav
       aria-label={t.fab.actionsLabel}
       data-analytics-surface="fab"
-      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-1.5 rounded-2xl p-1.5 shadow-lift md:hidden"
+      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-1.5 rounded-2xl p-1.5 shadow-lift transition-transform duration-300 md:hidden [[data-table-in-view]_&]:translate-y-[150%]"
     >
       <a href={telUrl(shop.phone_mobile)} className={`${ITEM} text-ink hover:bg-sheet`}>
         <Phone className="h-5 w-5" aria-hidden="true" />

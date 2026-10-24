@@ -1,4 +1,4 @@
-import { PageArt } from "@/components/public/three-d/PageArt";
+import { PageLaptop } from "@/components/public/table/PageLaptop";
 import { container } from "@/infrastructure/container";
 import { pageMetadata } from "@/infrastructure/seo";
 import { translateTexts } from "@/infrastructure/translation";
@@ -66,44 +66,50 @@ export default async function GalleryPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-      <div className="flex items-center justify-between gap-10">
-        <div className="enter max-w-3xl">
-          <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-            {t.gallery.title}
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
-        </div>
-        <PageArt devices={["chip", "laptop", "printer"]} />
-      </div>
-
-      {counts.all > 0 && (
-        <div className="mt-10">
-          <GalleryFilters counts={counts} active={device ?? "all"} />
-        </div>
-      )}
-
-      {sorted.length > 0 ? (
-        <>
-          <p className="mt-8 text-center text-[15px] text-ink-soft">
-            {sorted.length === 1
-              ? t.gallery.countOne
-              : interpolate(t.gallery.countMany, { count: sorted.length })}
-          </p>
-          <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
-            {sorted.map((item) => (
-              <GalleryItemCard
-                key={item.id}
-                item={item}
-                beforeUrl={resolveImageUrl(item.before_image_path)}
-                afterUrl={resolveImageUrl(item.after_image_path)}
-              />
-            ))}
+    <div className="wall-sunset">
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+        <div className="flex items-center justify-between gap-10">
+          <div className="enter max-w-3xl">
+            <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+              {t.gallery.title}
+            </h1>
+            <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
           </div>
-        </>
-      ) : (
-        <EmptyState isFiltered={device !== null} />
-      )}
+          <PageLaptop
+            hue="sunset"
+            title={`${t.gallery.before} · ${t.gallery.after}`}
+            description={t.gallery.subtitle}
+          />
+        </div>
+
+        {counts.all > 0 && (
+          <div className="mt-10">
+            <GalleryFilters counts={counts} active={device ?? "all"} />
+          </div>
+        )}
+
+        {sorted.length > 0 ? (
+          <>
+            <p className="mt-8 text-center text-[15px] text-ink-soft">
+              {sorted.length === 1
+                ? t.gallery.countOne
+                : interpolate(t.gallery.countMany, { count: sorted.length })}
+            </p>
+            <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+              {sorted.map((item) => (
+                <GalleryItemCard
+                  key={item.id}
+                  item={item}
+                  beforeUrl={resolveImageUrl(item.before_image_path)}
+                  afterUrl={resolveImageUrl(item.after_image_path)}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <EmptyState isFiltered={device !== null} />
+        )}
+      </div>
     </div>
   );
 }

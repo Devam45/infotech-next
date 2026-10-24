@@ -1,66 +1,119 @@
 "use client";
 
 /**
- * Home hero, the way a product page opens: the three words the shop does,
- * set large and centred (the last in the spectrum gradient), what the shop
- * is and where, two pill actions, and then the product itself — the real
- * 3D laptop, wide, which opens its lid and turns to the visitor as it
- * scrolls into view.
- *
- * Everything readable is visible on first paint; the 3D loads afterwards.
+ * Home first viewport: the shop's sign on the wall — what it is and where,
+ * live hours, WhatsApp, and the Ask field — and below it the demo table,
+ * where each switched-on laptop is one part of the shop with its real
+ * stock and price range on the tag.
  */
 
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ChevronRight, MessageCircle } from "lucide-react";
+import { ArrowUp, ChevronRight, MessageCircle } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
-import { OpenNowBadge } from "@/components/public/OpenNowBadge";
-import { HeroStage } from "@/components/public/three-d/HeroStage";
+import { useChatController } from "@/components/public/chat/ChatProvider";
+import { DemoTable, type TableStock, type TableUnit } from "@/components/public/table/DemoTable";
 import { whatsappUrl } from "@/lib/shop";
 
-export function HomeHero() {
+export type HeroStock = Record<"laptops" | "cctv" | "printers", TableStock>;
+
+export function HomeHero({ stock }: { stock: HeroStock }) {
   const { t } = useI18n();
   const shop = useShop();
+  const { openChat } = useChatController();
+  const [question, setQuestion] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const items = t.services.items;
   const vars = {
     locality: shop.address_locality,
     year: shop.founded_year,
     brands: shop.brand_partners.join(", "),
   };
-  const words = t.hero.words;
-  const services = t.services.items;
 
-  return (
-    <section className="overflow-hidden px-4 pt-10 text-center sm:px-6 lg:pt-16">
-      <div className="enter mx-auto max-w-4xl">
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-          <OpenNowBadge />
-          <span className="text-[15px] font-medium text-ink-soft">
-            {interpolate(t.hero.eyebrow, vars)}
-          </span>
-        </div>
+  const units: TableUnit[] = [
+    {
+      key: "laptops",
+      hue: "coral",
+      href: "/inventory?category=laptops",
+      ...items.laptops,
+      stock: stock.laptops,
+      note: t.table.laptopNote,
+    },
+    { key: "repairs", hue: "violet", href: "/contact", ...items.repairs, note: t.table.repairNote },
+    {
+      key: "cctv",
+      hue: "mint",
+      href: "/inventory?category=cctv",
+      ...items.cctv,
+      stock: stock.cctv,
+      note: t.table.cctvNote,
+    },
+    {
+      key: "printers",
+      hue: "sunset",
+      href: "/inventory?category=printers",
+      ...items.printers,
+      stock: stock.printers,
+      note: t.table.printerNote,
+    },
+  ];
 
-        <h1 className="mt-6 font-display text-[clamp(2.9rem,1.2rem+6vw,6.5rem)] font-extrabold text-ink">
-          {words.slice(0, -1).join(" ")}{" "}
-          <span className="text-gradient">{words[words.length - 1]}</span>
+  function ask(e: FormEvent) {
+    e.preventDefault();
+    const q = question.trim();
+    openChat(q || undefined);
+    setQuestion("");
+  }
+
+  const intro = (
+    <div className="grid items-end gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+      <div className="enter">
+        <h1 className="font-display text-[clamp(2.3rem,0.9rem+3.6vw,4.25rem)] font-extrabold leading-[0.98] text-ink">
+          {interpolate(t.hero.title, vars)}
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-[21px]">
+        <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-soft">
           {interpolate(t.hero.subtitle, vars)}
         </p>
+      </div>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+      <div className="enter flex flex-col gap-3" style={{ ["--d" as string]: "120ms" }}>
+        <form onSubmit={ask} role="search" className="flex gap-2">
+          <label htmlFor="hero-ask" className="sr-only">
+            {t.hero.askLabel}
+          </label>
+          <input
+            ref={inputRef}
+            id="hero-ask"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder={t.hero.askPlaceholderShort}
+            maxLength={300}
+            autoComplete="off"
+            className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-paper px-4 text-[15px] text-ink shadow-soft outline-none transition-colors placeholder:text-ink-soft focus-visible:border-brand focus-visible:outline-none sm:px-5 sm:text-[17px]"
+          />
+          <button
+            type="submit"
+            aria-label={t.hero.askButton}
+            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+          >
+            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </form>
+        <div className="flex flex-wrap items-center gap-3">
           <a
             href={whatsappUrl(shop.phone_mobile, t.wa.general)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-[17px] font-medium text-brand-ink transition-colors hover:bg-brand/90"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-wa px-6 text-[17px] font-semibold text-white shadow-soft transition-transform duration-200 hover:-translate-y-0.5"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             {t.fab.whatsappTooltip}
           </a>
           <Link
             href="/inventory"
-            className="group inline-flex h-12 items-center gap-1 px-3 text-[17px] font-medium text-brand hover:underline"
+            className="group inline-flex h-12 items-center gap-1 px-2 text-[17px] font-semibold text-ink hover:text-brand"
           >
             {t.hero.browse}
             <ChevronRight
@@ -70,19 +123,8 @@ export function HomeHero() {
           </Link>
         </div>
       </div>
-
-      <div className="enter relative mx-auto mt-6 max-w-6xl" style={{ ["--d" as string]: "150ms" }}>
-        <div
-          aria-hidden="true"
-          className="bg-gradient-brand absolute inset-x-[18%] bottom-[12%] top-[30%] -z-10 rounded-full opacity-25 blur-[90px] dark:opacity-40"
-        />
-        <HeroStage
-          className="aspect-[4/3] w-full sm:aspect-[16/9]"
-          title={shop.short_name}
-          tiles={[services.laptops.title, services.repairs.title, services.cctv.title]}
-          label={interpolate(t.common.logoAlt, { shop: shop.shop_name })}
-        />
-      </div>
-    </section>
+    </div>
   );
+
+  return <DemoTable units={units} intro={intro} stickers={shop.brand_partners} />;
 }

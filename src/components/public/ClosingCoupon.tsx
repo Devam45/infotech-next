@@ -39,7 +39,7 @@ export function ClosingCoupon({
   const thirdClass = `${PILL} text-brand hover:underline`;
 
   return (
-    <section className="px-4 py-28 text-center sm:px-6 lg:py-36">
+    <section className="wall-mint px-4 py-28 text-center sm:px-6 lg:py-36">
       <div className="rise mx-auto max-w-3xl">
         <h2 className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.5rem)] font-extrabold text-ink">
           {title}

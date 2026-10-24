@@ -43,7 +43,6 @@ import { whatsappUrl } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 import { ChatMessage, canRateMessage } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
-import { IsoLaptop } from "@/components/public/three-d/IsoDevices";
 
 /** Header buttons sit on the gradient, so they are white in both themes. */
 const ICON_BUTTON =
@@ -333,7 +332,6 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
   const shop = useShop();
   return (
     <div className="flex min-h-full flex-col justify-end">
-      <IsoLaptop title="" className="mb-4 w-32" />
       <p className="font-display text-[1.75rem] font-extrabold leading-tight text-ink">
         {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
       </p>

@@ -65,8 +65,8 @@ const config: Config = {
           border: "rgb(var(--sidebar-border) / <alpha-value>)",
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
-        // "Daylight showroom" palette (globals.css): ground, white cards,
-        // slate ink, ISS blue with cyan and violet companions. All are
+        // "Demo Table" palette (globals.css, DESIGN.md): showroom floor,
+        // card stock, ink, ISS blue with aqua and iris companions. All are
         // theme-aware tokens, so light/dark swap together.
         stone: "rgb(var(--c-bg) / <alpha-value>)",
         paper: "rgb(var(--c-paper) / <alpha-value>)",
@@ -106,19 +106,11 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
-      // Apple-style weights: "extrabold" headings render at 700, never 800.
-      fontWeight: {
-        extrabold: "700",
-      },
       fontFamily: {
-        sans: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
-        display: ["var(--font-sans)", "var(--font-deva)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
-        "gradient-x": {
-          "0%, 100%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-        },
         "accordion-down": {
           from: {
             height: "0",
@@ -135,51 +127,15 @@ const config: Config = {
             height: "0",
           },
         },
-        // INF-056 atmosphere animations
-        "mesh-drift-1": {
-          "0%, 100%": { transform: "translate(0%, 0%) scale(1)" },
-          "33%": { transform: "translate(8%, -5%) scale(1.1)" },
-          "66%": { transform: "translate(-4%, 8%) scale(0.95)" },
-        },
-        "mesh-drift-2": {
-          "0%, 100%": { transform: "translate(0%, 0%) scale(1)" },
-          "50%": { transform: "translate(-7%, 6%) scale(1.05)" },
-        },
-        "mesh-drift-3": {
-          "0%, 100%": { transform: "translate(0%, 0%) scale(0.9)" },
-          "40%": { transform: "translate(5%, 4%) scale(1.1)" },
-          "80%": { transform: "translate(-3%, -6%) scale(1)" },
-        },
-        "pulse-soft": {
-          "0%, 100%": { opacity: "1", transform: "scale(1)" },
-          "50%": { opacity: "0.7", transform: "scale(1.15)" },
-        },
-        "drift-up": {
-          "0%": { transform: "translateY(100vh) translateX(0)", opacity: "0" },
-          "10%": { opacity: "0.12" },
-          "90%": { opacity: "0.12" },
-          "100%": { transform: "translateY(-20vh) translateX(20px)", opacity: "0" },
-        },
         shimmer: {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
-        "bounce-attention": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "40%": { transform: "translateY(-12px)" },
-          "60%": { transform: "translateY(-6px)" },
-        },
       },
       animation: {
-        "gradient-x": "gradient-x 6s ease infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "mesh-drift-1": "mesh-drift-1 22s ease-in-out infinite",
-        "mesh-drift-2": "mesh-drift-2 28s ease-in-out infinite",
-        "mesh-drift-3": "mesh-drift-3 35s ease-in-out infinite",
-        "pulse-soft": "pulse-soft 2s ease-in-out infinite",
         shimmer: "shimmer 3s linear infinite",
-        "bounce-attention": "bounce-attention 0.8s ease-in-out",
       },
     },
   },

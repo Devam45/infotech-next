@@ -1,6 +1,6 @@
 "use client";
 
-import { PageArt } from "@/components/public/three-d/PageArt";
+import { PageLaptop } from "@/components/public/table/PageLaptop";
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -11,7 +11,6 @@ import { Markdown } from "@/components/public/chat/Markdown";
 import { useChatController } from "@/components/public/chat/ChatProvider";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useI18n } from "@/i18n/client";
-import { interpolate } from "@/i18n/format";
 import { telUrl, whatsappUrl } from "@/lib/shop";
 import { CATEGORY_ICONS } from "./faq-data";
 import { ClosingCoupon } from "@/components/public/ClosingCoupon";
@@ -43,7 +42,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
   }
 
   return (
-    <div className="relative">
+    <div className="wall-violet relative">
       <section className="mx-auto flex max-w-6xl items-center gap-10 px-4 pb-10 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <div className="min-w-0 flex-1">
           <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
@@ -91,7 +90,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
             </p>
           )}
         </div>
-        <PageArt devices={["laptop", "chip", "printer"]} />
+        <PageLaptop hue="violet" title={t.hero.askLabel} description={t.hero.askHint} />
       </section>
 
       {groups.length === 0 ? (

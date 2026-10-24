@@ -83,11 +83,6 @@ export function ProductCard({
       </div>
 
       <div className={cn("flex flex-col px-3 pb-3 pt-4", !stretch && "flex-1")}>
-        {product.brand && (
-          <p className="text-[13px] font-semibold uppercase tracking-wide text-brand">
-            {product.brand}
-          </p>
-        )}
         <h3 className="mt-0.5 line-clamp-2 font-display text-xl font-bold text-ink transition-colors group-hover:text-brand">
           {product.name}
         </h3>
@@ -100,7 +95,7 @@ export function ProductCard({
 
       <div className="mx-1 flex items-center justify-between gap-3 border-t border-line/70 px-2 pb-2 pt-3">
         <div className="min-w-0">
-          <p className="tabular truncate font-display text-xl font-extrabold text-ink">
+          <p className="tabular font-display text-lg font-extrabold leading-tight text-ink">
             {publicPriceLabel(product.priceMin, product.priceMax, locale, {
               onRequest: t.common.priceOnRequest,
               approx: t.common.approxPrice,

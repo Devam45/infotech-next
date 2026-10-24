@@ -1,14 +1,13 @@
 "use client";
 
-import { PageArt } from "@/components/public/three-d/PageArt";
+import { PageLaptop } from "@/components/public/table/PageLaptop";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Award, MapPin, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
-import { WeeklyHoursList } from "@/components/public/WeeklyHoursList";
-import { addressLines, mapsSearchUrl, telUrl } from "@/lib/shop";
+import { telUrl } from "@/lib/shop";
 import { ClosingCoupon } from "@/components/public/ClosingCoupon";
 import { SHOP_PHOTOS } from "@/lib/photos";
 
@@ -18,7 +17,7 @@ const reveal = { className: "rise" } as const;
 const card = "rounded-3xl border border-line/70 bg-paper shadow-soft";
 
 export function AboutContent() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const shop = useShop();
   const years = new Date().getFullYear() - shop.founded_year;
   const vars = {
@@ -33,7 +32,7 @@ export function AboutContent() {
   };
 
   return (
-    <div className="relative">
+    <div className="wall-coral relative">
       <section className="mx-auto flex max-w-6xl items-center gap-10 px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <div className="min-w-0 flex-1">
           <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
@@ -48,7 +47,11 @@ export function AboutContent() {
             {interpolate(t.about.intro, vars)}
           </motion.p>
         </div>
-        <PageArt devices={["desktop", "router", "chip"]} />
+        <PageLaptop
+          hue="coral"
+          title={shop.short_name}
+          description={interpolate(t.hero.eyebrow, vars)}
+        />
       </section>
 
       <section className="rise mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
@@ -79,14 +82,14 @@ export function AboutContent() {
           </h2>
           <p className="mt-3 text-base text-ink-soft">{t.about.valuesSubtitle}</p>
         </motion.div>
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2">
+        <ul className="mx-auto mt-12 grid max-w-5xl gap-x-16 gap-y-10 sm:grid-cols-2">
           {t.about.values.map((value, i) => {
             return (
               <motion.li
                 key={value.title}
                 {...reveal}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="rounded-3xl border border-line/70 bg-paper p-7 shadow-soft"
+                className="border-t-2 border-ink/10 pt-5"
               >
                 <h3 className="font-display text-2xl font-bold text-ink">{value.title}</h3>
                 <p className="mt-2 text-[17px] leading-relaxed text-ink-soft">
@@ -101,13 +104,12 @@ export function AboutContent() {
       {shop.quality_policy && (
         <section className="rise mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
           <motion.figure {...reveal} className={`${card} p-8`}>
-            <figcaption className="flex items-center gap-3 text-[15px] font-semibold text-brand">
-              <Award className="h-5 w-5" aria-hidden="true" />
-              {t.about.policyTitle}
-            </figcaption>
-            <blockquote className="mt-4 font-display text-xl italic leading-relaxed text-ink sm:text-2xl">
+            <blockquote className="font-display text-xl italic leading-relaxed text-ink sm:text-2xl">
               &ldquo;{shop.quality_policy}&rdquo;
             </blockquote>
+            <figcaption className="mt-4 text-[15px] font-semibold text-ink-soft">
+              — {t.about.policyTitle}
+            </figcaption>
           </motion.figure>
         </section>
       )}
@@ -128,45 +130,6 @@ export function AboutContent() {
             </p>
           </motion.div>
         </div>
-      </section>
-
-      <section className="rise mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <motion.div {...reveal} className={`${card} p-8`}>
-          <div className="flex items-center gap-3">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10">
-              <MapPin className="h-6 w-6 text-brand" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-bold text-ink">{t.about.visitTitle}</h2>
-              <p className="text-[15px] text-ink-soft">{t.about.visitBody}</p>
-            </div>
-          </div>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <div>
-              <h3 className="text-[13px] font-semibold text-ink-soft">{t.about.address}</h3>
-              <address className="mt-2 text-base not-italic leading-relaxed text-ink">
-                {addressLines(shop).map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </address>
-              <a
-                href={mapsSearchUrl(shop.shop_name, shop)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand hover:underline"
-              >
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                {t.common.openInMaps}
-              </a>
-            </div>
-            <div>
-              <h3 className="text-[13px] font-semibold text-ink-soft">{t.about.hours}</h3>
-              <WeeklyHoursList hours={shop.weekly_hours} t={t} locale={locale} className="mt-2" />
-            </div>
-          </div>
-        </motion.div>
       </section>
 
       <ClosingCoupon

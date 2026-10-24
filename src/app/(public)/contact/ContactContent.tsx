@@ -1,6 +1,6 @@
 "use client";
 
-import { PageArt } from "@/components/public/three-d/PageArt";
+import { PageLaptop } from "@/components/public/table/PageLaptop";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -127,7 +127,7 @@ export function ContactContent({
   ];
 
   return (
-    <div className="relative">
+    <div className="wall-mint relative">
       <section className="mx-auto flex max-w-6xl items-center gap-10 px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <div className="min-w-0 flex-1">
           <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
@@ -145,7 +145,7 @@ export function ContactContent({
             <OpenNowBadge />
           </div>
         </div>
-        <PageArt devices={["laptop", "cctv", "router"]} />
+        <PageLaptop hue="mint" title={mobileDisplay} description={addressLines(shop)[0]} />
       </section>
 
       <section className="rise mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
