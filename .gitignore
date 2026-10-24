@@ -45,3 +45,11 @@ next-env.d.ts
 
 # AI quality eval reports (CI artifacts)
 eval-reports/
+
+# Impeccable working files (screenshots, decision pages, caches); config, surfaces and design.json are tracked
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/live/
+.impeccable/hook.cache.json
+.impeccable/config.local.json

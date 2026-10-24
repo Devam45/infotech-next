@@ -121,78 +121,80 @@ export default async function InventoryPage({ searchParams }: PageProps) {
       : interpolate(t.inventory.countMany, { count: listing.total });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-      {query && page === 1 && (
-        // Zero-result searches are the "unmet demand" signal (kpi-definitions.md).
-        <TrackOnMount
-          name="inventory_search"
-          surface="inventory"
-          properties={{
-            query: query.slice(0, 100),
-            result_count: listing.total,
-            used_fallback: listing.usedFallback,
-            ...(categorySlug && { category: categorySlug }),
-            ...(brand && { brand }),
-          }}
-        />
-      )}
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-        <div className="enter lg:col-span-5">
-          <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-            {t.inventory.title}
-          </h1>
-          <p className="mt-4 max-w-md text-lg text-ink-soft">{t.inventory.subtitle}</p>
-        </div>
-        <div className="enter lg:col-span-7" style={{ ["--d" as string]: "100ms" }}>
-          <InventoryFilters categories={categoryOptions} brands={brands} />
-          {listing.usedFallback && (
-            <p className="mt-3 text-[15px] text-ink-soft" role="status">
-              {t.inventory.searchFallback}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {hasResults && (
-        <div className="mt-14 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-2xl font-bold text-ink">
-            {query ? (
-              <span className="inline-flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-brand" aria-hidden="true" />
-                {interpolate(t.inventory.bestMatches, { query })}
-              </span>
-            ) : (
-              <>
-                {countLabel} {isFiltered ? t.inventory.matching : t.inventory.inCatalog}
-              </>
+    <div className="wall-coral">
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+        {query && page === 1 && (
+          // Zero-result searches are the "unmet demand" signal (kpi-definitions.md).
+          <TrackOnMount
+            name="inventory_search"
+            surface="inventory"
+            properties={{
+              query: query.slice(0, 100),
+              result_count: listing.total,
+              used_fallback: listing.usedFallback,
+              ...(categorySlug && { category: categorySlug }),
+              ...(brand && { brand }),
+            }}
+          />
+        )}
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="enter lg:col-span-5">
+            <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
+              {t.inventory.title}
+            </h1>
+            <p className="mt-4 max-w-md text-lg text-ink-soft">{t.inventory.subtitle}</p>
+          </div>
+          <div className="enter lg:col-span-7" style={{ ["--d" as string]: "100ms" }}>
+            <InventoryFilters categories={categoryOptions} brands={brands} />
+            {listing.usedFallback && (
+              <p className="mt-3 text-[15px] text-ink-soft" role="status">
+                {t.inventory.searchFallback}
+              </p>
             )}
-          </h2>
-          {totalPages > 1 && (
-            <p className="text-[15px] text-ink-soft">
-              {interpolate(t.common.pageOf, { page, total: totalPages })}
-            </p>
-          )}
+          </div>
         </div>
-      )}
 
-      {hasResults ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {listing.products.map((product, index) => (
-            <ProductCard
-              key={product.id}
-              className="rise"
-              product={toProductCardData(product, imageUrls[product.id] ?? null)}
-              priority={index < 2}
-            />
-          ))}
-        </div>
-      ) : (
-        <EmptyState searchTerm={query} />
-      )}
+        {hasResults && (
+          <div className="mt-14 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-2xl font-bold text-ink">
+              {query ? (
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-brand" aria-hidden="true" />
+                  {interpolate(t.inventory.bestMatches, { query })}
+                </span>
+              ) : (
+                <>
+                  {countLabel} {isFiltered ? t.inventory.matching : t.inventory.inCatalog}
+                </>
+              )}
+            </h2>
+            {totalPages > 1 && (
+              <p className="text-[15px] text-ink-soft">
+                {interpolate(t.common.pageOf, { page, total: totalPages })}
+              </p>
+            )}
+          </div>
+        )}
 
-      {hasResults && (
-        <InventoryPagination currentPage={page} totalPages={totalPages} baseQuery={baseQuery} />
-      )}
+        {hasResults ? (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {listing.products.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                className="rise"
+                product={toProductCardData(product, imageUrls[product.id] ?? null)}
+                priority={index < 2}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState searchTerm={query} />
+        )}
+
+        {hasResults && (
+          <InventoryPagination currentPage={page} totalPages={totalPages} baseQuery={baseQuery} />
+        )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Bricolage_Grotesque, Hind } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -14,19 +14,19 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// Inter for Latin: the closest open face to Apple's system type.
-// Devanagari glyphs fall through to Noto Sans Devanagari (Hindi / Marathi),
-// which is only fetched when those glyphs actually render.
-const sans = Inter({
+// Bricolage Grotesque for display (shop-sign character, Latin) and Hind for
+// text, which covers Latin and Devanagari in one family, so English, Hindi
+// and Marathi share a body voice. Devanagari headings fall through to Hind.
+const display = Bricolage_Grotesque({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-sans",
+  variable: "--font-display",
   display: "swap",
 });
-const deva = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  variable: "--font-deva",
+const sans = Hind({
+  subsets: ["latin", "latin-ext", "devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
-  preload: false,
 });
 
 /**
@@ -79,8 +79,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f2f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0c14" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -98,7 +98,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preconnect" href={supabaseOrigin} />
         <link rel="dns-prefetch" href={supabaseOrigin} />
       </head>
-      <body className={cn(sans.variable, deva.variable, "font-sans antialiased")}>
+      <body className={cn(sans.variable, display.variable, "font-sans antialiased")}>
         <JsonLd data={localBusinessJsonLd(settings, siteDescription(t, settings))} />
         {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks). */}
         <a href="#main-content" className="skip-to-content">

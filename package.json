@@ -77,7 +77,6 @@
     "shadcn": "^4.7.0",
     "sharp": "^0.35.3",
     "tailwind-merge": "^3.6.0",
-    "three": "0.169.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -87,7 +86,6 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@types/three": "0.169.0",
     "@vitejs/plugin-react": "^6.0.5",
     "dotenv": "^17.4.2",
     "eslint": "^8",

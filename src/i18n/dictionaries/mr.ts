@@ -253,6 +253,7 @@ export const mr: Dictionary = {
     contact: "संपर्क करा",
     askLabel: "आमच्या AI असिस्टंटला विचारा",
     askPlaceholder: "उदा. कॉलेजसाठी ₹50,000 च्या आत हलका लॅपटॉप",
+    askPlaceholderShort: "उदा. ₹50,000 पर्यंत कॉलेज लॅपटॉप",
     askButton: "विचारा",
     askHint: "आमच्या खऱ्या स्टॉक आणि मार्गदर्शिकेतून उत्तरे — English, हिन्दी किंवा मराठीत.",
     examples: [
@@ -322,6 +323,19 @@ export const mr: Dictionary = {
     swipeHint: "← अधिक वाचण्यासाठी स्वाइप करा →",
   },
 
+  table: {
+    label: "डेमो टेबल",
+    display: "डिस्प्ले {n}",
+    inStock: "{count} स्टॉकमध्ये",
+    askForOptions: "आजचे पर्याय राहुलला विचारा",
+    repairNote: "लॅपटॉप, डेस्कटॉप, प्रिंटर आणि CCTV",
+    laptopNote: "नवीन आणि रिफर्बिश्ड, प्रत्येक बजेटमध्ये",
+    cctvNote: "घर आणि दुकानासाठी कॅमेरे, नियोजन आणि बसवणी",
+    printerNote: "इंकजेट, लेझर आणि इंक-टँक मॉडेल",
+    open: "पाहा",
+    hintScroll: "टेबलवरून पुढे जाण्यासाठी स्क्रोल करा",
+    hintSwipe: "टेबल स्वाइप करा",
+  },
   photos: {
     shopFront: "{shop} चा दर्शनी भाग आणि फलक",
     ownerCounter: "{shop} च्या काउंटरवर {owner}",

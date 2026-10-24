@@ -1,0 +1,870 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-23T05:43:07+00:00",
+  "title": "Design System: Infotech Systems and Solutions",
+  "extensions": {
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home headline only. Latin in Bricolage Grotesque; Devanagari falls through to Hind at line-height 1.3, tracking 0."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per section, left beside its object; observed range clamp(2.1rem..4.5rem)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Product, tag and screen titles (18-20px)."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Price ranges and compared figures, tabular."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "Section subtitles, max ~60ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI text, specs, navigation."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Unit numbers, stock state, hints. Sentence case."
+      }
+    },
+    "themes": {
+      "note": "Tokens are rgb triplets on :root and .dark in src/app/globals.css; '-night' keys are the .dark values. Spec tags re-scope to light card stock after hours.",
+      "assistantGradient": "linear-gradient(125deg, #2457e6 0%, #7b2ff7 70%, #c01f73 120%)",
+      "shadowColor": {
+        "light": "rgb(40 20 70)",
+        "dark": "rgb(0 0 0)"
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft",
+        "value": "0 1px 2px rgb(var(--shadow-color) / 0.05), 0 12px 32px -12px rgb(var(--shadow-color) / 0.18)",
+        "purpose": "Chips, fields, pills, generic card."
+      },
+      {
+        "name": "card-stock",
+        "value": "0 2px 4px rgb(var(--shadow-color) / 0.06), 0 18px 40px -18px rgb(var(--shadow-color) / 0.28)",
+        "purpose": "Product cards, spec tags, owner panel."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 4px rgb(var(--shadow-color) / 0.06), 0 28px 56px -18px rgb(var(--shadow-color) / 0.30)",
+        "purpose": "Card hover, mobile dock, palm-rest panel."
+      },
+      {
+        "name": "glow",
+        "value": "0 10px 30px -8px rgb(var(--c-accent) / 0.55)",
+        "purpose": "Primary blue and assistant-gradient actions only."
+      },
+      {
+        "name": "laptop-lid",
+        "value": "0 0 0 3px #c7ccd6, 0 0 0 4px #9aa1ae, inset 0 1px 0 rgb(255 255 255 / 0.12), 0 22px 40px -24px rgb(var(--shadow-color) / 0.55)",
+        "purpose": "Aluminium rim and cast shadow of the laptop lid."
+      },
+      {
+        "name": "glass",
+        "value": "background: rgb(var(--c-paper) / 0.78); backdrop-filter: saturate(170%) blur(18px)",
+        "purpose": "Header, mobile dock, chips over images."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances, wall colour change (700ms), screen brightness (900ms)."
+      },
+      {
+        "name": "lid-spring",
+        "value": "900ms cubic-bezier(0.22, 1.2, 0.36, 1)",
+        "purpose": "Laptop lid straightening as a unit wakes."
+      },
+      {
+        "name": "rise",
+        "value": "translateY(22px) to 0 on view() timeline, entry 0% to cover 22%",
+        "purpose": "Section entrances on scroll; transform only, never opacity."
+      },
+      {
+        "name": "enter",
+        "value": "rise 700ms ease-out-expo, stagger via --d",
+        "purpose": "First-viewport entrance on load."
+      },
+      {
+        "name": "demo-drift",
+        "value": "9s ease-in-out infinite alternate",
+        "purpose": "Wallpaper bloom drift on the awake screen."
+      },
+      {
+        "name": "tag-swing",
+        "value": "1.6s cubic-bezier(0.3, 0.7, 0.4, 1)",
+        "purpose": "Spec tag swings once when its laptop wakes."
+      },
+      {
+        "name": "press",
+        "value": "200ms; hover translateY(-2px), active scale(0.98)",
+        "purpose": "Buttons."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms; table becomes a static swipe row",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1400px"
+      }
+    ],
+    "colorMeta": {
+      "iss-blue": {
+        "role": "primary",
+        "displayName": "ISS Blue",
+        "canonical": "oklch(51.9% 0.223 264.5)",
+        "tonalRamp": [
+          "oklch(15% 0.067 264.5)",
+          "oklch(25% 0.100 264.5)",
+          "oklch(38% 0.143 264.5)",
+          "oklch(50% 0.183 264.5)",
+          "oklch(62% 0.177 264.5)",
+          "oklch(74% 0.137 264.5)",
+          "oklch(86% 0.097 264.5)",
+          "oklch(95% 0.067 264.5)"
+        ]
+      },
+      "iss-blue-night": {
+        "role": "primary",
+        "displayName": "ISS Blue (after hours)",
+        "canonical": "oklch(73.6% 0.136 266.4)",
+        "tonalRamp": [
+          "oklch(15% 0.045 266.4)",
+          "oklch(25% 0.068 266.4)",
+          "oklch(38% 0.097 266.4)",
+          "oklch(50% 0.124 266.4)",
+          "oklch(62% 0.120 266.4)",
+          "oklch(74% 0.093 266.4)",
+          "oklch(86% 0.066 266.4)",
+          "oklch(95% 0.045 266.4)"
+        ]
+      },
+      "aqua": {
+        "role": "secondary",
+        "displayName": "Aqua",
+        "canonical": "oklch(59.4% 0.111 223.6)",
+        "tonalRamp": [
+          "oklch(15% 0.037 223.6)",
+          "oklch(25% 0.056 223.6)",
+          "oklch(38% 0.080 223.6)",
+          "oklch(50% 0.102 223.6)",
+          "oklch(62% 0.098 223.6)",
+          "oklch(74% 0.076 223.6)",
+          "oklch(86% 0.054 223.6)",
+          "oklch(95% 0.037 223.6)"
+        ]
+      },
+      "iris": {
+        "role": "secondary",
+        "displayName": "Iris",
+        "canonical": "oklch(53.9% 0.266 291.9)",
+        "tonalRamp": [
+          "oklch(15% 0.067 291.9)",
+          "oklch(25% 0.100 291.9)",
+          "oklch(38% 0.143 291.9)",
+          "oklch(50% 0.183 291.9)",
+          "oklch(62% 0.177 291.9)",
+          "oklch(74% 0.137 291.9)",
+          "oklch(86% 0.097 291.9)",
+          "oklch(95% 0.067 291.9)"
+        ]
+      },
+      "warm-amber": {
+        "role": "status",
+        "displayName": "Warm Amber",
+        "canonical": "oklch(76.9% 0.165 70.1)",
+        "tonalRamp": [
+          "oklch(15% 0.055 70.1)",
+          "oklch(25% 0.082 70.1)",
+          "oklch(38% 0.118 70.1)",
+          "oklch(50% 0.151 70.1)",
+          "oklch(62% 0.145 70.1)",
+          "oklch(74% 0.113 70.1)",
+          "oklch(86% 0.080 70.1)",
+          "oklch(95% 0.055 70.1)"
+        ]
+      },
+      "whatsapp-green": {
+        "role": "status",
+        "displayName": "WhatsApp Green",
+        "canonical": "oklch(52.2% 0.090 182.7)",
+        "tonalRamp": [
+          "oklch(15% 0.030 182.7)",
+          "oklch(25% 0.045 182.7)",
+          "oklch(38% 0.064 182.7)",
+          "oklch(50% 0.082 182.7)",
+          "oklch(62% 0.079 182.7)",
+          "oklch(74% 0.061 182.7)",
+          "oklch(86% 0.043 182.7)",
+          "oklch(95% 0.030 182.7)"
+        ]
+      },
+      "stock-green": {
+        "role": "status",
+        "displayName": "Stock Green",
+        "canonical": "oklch(52.7% 0.137 150.1)",
+        "tonalRamp": [
+          "oklch(15% 0.046 150.1)",
+          "oklch(25% 0.069 150.1)",
+          "oklch(38% 0.098 150.1)",
+          "oklch(50% 0.126 150.1)",
+          "oklch(62% 0.121 150.1)",
+          "oklch(74% 0.094 150.1)",
+          "oklch(86% 0.066 150.1)",
+          "oklch(95% 0.046 150.1)"
+        ]
+      },
+      "alarm-red": {
+        "role": "status",
+        "displayName": "Alarm Red",
+        "canonical": "oklch(53.9% 0.200 19.2)",
+        "tonalRamp": [
+          "oklch(15% 0.067 19.2)",
+          "oklch(25% 0.100 19.2)",
+          "oklch(38% 0.143 19.2)",
+          "oklch(50% 0.183 19.2)",
+          "oklch(62% 0.177 19.2)",
+          "oklch(74% 0.137 19.2)",
+          "oklch(86% 0.097 19.2)",
+          "oklch(95% 0.067 19.2)"
+        ]
+      },
+      "screen-coral-a": {
+        "role": "tertiary",
+        "displayName": "Screen Coral A",
+        "canonical": "oklch(67.9% 0.213 14.7)",
+        "tonalRamp": [
+          "oklch(15% 0.067 14.7)",
+          "oklch(25% 0.100 14.7)",
+          "oklch(38% 0.143 14.7)",
+          "oklch(50% 0.183 14.7)",
+          "oklch(62% 0.177 14.7)",
+          "oklch(74% 0.137 14.7)",
+          "oklch(86% 0.097 14.7)",
+          "oklch(95% 0.067 14.7)"
+        ]
+      },
+      "screen-coral-b": {
+        "role": "tertiary",
+        "displayName": "Screen Coral B",
+        "canonical": "oklch(82.5% 0.171 79.9)",
+        "tonalRamp": [
+          "oklch(15% 0.057 79.9)",
+          "oklch(25% 0.085 79.9)",
+          "oklch(38% 0.122 79.9)",
+          "oklch(50% 0.156 79.9)",
+          "oklch(62% 0.151 79.9)",
+          "oklch(74% 0.117 79.9)",
+          "oklch(86% 0.082 79.9)",
+          "oklch(95% 0.057 79.9)"
+        ]
+      },
+      "screen-violet-a": {
+        "role": "tertiary",
+        "displayName": "Screen Violet A",
+        "canonical": "oklch(53.9% 0.266 291.9)",
+        "tonalRamp": [
+          "oklch(15% 0.067 291.9)",
+          "oklch(25% 0.100 291.9)",
+          "oklch(38% 0.143 291.9)",
+          "oklch(50% 0.183 291.9)",
+          "oklch(62% 0.177 291.9)",
+          "oklch(74% 0.137 291.9)",
+          "oklch(86% 0.097 291.9)",
+          "oklch(95% 0.067 291.9)"
+        ]
+      },
+      "screen-violet-b": {
+        "role": "tertiary",
+        "displayName": "Screen Violet B",
+        "canonical": "oklch(76.2% 0.152 230.0)",
+        "tonalRamp": [
+          "oklch(15% 0.051 230.0)",
+          "oklch(25% 0.076 230.0)",
+          "oklch(38% 0.109 230.0)",
+          "oklch(50% 0.139 230.0)",
+          "oklch(62% 0.134 230.0)",
+          "oklch(74% 0.104 230.0)",
+          "oklch(86% 0.073 230.0)",
+          "oklch(95% 0.051 230.0)"
+        ]
+      },
+      "screen-mint-a": {
+        "role": "tertiary",
+        "displayName": "Screen Mint A",
+        "canonical": "oklch(64.2% 0.137 164.0)",
+        "tonalRamp": [
+          "oklch(15% 0.046 164.0)",
+          "oklch(25% 0.068 164.0)",
+          "oklch(38% 0.098 164.0)",
+          "oklch(50% 0.125 164.0)",
+          "oklch(62% 0.121 164.0)",
+          "oklch(74% 0.093 164.0)",
+          "oklch(86% 0.066 164.0)",
+          "oklch(95% 0.046 164.0)"
+        ]
+      },
+      "screen-mint-b": {
+        "role": "tertiary",
+        "displayName": "Screen Mint B",
+        "canonical": "oklch(90.3% 0.208 122.9)",
+        "tonalRamp": [
+          "oklch(15% 0.067 122.9)",
+          "oklch(25% 0.100 122.9)",
+          "oklch(38% 0.143 122.9)",
+          "oklch(50% 0.183 122.9)",
+          "oklch(62% 0.177 122.9)",
+          "oklch(74% 0.137 122.9)",
+          "oklch(86% 0.097 122.9)",
+          "oklch(95% 0.067 122.9)"
+        ]
+      },
+      "screen-sunset-a": {
+        "role": "tertiary",
+        "displayName": "Screen Sunset A",
+        "canonical": "oklch(72.3% 0.190 50.5)",
+        "tonalRamp": [
+          "oklch(15% 0.063 50.5)",
+          "oklch(25% 0.095 50.5)",
+          "oklch(38% 0.136 50.5)",
+          "oklch(50% 0.174 50.5)",
+          "oklch(62% 0.168 50.5)",
+          "oklch(74% 0.130 50.5)",
+          "oklch(86% 0.092 50.5)",
+          "oklch(95% 0.063 50.5)"
+        ]
+      },
+      "screen-sunset-b": {
+        "role": "tertiary",
+        "displayName": "Screen Sunset B",
+        "canonical": "oklch(66.5% 0.248 358.1)",
+        "tonalRamp": [
+          "oklch(15% 0.067 358.1)",
+          "oklch(25% 0.100 358.1)",
+          "oklch(38% 0.143 358.1)",
+          "oklch(50% 0.183 358.1)",
+          "oklch(62% 0.177 358.1)",
+          "oklch(74% 0.137 358.1)",
+          "oklch(86% 0.097 358.1)",
+          "oklch(95% 0.067 358.1)"
+        ]
+      },
+      "wall-coral": {
+        "role": "tertiary",
+        "displayName": "Wall Coral",
+        "canonical": "oklch(94.0% 0.030 27.8)",
+        "tonalRamp": [
+          "oklch(15% 0.010 27.8)",
+          "oklch(25% 0.015 27.8)",
+          "oklch(38% 0.022 27.8)",
+          "oklch(50% 0.028 27.8)",
+          "oklch(62% 0.027 27.8)",
+          "oklch(74% 0.021 27.8)",
+          "oklch(86% 0.015 27.8)",
+          "oklch(95% 0.010 27.8)"
+        ]
+      },
+      "wall-violet": {
+        "role": "tertiary",
+        "displayName": "Wall Violet",
+        "canonical": "oklch(93.3% 0.037 299.2)",
+        "tonalRamp": [
+          "oklch(15% 0.012 299.2)",
+          "oklch(25% 0.019 299.2)",
+          "oklch(38% 0.027 299.2)",
+          "oklch(50% 0.034 299.2)",
+          "oklch(62% 0.033 299.2)",
+          "oklch(74% 0.025 299.2)",
+          "oklch(86% 0.018 299.2)",
+          "oklch(95% 0.012 299.2)"
+        ]
+      },
+      "wall-mint": {
+        "role": "tertiary",
+        "displayName": "Wall Mint",
+        "canonical": "oklch(94.9% 0.034 166.0)",
+        "tonalRamp": [
+          "oklch(15% 0.011 166.0)",
+          "oklch(25% 0.017 166.0)",
+          "oklch(38% 0.024 166.0)",
+          "oklch(50% 0.031 166.0)",
+          "oklch(62% 0.030 166.0)",
+          "oklch(74% 0.023 166.0)",
+          "oklch(86% 0.016 166.0)",
+          "oklch(95% 0.011 166.0)"
+        ]
+      },
+      "wall-sunset": {
+        "role": "tertiary",
+        "displayName": "Wall Sunset",
+        "canonical": "oklch(95.3% 0.036 71.4)",
+        "tonalRamp": [
+          "oklch(15% 0.012 71.4)",
+          "oklch(25% 0.018 71.4)",
+          "oklch(38% 0.026 71.4)",
+          "oklch(50% 0.033 71.4)",
+          "oklch(62% 0.031 71.4)",
+          "oklch(74% 0.024 71.4)",
+          "oklch(86% 0.017 71.4)",
+          "oklch(95% 0.012 71.4)"
+        ]
+      },
+      "wall-coral-night": {
+        "role": "tertiary",
+        "displayName": "Wall Coral (after hours)",
+        "canonical": "oklch(23.2% 0.062 3.7)",
+        "tonalRamp": [
+          "oklch(15% 0.021 3.7)",
+          "oklch(25% 0.031 3.7)",
+          "oklch(38% 0.045 3.7)",
+          "oklch(50% 0.057 3.7)",
+          "oklch(62% 0.055 3.7)",
+          "oklch(74% 0.043 3.7)",
+          "oklch(86% 0.030 3.7)",
+          "oklch(95% 0.021 3.7)"
+        ]
+      },
+      "wall-violet-night": {
+        "role": "tertiary",
+        "displayName": "Wall Violet (after hours)",
+        "canonical": "oklch(23.4% 0.086 291.7)",
+        "tonalRamp": [
+          "oklch(15% 0.029 291.7)",
+          "oklch(25% 0.043 291.7)",
+          "oklch(38% 0.062 291.7)",
+          "oklch(50% 0.079 291.7)",
+          "oklch(62% 0.076 291.7)",
+          "oklch(74% 0.059 291.7)",
+          "oklch(86% 0.042 291.7)",
+          "oklch(95% 0.029 291.7)"
+        ]
+      },
+      "wall-mint-night": {
+        "role": "tertiary",
+        "displayName": "Wall Mint (after hours)",
+        "canonical": "oklch(25.7% 0.043 169.8)",
+        "tonalRamp": [
+          "oklch(15% 0.014 169.8)",
+          "oklch(25% 0.022 169.8)",
+          "oklch(38% 0.031 169.8)",
+          "oklch(50% 0.040 169.8)",
+          "oklch(62% 0.038 169.8)",
+          "oklch(74% 0.030 169.8)",
+          "oklch(86% 0.021 169.8)",
+          "oklch(95% 0.014 169.8)"
+        ]
+      },
+      "wall-sunset-night": {
+        "role": "tertiary",
+        "displayName": "Wall Sunset (after hours)",
+        "canonical": "oklch(25.8% 0.051 55.4)",
+        "tonalRamp": [
+          "oklch(15% 0.017 55.4)",
+          "oklch(25% 0.026 55.4)",
+          "oklch(38% 0.037 55.4)",
+          "oklch(50% 0.047 55.4)",
+          "oklch(62% 0.045 55.4)",
+          "oklch(74% 0.035 55.4)",
+          "oklch(86% 0.025 55.4)",
+          "oklch(95% 0.017 55.4)"
+        ]
+      },
+      "showroom-floor": {
+        "role": "neutral",
+        "displayName": "Showroom Floor",
+        "canonical": "oklch(96.4% 0.008 301.4)",
+        "tonalRamp": [
+          "oklch(15% 0.003 301.4)",
+          "oklch(25% 0.004 301.4)",
+          "oklch(38% 0.006 301.4)",
+          "oklch(50% 0.008 301.4)",
+          "oklch(62% 0.007 301.4)",
+          "oklch(74% 0.006 301.4)",
+          "oklch(86% 0.004 301.4)",
+          "oklch(95% 0.003 301.4)"
+        ]
+      },
+      "showroom-floor-night": {
+        "role": "neutral",
+        "displayName": "Showroom Floor (after hours)",
+        "canonical": "oklch(16.1% 0.017 295.9)",
+        "tonalRamp": [
+          "oklch(15% 0.006 295.9)",
+          "oklch(25% 0.008 295.9)",
+          "oklch(38% 0.012 295.9)",
+          "oklch(50% 0.016 295.9)",
+          "oklch(62% 0.015 295.9)",
+          "oklch(74% 0.012 295.9)",
+          "oklch(86% 0.008 295.9)",
+          "oklch(95% 0.006 295.9)"
+        ]
+      },
+      "card-stock": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(25% 0.000 89.9)",
+          "oklch(38% 0.000 89.9)",
+          "oklch(50% 0.000 89.9)",
+          "oklch(62% 0.000 89.9)",
+          "oklch(74% 0.000 89.9)",
+          "oklch(86% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "card-stock-night": {
+        "role": "neutral",
+        "displayName": "Card Stock (after hours)",
+        "canonical": "oklch(22.1% 0.027 297.2)",
+        "tonalRamp": [
+          "oklch(15% 0.009 297.2)",
+          "oklch(25% 0.014 297.2)",
+          "oklch(38% 0.020 297.2)",
+          "oklch(50% 0.025 297.2)",
+          "oklch(62% 0.024 297.2)",
+          "oklch(74% 0.019 297.2)",
+          "oklch(86% 0.013 297.2)",
+          "oklch(95% 0.009 297.2)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "oklch(93.9% 0.014 299.8)",
+        "tonalRamp": [
+          "oklch(15% 0.005 299.8)",
+          "oklch(25% 0.007 299.8)",
+          "oklch(38% 0.010 299.8)",
+          "oklch(50% 0.013 299.8)",
+          "oklch(62% 0.012 299.8)",
+          "oklch(74% 0.009 299.8)",
+          "oklch(86% 0.007 299.8)",
+          "oklch(95% 0.005 299.8)"
+        ]
+      },
+      "sheet-night": {
+        "role": "neutral",
+        "displayName": "Sheet (after hours)",
+        "canonical": "oklch(26.2% 0.036 295.9)",
+        "tonalRamp": [
+          "oklch(15% 0.012 295.9)",
+          "oklch(25% 0.018 295.9)",
+          "oklch(38% 0.025 295.9)",
+          "oklch(50% 0.033 295.9)",
+          "oklch(62% 0.031 295.9)",
+          "oklch(74% 0.024 295.9)",
+          "oklch(86% 0.017 295.9)",
+          "oklch(95% 0.012 295.9)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.6% 0.024 295.6)",
+        "tonalRamp": [
+          "oklch(15% 0.008 295.6)",
+          "oklch(25% 0.012 295.6)",
+          "oklch(38% 0.017 295.6)",
+          "oklch(50% 0.022 295.6)",
+          "oklch(62% 0.021 295.6)",
+          "oklch(74% 0.017 295.6)",
+          "oklch(86% 0.012 295.6)",
+          "oklch(95% 0.008 295.6)"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Ink (after hours)",
+        "canonical": "oklch(96.8% 0.011 297.6)",
+        "tonalRamp": [
+          "oklch(15% 0.004 297.6)",
+          "oklch(25% 0.005 297.6)",
+          "oklch(38% 0.008 297.6)",
+          "oklch(50% 0.010 297.6)",
+          "oklch(62% 0.010 297.6)",
+          "oklch(74% 0.007 297.6)",
+          "oklch(86% 0.005 297.6)",
+          "oklch(95% 0.004 297.6)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "oklch(41.7% 0.040 296.1)",
+        "tonalRamp": [
+          "oklch(15% 0.013 296.1)",
+          "oklch(25% 0.020 296.1)",
+          "oklch(38% 0.029 296.1)",
+          "oklch(50% 0.037 296.1)",
+          "oklch(62% 0.035 296.1)",
+          "oklch(74% 0.027 296.1)",
+          "oklch(86% 0.019 296.1)",
+          "oklch(95% 0.013 296.1)"
+        ]
+      },
+      "ink-soft-night": {
+        "role": "neutral",
+        "displayName": "Ink Soft (after hours)",
+        "canonical": "oklch(77.5% 0.039 297.4)",
+        "tonalRamp": [
+          "oklch(15% 0.013 297.4)",
+          "oklch(25% 0.019 297.4)",
+          "oklch(38% 0.028 297.4)",
+          "oklch(50% 0.035 297.4)",
+          "oklch(62% 0.034 297.4)",
+          "oklch(74% 0.026 297.4)",
+          "oklch(86% 0.019 297.4)",
+          "oklch(95% 0.013 297.4)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(88.2% 0.024 299.3)",
+        "tonalRamp": [
+          "oklch(15% 0.008 299.3)",
+          "oklch(25% 0.012 299.3)",
+          "oklch(38% 0.017 299.3)",
+          "oklch(50% 0.022 299.3)",
+          "oklch(62% 0.021 299.3)",
+          "oklch(74% 0.016 299.3)",
+          "oklch(86% 0.011 299.3)",
+          "oklch(95% 0.008 299.3)"
+        ]
+      },
+      "hairline-night": {
+        "role": "neutral",
+        "displayName": "Hairline (after hours)",
+        "canonical": "oklch(35.6% 0.047 295.8)",
+        "tonalRamp": [
+          "oklch(15% 0.016 295.8)",
+          "oklch(25% 0.023 295.8)",
+          "oklch(38% 0.034 295.8)",
+          "oklch(50% 0.043 295.8)",
+          "oklch(62% 0.041 295.8)",
+          "oklch(74% 0.032 295.8)",
+          "oklch(86% 0.023 295.8)",
+          "oklch(95% 0.016 295.8)"
+        ]
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "oklch(82.6% 0.031 298.2)",
+        "tonalRamp": [
+          "oklch(15% 0.010 298.2)",
+          "oklch(25% 0.016 298.2)",
+          "oklch(38% 0.022 298.2)",
+          "oklch(50% 0.029 298.2)",
+          "oklch(62% 0.027 298.2)",
+          "oklch(74% 0.021 298.2)",
+          "oklch(86% 0.015 298.2)",
+          "oklch(95% 0.010 298.2)"
+        ]
+      },
+      "bezel-black": {
+        "role": "neutral",
+        "displayName": "Bezel Black",
+        "canonical": "oklch(15.3% 0.013 284.8)",
+        "tonalRamp": [
+          "oklch(15% 0.004 284.8)",
+          "oklch(25% 0.006 284.8)",
+          "oklch(38% 0.009 284.8)",
+          "oklch(50% 0.012 284.8)",
+          "oklch(62% 0.011 284.8)",
+          "oklch(74% 0.009 284.8)",
+          "oklch(86% 0.006 284.8)",
+          "oklch(95% 0.004 284.8)"
+        ]
+      },
+      "aluminium": {
+        "role": "neutral",
+        "displayName": "Brushed Aluminium",
+        "canonical": "oklch(84.4% 0.015 264.5)",
+        "tonalRamp": [
+          "oklch(15% 0.005 264.5)",
+          "oklch(25% 0.007 264.5)",
+          "oklch(38% 0.011 264.5)",
+          "oklch(50% 0.014 264.5)",
+          "oklch(62% 0.013 264.5)",
+          "oklch(74% 0.010 264.5)",
+          "oklch(86% 0.007 264.5)",
+          "oklch(95% 0.005 264.5)"
+        ]
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action colour: calls and primary steps.",
+      "html": "<button class=\"ds-btn-primary\">Tap to call</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border:0;border-radius:12px;background:rgb(var(--c-accent));color:rgb(var(--c-accent-ink));font:600 15px/1 var(--font-sans),system-ui,sans-serif;box-shadow:0 10px 30px -8px rgb(var(--c-accent)/.55);transition:transform .2s,background-color .2s;cursor:pointer}.ds-btn-primary:hover{transform:translateY(-2px);background:rgb(var(--c-accent)/.9)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "WhatsApp Pill",
+      "kind": "button",
+      "refersTo": "button-whatsapp",
+      "description": "WhatsApp actions only.",
+      "html": "<a class=\"ds-btn-wa\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg>Chat on WhatsApp</a>",
+      "css": ".ds-btn-wa{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:9999px;background:rgb(var(--c-wa));color:#fff;font:600 17px/1 var(--font-sans),system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 2px rgb(var(--shadow-color)/.05),0 12px 32px -12px rgb(var(--shadow-color)/.18);transition:transform .2s}.ds-btn-wa:hover{transform:translateY(-2px)}.ds-btn-wa:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions on card stock.",
+      "html": "<button class=\"ds-btn-outline\">Dombivli East</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:44px;padding:0 20px;border:1px solid rgb(var(--input));border-radius:12px;background:rgb(var(--c-paper));color:rgb(var(--c-ink));font:600 15px/1 var(--font-sans),system-ui,sans-serif;transition:transform .2s,background-color .2s,border-color .2s;cursor:pointer}.ds-btn-outline:hover{transform:translateY(-2px);background:rgb(var(--c-sheet));border-color:rgb(var(--c-accent)/.4)}.ds-btn-outline:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Ask Field",
+      "kind": "input",
+      "refersTo": "ask-field",
+      "description": "Hero question field with ink send button.",
+      "html": "<form class=\"ds-ask\"><input class=\"ds-ask-input\" placeholder=\"e.g. college laptop under 50,000\"><button class=\"ds-ask-send\" type=\"button\" aria-label=\"Ask\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg></button></form>",
+      "css": ".ds-ask{display:flex;gap:8px;width:420px}.ds-ask-input{flex:1;min-width:0;height:56px;padding:0 20px;border:1px solid rgb(var(--c-line));border-radius:16px;background:rgb(var(--c-paper));color:rgb(var(--c-ink));font:400 17px var(--font-sans),system-ui,sans-serif;caret-color:rgb(var(--c-accent));outline:none;box-shadow:0 1px 2px rgb(var(--shadow-color)/.05),0 12px 32px -12px rgb(var(--shadow-color)/.18)}.ds-ask-input::placeholder{color:rgb(var(--c-ink-soft))}.ds-ask-input:focus-visible{border-color:rgb(var(--c-accent))}.ds-ask-send{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border:0;border-radius:16px;background:rgb(var(--c-ink));color:rgb(var(--c-paper));transition:transform .2s;cursor:pointer}.ds-ask-send:hover{transform:translateY(-2px)}.ds-ask-send:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Example Chip",
+      "kind": "chip",
+      "refersTo": "example-chip",
+      "description": "Example questions for the assistant.",
+      "html": "<button class=\"ds-chip\">Gaming laptop under 80k</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:9999px;background:rgb(var(--c-paper));color:rgb(var(--c-ink));font:400 15px var(--font-sans),system-ui,sans-serif;box-shadow:0 1px 2px rgb(var(--shadow-color)/.05),0 12px 32px -12px rgb(var(--shadow-color)/.18);transition:background-color .2s,color .2s;cursor:pointer}.ds-chip:hover{background:rgb(var(--c-ink));color:rgb(var(--c-paper))}.ds-chip:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Header Nav",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Glass header links; the active link is semibold ink.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">Inventory</a><a class=\"ds-nav-link\" href=\"#\">Gallery</a><a class=\"ds-nav-link\" href=\"#\">Contact</a></nav>",
+      "css": ".ds-nav{display:flex;height:56px;align-items:center;padding:0 16px;background:rgb(var(--c-paper)/.78);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px)}.ds-nav-link{display:flex;align-items:center;height:44px;padding:0 16px;color:rgb(var(--c-ink-soft));font:400 15px var(--font-sans),system-ui,sans-serif;text-decoration:none;transition:color .2s}.ds-nav-link:hover{color:rgb(var(--c-ink))}.ds-nav-link[aria-current=page]{color:rgb(var(--c-ink));font-weight:600}.ds-nav-link:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "Card stock with an image well or typographic plate, price range, stock state and Ask AI.",
+      "html": "<article class=\"ds-pcard\"><div class=\"ds-pcard-well\"><span class=\"ds-pcard-plate\">HP</span><span class=\"ds-pcard-note\">Photo on request</span></div><h3 class=\"ds-pcard-title\">HP Pavilion 15 Gaming Laptop</h3><p class=\"ds-pcard-spec\">GTX 1650 · 16GB · 512GB SSD</p><div class=\"ds-pcard-foot\"><div><p class=\"ds-pcard-price\">₹55,000 – ₹62,000</p><p class=\"ds-pcard-stock\"><i></i>In stock</p></div><button class=\"ds-pcard-ask\">Ask AI</button></div></article>",
+      "css": ".ds-pcard{display:flex;flex-direction:column;width:300px;padding:8px;border:1px solid rgb(var(--c-line)/.6);border-radius:24px;background:rgb(var(--c-paper));box-shadow:0 2px 4px rgb(var(--shadow-color)/.06),0 18px 40px -18px rgb(var(--shadow-color)/.28);transition:transform .3s,box-shadow .3s}.ds-pcard:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgb(var(--shadow-color)/.06),0 28px 56px -18px rgb(var(--shadow-color)/.30)}.ds-pcard-well{display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:4/3;padding:20px;border-radius:16px;background:radial-gradient(42rem 26rem at 18% 0%,color-mix(in srgb,#7b2ff7 22%,transparent),transparent 70%),rgb(var(--c-sheet))}.ds-pcard-plate{font:800 3.5rem/1 var(--font-display),sans-serif;text-transform:uppercase;color:rgb(var(--c-accent)/.25)}.ds-pcard-note{margin-top:8px;font:500 13px var(--font-sans),sans-serif;color:rgb(var(--c-ink-soft))}.ds-pcard-title{margin:16px 12px 0;font:700 20px/1.2 var(--font-display),sans-serif;letter-spacing:-.03em;color:rgb(var(--c-ink))}.ds-pcard-spec{margin:8px 12px 12px;font:400 15px/1.35 var(--font-sans),sans-serif;color:rgb(var(--c-ink-soft))}.ds-pcard-foot{display:flex;justify-content:space-between;align-items:center;margin:0 4px;padding:12px 8px 8px;border-top:1px solid rgb(var(--c-line)/.7)}.ds-pcard-price{margin:0;font:800 18px/1.25 var(--font-display),sans-serif;font-variant-numeric:tabular-nums;color:rgb(var(--c-ink))}.ds-pcard-stock{display:flex;align-items:center;gap:6px;margin:0;font:500 13px var(--font-sans),sans-serif;color:rgb(var(--c-ok))}.ds-pcard-stock i{width:6px;height:6px;border-radius:9999px;background:rgb(var(--c-ok))}.ds-pcard-ask{height:44px;padding:0 14px;border:0;border-radius:12px;background:rgb(var(--c-accent)/.1);color:rgb(var(--c-accent));font:600 14px var(--font-sans),sans-serif;transition:background-color .2s,color .2s;cursor:pointer}.ds-pcard-ask:hover{background:rgb(var(--c-accent));color:rgb(var(--c-accent-ink))}.ds-pcard-ask:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Spec Tag",
+      "kind": "custom",
+      "refersTo": "spec-tag",
+      "description": "Card-stock tag with punched hole and unit number, hung from a laptop's security cable.",
+      "html": "<div class=\"ds-tag\"><span class=\"ds-tag-n\">01</span><p class=\"ds-tag-title\">Laptops</p><p class=\"ds-tag-body\">4 in stock<br><b>₹32,000 – ₹68,000</b></p><a class=\"ds-tag-link\" href=\"#\">Have a look</a></div>",
+      "css": ".ds-tag{position:relative;width:15.5rem;padding:24px 16px 12px;border:1px solid rgb(var(--c-line)/.6);border-radius:12px;background:radial-gradient(rgb(0 0 0/.025) 1px,transparent 1.2px) 0 0/3px 3px,rgb(var(--c-paper));box-shadow:0 2px 4px rgb(var(--shadow-color)/.06),0 18px 40px -18px rgb(var(--shadow-color)/.28);transform-origin:1.6rem .9rem;transition:transform .6s}.ds-tag::before{content:'';position:absolute;top:.55rem;left:1.25rem;width:.7rem;height:.7rem;border-radius:9999px;background:rgb(var(--c-bg));box-shadow:inset 0 1px 2px rgb(0 0 0/.25)}.ds-tag:hover{transform:rotate(4deg)}.ds-tag-n{position:absolute;right:12px;top:10px;font:600 13px var(--font-sans),sans-serif;font-variant-numeric:tabular-nums;color:rgb(var(--c-ink-soft))}.ds-tag-title{margin:2px 0 0;font:700 18px/1.2 var(--font-display),sans-serif;color:rgb(var(--c-ink))}.ds-tag-body{margin:4px 0 0;font:400 15px/1.35 var(--font-sans),sans-serif;font-variant-numeric:tabular-nums;color:rgb(var(--c-ink))}.ds-tag-link{display:inline-flex;min-height:36px;align-items:center;margin-top:8px;font:600 15px var(--font-sans),sans-serif;color:rgb(var(--c-accent));text-decoration:none}.ds-tag-link:hover{text-decoration:underline}.ds-tag-link:focus-visible{outline:2px solid rgb(var(--c-accent));outline-offset:3px}"
+    },
+    {
+      "name": "Demo Laptop",
+      "kind": "custom",
+      "refersTo": "demo-laptop",
+      "description": "Simplified flat preview of the CSS laptop: black glass lid in an aluminium rim over a two-hue wallpaper, brushed deck; hover wakes it.",
+      "html": "<div class=\"ds-laptop\"><div class=\"ds-lid\"><div class=\"ds-screen\"><div class=\"ds-screen-card\"><b>Laptops</b><span>New and refurbished</span></div></div></div><div class=\"ds-deck\"></div></div>",
+      "css": ".ds-laptop{width:320px;--a:var(--scr-coral-a,#ff4d6d);--b:var(--scr-coral-b,#ffb703)}.ds-lid{padding:8px 8px 12px;border-radius:14px 14px 5px 5px;background:#0b0b11;box-shadow:0 0 0 3px #c7ccd6,0 0 0 4px #9aa1ae,0 22px 40px -24px rgb(40 20 70/.55)}.ds-screen{display:flex;align-items:flex-end;aspect-ratio:16/10;padding:6%;border-radius:4px;background:radial-gradient(60% 80% at 80% 10%,rgb(255 255 255/.35),transparent 60%),linear-gradient(135deg,var(--a),var(--b));filter:brightness(.8);transition:filter .9s cubic-bezier(.16,1,.3,1)}.ds-laptop:hover .ds-screen{filter:none}.ds-screen-card{display:flex;flex-direction:column;padding:5%;border-radius:12px;background:rgb(0 0 0/.35);color:#fff;font:400 13px var(--font-sans),sans-serif}.ds-screen-card b{font:700 20px/1.2 var(--font-display),sans-serif}.ds-deck{height:18px;margin:0 -6%;border-radius:4px 4px 18px 18px;background:repeating-linear-gradient(90deg,rgb(255 255 255/.18) 0 1px,rgb(0 0 0/.03) 1px 3px),linear-gradient(#d7dbe3,#b4bac6);box-shadow:inset 0 1px 0 rgb(255 255 255/.9),0 3px 0 #8f96a3,0 4px 0 #6b7280}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Demo Table",
+    "overview": "The public site is the shop's display table seen from the customer's side of the counter. Brushed-aluminium laptops stand open and switched on along a white laminate table with a visible front edge; every screen shows a vivid two-hue demo wallpaper, and the wall behind takes the light of whichever screen is in focus. Product facts hang off the units on card-stock spec tags tied to coiled security cables. The world is built in CSS and SVG, not photographs or renders: the laptops, the table, the dealer stickers and the cables are drawn materials, and every word on a screen or tag is live text.\n\nDensity is low on the public side: one idea per wall, generous section padding, a single large display headline per section, and real stock with real price ranges in tabular figures. Colour is strong in both themes. By day the walls are pale screen tints; after hours (dark theme) the shop lights are off and the same walls glow deep with screen colour. The laminate stays white by day and reads dim and lit-from-the-screens at night.\n\nThe owner admin (`src/app/(admin)`) is an Operate surface. It inherits only the token layer (shadcn variables mapped onto the same palette, radius and focus ring) and was not redesigned into this world; do not bring laptops, walls or tags into it.",
+    "keyCharacteristics": [
+      "Four screen hue pairs (coral, violet, mint, sunset), each paired with a wall tint for both themes.",
+      "CSS 3D demo laptops: dimmed when idle, full brightness with light spilling onto table and wall when awake.",
+      "Card-stock spec tags with a punched hole, a unit number, and tabular figures.",
+      "Bricolage Grotesque at extra-bold for display, Hind for every language's body text.",
+      "Violet-black tinted shadows; white laminate; ISS blue for actions and focus.",
+      "Motion is movement only, never opacity; reduced motion gets a static, swipeable table."
+    ],
+    "rules": [
+      {
+        "name": "The Screen-Light Rule",
+        "body": "A public section's ground is either one of the four wall tints or the showroom floor. Never pure white, never navy. Saturated colour arrives as light from a screen, not as painted panels.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Screens Rule",
+        "body": "There are four hue pairs. A new section or page laptop takes one of them; it does not invent a fifth. Adjacent walls use different pairs.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Rule",
+        "body": "ISS blue is the only action colour. WhatsApp green appears only on WhatsApp actions; the assistant gradient only on assistant entry points.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Tag Rule",
+        "body": "Every figure a customer compares — prices, stock counts, unit numbers, hours — is set in tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Devanagari Rule",
+        "body": "Under `lang=\"hi\"` or `lang=\"mr\"` body line height rises to 1.7, headings to 1.3, and heading tracking returns to 0. Never condense Devanagari.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lit-By-Screens Rule",
+        "body": "Coloured light comes from a screen and lands on the table or wall below and behind it. Nothing else glows except blue actions.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Glass Front Rule",
+        "body": "Frosted glass (78% card stock, saturate 170%, blur 18px) belongs to the shop's front only: header, mobile dock, and small chips laid over images.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** paint each public section with one wall tint and let its object (laptop, palm rest, card) borrow that wall's screen pair.",
+      "**Do** put live text on screens and tags; every unit on the table is a real link.",
+      "**Do** show real stock and price ranges in tabular figures on card stock.",
+      "**Do** keep entrances to transform only (`rise` 22px, `enter` 700ms, cubic-bezier(0.16, 1, 0.3, 1)) so text is readable on every frame.",
+      "**Do** give every reduced-motion or no-script visitor the static swipe row with the centred unit awake.",
+      "**Do** use the typographic plate when a product has no photo; use the labelled placeholders in `public/photos` until the owner supplies shop photographs.",
+      "**Do** keep 44px minimum touch targets and the single blue focus ring."
+    ],
+    "donts": [
+      "**Don't** use pure white or navy as a section ground (The Screen-Light Rule).",
+      "**Don't** use screen hues as button, text or border fills; they are light, not paint.",
+      "**Don't** use grey shadows; use the violet-black shadow colour.",
+      "**Don't** fade text in with opacity on entrance.",
+      "**Don't** generate photographs or renders of the shop, Rahul, the counter or products; the world is drawn in CSS and SVG.",
+      "**Don't** set small uppercase tracked labels above headlines; the unit number on the tag is the only small label beside a title.",
+      "**Don't** condense or negatively track Devanagari.",
+      "**Don't** carry laptops, walls or tags into the owner admin; it uses the tokens only."
+    ]
+  }
+}

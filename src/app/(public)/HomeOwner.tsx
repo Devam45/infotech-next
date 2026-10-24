@@ -27,7 +27,7 @@ export function HomeOwner() {
   };
 
   return (
-    <section className="bg-sheet px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
+    <section className="wall-violet px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
       <article className="surface rise mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] lg:grid-cols-[1fr_1.15fr]">
         <div className="relative">
           <Image
