@@ -6,7 +6,7 @@ import { ProductImagesPanel } from "./ProductImagesPanel";
 
 interface Props {
   params: { id: string };
-  searchParams: { saved?: string };
+  searchParams: { saved?: string; back?: string };
 }
 
 export default async function EditProductPage({ params, searchParams }: Props) {
@@ -44,6 +44,7 @@ export default async function EditProductPage({ params, searchParams }: Props) {
         <ProductForm
           categories={categories.map((c) => ({ id: c.id, label: t.categories[c.slug] ?? c.name }))}
           product={product}
+          back={searchParams.back}
         />
       </div>
     </div>

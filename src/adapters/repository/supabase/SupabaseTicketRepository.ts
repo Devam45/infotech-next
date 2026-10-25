@@ -11,6 +11,7 @@ import type { Ticket, TicketInput, TicketStatus, DeviceType } from "@/ports/type
 import { NotFoundError } from "@/lib/errors";
 import { getSupabaseAdminClient } from "./client";
 import { translateSupabaseError } from "./errors";
+import { customerSearchFilter } from "./customer-search";
 
 const TABLE = "tickets";
 
@@ -42,6 +43,24 @@ export class SupabaseTicketRepository implements ITicketRepository {
       .eq("status", status)
       .order("created_at", { ascending: false });
     if (error) translateSupabaseError(error, "find tickets by status");
+    return (data ?? []).map((row) => this.toDomain(row));
+  }
+
+  async search(filter: {
+    statuses: TicketStatus[];
+    query?: string;
+    limit: number;
+  }): Promise<Ticket[]> {
+    let q = this.db
+      .from(TABLE)
+      .select("*")
+      .in("status", filter.statuses)
+      .order("created_at", { ascending: false })
+      .limit(filter.limit);
+    const match = customerSearchFilter(filter.query ?? "");
+    if (match) q = q.or(match);
+    const { data, error } = await q;
+    if (error) translateSupabaseError(error, "search tickets");
     return (data ?? []).map((row) => this.toDomain(row));
   }
 

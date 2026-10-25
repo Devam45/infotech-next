@@ -11,6 +11,7 @@ import type { Lead, LeadInput, LeadStatus } from "@/ports/types";
 import { NotFoundError } from "@/lib/errors";
 import { getSupabaseAdminClient } from "./client";
 import { translateSupabaseError } from "./errors";
+import { customerSearchFilter } from "./customer-search";
 
 const TABLE = "leads";
 
@@ -39,6 +40,20 @@ export class SupabaseLeadRepository implements ILeadRepository {
       .eq("status", status)
       .order("created_at", { ascending: false });
     if (error) translateSupabaseError(error, "find leads by status");
+    return (data ?? []).map((row) => this.toDomain(row));
+  }
+
+  async search(filter: { statuses: LeadStatus[]; query?: string; limit: number }): Promise<Lead[]> {
+    let q = this.db
+      .from(TABLE)
+      .select("*")
+      .in("status", filter.statuses)
+      .order("created_at", { ascending: false })
+      .limit(filter.limit);
+    const match = customerSearchFilter(filter.query ?? "");
+    if (match) q = q.or(match);
+    const { data, error } = await q;
+    if (error) translateSupabaseError(error, "search leads");
     return (data ?? []).map((row) => this.toDomain(row));
   }
 

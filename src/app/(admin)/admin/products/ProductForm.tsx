@@ -26,6 +26,8 @@ interface Props {
   categories: Array<{ id: string; label: string }>;
   /** Provided when editing; undefined when creating. */
   product?: Product;
+  /** Product-list filters to return to after saving (list-url.ts). */
+  back?: string;
 }
 
 function defaultsFor(product?: Product): ProductFormValues {
@@ -73,7 +75,7 @@ function SubmitButton({ idle, busy }: { idle: string; busy: string }) {
   );
 }
 
-export function ProductForm({ categories, product }: Props) {
+export function ProductForm({ categories, product, back }: Props) {
   const { t } = useI18n();
   const f = t.admin.productForm;
   const [serverState, formAction] = useFormState<SaveProductState, FormData>(saveProductAction, {
@@ -98,6 +100,7 @@ export function ProductForm({ categories, product }: Props) {
     const fd = new FormData();
     fd.set("payload", JSON.stringify(values));
     if (product) fd.set("id", product.id);
+    if (back) fd.set("back", back);
     // Call the server action directly. useFormState's wrapper handles errors.
     formAction(fd);
   }
