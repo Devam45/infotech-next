@@ -32,7 +32,6 @@ import {
 
 import type { IRateLimiter } from "@/ports/IRateLimiter";
 import { InMemoryRateLimiter } from "@/adapters/rate-limit/memory/InMemoryRateLimiter";
-import { RedisRateLimiter } from "@/adapters/rate-limit/redis/RedisRateLimiter";
 
 import { LlmLanguageDetector } from "@/adapters/language/llm/LlmLanguageDetector";
 import { LlmTranslator } from "@/adapters/language/llm/LlmTranslator";
@@ -207,15 +206,6 @@ export interface Container {
 }
 
 const HOUR_MS = 60 * 60_000;
-
-/** Shared Redis limits when Upstash is configured, else per-instance memory. */
-function rateLimiter(name: string, maxRequests: number, windowMs: number): IRateLimiter {
-  const memory = new InMemoryRateLimiter({ maxRequests, windowMs });
-  const url = env.UPSTASH_REDIS_REST_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return memory;
-  return new RedisRateLimiter({ url, token, name, maxRequests, windowMs, fallback: memory });
-}
 
 function splitList(raw: string): string[] {
   return raw
@@ -537,17 +527,23 @@ function buildContainer(): Container {
     shopContext,
 
     // Short burst guard per IP (anti-spam), plus the hourly quotas from
-    // the acceptance criteria. Shared via Redis when Upstash is configured.
-    chatBurstLimiter: rateLimiter(
-      "chat-burst",
-      env.CHAT_RATE_LIMIT_MAX ?? 20,
-      env.CHAT_RATE_LIMIT_WINDOW_MS ?? 60_000,
-    ),
-    chatSessionLimiter: rateLimiter("chat-session", env.CHAT_SESSION_HOURLY_MAX, HOUR_MS),
-    chatIpHourlyLimiter: rateLimiter("chat-ip-hour", env.CHAT_IP_HOURLY_MAX, HOUR_MS),
-    loginRateLimiter: rateLimiter("login", env.LOGIN_MAX_ATTEMPTS, env.LOGIN_WINDOW_MS),
-    // shortcut: analytics beacons stay per instance to keep them off the
-    // free Redis command budget; move to rateLimiter() if beacon spam shows up.
+    // the acceptance criteria. In-memory: per serverless instance.
+    chatBurstLimiter: new InMemoryRateLimiter({
+      maxRequests: env.CHAT_RATE_LIMIT_MAX ?? 20,
+      windowMs: env.CHAT_RATE_LIMIT_WINDOW_MS ?? 60_000,
+    }),
+    chatSessionLimiter: new InMemoryRateLimiter({
+      maxRequests: env.CHAT_SESSION_HOURLY_MAX,
+      windowMs: HOUR_MS,
+    }),
+    chatIpHourlyLimiter: new InMemoryRateLimiter({
+      maxRequests: env.CHAT_IP_HOURLY_MAX,
+      windowMs: HOUR_MS,
+    }),
+    loginRateLimiter: new InMemoryRateLimiter({
+      maxRequests: env.LOGIN_MAX_ATTEMPTS,
+      windowMs: env.LOGIN_WINDOW_MS,
+    }),
     eventsRateLimiter: new InMemoryRateLimiter({
       maxRequests: env.EVENTS_RATE_LIMIT_PER_MIN,
       windowMs: 60_000,
