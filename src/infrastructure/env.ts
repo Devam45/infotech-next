@@ -145,6 +145,11 @@ const serverSchema = z.object({
   // Analytics beacons (/api/events): requests per IP per minute.
   EVENTS_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(60),
 
+  // Upstash Redis (REST): when both are set, chat and login limits are
+  // shared across all serverless instances instead of per instance.
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+
   // Canonical public URL (no trailing slash). Falls back to Vercel's
   // production domain, then localhost for development.
   SITE_URL: z.string().url().optional(),
@@ -211,6 +216,12 @@ function buildEnv() {
         LOGIN_MAX_ATTEMPTS: process.env.LOGIN_MAX_ATTEMPTS || undefined,
         LOGIN_WINDOW_MS: process.env.LOGIN_WINDOW_MS || undefined,
         EVENTS_RATE_LIMIT_PER_MIN: process.env.EVENTS_RATE_LIMIT_PER_MIN || undefined,
+        UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL || undefined,
+        UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN || undefined,
+        // Not `|| undefined`: an empty value switches the model off.
+        PROMPT_GUARD_MODEL: process.env.PROMPT_GUARD_MODEL,
+        PROMPT_GUARD_THRESHOLD: process.env.PROMPT_GUARD_THRESHOLD || undefined,
+        SAFEGUARD_MODEL: process.env.SAFEGUARD_MODEL,
         LLM_PROVIDER: process.env.LLM_PROVIDER,
         EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
         CHAT_RATE_LIMIT_MAX: process.env.CHAT_RATE_LIMIT_MAX,
