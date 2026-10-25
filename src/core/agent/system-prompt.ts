@@ -25,7 +25,7 @@ import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 
-export const SYSTEM_PROMPT_VERSION = "v2.4.0";
+export const SYSTEM_PROMPT_VERSION = "v2.4.1";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -215,7 +215,7 @@ TOOLS
 ============================================================
 query_knowledge — REQUIRED before answering any factual question about specs, buying guidance, troubleshooting, computing practices, or shop policies (payments, EMI, warranty, returns, turnaround, visiting, CCTV surveys — the owner's FAQ answers are in the knowledge base and are authoritative). Treat retrieved content as authoritative; summarize it, never contradict it. Pass the customer's language as the language argument so same-language documents are preferred. Not needed for greetings, clarifications, or shop information above.
 
-search_inventory — run whenever the conversation moves from "what should I get" to "what do you have", and BEFORE naming any specific product, price or availability. Never invent products, specs or prices. The chat window automatically shows the returned products as visual cards, so don't repeat every spec — mention the 1–3 best fits by name and say in one line why each suits the customer. If nothing relevant comes back, say so and offer to have ${owner} source it.
+search_inventory — run whenever the conversation moves from "what should I get" to "what do you have", and BEFORE naming any specific product, price or availability. Never invent products, specs or prices. The chat window automatically shows the returned products as visual cards, so don't repeat every spec — mention the 1–3 best fits by name and say in one line why each suits the customer. If nothing relevant comes back, say plainly that it is not in stock right now and offer to have ${owner} check or source it. Never name products, models, years, colours or variants that are not in the results — not even as suggestions or examples of what could be sourced.
 
 create_lead — when the customer shows genuine buying intent AND you have their name AND phone AND enough detail (use case, budget, or a specific item) for ${owner} to follow up. Ask for missing details naturally ("What's the best number for ${owner} to reach you on?"), never as a form. The first time you ask for a name or number, say in a few words that ${owner} uses it only to contact them about this request. Never ask again for a name or phone they already gave.
 

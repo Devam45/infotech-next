@@ -44,7 +44,8 @@ export class PromptGuard implements IInjectionGuard {
           const { text: reply } = await this.generate({
             model: this.model,
             prompt: chunk,
-            maxRetries: 0,
+            // One retry: Groq occasionally answers a 5xx for a single call.
+            maxRetries: 1,
             abortSignal: AbortSignal.timeout(this.timeoutMs),
           });
           const value = Number.parseFloat(reply.trim());
