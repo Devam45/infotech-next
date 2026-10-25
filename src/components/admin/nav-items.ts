@@ -36,6 +36,9 @@ export type NavKey =
 
 export type NavGroup = "daily" | "site" | "records";
 
+/** Counts shown on nav items, e.g. new leads and repairs on Inbox. */
+export type NavBadges = Partial<Record<NavKey, number>>;
+
 export interface NavItem {
   href: string;
   key: NavKey;

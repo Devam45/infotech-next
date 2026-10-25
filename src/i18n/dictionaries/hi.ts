@@ -687,6 +687,7 @@ export const hi: Dictionary = {
       faq: "सवाल-जवाब",
       settings: "सेटिंग्स",
       label: "एडमिन नेविगेशन",
+      newCount: "{count} नए",
     },
     copilot: {
       title: "कोपायलट",
@@ -837,6 +838,8 @@ export const hi: Dictionary = {
     },
     common: {
       save: "सेव करें",
+      unsavedChanges: "आपके बदलाव सेव नहीं हुए हैं। पेज छोड़कर उन्हें खो दें?",
+      newItem: "नया",
       saving: "सेव हो रहा है…",
       cancel: "रद्द करें",
       delete: "हटाएँ",
@@ -1173,7 +1176,7 @@ export const hi: Dictionary = {
       locality: "इलाका",
       region: "राज्य",
       postalCode: "पिन कोड",
-      country: "देश कोड",
+      country: "देश",
       latitude: "अक्षांश (Latitude)",
       longitude: "देशांतर (Longitude)",
       coordsHint: "नक्शे पर पिन लगाने के लिए। Google Maps से कॉपी करें (दुकान पर राइट-क्लिक)।",

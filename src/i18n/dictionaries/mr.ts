@@ -687,6 +687,7 @@ export const mr: Dictionary = {
       faq: "प्रश्नोत्तरे",
       settings: "सेटिंग्ज",
       label: "अ‍ॅडमिन नेव्हिगेशन",
+      newCount: "{count} नवीन",
     },
     copilot: {
       title: "कोपायलट",
@@ -839,6 +840,8 @@ export const mr: Dictionary = {
     },
     common: {
       save: "सेव्ह करा",
+      unsavedChanges: "तुमचे बदल सेव्ह झालेले नाहीत. पेज सोडून ते गमवायचे?",
+      newItem: "नवीन",
       saving: "सेव्ह होत आहे…",
       cancel: "रद्द करा",
       delete: "हटवा",
@@ -1174,7 +1177,7 @@ export const mr: Dictionary = {
       locality: "परिसर",
       region: "राज्य",
       postalCode: "पिन कोड",
-      country: "देश कोड",
+      country: "देश",
       latitude: "अक्षांश (Latitude)",
       longitude: "रेखांश (Longitude)",
       coordsHint: "नकाशावर पिन लावण्यासाठी. Google Maps मधून कॉपी करा (दुकानावर राइट-क्लिक).",

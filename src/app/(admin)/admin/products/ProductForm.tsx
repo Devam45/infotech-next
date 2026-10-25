@@ -21,6 +21,7 @@ import {
 import type { Product } from "@/ports/types";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 
 interface Props {
   categories: Array<{ id: string; label: string }>;
@@ -88,6 +89,7 @@ export function ProductForm({ categories, product, back }: Props) {
     defaultValues: defaultsFor(product),
     mode: "onBlur", // validate when a field loses focus — clean UX
   });
+  useUnsavedChangesWarning(form.formState.isDirty, t.admin.common.unsavedChanges);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,

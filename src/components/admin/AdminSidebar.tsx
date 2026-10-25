@@ -3,10 +3,10 @@ import Link from "next/link";
 import { getI18n } from "@/i18n/server";
 import { getShopSettings } from "@/infrastructure/shop-settings";
 import { NavLink } from "./NavLink";
-import { NAV_GROUPS, NAV_ITEMS } from "./nav-items";
+import { NAV_GROUPS, NAV_ITEMS, type NavBadges } from "./nav-items";
 
 /** Desktop navigation: the shop's label, then the sections in three groups. */
-export async function AdminSidebar() {
+export async function AdminSidebar({ badges = {} }: { badges?: NavBadges }) {
   const [{ t }, shop] = await Promise.all([getI18n(), getShopSettings()]);
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-line/70 bg-card md:flex md:flex-col">
@@ -28,7 +28,7 @@ export async function AdminSidebar() {
               {t.admin.nav[group.label]}
             </h2>
             {NAV_ITEMS.filter((i) => i.group === group.id).map((item) => (
-              <NavLink key={item.href} item={item} variant="sidebar" />
+              <NavLink key={item.href} item={item} variant="sidebar" badge={badges[item.key]} />
             ))}
           </section>
         ))}
