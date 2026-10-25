@@ -45,6 +45,7 @@ import { LOCALES, type Locale } from "@/i18n/config";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
 import { logger } from "@/lib/logger";
 import { extractClientIp } from "@/lib/http-utils";
+import { screenAnswer } from "@/core/services/answer-screening";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -330,21 +331,31 @@ export async function POST(req: NextRequest): Promise<Response> {
         ]);
         finishTrace({ outcome: finished.outcome, tools: finished.tools, route: agentRoute() });
 
-        // Offer a first-turn answer to the cache after the response (the AI
-        // reusability check must not delay the customer).
-        if (
-          turn.turnIndex === 0 &&
-          finished.outcome === "answered" &&
-          container.semanticCache.enabled
-        ) {
+        // After the response (never delaying the customer): screen the
+        // answer with the safeguard, and offer a first-turn answer to the
+        // cache only once it has passed.
+        if (finished.outcome === "answered") {
+          const answer = messageText(responseMessage);
           runAfterResponse(
-            container.semanticCache.offer({
-              question: latestText,
-              answer: messageText(responseMessage),
-              language,
-              messageId: responseMessage.id || messageId,
-              tools: finished.tools,
-            }),
+            screenAnswer(
+              {
+                question: latestText,
+                answer,
+                traceId: trace.traceId,
+                offerToCache:
+                  turn.turnIndex === 0 && container.semanticCache.enabled
+                    ? () =>
+                        container.semanticCache.offer({
+                          question: latestText,
+                          answer,
+                          language,
+                          messageId: responseMessage.id || messageId,
+                          tools: finished.tools,
+                        })
+                    : undefined,
+              },
+              { safeguard: container.answerSafeguard, scores: container.scoreSink },
+            ),
           );
         }
       },

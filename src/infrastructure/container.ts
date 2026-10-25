@@ -19,6 +19,8 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
 import { withoutThinkTags } from "@/adapters/llm/strip-reasoning";
 import { PromptGuard } from "@/adapters/llm-tasks/PromptGuard";
+import { LlmSafeguard } from "@/adapters/llm-tasks/LlmSafeguard";
+import type { IAnswerSafeguard } from "@/ports/IAnswerSafeguard";
 import { createMistral } from "@ai-sdk/mistral";
 import {
   parseModelList,
@@ -171,6 +173,8 @@ export interface Container {
   opsRepository: IOpsRepository;
   insightsRepository: IInsightsRepository;
   scoreSink: IScoreSink;
+  /** Screens finished answers; null when SAFEGUARD_MODEL is off or has no key. */
+  answerSafeguard: IAnswerSafeguard | null;
   answerJudge: IAnswerJudge;
   /** Built per run (budgets from env). */
   createNightlyJob: () => NightlyJobService;
@@ -292,11 +296,15 @@ function createChatModels() {
   const [guard] = env.PROMPT_GUARD_MODEL
     ? chain([parseModelSpec(env.PROMPT_GUARD_MODEL, "groq")])
     : [];
+  const [safeguard] = env.SAFEGUARD_MODEL
+    ? chain([parseModelSpec(env.SAFEGUARD_MODEL, "groq")])
+    : [];
   return {
     chat: wrap(chatChain),
     language: wrap(dedupe(languageChain)),
     judge: wrap(dedupe(judgeChain)),
     guard: guard ?? null,
+    safeguard: safeguard ?? null,
   };
 }
 
@@ -489,6 +497,7 @@ function buildContainer(): Container {
     opsRepository,
     insightsRepository: new SupabaseInsightsRepository(),
     scoreSink,
+    answerSafeguard: models.safeguard ? new LlmSafeguard(models.safeguard) : null,
     answerJudge,
     createNightlyJob: () =>
       new NightlyJobService({

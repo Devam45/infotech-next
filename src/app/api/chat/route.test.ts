@@ -61,6 +61,9 @@ vi.mock("@/infrastructure/container", () => ({
     multiAgentOrchestrator: { process: mocks.multiProcess },
     languageDetector: { detect: mocks.detect },
     semanticCache: mocks.cache,
+    // No safeguard configured: answers are cached exactly as before.
+    answerSafeguard: null,
+    scoreSink: { record: vi.fn(async () => undefined) },
     chatBurstLimiter: { check: mocks.burst },
     chatSessionLimiter: { check: mocks.session },
     chatIpHourlyLimiter: { check: mocks.ipHourly },

@@ -81,6 +81,9 @@ const serverSchema = z.object({
   // turns it off). Scores at or above the threshold restrict that turn.
   PROMPT_GUARD_MODEL: z.string().default("groq:meta-llama/llama-prompt-guard-2-86m"),
   PROMPT_GUARD_THRESHOLD: z.coerce.number().min(0).max(1).default(0.9),
+  // Screens every finished answer against the shop's safety policy; flagged
+  // answers are scored in Langfuse and never cached (empty turns it off).
+  SAFEGUARD_MODEL: z.string().default("groq:openai/gpt-oss-safeguard-20b"),
 
   // Agent architecture: "single" (default), "multi" (router + specialists)
   // or "ab" (each chat session is assigned one of the two — experiment).
