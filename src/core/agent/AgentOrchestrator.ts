@@ -2,8 +2,12 @@
  * AgentOrchestrator — the main agent request loop.
  *
  * Per turn:
- *   1. Detect the customer's language (LLM classifier) and load the shop
- *      settings — in parallel.
+ *   1. Detect the customer's language (LLM classifier), score the message
+ *      for prompt injection, and load the shop settings — in parallel.
+ *      A flagged message still gets an answer (the guard also flags
+ *      ordinary corrections like "ignore my last message"), but the prompt
+ *      warns the model and the lead/ticket tools are off for that turn, so
+ *      an injection can never trigger an action.
  *   2. Resolve the reply language: the detector's answer when confident,
  *      otherwise the language the customer chose in the site UI.
  *   3. Build the system prompt from settings + live context (time, open
@@ -33,6 +37,7 @@ import type { ILanguageDetector, SupportedLanguage } from "@/ports/ILanguageDete
 import type { ShopSettings } from "@/ports/types";
 import { logger } from "@/lib/logger";
 import { buildSystemPrompt, SYSTEM_PROMPT_VERSION } from "./system-prompt";
+import type { IInjectionGuard } from "@/ports/IInjectionGuard";
 import { buildAgentTools } from "./tool-schemas";
 import type { ToolDispatcher } from "./ToolDispatcher";
 import type { TurnMetricsCollector } from "./turn-metrics";
@@ -97,9 +102,15 @@ export interface PreparedTurn {
   language: { language: SupportedLanguage; confidence: number };
   system: string;
   tools: ReturnType<typeof buildAgentTools>;
+  /** Tools the model may call this turn (all of them unless the message was flagged). */
+  allowedTools: AgentToolName[];
   modelMessages: ModelMessage[];
   latestUserText: string;
+  /** Prompt-injection probability for the latest message; null = guard unavailable. */
+  injectionScore: number | null;
 }
+
+export type AgentToolName = keyof ReturnType<typeof buildAgentTools>;
 
 /**
  * Thrown by process() when the agent cannot even start a reply
@@ -120,6 +131,10 @@ export interface AgentOrchestratorDeps {
   /** Chat model, already wrapped with provider fallback. */
   model: LanguageModel;
   languageDetector: ILanguageDetector;
+  /** Prompt-injection guard for customer messages. Optional; failures are tolerated. */
+  injectionGuard?: IInjectionGuard;
+  /** Guard score at or above which a message is treated as an injection attempt. */
+  injectionThreshold?: number;
   toolDispatcher: ToolDispatcher;
   getShopSettings: () => Promise<ShopSettings>;
   /** Published FAQs for the prompt. Optional; failures are tolerated. */
@@ -137,6 +152,12 @@ export const MAX_AGENT_STEPS = 5;
 
 /** Default number of recent chat messages sent to the model. */
 export const DEFAULT_HISTORY_WINDOW = 16;
+
+/** Default guard score at or above which a message counts as an injection attempt. */
+export const DEFAULT_INJECTION_THRESHOLD = 0.9;
+
+/** Tools with side effects, withheld for a turn whose message was flagged. */
+const WRITE_TOOLS: readonly AgentToolName[] = ["create_lead", "create_ticket"];
 
 /** Below this detector confidence, prefer the customer's UI language. */
 const LANGUAGE_CONFIDENCE_THRESHOLD = 0.5;
@@ -165,8 +186,9 @@ export class AgentOrchestrator {
     let settings: ShopSettings;
     let detected: { language: SupportedLanguage; confidence: number };
     let faqs: Array<{ question: string; answer: string }>;
+    let injectionScore: number | null;
     try {
-      [detected, settings, faqs] = await Promise.all([
+      [detected, settings, faqs, injectionScore] = await Promise.all([
         request.detectedLanguage ?? this.deps.languageDetector.detect(latestUserText),
         this.deps.getShopSettings(),
         // FAQs enrich answers but are not essential — never fail the turn.
@@ -176,9 +198,22 @@ export class AgentOrchestrator {
           });
           return [];
         }),
+        // The guard never throws: null means it was unavailable.
+        this.deps.injectionGuard?.score(latestUserText) ?? Promise.resolve(null),
       ]);
     } catch (err) {
       throw new OrchestratorUnavailableError("Shop settings unavailable", err);
+    }
+
+    const injectionSuspected =
+      injectionScore !== null &&
+      injectionScore >= (this.deps.injectionThreshold ?? DEFAULT_INJECTION_THRESHOLD);
+    if (injectionSuspected) {
+      // Score only: the message text may hold personal data.
+      logger.warn("prompt injection suspected", {
+        conversationId: request.conversationId,
+        score: injectionScore,
+      });
     }
 
     const language = resolveLanguage(detected, request.localeHint);
@@ -194,6 +229,9 @@ export class AgentOrchestrator {
     const tools = buildAgentTools(this.deps.toolDispatcher, {
       conversationId: request.conversationId,
     });
+    const allowedTools = (Object.keys(tools) as AgentToolName[]).filter(
+      (name) => !injectionSuspected || !WRITE_TOOLS.includes(name),
+    );
 
     try {
       const window = windowMessages(
@@ -207,8 +245,17 @@ export class AgentOrchestrator {
         language: language.language,
         languageConfidence: language.confidence,
         faqs,
+        injectionSuspected,
       });
-      return { language, system, tools, modelMessages, latestUserText };
+      return {
+        language,
+        system,
+        tools,
+        allowedTools,
+        modelMessages,
+        latestUserText,
+        injectionScore,
+      };
     } catch (err) {
       throw new OrchestratorUnavailableError("Could not prepare the conversation", err);
     }
@@ -223,6 +270,7 @@ export class AgentOrchestrator {
         system: prepared.system,
         messages: prepared.modelMessages,
         tools: prepared.tools,
+        activeTools: prepared.allowedTools,
         stopWhen: stepCountIs(MAX_AGENT_STEPS),
         // The model-fallback chain is the retry strategy. An SDK retry after
         // every model failed would wait out the provider's cooldown (often

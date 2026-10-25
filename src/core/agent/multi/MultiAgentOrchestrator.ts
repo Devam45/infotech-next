@@ -173,7 +173,9 @@ export class MultiAgentOrchestrator {
       for (let hop = 0; hop <= maxHandoffs; hop++) {
         const canTransfer = hop < maxHandoffs;
         const specialistTools: ToolSet = Object.fromEntries(
-          SPECIALISTS[current].tools.map((name) => [name, prepared.tools[name]]),
+          SPECIALISTS[current].tools
+            .filter((name) => prepared.allowedTools.includes(name))
+            .map((name) => [name, prepared.tools[name]]),
         );
         if (canTransfer) {
           specialistTools[TRANSFER_TOOL] = tool({
