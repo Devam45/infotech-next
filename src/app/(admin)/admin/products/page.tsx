@@ -8,6 +8,7 @@ import type { ProductFilter } from "@/ports/types";
 import { ProductsFilters } from "./ProductsFilters";
 import { ProductsTableClient } from "./ProductsTableClient";
 import { Pagination } from "./Pagination";
+import { listQuery } from "./list-url";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
     container.categoryRepository.findAllActive(),
     container.productRepository.findDistinctBrands(),
   ]);
+  const imageUrls = await container.productImageService.primaryImageUrls(products.map((x) => x.id));
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const categoryOptions = categories.map((c) => ({
     id: c.id,
@@ -92,7 +94,12 @@ export default async function ProductsPage({ searchParams }: PageProps) {
         </div>
       ) : (
         <>
-          <ProductsTableClient products={products} categories={categoryOptions} />
+          <ProductsTableClient
+            products={products}
+            categories={categoryOptions}
+            imageUrls={imageUrls}
+            back={listQuery(searchParams)}
+          />
           <Pagination currentPage={page} totalPages={totalPages} searchParams={searchParams} />
         </>
       )}

@@ -11,6 +11,7 @@ import { logger } from "@/lib/logger";
 import { ProductFormSchema, type ProductFormValues } from "@/core/services/product-schema";
 import type { ProductInput } from "@/ports/types";
 import { z } from "zod";
+import { productListUrl } from "./list-url";
 
 export interface SaveProductState {
   error: string | null;
@@ -63,6 +64,7 @@ export async function saveProductAction(
   }
 
   const id = (formData.get("id") as string | null) || undefined;
+  const back = formData.get("back") as string | null;
   const input = toProductInput(parsed.data);
 
   try {
@@ -82,10 +84,14 @@ export async function saveProductAction(
     if (!result.embedded) {
       // Persisted but search indexing failed — redirect with a warning sticky
       // via a URL param the destination can show.
-      redirect(`/admin/products?embed_failed=${result.product.id}`);
+      redirect(productListUrl(back, { embed_failed: result.product.id }));
     }
     // New products go straight to their edit page so photos can be added.
-    redirect(id ? "/admin/products?saved=1" : `/admin/products/${result.product.id}/edit?saved=1`);
+    redirect(
+      id
+        ? productListUrl(back, { saved: "1" })
+        : `/admin/products/${result.product.id}/edit?saved=1`,
+    );
   } catch (err) {
     // redirect() throws — propagate it. Don't swallow it as an error.
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
@@ -140,5 +146,34 @@ export async function bulkStockAction(
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     logger.error("[bulkStockAction] failed", { err });
     return { error: getI18n().t.admin.common.updateFailed, message: null };
+  }
+}
+
+const QuantitySchema = z.object({
+  id: z.string().uuid(),
+  quantity: z.number().int().min(0).max(100_000),
+});
+
+/** Sets one product's stock count (the +/- stepper on the product list). */
+export async function setQuantityAction(id: string, quantity: number): Promise<{ ok: boolean }> {
+  const owner = await requireOwner();
+  const parsed = QuantitySchema.safeParse({ id, quantity });
+  if (!parsed.success) return { ok: false };
+  try {
+    const before = await container.productRepository.findById(parsed.data.id);
+    await container.productRepository.update(parsed.data.id, { quantity: parsed.data.quantity });
+    await auditAdmin(owner, {
+      action: "product.quantity",
+      entity_type: "product",
+      entity_id: parsed.data.id,
+      before: before && { quantity: before.quantity },
+      after: { quantity: parsed.data.quantity },
+    });
+    revalidatePath("/admin/products");
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  } catch (err) {
+    logger.error("[setQuantityAction] failed", { err });
+    return { ok: false };
   }
 }

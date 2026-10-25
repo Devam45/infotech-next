@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { Package } from "lucide-react";
 import { useFormState } from "react-dom";
 import {
   Table,
@@ -28,15 +30,21 @@ import { formatPriceRange, interpolate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/ports/types";
 import { bulkStockAction, type BulkStockState } from "./actions";
+import { editProductUrl } from "./list-url";
+import { StockStepper } from "./StockStepper";
 
 interface Props {
   products: Product[];
   categories: Array<{ id: string; label: string }>;
+  /** Primary photo per product id (products without one are absent). */
+  imageUrls: Record<string, string>;
+  /** The list's current filters, carried through edits (list-url.ts). */
+  back: string;
 }
 
 const INITIAL_STATE: BulkStockState = { error: null, message: null };
 
-export function ProductsTableClient({ products, categories }: Props) {
+export function ProductsTableClient({ products, categories, imageUrls, back }: Props) {
   const { t, locale } = useI18n();
   const p = t.admin.products;
   const c = t.admin.common;
@@ -76,6 +84,19 @@ export function ProductsTableClient({ products, categories }: Props) {
       setConfirmingFor(null);
     });
   }
+
+  const thumb = (x: Product, size: number) => (
+    <span
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground"
+      style={{ width: size, height: size }}
+    >
+      {imageUrls[x.id] ? (
+        <Image src={imageUrls[x.id]!} alt="" fill sizes={`${size}px`} className="object-cover" />
+      ) : (
+        <Package className="h-5 w-5" aria-hidden="true" />
+      )}
+    </span>
+  );
 
   const statusPill = (active: boolean) => (
     <span
@@ -143,6 +164,9 @@ export function ProductsTableClient({ products, categories }: Props) {
                   aria-label={c.selectAll}
                 />
               </TableHead>
+              <TableHead className="w-14">
+                <span className="sr-only">{p.photo}</span>
+              </TableHead>
               <TableHead>{p.columns.name}</TableHead>
               <TableHead>{p.columns.category}</TableHead>
               <TableHead>{p.columns.brand}</TableHead>
@@ -161,9 +185,10 @@ export function ProductsTableClient({ products, categories }: Props) {
                     aria-label={interpolate(c.select, { name: x.name })}
                   />
                 </TableCell>
+                <TableCell>{thumb(x, 44)}</TableCell>
                 <TableCell className="font-medium">
                   <Link
-                    href={`/admin/products/${x.id}/edit`}
+                    href={editProductUrl(x.id, back)}
                     className="hover:text-brand hover:underline"
                   >
                     {x.name}
@@ -173,10 +198,8 @@ export function ProductsTableClient({ products, categories }: Props) {
                 <TableCell>{categoryName(x.category_id)}</TableCell>
                 <TableCell>{x.brand ?? c.none}</TableCell>
                 <TableCell className="text-right tabular-nums">{price(x)}</TableCell>
-                <TableCell
-                  className={cn("text-right tabular-nums", x.quantity === 0 && "text-red-600")}
-                >
-                  {x.quantity}
+                <TableCell className="text-right">
+                  <StockStepper id={x.id} name={x.name} quantity={x.quantity} />
                 </TableCell>
                 <TableCell>{statusPill(x.is_active)}</TableCell>
               </TableRow>
@@ -189,7 +212,7 @@ export function ProductsTableClient({ products, categories }: Props) {
         {products.map((x) => (
           <li
             key={x.id}
-            className="flex items-start gap-3 rounded-2xl border border-line/70 bg-card p-4 shadow-soft"
+            className="flex flex-wrap items-start gap-3 rounded-2xl border border-line/70 bg-card p-4 shadow-soft"
           >
             <Checkbox
               checked={selected.has(x.id)}
@@ -197,9 +220,10 @@ export function ProductsTableClient({ products, categories }: Props) {
               aria-label={interpolate(c.select, { name: x.name })}
               className="mt-1 shrink-0"
             />
-            <Link href={`/admin/products/${x.id}/edit`} className="block min-w-0 flex-1">
+            <Link href={editProductUrl(x.id, back)} className="block min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                {thumb(x, 56)}
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{x.name}</p>
                   {x.model && <p className="text-[13px] text-muted-foreground">{x.model}</p>}
                 </div>
@@ -218,12 +242,12 @@ export function ProductsTableClient({ products, categories }: Props) {
                   <dt className="text-[13px] text-muted-foreground">{p.columns.price}</dt>
                   <dd>{price(x)}</dd>
                 </div>
-                <div>
-                  <dt className="text-[13px] text-muted-foreground">{p.columns.stock}</dt>
-                  <dd className={x.quantity === 0 ? "text-red-600" : ""}>{x.quantity}</dd>
-                </div>
               </dl>
             </Link>
+            <div className="flex w-full items-center justify-between border-t border-border pt-3">
+              <span className="text-sm text-muted-foreground">{p.columns.stock}</span>
+              <StockStepper id={x.id} name={x.name} quantity={x.quantity} />
+            </div>
           </li>
         ))}
       </ul>

@@ -285,6 +285,12 @@ export interface ILeadRepository extends IRepository<Lead> {
   findByStatus(status: LeadStatus): Promise<Lead[]>;
 
   /**
+   * Admin inbox search: leads in the given statuses, newest first,
+   * optionally narrowed to a customer name or phone number.
+   */
+  search(filter: { statuses: LeadStatus[]; query?: string; limit: number }): Promise<Lead[]>;
+
+  /**
    * Find the most recent lead for a phone number, if any.
    * Used to deduplicate when a customer messages multiple times.
    *
@@ -318,6 +324,9 @@ export interface ITicketRepository extends IRepository<Ticket> {
    * Find tickets filtered by status.
    */
   findByStatus(status: TicketStatus): Promise<Ticket[]>;
+
+  /** Admin inbox search; see ILeadRepository.search. */
+  search(filter: { statuses: TicketStatus[]; query?: string; limit: number }): Promise<Ticket[]>;
 
   /**
    * Find open tickets for a specific device type.

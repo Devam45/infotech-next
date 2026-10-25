@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * Shared card chrome for inbox leads and tickets: status select, private
- * notes, transcript viewer, and tap-to-call / WhatsApp links.
+ * Shared card chrome for inbox leads and tickets: status select (with
+ * page-level Undo), private notes, transcript viewer, and tap-to-call /
+ * WhatsApp links.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormState } from "react-dom";
-import { ChevronDown, ChevronUp, Loader2, MessageSquare } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, MessageSquare, NotebookPen } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -18,11 +19,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
-import { formatDateTime } from "@/i18n/format";
+import { formatDateTime, interpolate } from "@/i18n/format";
 import type { Conversation } from "@/ports/types";
 import { cn } from "@/lib/utils";
 import { PhoneLinks } from "./PhoneLinks";
 import { TranscriptDialog } from "./TranscriptDialog";
+import { useAnnounceChange } from "./UndoBar";
 import type { UpdateState } from "./actions";
 
 export interface StatusOption<S extends string> {
@@ -58,6 +60,7 @@ export function InboxCard<S extends string>(props: Props<S>) {
   const [notes, setNotes] = useState(props.ownerNotes ?? "");
   const [pending, setPending] = useState(false);
   const [state, formAction] = useFormState<UpdateState, FormData>(props.action, INITIAL_STATE);
+  const announce = useAnnounceChange();
 
   const last = useRef(state);
   useEffect(() => {
@@ -67,18 +70,28 @@ export function InboxCard<S extends string>(props: Props<S>) {
     }
   }, [state]);
 
-  function submit(nextStatus: S | null, nextNotes: string | null) {
+  const payload = (status: S, ownerNotes: string) => {
     const fd = new FormData();
-    fd.set(
-      "payload",
-      JSON.stringify({
-        id: props.id,
-        status: nextStatus ?? props.status,
-        notes: nextNotes ?? notes,
-      }),
-    );
+    fd.set("payload", JSON.stringify({ id: props.id, status, notes: ownerNotes }));
+    return fd;
+  };
+
+  function submit(nextStatus: S | null, nextNotes: string | null) {
     setPending(true);
-    formAction(fd);
+    formAction(payload(nextStatus ?? props.status, nextNotes ?? notes));
+  }
+
+  function changeStatus(next: S) {
+    const previous = props.status;
+    const savedNotes = notes;
+    submit(next, null);
+    announce({
+      text: interpolate(t.admin.inbox.statusChanged, {
+        name: props.customerName,
+        status: props.statuses.find((s) => s.value === next)?.label ?? next,
+      }),
+      undo: () => props.action(INITIAL_STATE, payload(previous, savedNotes)),
+    });
   }
 
   const current = props.statuses.find((s) => s.value === props.status);
@@ -100,12 +113,22 @@ export function InboxCard<S extends string>(props: Props<S>) {
 
       <div className="mt-2 space-y-1 text-sm">{props.children}</div>
 
+      {!expanded && notes.trim() && (
+        <p className="mt-2 flex gap-1.5 rounded-lg bg-muted px-2.5 py-1.5 text-[13px]">
+          <NotebookPen
+            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+            aria-label={t.admin.inbox.notesPreview}
+          />
+          <span className="line-clamp-2 whitespace-pre-line">{notes}</span>
+        </p>
+      )}
+
       <div className="mt-3">
         <PhoneLinks phone={props.customerPhone} greeting={props.whatsappGreeting} />
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-        <Select value={props.status} onValueChange={(v) => submit(v as S, null)} disabled={pending}>
+        <Select value={props.status} onValueChange={(v) => changeStatus(v as S)} disabled={pending}>
           <SelectTrigger className="w-full max-w-[190px]">
             <SelectValue />
           </SelectTrigger>
