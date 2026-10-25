@@ -195,6 +195,7 @@ export const hi: Dictionary = {
     newChat: "नई बातचीत",
     newChatConfirm: "नई बातचीत शुरू करें? मौजूदा चैट मिट जाएगी।",
     loadingHistory: "बातचीत लोड हो रही है…",
+    aiLabel: "AI द्वारा बनाया गया जवाब",
     disclaimer: "AI से गलती हो सकती है। कीमत और बुकिंग {owner} पक्की करते हैं।",
     consentNotice:
       "अपना नाम या नंबर देने पर {owner} आपके अनुरोध के बारे में आपसे संपर्क कर सकते हैं।",

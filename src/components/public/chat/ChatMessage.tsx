@@ -3,9 +3,11 @@
 /**
  * Renders one chat message, including "generative UI" for tool calls:
  *   - search_inventory → swipeable product cards (photo, price range, stock)
- *   - query_knowledge  → "from our guides" source chips
+ *   - query_knowledge  → "from our guides" source chips; each opens to the
+ *     passage the answer drew on, so the customer can check it
  *   - create_lead / create_ticket → confirmation card with reference code
  * While a tool runs, a status pill shows what the assistant is doing.
+ * Every assistant answer is labelled as AI-generated.
  */
 
 import Image from "next/image";
@@ -14,10 +16,12 @@ import { motion } from "framer-motion";
 import {
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Loader2,
   MessageSquarePlus,
   Package,
   Search,
+  Sparkles,
   TriangleAlert,
   Wrench,
 } from "lucide-react";
@@ -71,8 +75,10 @@ export function ChatMessage({
   /** Show 👍/👎 (finished assistant answers from this server only). */
   showFeedback?: boolean;
 }) {
+  const { t } = useI18n();
   if (message.role === "system") return null;
   const isUser = message.role === "user";
+  const hasText = message.parts.some((p) => p.type === "text" && p.text.trim().length > 0);
 
   return (
     <motion.div
@@ -104,7 +110,15 @@ export function ChatMessage({
         }
         return null;
       })}
-      {showFeedback && !isUser && <AnswerFeedback messageId={message.id} />}
+      {!isUser && hasText && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 pl-1 text-[13px] text-ink-soft">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.chat.aiLabel}
+          </span>
+          {showFeedback && <AnswerFeedback messageId={message.id} />}
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -236,21 +250,28 @@ function ProductResults({
 
 function KnowledgeSources({ result }: { result: QueryKnowledgeResult }) {
   const { t } = useI18n();
-  const titles = [...new Set((result?.chunks ?? []).map((c) => c.docTitle).filter(Boolean))];
-  if (titles.length === 0) return null;
+  // Best-matching passage per guide (chunks arrive ranked).
+  const docs = new Map<string, string>();
+  for (const c of result?.chunks ?? []) {
+    if (c.docTitle && !docs.has(c.docTitle)) docs.set(c.docTitle, c.content);
+  }
+  if (docs.size === 0) return null;
   return (
     <div className="flex max-w-[88%] flex-wrap items-center gap-1.5">
       <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-soft">
         <BookOpen className="h-4 w-4" aria-hidden="true" />
         {t.chat.tools.sources}
       </span>
-      {titles.slice(0, 3).map((title) => (
-        <span
-          key={title}
-          className="rounded-full bg-paper px-2.5 py-0.5 text-[13px] text-ink-soft"
-        >
-          {title}
-        </span>
+      {[...docs].slice(0, 3).map(([title, passage]) => (
+        <details key={title} className="group rounded-2xl bg-paper text-[13px] text-ink-soft open:w-full">
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 rounded-full px-3 hover:text-ink [&::-webkit-details-marker]:hidden">
+            {title}
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="max-h-48 overflow-y-auto px-3 pb-3 leading-relaxed">
+            <Markdown text={passage} />
+          </div>
+        </details>
       ))}
     </div>
   );

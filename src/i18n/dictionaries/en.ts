@@ -199,6 +199,7 @@ export const en = {
     newChat: "New conversation",
     newChatConfirm: "Start a new conversation? The current chat will be cleared.",
     loadingHistory: "Loading conversation…",
+    aiLabel: "AI-generated answer",
     disclaimer: "AI can make mistakes. {owner} confirms prices and bookings.",
     consentNotice: "Sharing your name or number lets {owner} contact you about your request.",
     privacyLink: "Privacy policy",
