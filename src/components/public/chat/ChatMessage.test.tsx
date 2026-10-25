@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import type { UIMessage } from "ai";
+import { I18nProvider } from "@/i18n/client";
+import { getDictionary, publicDictionary } from "@/i18n/dictionaries";
+import { ChatMessage } from "./ChatMessage";
+
+function renderMessage(message: UIMessage) {
+  return render(
+    <I18nProvider locale="en" dictionary={publicDictionary(getDictionary("en"))}>
+      <ChatMessage message={message} onAsk={() => {}} />
+    </I18nProvider>,
+  );
+}
+
+const chunk = (docTitle: string, content: string) => ({
+  docTitle,
+  docCategory: "buying",
+  language: "en",
+  content,
+  similarity: 0.8,
+});
+
+describe("ChatMessage", () => {
+  it("labels an assistant answer as AI-generated and opens each source to its passage", () => {
+    renderMessage({
+      id: "a1",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-query_knowledge",
+          toolCallId: "c1",
+          state: "output-available",
+          input: { query: "ssd vs hdd", language: "en" },
+          output: {
+            chunks: [
+              chunk("SSD buying guide", "An SSD boots in seconds."),
+              chunk("SSD buying guide", "A weaker match from the same guide."),
+              chunk("Laptop care", "Keep vents clear."),
+            ],
+          },
+        },
+        { type: "text", text: "Go for an SSD." },
+      ],
+    } as UIMessage);
+
+    expect(screen.getByText("AI-generated answer")).toBeInTheDocument();
+    expect(screen.getAllByRole("group")).toHaveLength(2);
+    expect(screen.getByText("An SSD boots in seconds.")).toBeInTheDocument();
+    expect(screen.queryByText("A weaker match from the same guide.")).toBeNull();
+  });
+
+  it("does not label the customer's own message", () => {
+    renderMessage({ id: "u1", role: "user", parts: [{ type: "text", text: "hi" }] });
+    expect(screen.queryByText("AI-generated answer")).toBeNull();
+  });
+});
