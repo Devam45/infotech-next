@@ -13,7 +13,9 @@ import { validateWeeklyHours } from "@/core/domain/opening-hours";
 import type { ShopSettings, WeeklyHours, Weekday } from "@/ports/types";
 import { WEEKDAYS } from "@/ports/types";
 import { cn } from "@/lib/utils";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { saveSettingsAction, type SettingsActionState } from "./actions";
+import { countryOptions, timeZoneOptions, type Option } from "./region-options";
 
 type TextField =
   | "shop_name"
@@ -27,9 +29,7 @@ type TextField =
   | "address_locality"
   | "address_region"
   | "postal_code"
-  | "country"
   | "service_area"
-  | "time_zone"
   | "instagram_url"
   | "facebook_url";
 
@@ -52,10 +52,30 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
   const [values, setValues] = useState(initial);
   const [brands, setBrands] = useState(initial.brand_partners.join(", "));
   const [savedAt, setSavedAt] = useState(initial.updated_at);
+  // What the server has: the form is dirty when it differs from this.
+  const [baseline, setBaseline] = useState({ values: initial, brands });
+  // Full lists load after mount: server and browser Intl data can differ (hydration).
+  const [regions, setRegions] = useState<{ zones: Option[]; countries: Option[] } | null>(null);
 
   useEffect(() => {
-    if (state.status === "saved") setSavedAt(new Date().toISOString());
+    if (state.status === "saved") {
+      setSavedAt(new Date().toISOString());
+      setBaseline({ values, brands });
+    }
+    // Only a new save result moves the baseline, not later edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
+
+  useEffect(() => {
+    setRegions({
+      zones: timeZoneOptions(initial.time_zone),
+      countries: countryOptions(initial.country, locale),
+    });
+  }, [initial.time_zone, initial.country, locale]);
+
+  const dirty =
+    brands !== baseline.brands || JSON.stringify(values) !== JSON.stringify(baseline.values);
+  useUnsavedChangesWarning(dirty, t.admin.common.unsavedChanges);
 
   const hourErrors = validateWeeklyHours(values.weekly_hours);
 
@@ -114,6 +134,27 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
     </div>
   );
 
+  const choice = (name: "country" | "time_zone", label: string, options: Option[] | undefined) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>{label}</Label>
+      <select
+        id={name}
+        value={values[name]}
+        required
+        onChange={(e) => set(name, e.target.value)}
+        aria-invalid={Boolean(fieldError(name))}
+        className="flex h-11 w-full rounded-md border border-input bg-card px-3 text-base"
+      >
+        {(options ?? [{ value: values[name], label: values[name] }]).map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      {fieldError(name) && <p className="text-[13px] text-danger">{fieldError(name)}</p>}
+    </div>
+  );
+
   return (
     <form onSubmit={submit} className="space-y-5">
       <Section title={s.identity}>
@@ -160,7 +201,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
         {text("address_locality", s.locality, { required: true })}
         {text("address_region", s.region, { required: true })}
         {text("postal_code", s.postalCode, { required: true })}
-        {text("country", s.country, { required: true })}
+        {choice("country", s.country, regions?.countries)}
         <div className="space-y-1.5">
           <Label htmlFor="latitude">{s.latitude}</Label>
           <Input
@@ -189,7 +230,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
           <p className="text-[13px] text-muted-foreground">{s.brandsHint}</p>
         </div>
         {text("service_area", s.serviceArea)}
-        {text("time_zone", s.timeZone, { required: true })}
+        {choice("time_zone", s.timeZone, regions?.zones)}
       </Section>
 
       <section className="rounded-2xl border border-line/70 bg-card p-5 shadow-soft">

@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import type { IconName, NavItem } from "./nav-items";
 
@@ -43,14 +44,32 @@ export function isActiveItem(pathname: string, href: string): boolean {
   return pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
 }
 
+function Badge({ count, className }: { count: number; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <span
+      className={cn(
+        "inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[12px] font-bold leading-5 text-white",
+        className,
+      )}
+    >
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">{interpolate(t.admin.nav.newCount, { count })}</span>
+    </span>
+  );
+}
+
 export function NavLink({
   item,
   variant,
   onNavigate,
+  badge = 0,
 }: {
   item: NavItem;
   variant: "sidebar" | "bottom" | "sheet";
   onNavigate?: () => void;
+  /** New items waiting in this section; hidden at zero. */
+  badge?: number;
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -70,11 +89,12 @@ export function NavLink({
       >
         <span
           className={cn(
-            "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+            "relative flex h-8 w-14 items-center justify-center rounded-full transition-colors",
             isActive && "bg-brand/15 text-brand",
           )}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
+          {badge > 0 && <Badge count={badge} className="absolute -top-1 right-1.5" />}
         </span>
         <span className="max-w-full truncate px-1">{label}</span>
       </Link>
@@ -92,7 +112,8 @@ export function NavLink({
       )}
     >
       <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-      <span>{label}</span>
+      <span className="flex-1">{label}</span>
+      {badge > 0 && <Badge count={badge} />}
     </Link>
   );
 }

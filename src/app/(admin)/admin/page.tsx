@@ -43,8 +43,8 @@ function StatCard({
     <Link
       href={href}
       className={cn(
-        "group relative overflow-hidden border bg-card p-5 transition-colors",
-        attention ? "border-line" : "border-border",
+        "group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-soft transition-colors",
+        attention ? "border-brand ring-1 ring-brand/40" : "border-line/70",
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -52,7 +52,7 @@ function StatCard({
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         {attention && (
-          <span className="bg-sheet px-2 py-0.5 text-[13px] font-semibold text-ink">
+          <span className="rounded-full bg-brand px-2 py-0.5 text-[13px] font-semibold text-brand-ink">
             {attentionLabel}
           </span>
         )}
@@ -176,7 +176,7 @@ export default async function AdminDashboardPage() {
               {latest.map((item) => (
                 <li key={`${item.kind}-${item.id}`}>
                   <Link
-                    href={`/admin/inbox?tab=${item.kind === "lead" ? "leads" : "tickets"}`}
+                    href={`/admin/inbox?tab=${item.kind === "lead" ? "leads" : "tickets"}#item-${item.id}`}
                     className="flex items-start gap-3 py-3 transition-colors hover:text-brand"
                   >
                     <span
@@ -197,7 +197,11 @@ export default async function AdminDashboardPage() {
                         <span className="text-[13px] text-muted-foreground">
                           {item.kind === "lead" ? a.lead : a.ticket}
                         </span>
-                        {item.isNew && <span className="h-2 w-2 rounded-full bg-brand" />}
+                        {item.isNew && (
+                          <span className="rounded-full bg-brand/10 px-1.5 text-[12px] font-semibold text-brand">
+                            {t.admin.common.newItem}
+                          </span>
+                        )}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
                         {item.summary}

@@ -97,7 +97,11 @@ export function InboxCard<S extends string>(props: Props<S>) {
   const current = props.statuses.find((s) => s.value === props.status);
 
   return (
-    <article className="rounded-2xl border border-line/70 bg-card p-4 shadow-soft transition-colors sm:p-5">
+    // id: the dashboard links straight to this card (#item-<id>), which gets a ring.
+    <article
+      id={`item-${props.id}`}
+      className="scroll-mt-24 rounded-2xl border border-line/70 bg-card p-4 shadow-soft transition-colors target:ring-2 target:ring-brand sm:p-5"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="truncate font-semibold">{props.customerName}</h2>
         <span

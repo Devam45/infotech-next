@@ -693,6 +693,7 @@ export const en = {
       faq: "FAQ",
       settings: "Settings",
       label: "Admin navigation",
+      newCount: "{count} new",
     },
     copilot: {
       title: "Copilot",
@@ -845,6 +846,8 @@ export const en = {
     },
     common: {
       save: "Save",
+      unsavedChanges: "You have unsaved changes. Leave this page and lose them?",
+      newItem: "New",
       saving: "Saving…",
       cancel: "Cancel",
       delete: "Delete",
@@ -1179,7 +1182,7 @@ export const en = {
       locality: "Area / locality",
       region: "State",
       postalCode: "PIN code",
-      country: "Country code",
+      country: "Country",
       latitude: "Latitude",
       longitude: "Longitude",
       coordsHint: "Used to place the map pin. Copy from Google Maps (right-click the shop).",
