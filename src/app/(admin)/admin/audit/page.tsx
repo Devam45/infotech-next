@@ -13,15 +13,16 @@ const PAGE_SIZE = 30;
 const SOURCES: AuditSource[] = ["admin_ui", "copilot", "agent", "system"];
 
 interface PageProps {
-  searchParams: { page?: string; source?: string };
+  searchParams: Promise<{ page?: string; source?: string }>;
 }
 
 function json(value: unknown): string {
   return value === null || value === undefined ? "—" : JSON.stringify(value, null, 2);
 }
 
-export default async function AuditPage({ searchParams }: PageProps) {
-  const { t, locale } = getI18n();
+export default async function AuditPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t, locale } = await getI18n();
   const a = t.admin.audit;
   const page = Math.max(1, Number(searchParams.page) || 1);
   const source = SOURCES.find((s) => s === searchParams.source);

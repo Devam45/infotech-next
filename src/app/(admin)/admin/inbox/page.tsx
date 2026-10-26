@@ -14,7 +14,7 @@ import { UndoProvider } from "./UndoBar";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  searchParams: { tab?: string; view?: string; q?: string };
+  searchParams: Promise<{ tab?: string; view?: string; q?: string }>;
 }
 
 const LEAD_STATUSES: Record<InboxView, LeadStatus[]> = {
@@ -29,8 +29,9 @@ const TICKET_STATUSES: Record<InboxView, TicketStatus[]> = {
 const LIMIT: Record<InboxView, number> = { open: 200, closed: 50 };
 const URGENCY_RANK: Record<Ticket["urgency"], number> = { high: 0, medium: 1, low: 2 };
 
-export default async function InboxPage({ searchParams }: PageProps) {
-  const { t } = getI18n();
+export default async function InboxPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const ib = t.admin.inbox;
   const tab = searchParams.tab === "tickets" ? "tickets" : "leads";
   const view: InboxView = searchParams.view === "closed" ? "closed" : "open";

@@ -43,7 +43,7 @@ export async function createFaqAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = CreateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -72,10 +72,10 @@ export async function createFaqAction(
     revalidatePath("/admin/faq");
     revalidatePath("/admin", "layout");
     revalidatePath("/faq");
-    return { error: null, message: getI18n().t.admin.actions.faqCreated };
+    return { error: null, message: (await getI18n()).t.admin.actions.faqCreated };
   } catch (err) {
     logger.error("[createFaqAction] failed", { err });
-    return { error: getI18n().t.admin.common.failed, message: null };
+    return { error: (await getI18n()).t.admin.common.failed, message: null };
   }
 }
 
@@ -87,7 +87,7 @@ export async function updateFaqAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = UpdateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -113,10 +113,10 @@ export async function updateFaqAction(
     revalidatePath("/admin/faq");
     revalidatePath("/admin", "layout");
     revalidatePath("/faq");
-    return { error: null, message: getI18n().t.admin.actions.faqUpdated };
+    return { error: null, message: (await getI18n()).t.admin.actions.faqUpdated };
   } catch (err) {
     logger.error("[updateFaqAction] failed", { err });
-    return { error: getI18n().t.admin.common.updateFailed, message: null };
+    return { error: (await getI18n()).t.admin.common.updateFailed, message: null };
   }
 }
 

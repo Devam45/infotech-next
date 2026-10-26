@@ -8,8 +8,9 @@ import { AdminFaqList } from "./AdminFaqList";
 
 export const dynamic = "force-dynamic";
 
-export default async function FaqAdminPage({ searchParams }: { searchParams: { saved?: string } }) {
-  const { t } = getI18n();
+export default async function FaqAdminPage(props: { searchParams: Promise<{ saved?: string }> }) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const f = t.admin.faq;
   const items = await container.faqRepository.findAll();
   const published = items.filter((i) => i.is_published).length;

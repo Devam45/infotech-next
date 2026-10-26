@@ -1,8 +1,9 @@
 "use client";
 
+import { useActionState, startTransition } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { ProductFormSchema, type ProductFormValues } from "@/core/services/product-schema";
 import { saveProductAction, type SaveProductState } from "./actions";
@@ -79,7 +80,7 @@ function SubmitButton({ idle, busy }: { idle: string; busy: string }) {
 export function ProductForm({ categories, product, back }: Props) {
   const { t } = useI18n();
   const f = t.admin.productForm;
-  const [serverState, formAction] = useFormState<SaveProductState, FormData>(saveProductAction, {
+  const [serverState, formAction] = useActionState<SaveProductState, FormData>(saveProductAction, {
     error: null,
     warning: null,
   });
@@ -103,8 +104,8 @@ export function ProductForm({ categories, product, back }: Props) {
     fd.set("payload", JSON.stringify(values));
     if (product) fd.set("id", product.id);
     if (back) fd.set("back", back);
-    // Call the server action directly. useFormState's wrapper handles errors.
-    formAction(fd);
+    // Call the server action directly. useActionState's wrapper handles errors.
+    startTransition(() => formAction(fd));
   }
 
   // Schema messages are error codes; translate them for display.

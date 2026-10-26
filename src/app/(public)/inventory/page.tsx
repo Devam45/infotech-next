@@ -13,7 +13,7 @@ import { EmptyState } from "./EmptyState";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.inventory.title,
     description: t.meta.inventory.description,
@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 24;
 
 interface PageProps {
-  searchParams: { q?: string; category?: string; brand?: string; page?: string };
+  searchParams: Promise<{ q?: string; category?: string; brand?: string; page?: string }>;
 }
 
 interface Listing {
@@ -81,8 +81,9 @@ async function loadListing(
   }
 }
 
-export default async function InventoryPage({ searchParams }: PageProps) {
-  const { t } = getI18n();
+export default async function InventoryPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const query = searchParams.q?.trim().slice(0, 200) || undefined;
   const categorySlug = searchParams.category?.trim() || undefined;
   const brand = searchParams.brand?.trim() || undefined;

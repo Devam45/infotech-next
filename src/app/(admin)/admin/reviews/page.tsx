@@ -10,8 +10,9 @@ function parseTab(value: string | undefined): ReviewsTab {
   return value === "approved" || value === "all" ? value : "pending";
 }
 
-export default async function ReviewsPage({ searchParams }: { searchParams: { tab?: string } }) {
-  const { t } = getI18n();
+export default async function ReviewsPage(props: { searchParams: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const r = t.admin.reviews;
   const tab = parseTab(searchParams.tab);
   const [pending, approved, all] = await Promise.all([

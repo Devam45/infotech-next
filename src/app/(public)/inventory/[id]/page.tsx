@@ -15,7 +15,7 @@ import { productTitle } from "@/lib/product-title";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,8 +30,9 @@ function displayName(p: Product): string {
   return productTitle(p.brand, p.name);
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { t } = getI18n();
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+  const { t } = await getI18n();
   const product = await loadProduct(params.id).catch(() => null);
   if (!product) {
     return pageMetadata({
@@ -56,7 +57,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function ProductDetailPage({ params }: PageProps) {
+export default async function ProductDetailPage(props: PageProps) {
+  const params = await props.params;
   const product = await loadProduct(params.id);
   if (!product) notFound();
 
@@ -65,7 +67,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     product.category_id ? container.categoryRepository.findById(product.category_id) : null,
     getShopSettings(),
   ]);
-  const { t } = getI18n();
+  const { t } = await getI18n();
 
   const galleryImages = [...images]
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)

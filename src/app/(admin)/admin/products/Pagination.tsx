@@ -19,9 +19,9 @@ function buildHref(searchParams: Record<string, string | undefined>, page: numbe
   return qs ? `/admin/products?${qs}` : "/admin/products";
 }
 
-export function Pagination({ currentPage, totalPages, searchParams }: Props) {
+export async function Pagination({ currentPage, totalPages, searchParams }: Props) {
   if (totalPages <= 1) return null;
-  const { t } = getI18n();
+  const { t } = await getI18n();
 
   const prevDisabled = currentPage <= 1;
   const nextDisabled = currentPage >= totalPages;

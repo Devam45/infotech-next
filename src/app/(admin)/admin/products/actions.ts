@@ -60,7 +60,7 @@ export async function saveProductAction(
       const key = issue.path.join(".");
       fieldErrors[key] = issue.message;
     }
-    return { ...INITIAL, error: getI18n().t.admin.actions.invalid, fieldErrors };
+    return { ...INITIAL, error: (await getI18n()).t.admin.actions.invalid, fieldErrors };
   }
 
   const id = (formData.get("id") as string | null) || undefined;
@@ -96,7 +96,7 @@ export async function saveProductAction(
     // redirect() throws — propagate it. Don't swallow it as an error.
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     logger.error("[saveProductAction] failed", { err });
-    return { ...INITIAL, error: getI18n().t.admin.common.failed };
+    return { ...INITIAL, error: (await getI18n()).t.admin.common.failed };
   }
 }
 
@@ -118,7 +118,7 @@ export async function bulkStockAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = BulkStockSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -134,7 +134,7 @@ export async function bulkStockAction(
     });
     revalidatePath("/admin/products");
     revalidatePath("/admin", "layout");
-    const { t } = getI18n();
+    const { t } = await getI18n();
     return {
       error: null,
       message: interpolate(t.admin.actions.bulkStock, {
@@ -145,7 +145,7 @@ export async function bulkStockAction(
   } catch (err) {
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     logger.error("[bulkStockAction] failed", { err });
-    return { error: getI18n().t.admin.common.updateFailed, message: null };
+    return { error: (await getI18n()).t.admin.common.updateFailed, message: null };
   }
 }
 

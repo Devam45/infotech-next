@@ -15,18 +15,19 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 20;
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     q?: string;
     category?: string;
     brand?: string;
     page?: string;
     saved?: string;
     embed_failed?: string;
-  };
+  }>;
 }
 
-export default async function ProductsPage({ searchParams }: PageProps) {
-  const { t } = getI18n();
+export default async function ProductsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const p = t.admin.products;
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10) || 1);
   const filter: ProductFilter = {

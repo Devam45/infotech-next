@@ -25,7 +25,7 @@ async function getReviews(): Promise<Review[]> {
 export async function HomeReviews() {
   const [reviews, shop] = await Promise.all([getReviews(), getShopSettings()]);
   if (reviews.length === 0) return null;
-  const { t, locale } = getI18n();
+  const { t, locale } = await getI18n();
   const month = new Intl.DateTimeFormat(LOCALE_META[locale].tag, {
     year: "numeric",
     month: "long",

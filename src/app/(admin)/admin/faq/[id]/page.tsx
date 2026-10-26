@@ -3,8 +3,9 @@ import { container } from "@/infrastructure/container";
 import { getI18n } from "@/i18n/server";
 import { FaqForm } from "../FaqForm";
 
-export default async function EditFaqPage({ params }: { params: { id: string } }) {
-  const { t } = getI18n();
+export default async function EditFaqPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const { t } = await getI18n();
   const faq = await container.faqRepository.findById(params.id);
   if (!faq) notFound();
   return (

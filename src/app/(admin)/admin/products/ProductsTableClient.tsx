@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useActionState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Package } from "lucide-react";
-import { useFormState } from "react-dom";
 import {
   Table,
   TableBody,
@@ -50,7 +49,7 @@ export function ProductsTableClient({ products, categories, imageUrls, back }: P
   const c = t.admin.common;
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmingFor, setConfirmingFor] = useState<null | { inStock: boolean }>(null);
-  const [state, formAction] = useFormState<BulkStockState, FormData>(
+  const [state, formAction] = useActionState<BulkStockState, FormData>(
     bulkStockAction,
     INITIAL_STATE,
   );

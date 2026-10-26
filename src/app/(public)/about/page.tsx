@@ -3,7 +3,7 @@ import { getI18n } from "@/i18n/server";
 import { AboutContent } from "./AboutContent";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.about.title,
     description: t.meta.about.description,

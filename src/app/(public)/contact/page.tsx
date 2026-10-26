@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 import { ContactContent, type FaqTeaserItem } from "./ContactContent";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.contact.title,
     description: t.meta.contact.description,
@@ -20,7 +20,7 @@ const TEASER_COUNT = 3;
 
 /** First few published FAQs, translated for the visitor's language. */
 async function loadFaqTeaser(): Promise<{ items: FaqTeaserItem[]; translated: boolean }> {
-  const { locale } = getI18n();
+  const { locale } = await getI18n();
   try {
     const faqs = (await container.faqRepository.findAllPublished()).slice(0, TEASER_COUNT);
     const texts = faqs.flatMap((f) => [f.question, f.answer]);

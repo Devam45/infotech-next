@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ function SubmitButton({ idle, busy }: { idle: string; busy: string }) {
 export function VerifyForm() {
   const { t } = useI18n();
   const v = t.admin.login.verify;
-  const [state, formAction] = useFormState(verifyMfaAction, initialState);
+  const [state, formAction] = useActionState(verifyMfaAction, initialState);
 
   const error =
     state.error === "throttled"

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export type ReviewsTab = "pending" | "approved" | "all";
 
-export function ReviewsTabSwitcher({
+export async function ReviewsTabSwitcher({
   active,
   pendingCount,
   approvedCount,
@@ -16,7 +16,7 @@ export function ReviewsTabSwitcher({
   approvedCount: number;
   totalCount: number;
 }) {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   const tabs = [
     { value: "pending" as const, count: pendingCount, icon: Clock },
     { value: "approved" as const, count: approvedCount, icon: CheckCircle2 },

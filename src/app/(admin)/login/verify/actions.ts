@@ -28,7 +28,7 @@ export async function verifyMfaAction(
   if (access.status !== "mfa_required") redirect("/login");
 
   // Same budget as password attempts: 1,000,000 codes vs a handful of tries.
-  const ip = extractClientIp({ headers: headers() });
+  const ip = extractClientIp({ headers: await headers() });
   const throttle = await container.loginRateLimiter.check(`mfa:${ip}:${access.user.id}`);
   if (!throttle.allowed) {
     logger.warn("[verifyMfaAction] throttled", { ip });

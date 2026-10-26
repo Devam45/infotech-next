@@ -34,7 +34,7 @@ export async function updateLeadAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = LeadStatusSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
   try {
     const before = await container.leadRepository.findById(parsed.data.id);
@@ -52,10 +52,10 @@ export async function updateLeadAction(
     });
     revalidatePath("/admin/inbox");
     revalidatePath("/admin", "layout");
-    return { error: null, message: getI18n().t.admin.actions.leadUpdated };
+    return { error: null, message: (await getI18n()).t.admin.actions.leadUpdated };
   } catch (err) {
     logger.error("[updateLeadAction] failed", { err });
-    return { error: getI18n().t.admin.common.updateFailed, message: null };
+    return { error: (await getI18n()).t.admin.common.updateFailed, message: null };
   }
 }
 
@@ -67,7 +67,7 @@ export async function updateTicketAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = TicketStatusSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
   try {
     const before = await container.ticketRepository.findById(parsed.data.id);
@@ -85,9 +85,9 @@ export async function updateTicketAction(
     });
     revalidatePath("/admin/inbox");
     revalidatePath("/admin", "layout");
-    return { error: null, message: getI18n().t.admin.actions.ticketUpdated };
+    return { error: null, message: (await getI18n()).t.admin.actions.ticketUpdated };
   } catch (err) {
     logger.error("[updateTicketAction] failed", { err });
-    return { error: getI18n().t.admin.common.updateFailed, message: null };
+    return { error: (await getI18n()).t.admin.common.updateFailed, message: null };
   }
 }

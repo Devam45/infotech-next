@@ -1,8 +1,8 @@
 import { getI18n } from "@/i18n/server";
 import { GalleryItemForm } from "../GalleryItemForm";
 
-export default function NewGalleryItemPage() {
-  const { t } = getI18n();
+export default async function NewGalleryItemPage() {
+  const { t } = await getI18n();
   return (
     <div className="space-y-4">
       <div>

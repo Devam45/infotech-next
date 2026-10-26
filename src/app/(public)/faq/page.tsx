@@ -9,7 +9,7 @@ import { FaqContent } from "./FaqContent";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.faq.title,
     description: t.meta.faq.description,
@@ -19,7 +19,7 @@ export async function generateMetadata() {
 
 /** Published FAQs, translated by AI (and cached) for Hindi/Marathi visitors. */
 async function loadFaqs(): Promise<FaqEntry[]> {
-  const { locale } = getI18n();
+  const { locale } = await getI18n();
   const faqs = await container.faqRepository.findAllPublished();
   const translated = await translateTexts(
     faqs.flatMap((f) => [f.question, f.answer]),
@@ -34,7 +34,7 @@ async function loadFaqs(): Promise<FaqEntry[]> {
 
 export default async function FaqPage() {
   const faqs = await loadFaqs();
-  const { locale } = getI18n();
+  const { locale } = await getI18n();
 
   // FAQPage structured data, rebuilt per request from live content.
   const jsonLd = {

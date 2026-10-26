@@ -8,13 +8,13 @@ import { cookies, headers } from "next/headers";
 import { LOCALE_COOKIE, isLocale, negotiateLocale, type Locale } from "./config";
 import { getDictionary, type Dictionary } from "./dictionaries";
 
-export function getLocale(): Locale {
-  const fromCookie = cookies().get(LOCALE_COOKIE)?.value;
+export async function getLocale(): Promise<Locale> {
+  const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   if (isLocale(fromCookie)) return fromCookie;
-  return negotiateLocale(headers().get("accept-language"));
+  return negotiateLocale((await headers()).get("accept-language"));
 }
 
-export function getI18n(): { locale: Locale; t: Dictionary } {
-  const locale = getLocale();
+export async function getI18n(): Promise<{ locale: Locale; t: Dictionary }> {
+  const locale = await getLocale();
   return { locale, t: getDictionary(locale) };
 }

@@ -8,12 +8,11 @@ import { GalleryGrid } from "./GalleryGrid";
 
 export const dynamic = "force-dynamic";
 
-export default async function GalleryAdminPage({
-  searchParams,
-}: {
-  searchParams: { saved?: string };
+export default async function GalleryAdminPage(props: {
+  searchParams: Promise<{ saved?: string }>;
 }) {
-  const { t } = getI18n();
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const g = t.admin.gallery;
   const items = await container.galleryService.list();
   const withUrls = items.map((item) => ({

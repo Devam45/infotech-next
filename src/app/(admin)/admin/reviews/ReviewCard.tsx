@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useFormState } from "react-dom";
+import { useState, useEffect, useRef, useActionState, startTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,7 @@ export function ReviewCard({ review }: Props) {
   const r = t.admin.reviews;
   const c = t.admin.common;
   const [pending, setPending] = useState(false);
-  const [state, formAction] = useFormState<UpdateState, FormData>(updateReviewAction, INITIAL);
+  const [state, formAction] = useActionState<UpdateState, FormData>(updateReviewAction, INITIAL);
   // Shown immediately on click; the server's answer confirms or reverts it.
   const [flags, setFlags] = useState({
     is_approved: review.is_approved,
@@ -52,7 +51,7 @@ export function ReviewCard({ review }: Props) {
     fd.set("payload", JSON.stringify({ id: review.id, ...patch }));
     setFlags((f) => ({ ...f, ...patch }));
     setPending(true);
-    formAction(fd);
+    startTransition(() => formAction(fd));
   }
 
   async function handleDelete() {

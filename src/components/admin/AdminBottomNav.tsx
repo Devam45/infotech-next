@@ -7,8 +7,8 @@ import { AdminMoreSheet } from "./AdminMoreSheet";
  * Phone navigation: the four things the owner does at the counter as tabs,
  * everything else under "More" — nothing scrolls off-screen.
  */
-export function AdminBottomNav({ badges = {} }: { badges?: NavBadges }) {
-  const { t } = getI18n();
+export async function AdminBottomNav({ badges = {} }: { badges?: NavBadges }) {
+  const { t } = await getI18n();
   return (
     <nav
       aria-label={t.admin.nav.label}

@@ -5,12 +5,14 @@ import { ProductForm } from "../../ProductForm";
 import { ProductImagesPanel } from "./ProductImagesPanel";
 
 interface Props {
-  params: { id: string };
-  searchParams: { saved?: string; back?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string; back?: string }>;
 }
 
-export default async function EditProductPage({ params, searchParams }: Props) {
-  const { t } = getI18n();
+export default async function EditProductPage(props: Props) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const [product, categories, rawImages] = await Promise.all([
     container.productRepository.findById(params.id),
     container.categoryRepository.findAllActive(),

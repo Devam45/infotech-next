@@ -7,8 +7,8 @@ interface Props {
   productName: string;
 }
 
-export function Breadcrumb({ category, productName }: Props) {
-  const { t } = getI18n();
+export async function Breadcrumb({ category, productName }: Props) {
+  const { t } = await getI18n();
   return (
     <nav aria-label={t.product.breadcrumb} className="mb-6 text-sm">
       <ol className="flex flex-wrap items-center gap-1.5 text-ink-soft">
