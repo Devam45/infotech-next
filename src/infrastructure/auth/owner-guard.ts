@@ -11,6 +11,12 @@
  *   the signed-in email against the configured allowlist
  *   (ADMIN_EMAILS, falling back to OWNER_EMAIL).
  *
+ *   Two-step sign-in (TOTP): once the owner has a verified authenticator,
+ *   a password-only session is "mfa_required" until the 6-digit code is
+ *   entered (/login/verify). Whether a factor exists is read from the live
+ *   user record (getUser), not the session cookie, so a password session
+ *   opened before MFA was turned on cannot keep working without the code.
+ *
  * Usage:
  *   - Server Components / layouts: `const owner = await getOwner()`
  *   - Server actions:              `await requireOwner()` (throws)
@@ -35,8 +41,26 @@ export function isOwnerEmail(email: string | null | undefined): boolean {
 
 export type OwnerCheck =
   | { status: "owner"; user: User }
+  | { status: "mfa_required"; user: User }
   | { status: "anonymous" }
   | { status: "forbidden"; user: User };
+
+/** Verified authenticators on the (live) user record. */
+export function verifiedFactors(user: Pick<User, "factors">) {
+  return (user.factors ?? []).filter((f) => f.status === "verified");
+}
+
+/**
+ * Whether this session still owes the second step: the user has a verified
+ * authenticator but the session's assurance level is below aal2. An unknown
+ * level counts as not verified.
+ */
+export function needsSecondFactor(
+  user: Pick<User, "factors">,
+  currentLevel: string | null | undefined,
+): boolean {
+  return verifiedFactors(user).length > 0 && currentLevel !== "aal2";
+}
 
 /**
  * Resolve the current request's session against the owner allowlist.
@@ -55,10 +79,13 @@ export const checkOwner = cache(async (): Promise<OwnerCheck> => {
     });
     return { status: "forbidden", user };
   }
+  // getUser() above validated the access token, so its aal claim can be trusted.
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (needsSecondFactor(user, aal?.currentLevel)) return { status: "mfa_required", user };
   return { status: "owner", user };
 });
 
-/** Returns the owner user, or null for anonymous / non-allowlisted sessions. */
+/** Returns the owner user, or null for anonymous, non-allowlisted or not-yet-verified sessions. */
 export async function getOwner(): Promise<User | null> {
   const result = await checkOwner();
   return result.status === "owner" ? result.user : null;
@@ -74,7 +101,7 @@ export async function requireOwner(): Promise<User> {
 /** For route handlers: a 401/403 response to return, or null when allowed. */
 export async function ownerGuardResponse(): Promise<NextResponse | null> {
   const result = await checkOwner();
-  if (result.status === "anonymous") {
+  if (result.status === "anonymous" || result.status === "mfa_required") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (result.status === "forbidden") {

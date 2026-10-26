@@ -1209,6 +1209,30 @@ export const en = {
       submit: "Save settings",
       lastSaved: "Last saved {time}",
     },
+    security: {
+      title: "Two-step sign-in",
+      onBody: "On. Signing in needs your password and a 6-digit code from your authenticator app.",
+      offBody:
+        "Off. Add a 6-digit code from your phone to signing in, so a stolen password alone can't open the admin.",
+      added: "Authenticator added {date}",
+      setUp: "Turn on two-step sign-in",
+      addAnother: "Add a backup phone",
+      remove: "Remove",
+      removeConfirm:
+        "Remove this authenticator? If it is the last one, signing in will need only your password.",
+      step1:
+        "1. Install an authenticator app (Google Authenticator, Microsoft Authenticator or similar).",
+      step2: "2. In the app, add an account and scan this code.",
+      cantScan: "Can't scan? Type this key instead:",
+      step3: "3. Enter the 6-digit code the app shows:",
+      confirm: "Confirm and turn on",
+      cancel: "Cancel",
+      enabled: "Two-step sign-in is on.",
+      failed: "Something went wrong. Please try again.",
+      wrongCode: "That code didn't match. Try the newest code from the app.",
+      nudge: "Protect the admin: turn on two-step sign-in",
+      nudgeBody: "Takes two minutes with an authenticator app on your phone.",
+    },
     login: {
       title: "Owner sign-in",
       subtitle: "{shop} — shop management",
@@ -1222,6 +1246,21 @@ export const en = {
         invalid: "Enter a valid email and password.",
         credentials: "Incorrect email or password.",
         throttled: "Too many attempts. Try again in {minutes} minute(s).",
+      },
+      verify: {
+        title: "Enter your 6-digit code",
+        subtitle: "Open your authenticator app and type the code shown for {shop}.",
+        code: "6-digit code",
+        submit: "Verify",
+        submitting: "Checking…",
+        otherAccount: "Sign out",
+        lostDevice:
+          "Lost your phone? The site administrator can reset two-step sign-in from the Supabase dashboard.",
+        errors: {
+          invalid: "Enter the 6 digits from your app.",
+          code: "That code didn't work. Check the time on your phone and try the newest code.",
+          throttled: "Too many attempts. Try again in {minutes} minute(s).",
+        },
       },
     },
   },
