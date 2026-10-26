@@ -67,6 +67,10 @@ jobs:
     name: Dependency audit and secret scan
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # gitleaks lists the PR's commits via the API; still read-only.
+    permissions:
+      contents: read
+      pull-requests: read
 
     steps:
       - name: Checkout
