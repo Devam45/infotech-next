@@ -1,0 +1,36 @@
+# Weekly dependency and GitHub Actions updates as reviewable PRs (free).
+# Security fixes arrive as soon as an advisory is published, regardless of
+# the schedule. Minor/patch updates are grouped to keep the PR count low;
+# AI SDK updates get their own group because they can change model
+# behaviour: run the AI quality gate (Actions → AI quality) before merging.
+version: 2
+updates:
+  - package-ecosystem: npm # reads pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+    groups:
+      ai-sdk:
+        patterns: ["ai", "@ai-sdk/*", "@google/genai", "@langfuse/*"]
+        update-types: [minor, patch]
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Majors are planned upgrades, not weekly bumps (Next 15 is its own PR).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions # keeps the SHA pins current
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kolkata
+    groups:
+      actions:
+        patterns: ["*"]

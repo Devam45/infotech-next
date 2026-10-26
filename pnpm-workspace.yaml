@@ -1,9 +1,65 @@
 allowBuilds:
-  '@google/genai': false
+  "@google/genai": false
   protobufjs: false
   msw: false
   unrs-resolver: false
   esbuild: true
 minimumReleaseAgeExclude:
-  - '@ai-sdk/mistral@4.0.50'
-  - '@ai-sdk/provider-utils@5.0.47'
+  - "@ai-sdk/mistral@4.0.50"
+  - "@ai-sdk/provider-utils@5.0.47"
+# Security floors for transitive dependencies (pnpm audit), each kept within
+# the major its parents ask for. Remove an entry once the parent ships it.
+overrides:
+  "@babel/core@^7": ^7.29.6
+  "@hono/node-server@^1": ^1.19.15
+  baseline-browser-mapping@^2: ^2.11.0
+  body-parser@^2: ^2.4.0
+  browserslist@^4: ^4.28.7
+  fast-uri@^3: ^3.1.9
+  hono@^4: ^4.13.11
+  ip-address@^10: ^10.7.4
+  js-yaml@^3: ^3.15.2
+  nanoid@^3: ^3.3.18
+  postcss@^8: ^8.5.23
+  protobufjs@^7: ^7.6.5
+  proxy-addr@^2: ^2.0.8
+  qs@^6: ^6.16.0
+  source-map-js@^1: ^1.2.2
+  undici@^7: ^7.30.1
+  zod@^4: ^4.6.6
+
+# Known advisories we cannot fix by a patch release (pnpm audit skips these;
+# any new advisory still fails CI). Each group goes with its upgrade:
+auditConfig:
+  ignoreGhsas:
+    # next 14.2.35 is the last 14.x; fixed by the Next 15.5.28+ upgrade.
+    # The critical image-optimizer RCEs (GHSA-2xp9, GHSA-2464) are in sharp,
+    # which is pinned to the fixed ^0.35.5 above; GHSA-p293 is Windows-only.
+    - GHSA-2464-fhr4-w9xw # critical: Unauthenticated Remote Code Execution in Image Optimization API when S
+    - GHSA-2xp9-vwfh-vxw4 # critical: Unauthenticated Remote Code Execution in Image Optimization API when A
+    - GHSA-36qx-fr4f-26g5 # high: has a Middleware / Proxy bypass in Pages Router applications using i18
+    - GHSA-3g8h-86w9-wvmq # low: 's Middleware / Proxy redirects can be cache-poisoned
+    - GHSA-3x4c-7xq6-9pq8 # moderate: Unbounded next/image disk cache growth can exhaust storage
+    - GHSA-4633-3j49-mh5q # moderate: Cache confusion of response bodies for requests with bodies containing
+    - GHSA-4c39-4ccg-62r3 # moderate: Unbounded Server Action payload in Edge runtime
+    - GHSA-68g3-v927-f742 # moderate: Cache confusion of response bodies for requests with bodies
+    - GHSA-89xv-2m56-2m9x # high: Server-Side Request Forgery in Server Actions on custom servers
+    - GHSA-8h8q-6873-q5fj # high: Vulnerable to Denial of Service with Server Components
+    - GHSA-955p-x3mx-jcvp # moderate: Unauthenticated disclosure of internal Server Function endpoints
+    - GHSA-9g9p-9gw9-jx7f # moderate: self-hosted applications vulnerable to DoS via Image Optimizer remoteP
+    - GHSA-c4j6-fc7j-m34r # high: vulnerable to server-side request forgery in applications using WebSoc
+    - GHSA-ffhc-5mcf-pf4q # moderate: vulnerable to cross-site scripting in App Router applications using CS
+    - GHSA-ggv3-7p47-pfv8 # moderate: HTTP request smuggling in rewrites
+    - GHSA-gx5p-jg67-6x7h # moderate: has cross-site scripting in beforeInteractive scripts with untrusted i
+    - GHSA-h25m-26qc-wcjf # high: HTTP request deserialization can lead to DoS when using insecure React
+    - GHSA-h64f-5h5j-jqjh # moderate: has a Denial of Service in the Image Optimization API
+    - GHSA-m99w-x7hq-7vfj # high: Denial of Service in App Router using Server Actions
+    - GHSA-p293-qw3h-jr36 # critical: Unauthenticated Remote Code Execution on windows-hosted servers
+    - GHSA-p3m5-59mp-jv5r # high: Denial of Service in App Router using Server Actions
+    - GHSA-p9j2-gv94-2wf4 # high: Server-Side Request Forgery in rewrites via attacker-controlled destin
+    - GHSA-q4gf-8mx6-v5v3 # high: has a Denial of Service with Server Components
+    - GHSA-vfv6-92ff-j949 # low: vulnerable to cache poisoning via collisions in React Server Component
+    - GHSA-wfc6-r584-vfw7 # moderate: vulnerable to cache poisoning in React Server Component responses
+    # zod 3 (app-wide); fixed by migrating to zod 4. Chat bodies are bounded by
+    # the Vercel 4.5 MB request limit and rate limits meanwhile.
+    - GHSA-mrhx-c7xc-m3w5 # high: Zod can exhaust memory while validating oversized constrained collecti
