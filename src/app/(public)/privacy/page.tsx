@@ -8,7 +8,7 @@ import { Markdown } from "@/components/public/chat/Markdown";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.privacy.title,
     description: t.meta.privacy.description,
@@ -18,7 +18,7 @@ export async function generateMetadata() {
 
 export default async function PrivacyPage() {
   const shop = await getShopSettings();
-  const { t } = getI18n();
+  const { t } = await getI18n();
   const vars = {
     site: new URL(SITE_URL).host,
     shop: shop.shop_name,

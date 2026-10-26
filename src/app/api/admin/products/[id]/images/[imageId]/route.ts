@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 
 export async function DELETE(
   _req: Request,
-  { params }: { params: { id: string; imageId: string } },
+  props: { params: Promise<{ id: string; imageId: string }> },
 ) {
+  const params = await props.params;
   const unauthorized = await ownerGuardResponse();
   if (unauthorized) return unauthorized;
 

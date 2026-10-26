@@ -10,7 +10,7 @@ import { container } from "@/infrastructure/container";
 import { extractClientIp } from "@/lib/http-utils";
 import { logger } from "@/lib/logger";
 
-/** Shape returned to useFormState in the login page for inline error display. */
+/** Shape returned to useActionState in the login page for inline error display. */
 export interface LoginFormState {
   /** Translation key for the error, resolved by the client. */
   error: "invalid" | "credentials" | "throttled" | null;
@@ -36,7 +36,7 @@ export async function loginAction(
 
   // Throttle by IP + email so one attacker can't brute-force a password,
   // and a shared IP (shop Wi-Fi) doesn't lock out other accounts.
-  const ip = extractClientIp({ headers: headers() });
+  const ip = extractClientIp({ headers: await headers() });
   const throttle = await container.loginRateLimiter.check(
     `${ip}:${parsed.data.email.toLowerCase()}`,
   );

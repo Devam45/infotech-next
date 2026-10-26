@@ -12,7 +12,7 @@ import { LoginForm } from "./LoginForm";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return { title: t.admin.login.title, robots: { index: false, follow: false } };
 }
 

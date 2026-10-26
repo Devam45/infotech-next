@@ -14,7 +14,7 @@ import { getI18n } from "@/i18n/server";
 import { logger } from "@/lib/logger";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.home.title,
     description: t.meta.home.description,

@@ -12,8 +12,8 @@ import { getI18n } from "@/i18n/server";
  * counter), then language, theme, the public site and sign-out. The
  * signed-in email is on the sign-out control, not the headline.
  */
-export function AdminHeader({ userEmail }: { userEmail: string }) {
-  const { t } = getI18n();
+export async function AdminHeader({ userEmail }: { userEmail: string }) {
+  const { t } = await getI18n();
   return (
     <header className="glass sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-x-0 border-t-0 border-b-line/60 px-4 md:px-8">
       <OpenNowBadge className="bg-card" />

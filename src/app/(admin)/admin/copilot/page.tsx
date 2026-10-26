@@ -7,7 +7,7 @@ import { CopilotClient } from "./CopilotClient";
 export const dynamic = "force-dynamic";
 
 export default async function CopilotPage() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   const pending = await container.copilotActions
     .listRecent(20, "proposed")
     .catch((err: unknown) => {

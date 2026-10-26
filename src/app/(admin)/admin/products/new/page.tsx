@@ -3,7 +3,7 @@ import { getI18n } from "@/i18n/server";
 import { ProductForm } from "../ProductForm";
 
 export default async function NewProductPage() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   const categories = await container.categoryRepository.findAllActive();
   return (
     <div className="space-y-4">

@@ -1,8 +1,7 @@
 "use client";
 
-import { useFormState } from "react-dom";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,9 +31,9 @@ export function FaqForm({ initial }: Props) {
   const router = useRouter();
   const isEdit = Boolean(initial);
 
-  // useFormState dispatches the right action depending on mode
+  // useActionState dispatches the right action depending on mode
   const action = isEdit ? updateFaqAction : createFaqAction;
-  const [state, formAction] = useFormState(action, INITIAL_STATE);
+  const [state, formAction] = useActionState(action, INITIAL_STATE);
   const [isPending, startTransition] = useTransition();
 
   // Form fields as local state. Plain useState (no react-hook-form needed

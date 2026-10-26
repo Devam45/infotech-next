@@ -6,8 +6,14 @@
  * WhatsApp links.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useFormState } from "react-dom";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  useActionState,
+  startTransition,
+} from "react";
 import { ChevronDown, ChevronUp, Loader2, MessageSquare, NotebookPen } from "lucide-react";
 import {
   Select,
@@ -59,7 +65,7 @@ export function InboxCard<S extends string>(props: Props<S>) {
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [notes, setNotes] = useState(props.ownerNotes ?? "");
   const [pending, setPending] = useState(false);
-  const [state, formAction] = useFormState<UpdateState, FormData>(props.action, INITIAL_STATE);
+  const [state, formAction] = useActionState<UpdateState, FormData>(props.action, INITIAL_STATE);
   const announce = useAnnounceChange();
 
   const last = useRef(state);
@@ -78,7 +84,7 @@ export function InboxCard<S extends string>(props: Props<S>) {
 
   function submit(nextStatus: S | null, nextNotes: string | null) {
     setPending(true);
-    formAction(payload(nextStatus ?? props.status, nextNotes ?? notes));
+    startTransition(() => formAction(payload(nextStatus ?? props.status, nextNotes ?? notes)));
   }
 
   function changeStatus(next: S) {

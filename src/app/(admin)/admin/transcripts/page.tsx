@@ -9,11 +9,12 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 25;
 
 interface PageProps {
-  searchParams: { page?: string };
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default async function TranscriptsPage({ searchParams }: PageProps) {
-  const { t } = getI18n();
+export default async function TranscriptsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const page = Math.max(1, Number(searchParams.page) || 1);
   // Fetch one extra row to know whether an older page exists.
   const rows = await container.conversationRepository.findRecent(

@@ -7,8 +7,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { getI18n } from "@/i18n/server";
 
-export default function AdminLoading() {
-  const { t } = getI18n();
+export default async function AdminLoading() {
+  const { t } = await getI18n();
   return (
     <div className="space-y-5" aria-busy="true">
       <span className="sr-only" role="status">

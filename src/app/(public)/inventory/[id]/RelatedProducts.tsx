@@ -32,7 +32,7 @@ async function loadRelated(product: Product): Promise<Product[]> {
 export async function RelatedProducts({ product }: { product: Product }) {
   const related = await loadRelated(product);
   if (related.length === 0) return null;
-  const { t } = getI18n();
+  const { t } = await getI18n();
   const imageUrls = await container.productImageService.primaryImageUrls(related.map((p) => p.id));
 
   return (

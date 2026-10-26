@@ -23,7 +23,7 @@ export async function saveSettingsAction(
   formData: FormData,
 ): Promise<SettingsActionState> {
   const owner = await requireOwner();
-  const { t } = getI18n();
+  const { t } = await getI18n();
 
   let payload: unknown;
   try {

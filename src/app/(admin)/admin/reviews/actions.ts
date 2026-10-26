@@ -36,7 +36,7 @@ export async function updateReviewAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = UpdateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
 
   try {
@@ -58,10 +58,10 @@ export async function updateReviewAction(
     });
     revalidatePath("/admin/reviews");
     revalidatePath("/admin", "layout");
-    return { error: null, message: getI18n().t.admin.actions.reviewUpdated };
+    return { error: null, message: (await getI18n()).t.admin.actions.reviewUpdated };
   } catch (err) {
     logger.error("[updateReviewAction] failed", { err });
-    return { error: getI18n().t.admin.common.updateFailed, message: null };
+    return { error: (await getI18n()).t.admin.common.updateFailed, message: null };
   }
 }
 
@@ -73,7 +73,7 @@ export async function createReviewAction(
   const raw = JSON.parse(String(formData.get("payload") ?? "{}"));
   const parsed = CreateSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: getI18n().t.admin.actions.invalid, message: null };
+    return { error: (await getI18n()).t.admin.actions.invalid, message: null };
   }
   try {
     const created = await container.reviewRepository.create({
@@ -92,10 +92,10 @@ export async function createReviewAction(
     });
     revalidatePath("/admin/reviews");
     revalidatePath("/admin", "layout");
-    return { error: null, message: getI18n().t.admin.actions.reviewAdded };
+    return { error: null, message: (await getI18n()).t.admin.actions.reviewAdded };
   } catch (err) {
     logger.error("[createReviewAction] failed", { err });
-    return { error: getI18n().t.admin.common.failed, message: null };
+    return { error: (await getI18n()).t.admin.common.failed, message: null };
   }
 }
 

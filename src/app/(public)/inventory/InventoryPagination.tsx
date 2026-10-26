@@ -44,9 +44,9 @@ function getPageItems(current: number, total: number): (number | "...")[] {
   return items;
 }
 
-export function InventoryPagination({ currentPage, totalPages, baseQuery }: Props) {
+export async function InventoryPagination({ currentPage, totalPages, baseQuery }: Props) {
   if (totalPages <= 1) return null;
-  const { t } = getI18n();
+  const { t } = await getI18n();
 
   const items = getPageItems(currentPage, totalPages);
   const hasPrev = currentPage > 1;

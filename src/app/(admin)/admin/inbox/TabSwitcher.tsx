@@ -20,7 +20,7 @@ const pill = (active: boolean) =>
   );
 
 /** URL-driven tabs (leads/repairs, open/closed): shareable, and the back button works. */
-export function TabSwitcher({
+export async function TabSwitcher({
   active,
   view,
   query,
@@ -33,7 +33,7 @@ export function TabSwitcher({
   leadCount: number;
   ticketCount: number;
 }) {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   const ib = t.admin.inbox;
   const tabs: Array<{ key: InboxTab; label: string; count: number; icon: LucideIcon }> = [
     { key: "leads", label: ib.leads, count: leadCount, icon: Inbox },

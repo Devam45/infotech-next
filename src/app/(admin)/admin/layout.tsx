@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (access.status === "mfa_required") redirect("/login/verify");
   // Anonymous or not on the owner allowlist: back to login.
   if (access.status !== "owner") redirect("/login");
-  const { t, locale } = getI18n();
+  const { t, locale } = await getI18n();
   const badges = { inbox: await newInboxCount() };
 
   return (

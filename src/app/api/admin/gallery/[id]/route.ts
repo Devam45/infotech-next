@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
 
 const PatchSchema = z.object({ is_published: z.boolean() });
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const unauthorized = await ownerGuardResponse();
   if (unauthorized) return unauthorized;
 
@@ -31,7 +32,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const unauthorized = await ownerGuardResponse();
   if (unauthorized) return unauthorized;
 

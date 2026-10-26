@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const RANGES = [7, 30, 90] as const;
 
 interface PageProps {
-  searchParams: { days?: string };
+  searchParams: Promise<{ days?: string }>;
 }
 
 function pct(r: Ratio): string {
@@ -44,8 +44,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default async function InsightsPage({ searchParams }: PageProps) {
-  const { t } = getI18n();
+export default async function InsightsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const i = t.admin.insights;
   const days = RANGES.find((d) => d === Number(searchParams.days)) ?? 30;
   const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();

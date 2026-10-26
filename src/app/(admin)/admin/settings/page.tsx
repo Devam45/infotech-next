@@ -7,7 +7,7 @@ import { TwoStepPanel } from "./TwoStepPanel";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   // Read fresh (bypassing the page cache) so the form always shows the stored row.
   container.shopSettingsService.invalidate();
   const [settings, owner] = await Promise.all([container.shopSettingsService.get(), getOwner()]);

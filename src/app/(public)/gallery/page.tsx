@@ -10,7 +10,7 @@ import { GalleryItemCard } from "./GalleryItemCard";
 import { EmptyState } from "./EmptyState";
 
 export async function generateMetadata() {
-  const { t } = getI18n();
+  const { t } = await getI18n();
   return pageMetadata({
     title: t.meta.gallery.title,
     description: t.meta.gallery.description,
@@ -24,7 +24,7 @@ const GALLERY_BUCKET = "repair-gallery";
 const DEVICES: DeviceType[] = ["laptop", "desktop", "printer", "cctv"];
 
 interface PageProps {
-  searchParams: { device?: string };
+  searchParams: Promise<{ device?: string }>;
 }
 
 function resolveImageUrl(path: string): string {
@@ -35,7 +35,7 @@ function resolveImageUrl(path: string): string {
 
 /** Owner-written titles/descriptions, translated for Hindi/Marathi visitors. */
 async function localize(items: GalleryItem[]): Promise<GalleryItem[]> {
-  const { locale } = getI18n();
+  const { locale } = await getI18n();
   const texts = items.flatMap((i) => [i.title, i.description ?? ""]);
   const out = await translateTexts(texts, locale);
   return items.map((item, n) => ({
@@ -45,8 +45,9 @@ async function localize(items: GalleryItem[]): Promise<GalleryItem[]> {
   }));
 }
 
-export default async function GalleryPage({ searchParams }: PageProps) {
-  const { t } = getI18n();
+export default async function GalleryPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const { t } = await getI18n();
   const all = await container.galleryRepository.findAllPublished();
 
   const counts = Object.fromEntries([

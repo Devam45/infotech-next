@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useEffect, useRef, useActionState, startTransition } from "react";
+import { useFormStatus } from "react-dom";
 import { Plus, Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -44,7 +44,7 @@ export function NewReviewDialog() {
   const [comment, setComment] = useState("");
   const [approved, setApproved] = useState(true);
   const [featured, setFeatured] = useState(false);
-  const [state, formAction] = useFormState<UpdateState, FormData>(createReviewAction, INITIAL);
+  const [state, formAction] = useActionState<UpdateState, FormData>(createReviewAction, INITIAL);
 
   // When the action returns a success message, close the dialog and reset state.
   const lastResponseRef = useRef(state);
@@ -71,7 +71,7 @@ export function NewReviewDialog() {
         is_featured: featured,
       }),
     );
-    formAction(formData);
+    startTransition(() => formAction(formData));
   }
 
   return (

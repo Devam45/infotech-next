@@ -3,8 +3,8 @@ import { PrivacyRequests } from "./PrivacyRequests";
 
 export const dynamic = "force-dynamic";
 
-export default function PrivacyPage() {
-  const { t } = getI18n();
+export default async function PrivacyPage() {
+  const { t } = await getI18n();
   const p = t.admin.privacy;
   return (
     <div className="space-y-5">

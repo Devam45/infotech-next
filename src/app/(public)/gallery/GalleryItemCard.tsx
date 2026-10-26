@@ -11,7 +11,7 @@ const DEVICE_ICONS: Record<DeviceType, typeof Laptop> = {
   cctv: Camera,
 };
 
-export function GalleryItemCard({
+export async function GalleryItemCard({
   item,
   beforeUrl,
   afterUrl,
@@ -20,7 +20,7 @@ export function GalleryItemCard({
   beforeUrl: string;
   afterUrl: string;
 }) {
-  const { t, locale } = getI18n();
+  const { t, locale } = await getI18n();
   const DeviceIcon = DEVICE_ICONS[item.device_type] ?? Laptop;
   const deviceLabel = t.gallery.device[item.device_type];
   const date = new Intl.DateTimeFormat(LOCALE_META[locale].tag, {

@@ -71,7 +71,7 @@ function StatCard({
 }
 
 export default async function AdminDashboardPage() {
-  const { t, locale } = getI18n();
+  const { t, locale } = await getI18n();
   const a = t.admin.dashboard;
   const [shop, owner, productCount, leads, tickets, pendingReviews, recentChats] =
     await Promise.all([

@@ -77,17 +77,13 @@ const nextConfig = {
     ],
   },
 
+  // Load the OpenTelemetry / Langfuse SDKs from node_modules at runtime
+  // instead of bundling them (they pull in gRPC and Node built-ins).
+  // (src/instrumentation.ts needs no flag since Next 15.)
+  serverExternalPackages: ["@opentelemetry/sdk-node", "@langfuse/otel", "@langfuse/vercel-ai-sdk"],
+
   // ── Experimental ──────────────────────────────────────────────────────────
   experimental: {
-    // Required on Next 14 for src/instrumentation.ts (Langfuse tracing).
-    instrumentationHook: true,
-    // Load the OpenTelemetry / Langfuse SDKs from node_modules at runtime
-    // instead of bundling them (they pull in gRPC and Node built-ins).
-    serverComponentsExternalPackages: [
-      "@opentelemetry/sdk-node",
-      "@langfuse/otel",
-      "@langfuse/vercel-ai-sdk",
-    ],
     staleTimes: {
       dynamic: 0,
       static: 180,

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { useFormState } from "react-dom";
+import { useEffect, useState, useTransition, type ReactNode, useActionState } from "react";
 import { CheckCircle2, Copy, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,7 +46,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function SettingsForm({ initial }: { initial: ShopSettings }) {
   const { t, locale } = useI18n();
   const s = t.admin.settings;
-  const [state, formAction] = useFormState(saveSettingsAction, INITIAL);
+  const [state, formAction] = useActionState(saveSettingsAction, INITIAL);
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useState(initial);
   const [brands, setBrands] = useState(initial.brand_partners.join(", "));

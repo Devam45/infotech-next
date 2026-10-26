@@ -1,8 +1,8 @@
 import { getI18n } from "@/i18n/server";
 import { FaqForm } from "../FaqForm";
 
-export default function NewFaqPage() {
-  const { t } = getI18n();
+export default async function NewFaqPage() {
+  const { t } = await getI18n();
   return (
     <div className="space-y-4">
       <div>

@@ -26,7 +26,7 @@ export async function HomeFeaturedProducts() {
   const products = [...featured].sort(
     (a, b) => Number(!imageUrls[a.id]) - Number(!imageUrls[b.id]),
   );
-  const { t } = getI18n();
+  const { t } = await getI18n();
 
   return (
     <section className="wall-violet overflow-hidden pb-8 pt-24 lg:pt-32">
