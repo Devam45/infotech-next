@@ -30,6 +30,8 @@ async function newInboxCount(): Promise<number> {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const access = await checkOwner();
+  // Password done, 6-digit code still owed: finish signing in.
+  if (access.status === "mfa_required") redirect("/login/verify");
   // Anonymous or not on the owner allowlist: back to login.
   if (access.status !== "owner") redirect("/login");
   const { t, locale } = getI18n();

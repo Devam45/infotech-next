@@ -19,6 +19,7 @@ export async function generateMetadata() {
 export default async function LoginPage() {
   const access = await checkOwner();
   if (access.status === "owner") redirect("/admin");
+  if (access.status === "mfa_required") redirect("/login/verify");
 
   const [{ t, locale }, shop] = await Promise.all([getI18n(), getShopSettings()]);
 

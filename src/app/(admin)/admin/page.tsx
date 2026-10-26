@@ -7,6 +7,7 @@ import {
   Package,
   PlusCircle,
   Settings,
+  ShieldAlert,
   Sparkles,
   Star,
   Wrench,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { container } from "@/infrastructure/container";
 import { getShopSettings } from "@/infrastructure/shop-settings";
+import { getOwner, verifiedFactors } from "@/infrastructure/auth/owner-guard";
 import { getI18n } from "@/i18n/server";
 import { formatRelative, interpolate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
@@ -71,20 +73,22 @@ function StatCard({
 export default async function AdminDashboardPage() {
   const { t, locale } = getI18n();
   const a = t.admin.dashboard;
-  const [shop, productCount, leads, tickets, pendingReviews, recentChats] = await Promise.all([
-    getShopSettings(),
-    container.productRepository.count({ is_active: true }),
-    Promise.all(
-      (["new", "contacted", "qualified"] as const).map((s) =>
-        container.leadRepository.findByStatus(s),
-      ),
-    ).then((r) => r.flat()),
-    Promise.all(
-      (["new", "in_progress"] as const).map((s) => container.ticketRepository.findByStatus(s)),
-    ).then((r) => r.flat()),
-    container.reviewRepository.findPending(),
-    container.conversationRepository.findRecent(200, 0),
-  ]);
+  const [shop, owner, productCount, leads, tickets, pendingReviews, recentChats] =
+    await Promise.all([
+      getShopSettings(),
+      getOwner(),
+      container.productRepository.count({ is_active: true }),
+      Promise.all(
+        (["new", "contacted", "qualified"] as const).map((s) =>
+          container.leadRepository.findByStatus(s),
+        ),
+      ).then((r) => r.flat()),
+      Promise.all(
+        (["new", "in_progress"] as const).map((s) => container.ticketRepository.findByStatus(s)),
+      ).then((r) => r.flat()),
+      container.reviewRepository.findPending(),
+      container.conversationRepository.findRecent(200, 0),
+    ]);
 
   const weekAgo = Date.now() - WEEK_MS;
   const chatsThisWeek = recentChats.filter(
@@ -128,6 +132,22 @@ export default async function AdminDashboardPage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{a.subtitle}</p>
       </div>
+
+      {owner && verifiedFactors(owner).length === 0 && (
+        <Link
+          href="/admin/settings#security"
+          className="flex items-start gap-3 rounded-2xl border border-danger/40 bg-card p-4 shadow-soft transition-colors hover:border-danger"
+        >
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold">{t.admin.security.nudge}</span>
+            <span className="block text-sm text-muted-foreground">
+              {t.admin.security.nudgeBody}
+            </span>
+          </span>
+          <ArrowRight className="ml-auto mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
