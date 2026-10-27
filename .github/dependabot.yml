@@ -14,15 +14,26 @@ updates:
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
     groups:
+      # `ai` and `@ai-sdk/*` share types: updated apart, they fail typecheck.
       ai-sdk:
+        applies-to: version-updates
         patterns: ["ai", "@ai-sdk/*", "@google/genai", "@langfuse/*"]
         update-types: [minor, patch]
+      ai-sdk-security:
+        applies-to: security-updates
+        patterns: ["ai", "@ai-sdk/*", "@google/genai", "@langfuse/*"]
       minor-and-patch:
+        applies-to: version-updates
+        exclude-patterns: ["ai", "@ai-sdk/*", "@google/genai", "@langfuse/*"]
         update-types: [minor, patch]
     ignore:
       # Majors are planned upgrades, not weekly bumps (Next 15 is its own PR).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Langfuse's OpenTelemetry SDK accepts only @opentelemetry/api <1.10;
+      # lift this once `pnpm peers check` is clean with 1.10.
+      - dependency-name: "@opentelemetry/api"
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: github-actions # keeps the SHA pins current
     directory: /
