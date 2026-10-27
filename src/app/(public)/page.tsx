@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { OptionalSection } from "@/components/OptionalSection";
 import { HomeHero, type HeroStock } from "./HomeHero";
 import { HomeAsk } from "./HomeAsk";
 import { HomePartners } from "./HomePartners";
@@ -71,15 +71,15 @@ export default async function HomePage() {
   return (
     <>
       <HomeHero stock={stock} />
-      {/* Suspense boundaries stream DB-backed sections independently. */}
-      <Suspense fallback={<HomeFeaturedProductsSkeleton />}>
+      {/* DB-backed sections stream independently; a failure hides only that section. */}
+      <OptionalSection name="featured products" loading={<HomeFeaturedProductsSkeleton />}>
         <HomeFeaturedProducts />
-      </Suspense>
+      </OptionalSection>
       <HomeAsk />
       <HomePartners />
-      <Suspense fallback={<HomeReviewsSkeleton />}>
+      <OptionalSection name="reviews" loading={<HomeReviewsSkeleton />}>
         <HomeReviews />
-      </Suspense>
+      </OptionalSection>
       <HomeOwner />
       <HomeCTA />
     </>

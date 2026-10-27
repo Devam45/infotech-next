@@ -9,6 +9,7 @@ import type { Product } from "@/ports/types";
 import { Breadcrumb } from "./Breadcrumb";
 import { ProductGallery } from "./ProductGallery";
 import { ProductInfo } from "./ProductInfo";
+import { OptionalSection } from "@/components/OptionalSection";
 import { RelatedProducts } from "./RelatedProducts";
 import { productTitle } from "@/lib/product-title";
 
@@ -159,7 +160,9 @@ export default async function ProductDetailPage(props: PageProps) {
             />
           </div>
         </div>
-        <RelatedProducts product={product} />
+        <OptionalSection name="related products">
+          <RelatedProducts product={product} />
+        </OptionalSection>
       </div>
     </>
   );
