@@ -1209,6 +1209,13 @@ export const en = {
       submit: "Save settings",
       lastSaved: "Last saved {time}",
     },
+    errorPage: {
+      title: "This page couldn't load.",
+      body: "Usually a brief connection problem. Your saved data is safe — try again in a moment.",
+      retry: "Try again",
+      dashboard: "Go to dashboard",
+      ref: "Reference: {ref}",
+    },
     security: {
       title: "Two-step sign-in",
       onBody: "On. Signing in needs your password and a 6-digit code from your authenticator app.",
