@@ -30,9 +30,11 @@ updates:
       # Majors are planned upgrades, not weekly bumps (Next 15 is its own PR).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # Langfuse's OpenTelemetry SDK accepts only @opentelemetry/api <1.10;
-      # lift this once `pnpm peers check` is clean with 1.10.
+      # Langfuse's OpenTelemetry SDK accepts only @opentelemetry/api <1.10, and
+      # newer sdk-node needs >=1.10; lift both once `pnpm peers check` is clean.
       - dependency-name: "@opentelemetry/api"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@opentelemetry/sdk-node"
         update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: github-actions # keeps the SHA pins current
