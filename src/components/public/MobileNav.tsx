@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ export function MobileNav() {
       <AnimatePresence>
         {open && (
           <>
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -75,7 +75,7 @@ export function MobileNav() {
               className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
             />
 
-            <motion.aside
+            <m.aside
               id="mobile-nav-panel"
               role="dialog"
               aria-modal="true"
@@ -123,7 +123,7 @@ export function MobileNav() {
                 <p className="mb-2 text-sm text-ink-soft">{t.language.change}</p>
                 <LanguageSwitcher className="bg-paper" />
               </div>
-            </motion.aside>
+            </m.aside>
           </>
         )}
       </AnimatePresence>

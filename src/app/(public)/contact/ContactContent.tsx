@@ -3,7 +3,7 @@
 import { PageLaptop } from "@/components/public/table/PageLaptop";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   ArrowRight,
   ChevronDown,
@@ -133,14 +133,14 @@ export function ContactContent({
           <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
             {t.contact.titleLead} {t.contact.titleAccent}
           </h1>
-          <motion.p
+          <m.p
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 0.6 }}
             className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"
           >
             {t.contact.subtitle}
-          </motion.p>
+          </m.p>
           <div className="mt-6">
             <OpenNowBadge />
           </div>
@@ -150,22 +150,26 @@ export function ContactContent({
 
       <section className="rise mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {methods.map((m, i) => {
-            const Icon = m.icon;
+          {methods.map((method, i) => {
+            const Icon = method.icon;
             const inner = (
               <>
                 <div
                   aria-hidden="true"
-                  className={`absolute inset-0 bg-sheet ${m.accent} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
+                  className={`absolute inset-0 bg-sheet ${method.accent} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
                 />
                 <div className="relative flex h-full flex-col">
                   <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sheet transition-colors group-hover:bg-paper">
-                    <Icon className={`h-6 w-6 ${m.iconColor}`} aria-hidden="true" />
+                    <Icon className={`h-6 w-6 ${method.iconColor}`} aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 font-display text-lg font-semibold text-ink">{m.title}</h2>
-                  <p className="mt-2 text-base leading-relaxed text-ink-soft">{m.description}</p>
+                  <h2 className="mt-4 font-display text-lg font-semibold text-ink">
+                    {method.title}
+                  </h2>
+                  <p className="mt-2 text-base leading-relaxed text-ink-soft">
+                    {method.description}
+                  </p>
                   <p className="mt-auto inline-flex items-center gap-1 break-all pt-4 text-[15px] font-semibold text-brand">
-                    {m.cta}
+                    {method.cta}
                     <ArrowRight
                       className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
@@ -175,28 +179,28 @@ export function ContactContent({
               </>
             );
             return (
-              <motion.li
-                key={m.key}
+              <m.li
+                key={method.key}
                 initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.5, delay: i * 0.06 }}
               >
-                {m.onClick ? (
-                  <button type="button" onClick={m.onClick} className={cardClass}>
+                {method.onClick ? (
+                  <button type="button" onClick={method.onClick} className={cardClass}>
                     {inner}
                   </button>
                 ) : (
                   <a
-                    href={m.href}
-                    target={m.external ? "_blank" : undefined}
-                    rel={m.external ? "noopener noreferrer" : undefined}
+                    href={method.href}
+                    target={method.external ? "_blank" : undefined}
+                    rel={method.external ? "noopener noreferrer" : undefined}
                     className={cardClass}
                   >
                     {inner}
                   </a>
                 )}
-              </motion.li>
+              </m.li>
             );
           })}
         </ul>

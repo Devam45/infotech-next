@@ -17,7 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import {
@@ -230,7 +230,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       {/* Error banner */}
       <AnimatePresence>
         {error && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -250,7 +250,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
                 <RotateCw className="h-4 w-4" aria-hidden="true" /> {t.common.retry}
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -359,21 +359,21 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
 
 function ThinkingDots() {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md bg-paper px-4 py-3 shadow-soft"
     >
       {[0, 0.15, 0.3].map((delay) => (
-        <motion.span
+        <m.span
           key={delay}
           className="h-1.5 w-1.5 rounded-full bg-brand"
           animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
           transition={{ duration: 0.9, repeat: Infinity, delay }}
         />
       ))}
-    </motion.div>
+    </m.div>
   );
 }
 

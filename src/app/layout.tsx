@@ -17,13 +17,15 @@ import "./globals.css";
 // Bricolage Grotesque for display (shop-sign character, Latin) and Hind for
 // text, which covers Latin and Devanagari in one family, so English, Hindi
 // and Marathi share a body voice. Devanagari headings fall through to Hind.
+// `subsets` only picks what is preloaded; latin-ext and Devanagari still load
+// on demand (unicode-range) on pages that use them.
 const display = Bricolage_Grotesque({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 const sans = Hind({
-  subsets: ["latin", "latin-ext", "devanagari"],
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
