@@ -54,6 +54,8 @@ export const ShopSettingsInputSchema = z.object({
   brand_partners: z.array(z.string().trim().min(1).max(40)).max(30),
   instagram_url: z.string().trim().url().nullable(),
   facebook_url: z.string().trim().url().nullable(),
+  /** Owner's kill switch for the public AI assistant (migration 0008). */
+  assistant_enabled: z.boolean().default(true),
   weekly_hours: WeeklyHoursSchema,
 });
 

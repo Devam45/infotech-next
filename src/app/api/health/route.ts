@@ -8,11 +8,16 @@
  * Checks are deliberately lightweight: a single indexed DB read, a storage
  * list, and synchronous "is it wired" checks for the LLM/embedding/email
  * providers (we do NOT send a real email or spend LLM quota on every ping).
+ *
+ * The endpoint is public (uptime monitors), so the response carries only
+ * ok/error per check; which models are configured and why a check failed
+ * go to the server log.
  */
 
 import { NextResponse } from "next/server";
 import { container } from "@/infrastructure/container";
 import { env } from "@/infrastructure/env";
+import { logger } from "@/lib/logger";
 
 // Always run fresh on the server; never statically cached.
 export const dynamic = "force-dynamic";
@@ -77,16 +82,17 @@ export async function GET() {
   });
 
   const allOk = Object.values(checks).every((c) => c.status === "ok");
+  if (!allOk) logger.warn("health check degraded", { checks });
 
   const body = {
     status: allOk ? "ok" : "degraded",
     timestamp: new Date().toISOString(),
-    providers: {
-      llm: container.llmProvider.getModelName(),
-      agent: container.agentModels,
-      email: env.EMAIL_PROVIDER,
-    },
-    checks,
+    checks: Object.fromEntries(
+      Object.entries(checks).map(([name, { status, durationMs }]) => [
+        name,
+        { status, durationMs },
+      ]),
+    ),
   };
 
   return NextResponse.json(body, { status: allOk ? 200 : 503 });

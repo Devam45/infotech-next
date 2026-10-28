@@ -45,5 +45,7 @@ function toDomain(row: Record<string, unknown>): ShopSettings {
     latitude: rest.latitude === null ? null : Number(rest.latitude),
     longitude: rest.longitude === null ? null : Number(rest.longitude),
     brand_partners: (rest.brand_partners as string[] | null) ?? [],
+    // Absent before migration 0008: the assistant stays on.
+    assistant_enabled: rest.assistant_enabled !== false,
   };
 }
