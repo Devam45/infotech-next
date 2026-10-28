@@ -1,6 +1,5 @@
 "use client";
 
-import { PageLaptop } from "@/components/public/table/PageLaptop";
 import Image from "next/image";
 import { m } from "framer-motion";
 import { Phone } from "lucide-react";
@@ -47,11 +46,21 @@ export function AboutContent() {
             {interpolate(t.about.intro, vars)}
           </m.p>
         </div>
-        <PageLaptop
-          hue="coral"
-          title={shop.short_name}
-          description={interpolate(t.hero.eyebrow, vars)}
-        />
+        {/* A shop stamp with the founding year; decorative, the intro says it in words. */}
+        <div
+          aria-hidden="true"
+          className="hidden h-60 w-60 shrink-0 -rotate-6 flex-col items-center justify-center rounded-full border-[6px] border-double border-brand text-center text-brand lg:flex"
+        >
+          <span className="max-w-[80%] truncate font-display text-lg font-bold">
+            {shop.short_name}
+          </span>
+          <span className="my-1 font-display text-6xl font-extrabold leading-none">
+            {shop.founded_year}
+          </span>
+          <span className="max-w-[80%] truncate text-[15px] font-semibold">
+            {shop.address_locality}
+          </span>
+        </div>
       </section>
 
       <section className="rise mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">

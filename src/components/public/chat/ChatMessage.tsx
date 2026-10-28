@@ -79,6 +79,7 @@ export function ChatMessage({
   if (message.role === "system") return null;
   const isUser = message.role === "user";
   const hasText = message.parts.some((p) => p.type === "text" && p.text.trim().length > 0);
+  const showAiLabel = !isUser && hasText && !isFallbackReply(message);
 
   return (
     <m.div
@@ -110,7 +111,7 @@ export function ChatMessage({
         }
         return null;
       })}
-      {!isUser && hasText && (
+      {showAiLabel && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 pl-1 text-[13px] text-ink-soft">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -123,14 +124,21 @@ export function ChatMessage({
   );
 }
 
+/** A fixed "please WhatsApp us" reply (assistant paused or down); no AI wrote it. */
+export function isFallbackReply(message: UIMessage): boolean {
+  return (message.metadata as { fallback?: unknown } | undefined)?.fallback === true;
+}
+
 /**
- * Feedback is only meaningful for finished answers that carry the
- * server-generated id (restored history and local placeholders don't).
+ * Feedback is only meaningful for finished AI answers that carry the
+ * server-generated id (restored history, local placeholders and fallback
+ * replies don't).
  */
 export function canRateMessage(message: UIMessage, streaming: boolean): boolean {
   return (
     message.role === "assistant" &&
     !streaming &&
+    !isFallbackReply(message) &&
     /^[A-Za-z0-9_-]{1,100}$/.test(message.id) &&
     !message.id.startsWith("restored-") &&
     message.parts.some((p) => p.type === "text" && p.text.trim().length > 0)

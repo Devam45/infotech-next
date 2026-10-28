@@ -54,4 +54,15 @@ describe("ChatMessage", () => {
     renderMessage({ id: "u1", role: "user", parts: [{ type: "text", text: "hi" }] });
     expect(screen.queryByText("AI-generated answer")).toBeNull();
   });
+
+  it("does not label a fallback reply (assistant paused or down) as AI-generated", () => {
+    renderMessage({
+      id: "f1",
+      role: "assistant",
+      metadata: { fallback: true },
+      parts: [{ type: "text", text: "Please WhatsApp us." }],
+    });
+    expect(screen.getByText("Please WhatsApp us.")).toBeInTheDocument();
+    expect(screen.queryByText("AI-generated answer")).toBeNull();
+  });
 });

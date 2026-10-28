@@ -230,6 +230,8 @@ export const en = {
       network: "Connection trouble. Check your internet and try again.",
       generic: "Couldn't send that message. Try again in a moment.",
     },
+    paused:
+      "Our online assistant is switched off for now. Please WhatsApp us at {phone} or call — we'll reply as soon as we can.",
     offline:
       "Sorry, the chat is having technical trouble right now. Please WhatsApp us at {phone} — we'll reply as soon as we can.",
     askAboutProduct: "Tell me more about the {product}. Is it a good fit for me?",

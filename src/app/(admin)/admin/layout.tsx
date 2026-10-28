@@ -7,8 +7,11 @@ import { AdminBottomNav } from "@/components/admin/AdminBottomNav";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 import { logger } from "@/lib/logger";
+import { ADMIN_APP_METADATA } from "../admin-app";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = ADMIN_APP_METADATA;
 
 const BADGE_CAP = 100;
 

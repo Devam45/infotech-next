@@ -7,12 +7,17 @@ import { getShopSettings } from "@/infrastructure/shop-settings";
 import { checkOwner } from "@/infrastructure/auth/owner-guard";
 import { signOutAction } from "@/app/(admin)/(auth-actions)/actions";
 import { VerifyForm } from "./VerifyForm";
+import { ADMIN_APP_METADATA } from "../../admin-app";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
-  return { title: t.admin.login.verify.title, robots: { index: false, follow: false } };
+  return {
+    ...ADMIN_APP_METADATA,
+    title: t.admin.login.verify.title,
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function VerifyPage() {

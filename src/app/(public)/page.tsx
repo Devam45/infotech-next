@@ -1,5 +1,7 @@
 import { OptionalSection } from "@/components/OptionalSection";
 import { HomeHero, type HeroStock } from "./HomeHero";
+import type { TableStock } from "@/components/public/table/DemoTable";
+import type { Product } from "@/ports/types";
 import { HomeAsk } from "./HomeAsk";
 import { HomePartners } from "./HomePartners";
 import { HomeFeaturedProducts } from "./HomeFeaturedProducts";
@@ -26,6 +28,19 @@ export const dynamic = "force-dynamic";
 
 const EMPTY = { count: 0, min: null, max: null };
 
+/** How many are in stock and their overall price range, as a spec tag shows it. */
+function summarize(products: Product[]): TableStock {
+  const mins = products.map((p) => p.price_min).filter((v): v is number => v != null);
+  const maxs = products
+    .map((p) => p.price_max ?? p.price_min)
+    .filter((v): v is number => v != null);
+  return {
+    count: products.length,
+    min: mins.length ? Math.min(...mins) : null,
+    max: maxs.length ? Math.max(...maxs) : null,
+  };
+}
+
 /**
  * What's on the demo table's tags: how many of each category are in stock
  * and their overall price range. A failed lookup leaves the tags asking
@@ -43,18 +58,7 @@ async function getTableStock(): Promise<HeroStock> {
           is_active: true,
           in_stock: true,
         });
-        const mins = products.map((p) => p.price_min).filter((v): v is number => v != null);
-        const maxs = products
-          .map((p) => p.price_max ?? p.price_min)
-          .filter((v): v is number => v != null);
-        return [
-          slug,
-          {
-            count: products.length,
-            min: mins.length ? Math.min(...mins) : null,
-            max: maxs.length ? Math.max(...maxs) : null,
-          },
-        ] as const;
+        return [slug, summarize(products)] as const;
       }),
     );
     return Object.fromEntries(entries) as HeroStock;
@@ -66,8 +70,35 @@ async function getTableStock(): Promise<HeroStock> {
   }
 }
 
+/**
+ * In-stock count and price range per brand (keyed lower-case), for the
+ * dealer tags. A failed lookup leaves every tag asking the visitor to check.
+ */
+async function getBrandStock(): Promise<Record<string, TableStock>> {
+  try {
+    // shortcut: one read of up to 1000 in-stock products; switch to count() and a
+    // min/max query per brand if the shop ever stocks more than that.
+    const products = await container.productRepository.find({
+      is_active: true,
+      in_stock: true,
+      limit: 1000,
+    });
+    const byBrand = new Map<string, Product[]>();
+    for (const p of products) {
+      const key = p.brand?.trim().toLowerCase();
+      if (key) byBrand.set(key, [...(byBrand.get(key) ?? []), p]);
+    }
+    return Object.fromEntries([...byBrand].map(([brand, list]) => [brand, summarize(list)]));
+  } catch (err) {
+    logger.warn("brand stock unavailable", {
+      err: err instanceof Error ? err.message : String(err),
+    });
+    return {};
+  }
+}
+
 export default async function HomePage() {
-  const stock = await getTableStock();
+  const [stock, brandStock] = await Promise.all([getTableStock(), getBrandStock()]);
   return (
     <>
       <HomeHero stock={stock} />
@@ -76,7 +107,7 @@ export default async function HomePage() {
         <HomeFeaturedProducts />
       </OptionalSection>
       <HomeAsk />
-      <HomePartners />
+      <HomePartners stock={brandStock} />
       <OptionalSection name="reviews" loading={<HomeReviewsSkeleton />}>
         <HomeReviews />
       </OptionalSection>

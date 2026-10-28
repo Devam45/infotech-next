@@ -78,6 +78,9 @@ vi.mock("@/infrastructure/container", () => ({
 
 import { POST } from "./route";
 import { OrchestratorUnavailableError } from "@/core/agent/AgentOrchestrator";
+import { getDictionary } from "@/i18n/dictionaries";
+
+const hi = getDictionary("hi").chat;
 
 const SESSION = "3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
 
@@ -272,9 +275,12 @@ describe("POST /api/chat — failures", () => {
         metrics: expect.objectContaining({ outcome: "offline_fallback", errorKind: "Error" }),
       }),
     );
-    // The offline reply carries the same id as the recorded turn (for 👍/👎).
+    // The offline reply carries the same id as the recorded turn, and is
+    // marked as a fallback so the UI shows no AI label or 👍/👎.
     const recorded = (mocks.recordTurn.mock.calls[0] as unknown as [{ messageId: string }])[0];
     expect(text).toContain(recorded.messageId);
+    expect(text).toContain('"messageMetadata":{"fallback":true}');
+    expect(text).toContain(hi.offline.split("{phone}")[0].trim());
   });
 
   it("answers with the WhatsApp message and no AI calls while the owner has paused the assistant", async () => {
@@ -284,7 +290,11 @@ describe("POST /api/chat — failures", () => {
     });
     const res = await call(validBody());
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("+91 90000 00001");
+    const text = await res.text();
+    expect(text).toContain("+91 90000 00001");
+    expect(text).toContain(hi.paused.split("{phone}")[0].trim());
+    expect(text).not.toContain(hi.offline.split("{phone}")[0].trim());
+    expect(text).toContain('"messageMetadata":{"fallback":true}');
     expect(mocks.process).not.toHaveBeenCalled();
     expect(mocks.recordTurn).not.toHaveBeenCalled();
   });

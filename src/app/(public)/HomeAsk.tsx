@@ -1,22 +1,23 @@
 "use client";
 
 /**
- * The counter laptop: the one live thing on the page. The headline and the
- * example questions sit on the wall to the left; on the right a demo
- * laptop stands on the shop counter, its screen the assistant's question
- * box — ask about the real stock in English, हिन्दी or मराठी. Example
- * questions fill the box for editing; nothing is sent without the visitor.
+ * The assistant, open on the page: the headline and example questions on
+ * the left; on the right the chat window itself, as customers see it, with
+ * its real greeting and the question box. Example questions fill the box
+ * for editing; nothing is sent without the visitor.
  */
 
+import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowUp } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
+import { useShop } from "@/components/providers/ShopProvider";
 import { useChatController } from "@/components/public/chat/ChatProvider";
-import { DemoLaptop } from "@/components/public/table/DemoLaptop";
-import { OnCounter } from "@/components/public/table/Fixtures";
 
 export function HomeAsk() {
   const { t } = useI18n();
+  const shop = useShop();
   const { openChat } = useChatController();
   const [question, setQuestion] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,7 +30,7 @@ export function HomeAsk() {
   }
 
   return (
-    <section className="wall-mint overflow-hidden px-4 pb-36 pt-24 sm:px-6 lg:px-8 lg:pb-60 lg:pt-32">
+    <section className="wall-mint overflow-hidden px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1fr_1.35fr]">
         <div className="rise">
           <h2 className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.5rem)] font-extrabold text-ink">
@@ -58,12 +59,35 @@ export function HomeAsk() {
           </ul>
         </div>
 
-        <OnCounter className="rise [perspective:1800px]">
-          <DemoLaptop hue="violet" awake>
+        <div className="rise overflow-hidden rounded-[1.75rem] bg-paper shadow-lift">
+          <div className="bg-gradient-brand flex items-center gap-3 px-5 py-4 text-white">
+            <span className="flex h-11 shrink-0 items-center rounded-xl bg-white px-1.5 shadow-soft">
+              <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-lg font-bold leading-tight">{t.chat.title}</p>
+              <p className="truncate text-[13px] text-white/80">{t.chat.statusIdle}</p>
+            </div>
+          </div>
+
+          <div className="bg-sheet/50 px-5 py-6 sm:py-8">
+            <div className="max-w-[34rem] rounded-2xl rounded-bl-md border border-line/60 bg-paper px-4 py-3 shadow-soft">
+              <p className="font-display text-lg font-bold text-ink">
+                {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
+              </p>
+              <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
+                {interpolate(t.chat.greetingBody, {
+                  owner: shop.owner_name.split(" ")[0] ?? shop.owner_name,
+                })}
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-line/70 p-3">
             <form
               onSubmit={ask}
               role="search"
-              className="my-auto flex items-center gap-2 rounded-2xl bg-white p-1.5 pl-4 shadow-lift"
+              className="flex items-center gap-1.5 rounded-2xl border border-line bg-paper p-1.5 pl-4 shadow-soft transition-colors focus-within:border-brand"
             >
               <label htmlFor="home-ask" className="sr-only">
                 {t.hero.askLabel}
@@ -76,18 +100,18 @@ export function HomeAsk() {
                 placeholder={t.hero.askPlaceholderShort}
                 maxLength={300}
                 autoComplete="off"
-                className="h-11 min-w-0 flex-1 bg-transparent text-[clamp(0.85rem,1.4vw,1.05rem)] text-[#16131f] outline-none placeholder:text-[#4e4860] focus-visible:outline-none"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none"
               />
               <button
                 type="submit"
                 aria-label={t.hero.askButton}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#16131f] text-white transition-transform duration-200 hover:scale-105 active:scale-95"
+                className="bg-gradient-brand inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-200 hover:scale-105 active:scale-95"
               >
                 <ArrowUp className="h-5 w-5" aria-hidden="true" />
               </button>
             </form>
-          </DemoLaptop>
-        </OnCounter>
+          </div>
+        </div>
       </div>
     </section>
   );
