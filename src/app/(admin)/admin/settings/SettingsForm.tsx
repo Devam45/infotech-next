@@ -5,6 +5,7 @@ import { CheckCircle2, Copy, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/client";
 import { formatDateTime, interpolate } from "@/i18n/format";
@@ -156,6 +157,23 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
 
   return (
     <form onSubmit={submit} className="space-y-5">
+      <Section title={s.assistant}>
+        <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3 sm:col-span-2">
+          <div>
+            <Label htmlFor="assistant_enabled" className="font-medium">
+              {s.assistantLabel}
+            </Label>
+            <p className="text-[13px] text-muted-foreground">
+              {values.assistant_enabled ? s.assistantOnHint : s.assistantOffHint}
+            </p>
+          </div>
+          <Switch
+            id="assistant_enabled"
+            checked={values.assistant_enabled}
+            onCheckedChange={(on) => set("assistant_enabled", on)}
+          />
+        </div>
+      </Section>
       <Section title={s.identity}>
         {text("shop_name", s.shopName, { required: true })}
         {text("short_name", s.shortName, { required: true })}

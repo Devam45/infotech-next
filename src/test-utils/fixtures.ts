@@ -33,6 +33,7 @@ export function makeShopSettings(overrides: Partial<ShopSettings> = {}): ShopSet
     brand_partners: ["Dell", "HP"],
     instagram_url: null,
     facebook_url: null,
+    assistant_enabled: true,
     weekly_hours: {
       mon: [{ open: "10:00", close: "13:00" }],
       tue: split,

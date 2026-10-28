@@ -21,8 +21,9 @@ describe("GET /api/health (integration)", () => {
       expect(body.checks[name].status).toBe("ok");
     }
 
-    expect(body.providers.llm).toBeTruthy();
-    expect(body.providers.email).toBeTruthy();
+    // Public endpoint: no model/provider names or error details.
+    expect(body.providers).toBeUndefined();
+    expect(JSON.stringify(body)).not.toContain("detail");
     expect(typeof body.timestamp).toBe("string");
   }, 20000);
 

@@ -319,6 +319,8 @@ export interface ShopSettings {
   instagram_url: string | null;
   facebook_url: string | null;
   weekly_hours: WeeklyHours;
+  /** Owner's kill switch for the public AI assistant (migration 0008). */
+  assistant_enabled: boolean;
   updated_at: ISODateString;
 }
 

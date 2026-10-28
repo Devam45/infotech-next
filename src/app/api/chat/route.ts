@@ -213,7 +213,18 @@ export async function POST(req: NextRequest): Promise<Response> {
   const perIp = await checkLimit(container.chatIpHourlyLimiter, ip, "ip-hourly");
   if (!perIp.allowed) return tooManyRequests(perIp.retryAfterMs, perIp.limit);
 
-  // 4. Conversation row (null if the DB is unavailable — chat still works).
+  // 4. Owner's kill switch (Settings → AI assistant): while paused, no model
+  //    calls at all. Unreadable settings keep the assistant on, as before.
+  const assistantOn = await container.shopSettingsService.get().then(
+    (s) => s.assistant_enabled !== false,
+    () => true,
+  );
+  if (!assistantOn) {
+    logger.info("chat paused by owner");
+    return offlineResponse(locale, randomUUID());
+  }
+
+  // 5. Conversation row (null if the DB is unavailable — chat still works).
   const [conversation, streamErrorText] = await Promise.all([
     container.conversationService.ensureSession(sessionId, locale),
     // Shown if every model fails mid-reply (settings are cached, so cheap).

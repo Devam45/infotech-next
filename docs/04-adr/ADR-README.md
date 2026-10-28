@@ -18,6 +18,7 @@
 | [ADR-012](./ADR-012-owner-copilot-human-in-the-loop.md) | Owner copilot: proposals, human approval, audit log      | Accepted              |
 | [ADR-013](./ADR-013-multi-agent-experiment.md)          | Multi-agent as a measured experiment (A/B)               | Accepted (experiment) |
 | [ADR-014](./ADR-014-data-protection.md)                 | Data protection in the database (DPDP Act 2023)          | Accepted              |
+| [ADR-015](./ADR-015-ai-governance.md)                   | AI governance: versioned changes, gates, kill switch     | Accepted              |
 
 ## ADR Template
 

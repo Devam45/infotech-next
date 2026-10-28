@@ -1162,6 +1162,11 @@ export const en = {
       saveChanges: "Save changes",
     },
     settings: {
+      assistant: "AI assistant",
+      assistantLabel: "AI assistant on the website",
+      assistantOnHint: "On. Customers can chat with the assistant.",
+      assistantOffHint:
+        "Paused. Customers who open the chat are asked to WhatsApp or call you, and no AI is used. Press Save to apply.",
       title: "Shop settings",
       subtitle:
         "Your shop's details. The website, Google listing data, emails and the AI assistant all use these — no developer needed.",

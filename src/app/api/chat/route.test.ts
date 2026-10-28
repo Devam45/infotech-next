@@ -48,7 +48,7 @@ const mocks = vi.hoisted(() => {
     ipHourly: vi.fn(async () => allow),
     ensureSession: vi.fn(async () => ({ id: "conv-1" })),
     saveTranscript: vi.fn(async () => undefined),
-    settings: vi.fn(async () => ({ phone_mobile: "+919000000001" })),
+    settings: vi.fn(async () => ({ phone_mobile: "+919000000001", assistant_enabled: true })),
   };
 });
 
@@ -275,6 +275,18 @@ describe("POST /api/chat — failures", () => {
     // The offline reply carries the same id as the recorded turn (for 👍/👎).
     const recorded = (mocks.recordTurn.mock.calls[0] as unknown as [{ messageId: string }])[0];
     expect(text).toContain(recorded.messageId);
+  });
+
+  it("answers with the WhatsApp message and no AI calls while the owner has paused the assistant", async () => {
+    mocks.settings.mockResolvedValueOnce({
+      phone_mobile: "+919000000001",
+      assistant_enabled: false,
+    });
+    const res = await call(validBody());
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("+91 90000 00001");
+    expect(mocks.process).not.toHaveBeenCalled();
+    expect(mocks.recordTurn).not.toHaveBeenCalled();
   });
 
   it("returns 500 with a code for unexpected errors", async () => {
