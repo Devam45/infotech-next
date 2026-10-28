@@ -1,4 +1,3 @@
-import { PageLaptop } from "@/components/public/table/PageLaptop";
 import { container } from "@/infrastructure/container";
 import { pageMetadata } from "@/infrastructure/seo";
 import { translateTexts } from "@/infrastructure/translation";
@@ -76,11 +75,6 @@ export default async function GalleryPage(props: PageProps) {
             </h1>
             <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
           </div>
-          <PageLaptop
-            hue="sunset"
-            title={`${t.gallery.before} · ${t.gallery.after}`}
-            description={t.gallery.subtitle}
-          />
         </div>
 
         {counts.all > 0 && (

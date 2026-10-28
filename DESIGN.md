@@ -249,7 +249,7 @@ Content sits in a 1280px column (`max-w-7xl`) with 16 / 24 / 32px gutters at mob
 
 The home table is the one structural exception. At lg and up with motion allowed, the table pins under the header for a 160vh scroll and scrolling walks along four laptops in an arc (perspective 1800px, each unit rotated by its distance from focus). On phones, without script, or with reduced motion, the same units form a horizontal snap row; the centred unit is awake. Product rows reuse the same laminate under a snap row that becomes a four-column grid at lg.
 
-Inner pages carry one page laptop on a stretch of counter beside their content (`PageLaptop`, lg only).
+Inner pages do not repeat the laptop. Contact shows the shop's visiting card and About a founding-year stamp beside the title (lg only, decorative, from settings); Gallery and FAQ lead with their own content. The home "ask" section shows the chat window itself, and the brands section is the pegboard wall (see Spec Tag).
 
 Touch targets are at least 44px everywhere; the mobile dock sits above the safe-area inset and slides away while the home table is on screen.
 
@@ -322,7 +322,7 @@ CSS 3D laptop: black glass lid in an aluminium rim with camera dot and hinge bar
 
 ### Spec Tag (signature)
 
-Card-stock tag, 12px radius, faint paper grain, punched hole top-left, hung by an SVG security cable from the laptop's lock slot. Contents: unit number top-right (13px tabular, ink-soft), title in display 700, stock count and price range in tabular figures, and a blue "open" link. It swings once (1.6s) when its laptop wakes. After hours it stays light card stock (re-scoped darker ink tokens) so it reads as paper under screen light.
+Card-stock tag, 12px radius, faint paper grain, punched hole top-left, hung by an SVG security cable from the laptop's lock slot. Contents: unit number top-right (13px tabular, ink-soft), title in display 700, stock count and price range in tabular figures, and a blue "open" link. It swings once (1.6s) when its laptop wakes. On the brands pegboard (`.pegboard`, hardboard with punched holes) each authorized brand hangs as a tag on a chrome peg (`.peg`) with its live stock and price range, links to the inventory filtered by brand, and swings when hovered or focused. After hours it stays light card stock (re-scoped darker ink tokens) so it reads as paper under screen light.
 
 ### Counter and Table
 

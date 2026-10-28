@@ -53,6 +53,10 @@ describe("canRateMessage", () => {
     expect(canRateMessage(msg({}), false)).toBe(true);
   });
 
+  it("rejects fallback replies (no AI wrote them)", () => {
+    expect(canRateMessage(msg({ metadata: { fallback: true } }), false)).toBe(false);
+  });
+
   it("rejects streaming, customer, restored, id-less and text-less messages", () => {
     expect(canRateMessage(msg({}), true)).toBe(false);
     expect(canRateMessage(msg({ role: "user" }), false)).toBe(false);

@@ -105,23 +105,36 @@ async function checkLimit(limiter: IRateLimiter, key: string, label: string) {
   return result;
 }
 
-/** "Please WhatsApp us at {phone}" — the escape hatch when the AI is down. */
-async function offlineText(locale: Locale): Promise<string> {
+/**
+ * "Please WhatsApp us at {phone}": the escape hatch when the AI is down, or
+ * (worded differently) while the owner has paused the assistant.
+ */
+async function offlineText(locale: Locale, reason: OfflineReason): Promise<string> {
   let phone = "";
   try {
     phone = formatIndianPhoneForDisplay((await container.shopSettingsService.get()).phone_mobile);
   } catch {
     // Settings unavailable too — the message still points to WhatsApp.
   }
-  return getDictionary(locale).chat.offline.replace("{phone}", phone).trim();
+  const chat = getDictionary(locale).chat;
+  return (reason === "paused" ? chat.paused : chat.offline).replace("{phone}", phone).trim();
 }
 
-/** A one-message stream so the chat UI renders the fallback naturally. */
-async function offlineResponse(locale: Locale, messageId: string): Promise<Response> {
-  const text = await offlineText(locale);
+type OfflineReason = "paused" | "unavailable";
+
+/**
+ * A one-message stream so the chat UI renders the fallback naturally. The
+ * `fallback` metadata tells the UI no AI wrote it (no AI label, no 👍/👎).
+ */
+async function offlineResponse(
+  locale: Locale,
+  messageId: string,
+  reason: OfflineReason,
+): Promise<Response> {
+  const text = await offlineText(locale, reason);
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
-      writer.write({ type: "start", messageId });
+      writer.write({ type: "start", messageId, messageMetadata: { fallback: true } });
       writer.write({ type: "text-start", id: "offline" });
       writer.write({ type: "text-delta", id: "offline", delta: text });
       writer.write({ type: "text-end", id: "offline" });
@@ -221,14 +234,14 @@ export async function POST(req: NextRequest): Promise<Response> {
   );
   if (!assistantOn) {
     logger.info("chat paused by owner");
-    return offlineResponse(locale, randomUUID());
+    return offlineResponse(locale, randomUUID(), "paused");
   }
 
   // 5. Conversation row (null if the DB is unavailable — chat still works).
   const [conversation, streamErrorText] = await Promise.all([
     container.conversationService.ensureSession(sessionId, locale),
     // Shown if every model fails mid-reply (settings are cached, so cheap).
-    offlineText(locale),
+    offlineText(locale, "unavailable"),
   ]);
 
   // Fields shared by every chat_turns row for this request.
@@ -385,7 +398,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         err: err.cause instanceof Error ? err.cause.message : String(err.cause),
       });
       const [response] = await Promise.all([
-        offlineResponse(locale, messageId),
+        offlineResponse(locale, messageId, "unavailable"),
         container.analytics.recordTurn({
           ...turn,
           messageId,

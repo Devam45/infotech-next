@@ -1,6 +1,5 @@
 "use client";
 
-import { PageLaptop } from "@/components/public/table/PageLaptop";
 import Link from "next/link";
 import Image from "next/image";
 import { m } from "framer-motion";
@@ -24,7 +23,14 @@ import { useChatController } from "@/components/public/chat/ChatProvider";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
-import { addressLines, mapsEmbedUrl, mapsSearchUrl, telUrl, whatsappUrl } from "@/lib/shop";
+import {
+  addressLines,
+  mapsEmbedUrl,
+  oneLineAddress,
+  mapsSearchUrl,
+  telUrl,
+  whatsappUrl,
+} from "@/lib/shop";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
 import { ClosingCoupon } from "@/components/public/ClosingCoupon";
 import { SHOP_PHOTOS } from "@/lib/photos";
@@ -145,7 +151,21 @@ export function ContactContent({
             <OpenNowBadge />
           </div>
         </div>
-        <PageLaptop hue="mint" title={mobileDisplay} description={addressLines(shop)[0]} />
+        {/* The shop's visiting card; decorative, the cards below carry the details. */}
+        <div
+          aria-hidden="true"
+          className="hidden w-[22rem] shrink-0 -rotate-2 rounded-2xl bg-paper p-7 shadow-lift lg:block"
+        >
+          <span className="inline-flex rounded-lg bg-white px-2 py-1.5 shadow-soft">
+            <Image src="/logo-iss.png" alt="" width={88} height={50} className="h-8 w-auto" />
+          </span>
+          <p className="mt-6 font-display text-xl font-bold leading-tight text-ink">
+            {shop.shop_name}
+          </p>
+          <p className="text-[15px] text-ink-soft">{shop.owner_name}</p>
+          <p className="mt-6 font-display text-2xl font-bold text-ink">{mobileDisplay}</p>
+          <p className="mt-1 text-[15px] leading-snug text-ink-soft">{oneLineAddress(shop)}</p>
+        </div>
       </section>
 
       <section className="rise mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

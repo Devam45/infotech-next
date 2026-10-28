@@ -1,6 +1,5 @@
 "use client";
 
-import { PageLaptop } from "@/components/public/table/PageLaptop";
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { m } from "framer-motion";
@@ -90,7 +89,6 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
             </p>
           )}
         </div>
-        <PageLaptop hue="violet" title={t.hero.askLabel} description={t.hero.askHint} />
       </section>
 
       {groups.length === 0 ? (

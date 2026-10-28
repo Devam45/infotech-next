@@ -508,6 +508,34 @@
     background: rgb(var(--c-bg));
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
   }
+
+  /* The shop's pegboard wall: hardboard with a grid of punched holes. By
+     day warm board; after hours the same board, dim under screen light. */
+  .pegboard {
+    background:
+      radial-gradient(circle, rgb(70 45 20 / 0.5) 0 2.5px, transparent 3px) 0 0 / 28px 28px,
+      linear-gradient(160deg, #dcbf96, #c09a6b);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 24px 50px -24px rgb(var(--shadow-color) / 0.55);
+  }
+  .dark .pegboard {
+    background:
+      radial-gradient(circle, rgb(0 0 0 / 0.55) 0 2.5px, transparent 3px) 0 0 / 28px 28px,
+      linear-gradient(160deg, #5c4632, #3b2c1f);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  /* A chrome peg through a hanging tag's punched hole (see .spec-tag::before). */
+  .peg {
+    position: absolute;
+    top: 0.5rem;
+    left: 1.2rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #a1a1aa 55%, #52525b);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+  }
 }
 
 /* ============================================================
@@ -568,6 +596,11 @@
     animation: demo-drift 9s ease-in-out infinite alternate;
   }
   .spec-tag[data-awake="true"] {
+    animation: tag-swing 1.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  }
+  /* A dealer tag swings on its peg when pointed at or focused. */
+  .peg-tag:hover,
+  .peg-tag:focus-visible {
     animation: tag-swing 1.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
   }
 
