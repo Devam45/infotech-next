@@ -2,7 +2,7 @@
 
 import { PageLaptop } from "@/components/public/table/PageLaptop";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Phone } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
@@ -38,14 +38,14 @@ export function AboutContent() {
           <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
             {t.about.titleWords.join(" ")}
           </h1>
-          <motion.p
+          <m.p
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7, duration: 0.6 }}
             className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-soft"
           >
             {interpolate(t.about.intro, vars)}
-          </motion.p>
+          </m.p>
         </div>
         <PageLaptop
           hue="coral"
@@ -55,7 +55,7 @@ export function AboutContent() {
       </section>
 
       <section className="rise mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <motion.div {...reveal}>
+        <m.div {...reveal}>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {t.about.storyTitle}
           </h2>
@@ -72,20 +72,20 @@ export function AboutContent() {
             sizes="(min-width: 896px) 832px, 100vw"
             className="mt-10 aspect-[4/3] w-full object-cover"
           />
-        </motion.div>
+        </m.div>
       </section>
 
       <section className="rise mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
+        <m.div {...reveal} className="mx-auto max-w-2xl text-center">
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {t.about.valuesTitle}
           </h2>
           <p className="mt-3 text-base text-ink-soft">{t.about.valuesSubtitle}</p>
-        </motion.div>
+        </m.div>
         <ul className="mx-auto mt-12 grid max-w-5xl gap-x-16 gap-y-10 sm:grid-cols-2">
           {t.about.values.map((value, i) => {
             return (
-              <motion.li
+              <m.li
                 key={value.title}
                 {...reveal}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
@@ -95,7 +95,7 @@ export function AboutContent() {
                 <p className="mt-2 text-[17px] leading-relaxed text-ink-soft">
                   {value.description}
                 </p>
-              </motion.li>
+              </m.li>
             );
           })}
         </ul>
@@ -103,20 +103,20 @@ export function AboutContent() {
 
       {shop.quality_policy && (
         <section className="rise mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-          <motion.figure {...reveal} className={`${card} p-8`}>
+          <m.figure {...reveal} className={`${card} p-8`}>
             <blockquote className="font-display text-xl italic leading-relaxed text-ink sm:text-2xl">
               &ldquo;{shop.quality_policy}&rdquo;
             </blockquote>
             <figcaption className="mt-4 text-[15px] font-semibold text-ink-soft">
               — {t.about.policyTitle}
             </figcaption>
-          </motion.figure>
+          </m.figure>
         </section>
       )}
 
       <section className="rise mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl">
-          <motion.div {...reveal}>
+          <m.div {...reveal}>
             <h2 className="font-display text-[clamp(2.25rem,1.6rem+2.6vw,3.5rem)] font-bold text-ink">
               {t.about.teamTitle}
             </h2>
@@ -128,7 +128,7 @@ export function AboutContent() {
             <p className="mt-6 text-[15px] font-semibold text-ink">
               {interpolate(t.about.signature, vars)}
             </p>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 

@@ -6,7 +6,7 @@
  */
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ArrowRight, Home, MessageCircle, Package, Phone } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { useShop } from "@/components/providers/ShopProvider";
@@ -31,7 +31,7 @@ export default function NotFound() {
           {t.errors.notFoundCode}
         </span>
       </div>
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -69,7 +69,7 @@ export default function NotFound() {
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {t.common.whatsappUs}
         </a>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

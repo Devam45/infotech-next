@@ -3,7 +3,7 @@
 import { PageLaptop } from "@/components/public/table/PageLaptop";
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ChevronDown, HelpCircle, Languages, MessageCircle, Phone, Sparkles } from "lucide-react";
 import type { FaqCategoryId, FaqEntry } from "@/ports/types";
 import { FAQ_CATEGORY_IDS } from "@/ports/types";
@@ -48,14 +48,14 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
           <h1 className="enter font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
             {t.faq.titleLead} {t.faq.titleAccent}
           </h1>
-          <motion.p
+          <m.p
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 0.6 }}
             className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"
           >
             {t.faq.subtitle}
-          </motion.p>
+          </m.p>
 
           <form onSubmit={ask} className="group relative mt-8" role="search">
             <label htmlFor="faq-ask" className="sr-only">

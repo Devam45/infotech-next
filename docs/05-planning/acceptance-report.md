@@ -4,15 +4,17 @@
 >
 > Every item below was checked against the running system (local dev + production build against the live Supabase project and live AI providers), the automated suites, or the code — the "Evidence" column says which. Nothing is marked ✅ on assumption.
 
+> **Production re-check (28 Oct 2026):** A1, A12, H1, I1 and K1 measured on https://infotechsys.in; see each row.
+
 **Legend:** ✅ met · ⚠️ met with a caveat / deviation · ⏳ needs the owner or the production deploy · ❌ not met
 
 ## Summary
 
 |                            | Count |
 | -------------------------- | ----- |
-| ✅ Met                     | 80    |
-| ⚠️ Caveat / deviation      | 6     |
-| ⏳ Owner / production step | 13    |
+| ✅ Met                     | 82    |
+| ⚠️ Caveat / deviation      | 9     |
+| ⏳ Owner / production step | 8     |
 | ❌ Not met                 | 0     |
 
 **Automated results at sign-off:**
@@ -33,23 +35,23 @@
 
 ## A. Public Site
 
-| #   | Criterion                                                   | Status | Evidence                                                                                                                                                                                                                                                         |
-| --- | ----------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1  | Homepage ≤ 3.0 s on 4G mobile                               | ⏳     | Needs a PageSpeed Insights run on the production URL (dev-server timings are not representative).                                                                                                                                                                |
-| A2  | Homepage sections incl. ≥ 3 featured products, ≥ 3 reviews  | ⚠️     | All sections render (browser-verified). Content: only **2** products are featured (owner should feature a third); 7 reviews are approved, of which **3 are test entries** ("Test Approved", "Test Pending One/Two" — one featured) that the owner should delete. |
-| A3  | About page accurate, owner name + story                     | ✅     | Browser-verified in EN/HI; owner name and founding year come from Settings.                                                                                                                                                                                      |
-| A4  | Contact: call, WhatsApp (prefilled), email, map, hours, FAQ | ✅     | Browser-verified; map is an embedded Google Map; FAQ teaser auto-translated.                                                                                                                                                                                     |
-| A5  | Gallery ≥ 5 before/after items with slider                  | ⏳     | Slider works; only **1** item is published — owner content.                                                                                                                                                                                                      |
-| A6  | FAQ covers services, warranty, payment, turnaround, CCTV    | ✅     | 19 published FAQs across 5 groups; plus an "Ask AI" box.                                                                                                                                                                                                         |
-| A7  | Floating WhatsApp button on every page                      | ✅     | Browser-verified.                                                                                                                                                                                                                                                |
-| A8  | Floating chatbot button on every page                       | ✅     | Browser-verified.                                                                                                                                                                                                                                                |
-| A9  | Usable at 320 px, no horizontal scroll                      | ✅     | Measured `scrollWidth` at 320 px on all 10 public routes: none overflow. (Fixed during this check: a slide-in animation on the home page overflowed by 14 px.)                                                                                                   |
-| A10 | Descriptive alt text on images                              | ✅     | Product/gallery images use product/job titles; purely decorative images use `alt=""`.                                                                                                                                                                            |
-| A11 | Keyboard-navigable                                          | ⚠️     | Skip link, visible focus rings and Radix dialogs/menus verified; no full screen-reader audit was done.                                                                                                                                                           |
-| A12 | Lighthouse mobile ≥ 90                                      | ⏳     | Run on the production URL after deploy.                                                                                                                                                                                                                          |
-| A13 | LocalBusiness JSON-LD                                       | ✅     | `ComputerStore` JSON-LD from Settings (hours, geo, brands); products add `AggregateOffer`.                                                                                                                                                                       |
-| A14 | robots.txt excludes admin                                   | ✅     | Disallows `/admin`, `/login`, `/api/`.                                                                                                                                                                                                                           |
-| A15 | Privacy page linked from footer                             | ✅     | Browser-verified; updated for the AI assistant.                                                                                                                                                                                                                  |
+| #   | Criterion                                                   | Status | Evidence                                                                                                                                                                                                                                                                                                            |
+| --- | ----------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | Homepage ≤ 3.0 s on 4G mobile                               | ⚠️     | Lighthouse 12.8 mobile (simulated slow 4G, 4× CPU) on https://infotechsys.in, 28 Oct 2026: home LCP 4.0 s simulated; the unthrottled trace paints the whole hero at 1.7 s. The gap is Next.js/React start-up JS (~100 KiB of ~210 KiB loaded before first paint). Re-check with real-user data once traffic builds. |
+| A2  | Homepage sections incl. ≥ 3 featured products, ≥ 3 reviews  | ⚠️     | All sections render (browser-verified). Content: only **2** products are featured (owner should feature a third); 7 reviews are approved, of which **3 are test entries** ("Test Approved", "Test Pending One/Two" — one featured) that the owner should delete.                                                    |
+| A3  | About page accurate, owner name + story                     | ✅     | Browser-verified in EN/HI; owner name and founding year come from Settings.                                                                                                                                                                                                                                         |
+| A4  | Contact: call, WhatsApp (prefilled), email, map, hours, FAQ | ✅     | Browser-verified; map is an embedded Google Map; FAQ teaser auto-translated.                                                                                                                                                                                                                                        |
+| A5  | Gallery ≥ 5 before/after items with slider                  | ⏳     | Slider works; only **1** item is published — owner content.                                                                                                                                                                                                                                                         |
+| A6  | FAQ covers services, warranty, payment, turnaround, CCTV    | ✅     | 19 published FAQs across 5 groups; plus an "Ask AI" box.                                                                                                                                                                                                                                                            |
+| A7  | Floating WhatsApp button on every page                      | ✅     | Browser-verified.                                                                                                                                                                                                                                                                                                   |
+| A8  | Floating chatbot button on every page                       | ✅     | Browser-verified.                                                                                                                                                                                                                                                                                                   |
+| A9  | Usable at 320 px, no horizontal scroll                      | ✅     | Measured `scrollWidth` at 320 px on all 10 public routes: none overflow. (Fixed during this check: a slide-in animation on the home page overflowed by 14 px.)                                                                                                                                                      |
+| A10 | Descriptive alt text on images                              | ✅     | Product/gallery images use product/job titles; purely decorative images use `alt=""`.                                                                                                                                                                                                                               |
+| A11 | Keyboard-navigable                                          | ⚠️     | Skip link, visible focus rings and Radix dialogs/menus verified; no full screen-reader audit was done.                                                                                                                                                                                                              |
+| A12 | Lighthouse mobile ≥ 90                                      | ⚠️     | Lighthouse 12.8 mobile (simulated slow 4G, 4× CPU) on https://infotechsys.in, 28 Oct 2026: home 85, inventory 86 (accessibility 100, best practices 96, SEO 100). CLS 0, TBT 110–140 ms; LCP is the only metric below target (see A1).                                                                              |
+| A13 | LocalBusiness JSON-LD                                       | ✅     | `ComputerStore` JSON-LD from Settings (hours, geo, brands); products add `AggregateOffer`.                                                                                                                                                                                                                          |
+| A14 | robots.txt excludes admin                                   | ✅     | Disallows `/admin`, `/login`, `/api/`.                                                                                                                                                                                                                                                                              |
+| A15 | Privacy page linked from footer                             | ✅     | Browser-verified; updated for the AI assistant.                                                                                                                                                                                                                                                                     |
 
 ## B. Inventory Catalog
 
@@ -139,29 +141,29 @@ Live behaviour was tested against the real models (not mocks).
 
 ## G. Provider Abstraction
 
-| #   | Criterion                         | Status | Evidence                                                                                                  |
+| # | Criterion | Status | Evidence |
 | --- | --------------------------------- | ------ | --------------------------------------------------------------------------------------------------------- | --------- |
-| G1  | Swap LLM by env only              | ✅     | `AGENT_PRIMARY_MODEL` / `AGENT_FALLBACK_MODELS` / `LANGUAGE_MODEL`; live Gemini → Groq failover observed. |
-| G2  | Swap email provider by env        | ✅     | `EMAIL_PROVIDER=resend                                                                                    | console`. |
-| G3  | No vendor SDKs in `src/core/`     | ✅     | Grep: only the provider-neutral `ai` package.                                                             |
-| G4  | `/api/health` per-provider status | ✅     | Database, settings, storage, LLM, embedding, email checks.                                                |
+| G1 | Swap LLM by env only | ✅ | `AGENT_PRIMARY_MODEL` / `AGENT_FALLBACK_MODELS` / `LANGUAGE_MODEL`; live Gemini → Groq failover observed. |
+| G2 | Swap email provider by env | ✅ | `EMAIL_PROVIDER=resend                                                                                    | console`. |
+| G3 | No vendor SDKs in `src/core/` | ✅ | Grep: only the provider-neutral `ai` package. |
+| G4 | `/api/health` per-provider status | ✅ | Database, settings, storage, LLM, embedding, email checks. |
 
 ## H. Security
 
-| #   | Criterion                                 | Status | Evidence                                                                                                 |
-| --- | ----------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------- |
-| H1  | HTTPS everywhere                          | ⏳     | Automatic on Vercel; confirm on the custom domain.                                                       |
-| H2  | Service-role key never client-side        | ✅     | Production bundle scanned for the Supabase service key and both AI keys: 0 matches.                      |
-| H3  | RLS on public tables                      | ✅     | Migration 0004 applied; an anonymous client reads 0 rows from leads, tickets and conversations.          |
-| H4  | Chat rate limits (30/session/h, 200/IP/h) | ✅     | Plus a burst limiter.                                                                                    |
-| H5  | Login rate limit                          | ✅     |                                                                                                          |
-| H6  | No customer data in client responses      | ✅     | Transcript loading is keyed to the visitor's own session; admin data only via owner-guarded server code. |
+| #   | Criterion                                 | Status | Evidence                                                                                                                                                     |
+| --- | ----------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| H1  | HTTPS everywhere                          | ✅     | 28 Oct 2026: http:// and www. both 308-redirect to https://infotechsys.in; HSTS (2 years, includeSubDomains), CSP, X-Frame-Options DENY and nosniff present. |
+| H2  | Service-role key never client-side        | ✅     | Production bundle scanned for the Supabase service key and both AI keys: 0 matches.                                                                          |
+| H3  | RLS on public tables                      | ✅     | Migration 0004 applied; an anonymous client reads 0 rows from leads, tickets and conversations.                                                              |
+| H4  | Chat rate limits (30/session/h, 200/IP/h) | ✅     | Plus a burst limiter.                                                                                                                                        |
+| H5  | Login rate limit                          | ✅     |                                                                                                                                                              |
+| H6  | No customer data in client responses      | ✅     | Transcript loading is keyed to the visitor's own session; admin data only via owner-guarded server code.                                                     |
 
 ## I. Performance
 
 | #   | Criterion                        | Status | Evidence                                                                                                                                                                                                                |
 | --- | -------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| I1  | Public LCP ≤ 3.0 s               | ⏳     | Measure on production.                                                                                                                                                                                                  |
+| I1  | Public LCP ≤ 3.0 s               | ⚠️     | See A1: 4.0 s simulated mobile, 1.7 s observed.                                                                                                                                                                         |
 | I2  | Inventory search ≤ 500 ms        | ⚠️     | 0.6–1.2 s for a new query (embedding + AI relevance check); repeats are cached for 10 minutes. A deliberate trade: the 500 ms budget predates the relevance check, which is what stops unrelated products from showing. |
 | I3  | Chat first token ≤ 1.5 s         | ⚠️     | 1.0–4.8 s observed; the slow cases were free-tier quota failovers. Expected to meet the target on a paid Gemini tier.                                                                                                   |
 | I4  | Reply with one tool call ≤ 6.0 s | ✅     | 5.6 s observed on a fallback model.                                                                                                                                                                                     |
@@ -179,15 +181,15 @@ Live behaviour was tested against the real models (not mocks).
 
 ## K. Operational Readiness
 
-| #   | Criterion                         | Status | Evidence                                                                            |
-| --- | --------------------------------- | ------ | ----------------------------------------------------------------------------------- |
-| K1  | Custom domain with HTTPS          | ⏳     | Deploy step.                                                                        |
-| K2  | Uptime ping to `/api/health`      | ✅     | Vercel cron daily (stricter than the 6-day requirement; also keeps Supabase awake). |
-| K3  | Owner trained                     | ⏳     | INF-092 — walkthrough in [handover.md](../06-handover/handover.md).                 |
-| K4  | Owner performs core tasks unaided | ⏳     | During training.                                                                    |
-| K5  | Home-screen bookmark              | ⏳     | INF-094.                                                                            |
-| K6  | README: env, setup, deploy        | ✅     | README + handover maintainer notes.                                                 |
-| K7  | ADRs and design docs present      | ✅     | 10 ADRs, design, requirements and planning docs.                                    |
+| #   | Criterion                         | Status | Evidence                                                                                          |
+| --- | --------------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| K1  | Custom domain with HTTPS          | ✅     | 28 Oct 2026: https://infotechsys.in serves with a valid certificate; www and http redirect to it. |
+| K2  | Uptime ping to `/api/health`      | ✅     | Vercel cron daily (stricter than the 6-day requirement; also keeps Supabase awake).               |
+| K3  | Owner trained                     | ⏳     | INF-092 — walkthrough in [handover.md](../06-handover/handover.md).                               |
+| K4  | Owner performs core tasks unaided | ⏳     | During training.                                                                                  |
+| K5  | Home-screen bookmark              | ⏳     | INF-094.                                                                                          |
+| K6  | README: env, setup, deploy        | ✅     | README + handover maintainer notes.                                                               |
+| K7  | ADRs and design docs present      | ✅     | 10 ADRs, design, requirements and planning docs.                                                  |
 
 ---
 

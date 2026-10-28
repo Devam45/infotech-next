@@ -7,7 +7,7 @@
  */
 
 import { useEffect } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { MessageCircle, RefreshCw } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
@@ -29,7 +29,7 @@ export default function RouteError({ error, reset }: Props) {
 
   return (
     <div className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-16 text-center">
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -63,7 +63,7 @@ export default function RouteError({ error, reset }: Props) {
             {interpolate(t.errors.errorRef, { ref: error.digest })}
           </p>
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

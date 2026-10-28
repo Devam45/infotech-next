@@ -1,6 +1,6 @@
 "use client";
 
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ReactNode } from "react";
 
@@ -12,7 +12,11 @@ import type { ReactNode } from "react";
  *
  * MotionConfig makes every framer-motion animation honour the visitor's
  * "reduce motion" setting (CSS media queries can't stop JS animations).
+ * LazyMotion loads the animation engine after first paint; `strict` makes
+ * a stray `motion.*` (which would bundle it eagerly) throw, so use `m.*`.
  */
+const loadMotionFeatures = () => import("./motion-features").then((mod) => mod.default);
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
@@ -21,7 +25,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      </LazyMotion>
     </NextThemesProvider>
   );
 }

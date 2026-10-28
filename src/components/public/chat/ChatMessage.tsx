@@ -12,7 +12,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   BookOpen,
   CheckCircle2,
@@ -81,7 +81,7 @@ export function ChatMessage({
   const hasText = message.parts.some((p) => p.type === "text" && p.text.trim().length > 0);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 420, damping: 32 }}
@@ -119,7 +119,7 @@ export function ChatMessage({
           {showFeedback && <AnswerFeedback messageId={message.id} />}
         </div>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -307,7 +307,7 @@ function CaptureCard({
   return (
     // The confirmation card: a gradient edge and the reference set large
     // (tabular figures, not a code face).
-    <motion.div
+    <m.div
       initial={{ y: 8, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       className="w-full max-w-[88%] overflow-hidden rounded-2xl border border-line/60 bg-paper shadow-soft"
@@ -325,6 +325,6 @@ function CaptureCard({
       <p className="mx-3 border-t border-dashed border-line px-2 pb-4 pt-3 text-[15px] text-ink-soft">
         {t.chat.capture.followUp}
       </p>
-    </motion.div>
+    </m.div>
   );
 }
