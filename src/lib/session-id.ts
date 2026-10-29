@@ -5,19 +5,24 @@
  */
 
 export const SESSION_ID_KEY = "iss_chat_session_id";
-const VALID_SESSION_ID = /^[A-Za-z0-9-]{8,100}$/;
+/** Knowing a session id is the capability to read its transcript: random UUIDs only. */
+export const SESSION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function newSessionId(): string {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  // Browsers before randomUUID (2021): a v4 UUID from the same secure source.
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const hex = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 export function readSessionId(): string | null {
   try {
     const raw = localStorage.getItem(SESSION_ID_KEY);
     const id = raw ? (JSON.parse(raw) as unknown) : null;
-    return typeof id === "string" && VALID_SESSION_ID.test(id) ? id : null;
+    return typeof id === "string" && SESSION_ID_PATTERN.test(id) ? id : null;
   } catch {
     return null;
   }

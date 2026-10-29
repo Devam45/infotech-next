@@ -4,6 +4,7 @@ const h = vi.hoisted(() => ({
   checkOwner: vi.fn(),
   challengeAndVerify: vi.fn(),
   rateCheck: vi.fn(),
+  accountCheck: vi.fn(),
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`);
   }),
@@ -23,7 +24,10 @@ vi.mock("@/infrastructure/auth/owner-guard", () => ({
     u.factors.filter((f) => f.status === "verified"),
 }));
 vi.mock("@/infrastructure/container", () => ({
-  container: { loginRateLimiter: { check: h.rateCheck } },
+  container: {
+    loginRateLimiter: { check: h.rateCheck },
+    accountLoginRateLimiter: { check: h.accountCheck },
+  },
 }));
 
 const { verifyMfaAction } = await import("./actions");
@@ -39,6 +43,7 @@ const run = (code: string) => verifyMfaAction({ error: null }, form(code));
 beforeEach(() => {
   vi.clearAllMocks();
   h.rateCheck.mockResolvedValue({ allowed: true, retryAfterMs: 0 });
+  h.accountCheck.mockResolvedValue({ allowed: true, retryAfterMs: 0 });
   h.checkOwner.mockResolvedValue({
     status: "mfa_required",
     user: { id: "u1", factors: [totp("phone"), totp("backup")] },
@@ -67,6 +72,13 @@ describe("verifyMfaAction", () => {
   it("stops guessing after the attempt budget", async () => {
     h.rateCheck.mockResolvedValue({ allowed: false, retryAfterMs: 120_000 });
     expect(await run("000000")).toEqual({ error: "throttled", retryAfterSeconds: 120 });
+    expect(h.challengeAndVerify).not.toHaveBeenCalled();
+  });
+
+  it("stops guessing from many IPs once the account's hourly budget is spent", async () => {
+    h.accountCheck.mockResolvedValue({ allowed: false, retryAfterMs: 600_000 });
+    expect(await run("000000")).toEqual({ error: "throttled", retryAfterSeconds: 600 });
+    expect(h.accountCheck).toHaveBeenCalledWith("mfa:u1");
     expect(h.challengeAndVerify).not.toHaveBeenCalled();
   });
 

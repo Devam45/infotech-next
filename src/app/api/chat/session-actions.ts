@@ -12,11 +12,10 @@
 import { container } from "@/infrastructure/container";
 import type { StoredMessage } from "@/core/services/ConversationService";
 import { logger } from "@/lib/logger";
-
-const SESSION_ID = /^[A-Za-z0-9-]{8,100}$/;
+import { SESSION_ID_PATTERN } from "@/lib/session-id";
 
 export async function loadConversation(sessionId: string): Promise<StoredMessage[]> {
-  if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId)) return [];
+  if (typeof sessionId !== "string" || !SESSION_ID_PATTERN.test(sessionId)) return [];
   try {
     return await container.conversationService.loadTranscript(sessionId);
   } catch (err) {

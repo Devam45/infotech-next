@@ -17,13 +17,14 @@ import type { ReactNode } from "react";
  */
 const loadMotionFeatures = () => import("./motion-features").then((mod) => mod.default);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children, nonce }: { children: ReactNode; nonce?: string }) {
   return (
     <NextThemesProvider
       attribute="class"
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      nonce={nonce}
     >
       <LazyMotion features={loadMotionFeatures} strict>
         <MotionConfig reducedMotion="user">{children}</MotionConfig>

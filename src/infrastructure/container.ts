@@ -203,6 +203,8 @@ export interface Container {
   chatSessionLimiter: IRateLimiter;
   chatIpHourlyLimiter: IRateLimiter;
   loginRateLimiter: IRateLimiter;
+  /** Per account across all IPs (botnet guessing). */
+  accountLoginRateLimiter: IRateLimiter;
   eventsRateLimiter: IRateLimiter;
 }
 
@@ -546,6 +548,7 @@ function buildContainer(): Container {
     chatSessionLimiter: rateLimiter("chat-session", env.CHAT_SESSION_HOURLY_MAX, HOUR_MS),
     chatIpHourlyLimiter: rateLimiter("chat-ip-hour", env.CHAT_IP_HOURLY_MAX, HOUR_MS),
     loginRateLimiter: rateLimiter("login", env.LOGIN_MAX_ATTEMPTS, env.LOGIN_WINDOW_MS),
+    accountLoginRateLimiter: rateLimiter("login-account", env.LOGIN_ACCOUNT_HOURLY_MAX, HOUR_MS),
     // shortcut: analytics beacons stay per instance to keep them off the
     // free Redis command budget; move to rateLimiter() if beacon spam shows up.
     eventsRateLimiter: new InMemoryRateLimiter({

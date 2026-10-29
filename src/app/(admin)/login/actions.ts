@@ -35,11 +35,12 @@ export async function loginAction(
   }
 
   // Throttle by IP + email so one attacker can't brute-force a password,
-  // and a shared IP (shop Wi-Fi) doesn't lock out other accounts.
+  // and a shared IP (shop Wi-Fi) doesn't lock out other accounts; then per
+  // account across all IPs, so a botnet gets no more tries than one machine.
   const ip = extractClientIp({ headers: await headers() });
-  const throttle = await container.loginRateLimiter.check(
-    `${ip}:${parsed.data.email.toLowerCase()}`,
-  );
+  const email = parsed.data.email.toLowerCase();
+  const perIp = await container.loginRateLimiter.check(`${ip}:${email}`);
+  const throttle = perIp.allowed ? await container.accountLoginRateLimiter.check(email) : perIp;
   if (!throttle.allowed) {
     logger.warn("[loginAction] throttled", { ip });
     return { error: "throttled", retryAfterSeconds: Math.ceil(throttle.retryAfterMs / 1000) };

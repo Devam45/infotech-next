@@ -175,6 +175,8 @@ describe("POST /api/chat — validation", () => {
 
   it("rejects malformed session ids and unknown locales", async () => {
     expect((await call(validBody({ id: "../../etc" }))).status).toBe(400);
+    // Guessable ids are refused: a session id is the key to its transcript.
+    expect((await call(validBody({ id: "aaaaaaaa-session" }))).status).toBe(400);
     expect((await call(validBody({ locale: "fr" }))).status).toBe(400);
   });
 

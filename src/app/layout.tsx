@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
 import { Bricolage_Grotesque, Hind } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
@@ -91,6 +92,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [settings, { t, locale }] = await Promise.all([getShopSettings(), getI18n()]);
   const supabaseOrigin = new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin;
+  // Set by the middleware on admin/login pages (strict script policy).
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html lang={LOCALE_META[locale].tag} suppressHydrationWarning>
@@ -106,7 +109,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#main-content" className="skip-to-content">
           {t.common.skipToContent}
         </a>
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <I18nProvider locale={locale} dictionary={publicDictionary(t)}>
             <ShopProvider settings={settings}>{children}</ShopProvider>
             <AnalyticsListener />
