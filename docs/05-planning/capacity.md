@@ -24,7 +24,7 @@ Admin: each page click used to make two Supabase Auth network calls (middleware 
 
 | Measure                                         | Value          |
 | ----------------------------------------------- | -------------- |
-| Average input tokens per turn (primary call)    | 5,003          |
+| Average input tokens per turn (all model steps) | 5,003          |
 | Average output tokens                           | 164            |
 | Turns answered by the fallback model (failover) | 11 of 26 (42%) |
 | Turns ending in an error                        | 3 of 26 (12%)  |
@@ -44,7 +44,7 @@ Groq limits as listed on console.groq.com/docs/rate-limits (read 2026-10-29; the
 | `meta-llama/llama-prompt-guard-2-86m` (input screening) | 30           | 15K        | 500K       |
 | `qwen/qwen3.8-27b` (language and small classifications) | 30           | 8K         | 200K       |
 
-What that means at ~5K input tokens per agent call (more with tool steps):
+What that means at ~5K input tokens per turn (each step resends the prompt and tools):
 
 - **Primary agent:** about one turn per minute before the tokens-per-minute limit, and a few dozen turns a day before the daily limit. Beyond that, turns fall over to the Gemini fallback (slower first token).
 - **Answer safeguard:** 3 requests per minute; bursts above that wait or are skipped by the screening policy.
@@ -60,6 +60,6 @@ Other services (check each dashboard against these per-unit costs):
 
 ## Next levers, in order of impact
 
-1. **Cut prompt tokens per turn** (5K average): the system prompt, tool schemas and how much history is sent. Every 1K saved raises the primary model's capacity by ~20%. AI behaviour change: needs a prompt version bump and the AI quality gate (ADR-015).
+1. **Cut prompt tokens per turn** (5K average). Done in prompt v2.5.0: the fixed part of every model call (system prompt + tool definitions) went from 3,340 to 2,692 tokens (Groq's count), 19% less. Groq's automatic prompt caching would have helped more, but it is not active on this account (tested 2026-10-29: identical requests returned no cached tokens).
 2. **Higher semantic-cache hit rate** (2 of 26 today) for repeated questions (hours, location, warranty).
 3. A paid Groq tier, if traffic outgrows the free tier (not needed at today's volume).

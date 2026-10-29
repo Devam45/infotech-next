@@ -52,13 +52,11 @@ export const QueryKnowledgeParamsSchema = z.object({
     .string()
     .min(1)
     .max(500)
-    .describe(
-      "The factual or how-to question to look up. Use the customer's own words rephrased as a search query.",
-    ),
+    .describe("The question as a search query, in the customer's own words."),
   language: z
     .enum(["en", "hi", "mr"])
     .default("en")
-    .describe("Which language version of the KB to search. Defaults to English."),
+    .describe("Language of the documents to prefer: the customer's language."),
 });
 
 export const SearchInventoryParamsSchema = z.object({
@@ -67,68 +65,55 @@ export const SearchInventoryParamsSchema = z.object({
     .min(1)
     .max(300)
     .describe(
-      "Semantic description of what the customer is looking for. Example: 'gaming laptop with dedicated GPU under 80000 rupees'.",
+      "What the customer wants, e.g. 'gaming laptop with dedicated GPU under 80000 rupees'.",
     ),
   category: z
     .string()
     .optional()
     .describe(
-      "Narrow to a specific category slug if known (e.g. 'laptops', 'printers', 'monitors'). Omit to search all.",
+      "Category slug if known, e.g. 'laptops', 'printers', 'monitors'; omit to search all.",
     ),
-  brand: z
-    .string()
-    .optional()
-    .describe(
-      "Narrow to a brand if the customer specified one (e.g. 'Dell', 'HP'). Omit if no brand was mentioned.",
-    ),
+  brand: z.string().optional().describe("Brand, only if the customer named one, e.g. 'Dell'."),
   maxResults: z
     .number()
     .int()
     .min(1)
     .max(10)
     .default(5)
-    .describe(
-      "How many products to return. Default 5; rarely need more than 3 for a recommendation.",
-    ),
+    .describe("How many products to return; 3 is usually enough."),
 });
 
 export const CreateLeadParamsSchema = z.object({
   customerName: CustomerNameSchema.describe(
-    'The name the customer told you. If they haven\'t given one, ask for it before calling — never a placeholder such as "Customer".',
+    'The name the customer gave; ask first if missing, never a placeholder like "Customer".',
   ),
   customerPhone: CustomerPhoneSchema.describe(
-    "Customer's phone number. Accept whatever format they provided; normalization happens server-side.",
+    "Phone number as the customer wrote it; it is normalized on the server.",
   ),
   intent: z
     .string()
     .min(1)
     .max(200)
-    .describe("Short description of what they want to buy. Example: 'gaming laptop for college'."),
+    .describe("What they want to buy, e.g. 'gaming laptop for college'."),
   requirements: z
     .record(z.string(), z.unknown())
     .default({})
     .describe(
-      "Structured details captured during the conversation. Common keys: budget, useCase, preferredBrand, mustHaves, timeline.",
+      "Details gathered so far, e.g. budget, useCase, preferredBrand, mustHaves, timeline.",
     ),
   suggestedProductId: z
     .string()
     .uuid()
     .optional()
-    .describe(
-      "If you recommended a specific product (UUID from search_inventory results), include it here so the owner knows what to follow up on.",
-    ),
-  notes: z
-    .string()
-    .max(500)
-    .optional()
-    .describe("Free-form notes about the conversation that would help the owner follow up."),
+    .describe("UUID of the product you recommended (from search_inventory), if any."),
+  notes: z.string().max(500).optional().describe("Anything else that helps the owner follow up."),
 });
 
 export const CreateTicketParamsSchema = z.object({
   customerName: CustomerNameSchema.describe(
-    'The name the customer told you. If they haven\'t given one, ask for it before calling — never a placeholder such as "Customer".',
+    'The name the customer gave; ask first if missing, never a placeholder like "Customer".',
   ),
-  customerPhone: CustomerPhoneSchema.describe("Customer's phone for repair status updates."),
+  customerPhone: CustomerPhoneSchema.describe("Phone for repair status updates."),
   deviceType: z
     .enum(["laptop", "desktop", "printer", "cctv"])
     .describe("Type of device being repaired."),
@@ -136,31 +121,25 @@ export const CreateTicketParamsSchema = z.object({
     .string()
     .max(100)
     .optional()
-    .describe("Brand and model if the customer mentioned it. Example: 'HP Pavilion 14'."),
+    .describe("Brand and model if mentioned, e.g. 'HP Pavilion 14'."),
   problemDescription: z
     .string()
     .min(10)
     .max(1000)
-    .describe(
-      "Description of what's wrong, as the customer described it. Include any troubleshooting they've already tried.",
-    ),
+    .describe("The problem in the customer's words, plus anything they already tried."),
   urgency: z
     .enum(["low", "medium", "high"])
     .default("medium")
-    .describe(
-      "Inferred urgency: 'high' if business-critical, 'low' if minor, 'medium' for most cases.",
-    ),
+    .describe("'high' if business-critical, 'low' if minor, otherwise 'medium'."),
   preferredTime: z
     .string()
     .max(100)
     .optional()
-    .describe(
-      "If the customer mentioned a preferred drop-off or pickup time, capture it verbatim.",
-    ),
+    .describe("Preferred drop-off or pickup time, verbatim, if mentioned."),
   isInstallation: z
     .boolean()
     .default(false)
-    .describe("True if this is a new installation request rather than a repair."),
+    .describe("True for a new installation rather than a repair."),
 });
 
 // ============================================================================
@@ -233,38 +212,13 @@ export const CreateTicketResultSchema = z.discriminatedUnion("success", [
 // TOOL DESCRIPTIONS (mirror the system prompt's tool-use section)
 // ============================================================================
 
-const QUERY_KNOWLEDGE_DESCRIPTION = `Search the shop's knowledge base for grounded answers about computer specifications, buying guidance, common device problems, security and backup advice, and general computing literacy.
+const QUERY_KNOWLEDGE_DESCRIPTION = `Search the shop's knowledge base: specs, buying guidance, troubleshooting, security and backups, computing basics, and the owner's FAQ answers on shop policies (payments, EMI, warranty, returns, turnaround, visiting, CCTV surveys).`;
 
-Call this whenever a customer asks a factual or how-to question — spec explanations, buying recommendations, problem diagnosis, comparisons between products or technologies.
+const SEARCH_INVENTORY_DESCRIPTION = `Search the shop's real product catalog semantically. Results are shown to the customer as product cards.`;
 
-Do NOT call this for shop-specific policies (warranty terms, repair pricing, turnaround commitments, return policies). Those are not in the KB — defer them to the shop owner.
+const CREATE_LEAD_DESCRIPTION = `Record a customer's buying interest for the owner to follow up with current pricing and availability. The owner is notified immediately.`;
 
-Do NOT call this for greetings, acknowledgments, clarifying questions, or shop information already provided in the system prompt (hours, address, phone).`;
-
-const SEARCH_INVENTORY_DESCRIPTION = `Search the shop's actual product catalog semantically. Use when the conversation moves from "what should I get" to "what do you have" — i.e. when you're ready to recommend specific items.
-
-Always run this BEFORE telling a customer about specific products, prices, or availability. Never invent product details from memory. Results are shown to the customer as product cards automatically.
-
-If the search returns nothing relevant, say so directly and offer to have the owner source the item.`;
-
-const CREATE_LEAD_DESCRIPTION = `Record a customer's buying interest so the shop owner can follow up with current pricing and availability. The owner is notified immediately.
-
-Call this ONLY when ALL of the following are true:
-- The customer has expressed genuine buying intent (not just browsing or asking general questions)
-- You have their name AND phone number
-- You have enough detail about what they want for a useful follow-up
-
-Do NOT call this for casual inquiries, spec questions without buying intent, or before you have the required information.`;
-
-const CREATE_TICKET_DESCRIPTION = `Record a repair or installation request for a laptop, desktop, printer or CCTV system so the shop owner can prepare. The owner is notified immediately.
-
-Call this ONLY when ALL of the following are true:
-- The customer has a broken device or installation need within the four supported device types
-- They want it serviced
-- You have their name AND phone number
-- You have a clear description of the problem
-
-Before suggesting a drop-off, offer 2-3 simple things to try at home when appropriate.`;
+const CREATE_TICKET_DESCRIPTION = `Record a laptop, desktop, printer or CCTV repair or installation request for the owner. The owner is notified immediately.`;
 
 // ============================================================================
 // TOOL BUILDER
