@@ -1,33 +1,9 @@
-/**
- * Security headers (OWASP Secure Headers), sent on every response.
- *
- * The CSP allows only what the site really loads: its own origin, the
- * Supabase project (product images, admin sign-in), the Google Maps embed
- * on Contact, and Vercel's preview toolbar on preview deployments.
- * shortcut: script-src keeps 'unsafe-inline' because Next's inline
- * bootstrap scripts need a per-request nonce, which would make every page
- * dynamic; move to nonce + 'strict-dynamic' via middleware if XSS risk grows.
- */
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const preview = process.env.VERCEL_ENV === "preview";
-const dev = process.env.NODE_ENV !== "production";
+import { contentSecurityPolicy } from "./content-security-policy.mjs";
 
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${preview ? " https://vercel.live" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase}${preview ? " https://vercel.live https://vercel.com" : ""}`,
-  "font-src 'self' data:",
-  `connect-src 'self' ${supabase} ${supabase.replace(/^https/, "wss")}${preview ? " https://vercel.live wss://ws-us3.pusher.com" : ""}`,
-  `frame-src https://www.google.com${preview ? " https://vercel.live" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+/** Security headers (OWASP Secure Headers), sent on every response. */
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy() },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },

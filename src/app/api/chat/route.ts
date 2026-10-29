@@ -45,6 +45,7 @@ import { LOCALES, type Locale } from "@/i18n/config";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
 import { logger } from "@/lib/logger";
 import { extractClientIp } from "@/lib/http-utils";
+import { SESSION_ID_PATTERN } from "@/lib/session-id";
 import { screenAnswer } from "@/core/services/answer-screening";
 
 export const runtime = "nodejs";
@@ -59,11 +60,7 @@ export const maxDuration = 60;
 const RequestBodySchema = z
   .object({
     // Chat session id from useChat — stable per browser, stored in localStorage.
-    id: z
-      .string()
-      .min(8)
-      .max(100)
-      .regex(/^[A-Za-z0-9-]+$/),
+    id: z.string().regex(SESSION_ID_PATTERN),
     messages: z
       .array(
         z

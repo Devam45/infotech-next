@@ -141,6 +141,9 @@ const serverSchema = z.object({
     .int()
     .positive()
     .default(15 * 60_000),
+  // Per account across all IPs, per hour: caps a botnet guessing the owner's
+  // password (or 2-step code) no matter how many addresses it uses.
+  LOGIN_ACCOUNT_HOURLY_MAX: z.coerce.number().int().positive().default(30),
 
   // Analytics beacons (/api/events): requests per IP per minute.
   EVENTS_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(60),
@@ -215,6 +218,7 @@ function buildEnv() {
         CHAT_IP_HOURLY_MAX: process.env.CHAT_IP_HOURLY_MAX || undefined,
         LOGIN_MAX_ATTEMPTS: process.env.LOGIN_MAX_ATTEMPTS || undefined,
         LOGIN_WINDOW_MS: process.env.LOGIN_WINDOW_MS || undefined,
+        LOGIN_ACCOUNT_HOURLY_MAX: process.env.LOGIN_ACCOUNT_HOURLY_MAX || undefined,
         EVENTS_RATE_LIMIT_PER_MIN: process.env.EVENTS_RATE_LIMIT_PER_MIN || undefined,
         UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL || undefined,
         UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN || undefined,

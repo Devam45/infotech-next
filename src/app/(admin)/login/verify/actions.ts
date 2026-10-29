@@ -27,9 +27,13 @@ export async function verifyMfaAction(
   if (access.status === "owner") redirect("/admin");
   if (access.status !== "mfa_required") redirect("/login");
 
-  // Same budget as password attempts: 1,000,000 codes vs a handful of tries.
+  // Same budget as password attempts: 1,000,000 codes vs a handful of tries,
+  // per IP and then per account across all IPs.
   const ip = extractClientIp({ headers: await headers() });
-  const throttle = await container.loginRateLimiter.check(`mfa:${ip}:${access.user.id}`);
+  const perIp = await container.loginRateLimiter.check(`mfa:${ip}:${access.user.id}`);
+  const throttle = perIp.allowed
+    ? await container.accountLoginRateLimiter.check(`mfa:${access.user.id}`)
+    : perIp;
   if (!throttle.allowed) {
     logger.warn("[verifyMfaAction] throttled", { ip });
     return { error: "throttled", retryAfterSeconds: Math.ceil(throttle.retryAfterMs / 1000) };

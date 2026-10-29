@@ -9,21 +9,30 @@
  *  - This file is the ONLY place outside the existing adapter that imports
  *    @supabase/ssr, keeping the vendor boundary tight.
  *
- * Three factories for the three Next.js contexts they're called from:
+ * Two factories for the two Next.js contexts they're called from:
  *   - createServerSupabaseClient(): Server Components, Server Actions, Route Handlers
  *   - createMiddlewareSupabaseClient(): the middleware (gets req+res to write cookies)
- *   - createBrowserSupabaseClient(): Client Components (browser-side reads)
+ *
+ * Sessions are only ever read on the server, so the auth cookies are
+ * httpOnly: script in the page (an XSS bug included) cannot read the token.
  */
 
-import { createBrowserClient, createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
 import { env } from "@/infrastructure/env";
+
+const cookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+};
 
 /** Server Components, Server Actions, Route Handlers. */
 export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookieOptions,
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -46,6 +55,7 @@ export async function createServerSupabaseClient() {
 /** Middleware — receives the NextRequest/NextResponse to write cookies through. */
 export function createMiddlewareSupabaseClient(req: NextRequest, res: NextResponse) {
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookieOptions,
     cookies: {
       getAll() {
         return req.cookies.getAll();
@@ -58,9 +68,4 @@ export function createMiddlewareSupabaseClient(req: NextRequest, res: NextRespon
       },
     },
   });
-}
-
-/** Client Components — browser-side reads only. */
-export function createBrowserSupabaseClient() {
-  return createBrowserClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }

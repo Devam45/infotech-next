@@ -11,7 +11,7 @@ describe("track", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    localStorage.setItem(SESSION_ID_KEY, JSON.stringify("session-abc-123"));
+    localStorage.setItem(SESSION_ID_KEY, JSON.stringify("3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f"));
     beacon = vi.fn(() => true);
     Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
   });
@@ -32,7 +32,7 @@ describe("track", () => {
     expect(beacon.mock.calls[0]![0]).toBe("/api/events");
     expect(await bodyOf(beacon.mock.calls[0]!)).toEqual({
       kind: "events",
-      sessionId: "session-abc-123",
+      sessionId: "3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
       events: [
         { name: "chat_opened", surface: "fab" },
         { name: "suggestion_clicked", surface: "chat" },
@@ -56,7 +56,7 @@ describe("track", () => {
     sendFeedback("msg-1", -1);
     expect(await bodyOf(beacon.mock.calls[0]!)).toEqual({
       kind: "feedback",
-      sessionId: "session-abc-123",
+      sessionId: "3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
       messageId: "msg-1",
       value: -1,
     });
