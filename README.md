@@ -1,158 +1,268 @@
 # InfoTech-Next
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://infotech-next.vercel.app)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
-[![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev)
+[![Live site](https://img.shields.io/badge/Live-infotechsys.in-1E40AF?style=for-the-badge)](https://infotechsys.in)
+[![CI](https://github.com/Devam45/infotech-next/actions/workflows/ci.yml/badge.svg)](https://github.com/Devam45/infotech-next/actions/workflows/ci.yml)
+[![AI quality gate](https://github.com/Devam45/infotech-next/actions/workflows/ai-quality.yml/badge.svg)](https://github.com/Devam45/infotech-next/actions/workflows/ai-quality.yml)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
+[![Supabase](https://img.shields.io/badge/Supabase-pgvector-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 
-> An agentic AI commerce assistant and website for **Infotech Systems and Solutions**, a family-run computer shop in Dombivli East, Maharashtra. Customers chat in natural language (English / Hindi / Marathi, typed or spoken) to find products, book repairs and get answers — grounded in the shop's live catalogue, FAQs and a RAG knowledge base.
+> The website, AI shopping assistant and owner admin for **Infotech Systems and Solutions**, a family-run computer shop in Dombivli East, Maharashtra (since 2010). Customers ask in English, हिन्दी or मराठी, typed or spoken; the assistant answers from the shop's **real stock, FAQs and guides**, and hands buying and repair requests to the owner, Rahul, who follows up from his phone.
 
-**🔗 Live:** https://infotech-next.vercel.app
+**🔗 Live:** [infotechsys.in](https://infotechsys.in)
 
 ---
 
 ## What it does
 
-- **Conversational product discovery** — customers describe what they need ("a laptop for college under ₹50k") and the AI agent searches inventory semantically.
-- **Lead & ticket capture** — the agent collects buying intent and repair requests, links them to the chat transcript and emails the owner instantly.
-- **Generative chat UI** — product cards, live tool activity, booking confirmations, markdown answers and voice input.
-- **Resilient AI** — provider failover (Gemini → Groq chain) inside the model layer, including quota errors that arrive mid-stream.
-- **Semantic catalogue search** and similar-product recommendations from stored embeddings.
-- **RAG knowledge base** — answers grounded in the shop's real policies, services, and FAQs.
-- **Multilingual** — full English, Hindi and Marathi UI (public site + admin); owner-written content is translated by AI with caching; the assistant replies in the customer's language.
-- **Owner admin** — dashboard, products, inbox, AI chat transcripts, gallery, reviews, FAQ and **Settings** (phone, address, hours, brands — nothing about the shop is hardcoded).
+**For customers**
 
-> **Status:** feature-complete for v1 (Phases 0–7). Launch tasks and owner hand-over: see [docs/06-handover/handover.md](./docs/06-handover/handover.md).
+- **Ask the shop's assistant**: "a laptop for college under ₹50k" searches the live inventory semantically; "my printer shows offline" is answered from the shop's own guides (RAG), with sources shown.
+- **Leave a request in the chat**: buying interest becomes a lead and a repair becomes a ticket, each with a reference code and the consent notice; the owner is emailed at once.
+- **Browse the shop**: inventory with price ranges (prices are confirmed in person), repair gallery, reviews, FAQs, live opening hours; WhatsApp and call are one tap away everywhere.
+- **Three languages, first-class**: the whole UI, plus AI translation of the owner's content and replies in the customer's language.
 
----
+**For the owner (admin, phone-first, installable on the home screen)**
 
-## Tech stack
-
-| Layer           | Choice                                 | Why                                 |
-| --------------- | -------------------------------------- | ----------------------------------- |
-| Framework       | Next.js 14 (App Router)                | SSR, API routes, one deploy target  |
-| Language        | TypeScript (strict)                    | Type safety end to end              |
-| Styling         | Tailwind CSS v3 + shadcn/ui            | Fast, consistent, accessible UI     |
-| LLM             | Gemini 2.5 Flash + Groq failover chain | Free tiers; models set via env      |
-| Embeddings      | Gemini embedding-001 (768-dim)         | Semantic search                     |
-| Database        | Supabase Postgres + pgvector           | Relational + vector search in one   |
-| Email           | Resend                                 | Transactional owner notifications   |
-| Auth & Storage  | Supabase                               | Owner login + image hosting         |
-| Validation      | Zod                                    | Runtime validation + inferred types |
-| Testing         | Vitest                                 | Fast, TS-native                     |
-| Hosting         | Vercel                                 | Zero-config Next.js, free tier      |
-| Package manager | pnpm                                   | Fast, disk-efficient, strict        |
+- **Inbox** of leads and repair tickets with statuses, **chat transcripts**, **insights** (conversion, languages, model health, answer ratings).
+- **Products, gallery, reviews, FAQs and shop settings**: phone, address, hours, brands; nothing about the shop is hardcoded.
+- **Copilot**: the owner asks in plain words; the AI proposes changes that only apply after approval, with an audit log.
+- **AI assistant on/off switch**: pausing it routes customers to WhatsApp or a call, with no model calls.
+- **Privacy requests**: find, export or delete a customer's data (India's DPDP Act 2023).
 
 ---
 
 ## Architecture
 
-InfoTech-Next uses **hexagonal architecture** (ports & adapters). Business logic depends only on interfaces, never on vendor SDKs. Swapping a provider means writing one adapter and changing one config value — no business-logic changes.
+### System
 
+```mermaid
+flowchart LR
+  subgraph Users
+    C["Customer<br/>phone or desktop"]
+    O["Owner<br/>admin on phone"]
+  end
+
+  subgraph Vercel["Vercel · Mumbai (bom1)"]
+    MW["Middleware<br/>session refresh · strict CSP"]
+    PUB["Public pages<br/>Server Components"]
+    CHAT["/api/chat<br/>streaming agent"]
+    ADM["Admin pages<br/>Server Actions"]
+    CRON["/api/cron/nightly"]
+    DC[("Next data cache<br/>catalogue reads")]
+  end
+
+  subgraph Supabase["Supabase · Mumbai"]
+    PG[("Postgres + pgvector<br/>RLS on every table")]
+    AUTH["Auth<br/>password + TOTP"]
+    ST[("Storage<br/>product and repair photos")]
+  end
+
+  REDIS[("Upstash Redis<br/>rate limits")]
+  LLM["LLMs with failover<br/>Groq · Gemini · Mistral"]
+  EMB["Gemini embeddings<br/>768-dim"]
+  LF["Langfuse<br/>traces and scores"]
+  MAIL["Resend<br/>owner email"]
+
+  C --> PUB
+  C --> CHAT
+  O --> MW --> ADM
+  PUB --> DC --> PG
+  CHAT --> REDIS
+  CHAT --> LLM
+  CHAT --> EMB
+  CHAT --> PG
+  CHAT --> MAIL
+  CHAT -. traces .-> LF
+  ADM --> AUTH
+  ADM --> PG
+  ADM --> ST
+  PUB --> ST
+  CRON --> PG
+  CRON --> LLM
 ```
-┌──────────────────────────────────────────────────┐
-│  app/ (Next.js routes)   components/ (React UI)   │
-└───────────────────────┬──────────────────────────┘
-                        │ depends on
-┌───────────────────────▼──────────────────────────┐
-│  core/  — business logic (vendor-agnostic)        │
-│  agent · services · domain (Zod) · errors         │
-└───────────────────────┬──────────────────────────┘
-                        │ depends on
-┌───────────────────────▼──────────────────────────┐
-│  ports/ — TypeScript interfaces (the contract)    │
-│  ILlmProvider · IRepository · IVectorStore · …    │
-└───────────────────────▲──────────────────────────┘
-                        │ implemented by
-┌───────────────────────┴──────────────────────────┐
-│  adapters/ — vendor implementations               │
-│  Gemini · Groq · Supabase · Resend · …            │
-│         (wired by infrastructure/container.ts)    │
-└────────────────────────────────────────────────────┘
+
+### Code: hexagonal (ports and adapters)
+
+Business logic depends only on interfaces, never on vendor SDKs. Swapping a provider means one new adapter and one line in the container. ESLint `no-restricted-imports` rules enforce the boundaries: violations fail lint and CI.
+
+```mermaid
+flowchart TB
+  APP["app/ · components/<br/>Next.js routes, Server Actions, React UI"]
+  CORE["core/<br/>agent · copilot · services · domain (Zod)"]
+  PORTS["ports/<br/>ILlmProvider · IRepository · IVectorStore · IRateLimiter …"]
+  ADAPT["adapters/<br/>Groq · Gemini · Supabase · Upstash · Resend · Langfuse"]
+  INFRA["infrastructure/container.ts<br/>wires adapters to ports, env validation"]
+
+  APP --> CORE --> PORTS
+  ADAPT -- implements --> PORTS
+  INFRA --> ADAPT
+  APP --> INFRA
 ```
 
-**Enforced, not aspirational:** ESLint `no-restricted-imports` rules block vendor SDKs from `core/` and `ports/`, block `core/` from importing `adapters/`, and keep `lib/` a leaf. Violations fail lint and pre-commit.
+### A chat turn
 
-### Folder structure
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant R as /api/chat
+  participant L as Rate limits (Redis)
+  participant A as Agent
+  participant M as Models (failover chain)
+  participant D as Postgres + pgvector
+
+  B->>R: message + session id
+  R->>L: burst and hourly quotas
+  R->>R: validate body · owner's on/off switch
+  R->>D: conversation row
+  R->>D: semantic cache (first turn)
+  alt cached answer
+    R-->>B: stream cached answer
+  else
+    R->>A: run turn
+    A->>M: Prompt Guard screens the message
+    A->>M: agent call (tools: search_inventory, query_knowledge, create_lead, create_ticket)
+    A->>D: tool calls: vector search, lead/ticket insert
+    A->>M: safeguard screens the answer
+    R-->>B: stream answer, product cards, sources
+  end
+  R->>D: transcript + turn metrics (model, latency, tokens)
+```
+
+If every model fails, the customer gets a "please WhatsApp or call us" reply in their language, never an error page.
+
+### The owner's loop
+
+```mermaid
+flowchart LR
+  Q["Customer asks in chat"] --> T{"Buying or repair?"}
+  T -- buying --> LEAD["Lead L-…"]
+  T -- repair --> TIX["Ticket T-…"]
+  LEAD --> E["Email to owner"]
+  TIX --> E
+  E --> IN["Admin Inbox"]
+  IN --> F["Owner calls or WhatsApps"]
+  F --> S["Status: contacted → won / lost"]
+  S --> AUD[("Status history + audit log")]
+  S --> INS["Insights: conversion, languages, models"]
+```
+
+### Delivery
+
+```mermaid
+flowchart LR
+  PR["Pull request"] --> CI["CI: lint · typecheck · build · unit tests · agent evals"]
+  PR --> SEC["Dependency audit · secret scan"]
+  PR --> GATE{"Touches the agent,<br/>prompts or models?"}
+  GATE -- yes --> AIQ["AI quality gate<br/>real models · red-team · quality cases"]
+  CI --> PREV["Vercel preview"]
+  PREV --> MERGE["Squash merge to main"]
+  MERGE --> PROD["Production · infotechsys.in"]
+  PROD --> NIGHT["Nightly job: AI grading, maintenance"]
+  PROD --> UP["Uptime monitor on /api/health"]
+  DEP["Dependabot"] --> PR
+```
+
+---
+
+## Engineering highlights
+
+| Area               | What is in place                                                                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI reliability** | Model failover chain (Groq → Gemini → Mistral) including quota errors mid-stream; semantic answer cache; localized fallback when every model is down.                                                                               |
+| **AI safety**      | Prompt Guard on customer messages, a safeguard model on every answer (flagged answers are never cached), allow-listed links, "AI-generated" label and sources on every answer.                                                      |
+| **AI governance**  | Every turn records its prompt version and model; prompt and model changes need the AI quality gate and a change-log entry ([ADR-015](./docs/04-adr/ADR-015-ai-governance.md)); owner kill switch.                                   |
+| **Observability**  | OpenTelemetry → Langfuse traces, AI-judge and customer 👍/👎 scores; first-party turn metrics and an insights dashboard.                                                                                                            |
+| **Security**       | Owner allowlist with optional TOTP two-step sign-in; httpOnly session cookies; strict per-request CSP on admin and login; row-level security with server-only data access; rate limits shared through Redis; upload content checks. |
+| **Privacy**        | DPDP Act 2023: consent notice at collection, 12-month retention enforced inside Postgres, export and delete on request ([ADR-014](./docs/04-adr/ADR-014-data-protection.md)).                                                       |
+| **Performance**    | Shared data cache for catalogue reads, cleared on every write; lean product queries; fonts and animation code off the critical path. Measured costs and ceilings: [capacity.md](./docs/05-planning/capacity.md).                    |
+| **Reliability**    | Failing page sections hide instead of breaking the page; three-language last-resort error page; health endpoint with an uptime monitor.                                                                                             |
+| **Supply chain**   | CI actions pinned to commit SHAs, least-privilege tokens, production dependency audit, secret scanning, grouped Dependabot updates.                                                                                                 |
+
+---
+
+## Tech stack
+
+| Layer             | Choice                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Framework         | Next.js 15 (App Router, Server Actions), React 19                                                                              |
+| Language          | TypeScript (strict), Zod for runtime validation                                                                                |
+| UI                | Tailwind CSS, Radix primitives, framer-motion                                                                                  |
+| AI                | Vercel AI SDK; Groq `gpt-oss-120b` primary with a Gemini / Mistral / Groq fallback chain; Prompt Guard 2 and gpt-oss-safeguard |
+| Retrieval         | Gemini embeddings (768-dim) in pgvector, HNSW indexes                                                                          |
+| Data, auth, files | Supabase: Postgres, Auth (TOTP), Storage                                                                                       |
+| Rate limits       | Upstash Redis (atomic sliding window), in-memory fallback                                                                      |
+| Observability     | OpenTelemetry, Langfuse                                                                                                        |
+| Email             | Resend                                                                                                                         |
+| Testing           | Vitest (unit, integration), agent evals, AI quality suite                                                                      |
+| Hosting           | Vercel (Mumbai), Vercel Cron                                                                                                   |
+| Tooling           | pnpm, ESLint with architecture rules, Prettier, Husky                                                                          |
+
+---
+
+## Folder structure
 
 ```
 src/
-├── app/              # Next.js pages & API routes
+├── app/              # Next.js pages, API routes, Server Actions
 ├── components/       # React components (ui, public, admin)
-├── core/             # Business logic — vendor-agnostic
-│   ├── agent/        # AgentOrchestrator, prompts, tools
-│   ├── domain/       # Zod schemas + types (Product, Lead, …)
-│   ├── services/     # Application services
-│   └── errors/       # DomainError hierarchy
-├── ports/            # TypeScript interfaces — the architectural boundary
-├── adapters/         # Vendor implementations (LLM, vector, repo, email, …)
-├── infrastructure/   # env validation, DI container, factories
-└── lib/              # Generic utilities (cn, logger)
+├── core/             # Business logic, vendor-agnostic
+│   ├── agent/        # Orchestrator, system prompt, tools, multi-agent experiment
+│   ├── copilot/      # Owner copilot (proposals, approvals)
+│   ├── domain/       # Zod schemas and types
+│   └── services/     # Application services
+├── ports/            # Interfaces: the architectural boundary
+├── adapters/         # Vendor implementations (LLM, vector, repositories, email…)
+├── infrastructure/   # DI container, env validation, auth guard, caching
+├── i18n/             # English, Hindi, Marathi dictionaries
+└── lib/              # Generic utilities
+infrastructure/db/    # SQL migrations (run in order)
+knowledge-base/       # Shop guides embedded for RAG
 ```
-
-Each layer has its own README documenting allowed imports.
 
 ---
 
 ## Quick start
 
-> Full setup details — including how to obtain each API key — are in [CONTRIBUTING.md](./CONTRIBUTING.md).
+Full setup, including how to get each API key: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-### Prerequisites
-
-- Node.js ≥ 20
-- pnpm ≥ 9 (`npm install -g pnpm`)
-
-### Setup
+**Prerequisites:** Node.js 22, pnpm 11.
 
 ```bash
-# 1. Clone
 git clone https://github.com/Devam45/infotech-next.git
 cd infotech-next
-
-# 2. Install dependencies
 pnpm install
-
-# 3. Configure environment
-cp .env.example .env.local
-# then edit .env.local with your real keys (see CONTRIBUTING.md)
-
-# 4. Run the dev server
-pnpm dev
-# open http://localhost:3000
+cp .env.example .env.local   # fill in your keys
+pnpm dev                     # http://localhost:3000
 ```
 
----
+Database: run the files in `infrastructure/db/migrations/` in order in the Supabase SQL editor, then `pnpm ingest:kb` to embed the knowledge base.
 
-## Commands
+### Commands
 
-| Command             | What it does                                            |
-| ------------------- | ------------------------------------------------------- |
-| `pnpm dev`          | Start the dev server (http://localhost:3000)            |
-| `pnpm build`        | Production build                                        |
-| `pnpm start`        | Serve the production build                              |
-| `pnpm lint`         | ESLint with architecture-boundary rules (warnings fail) |
-| `pnpm lint:fix`     | Auto-fix lint issues                                    |
-| `pnpm format`       | Format all files with Prettier                          |
-| `pnpm format:check` | Check formatting without writing                        |
-| `pnpm typecheck`    | TypeScript type-check (no emit)                         |
-| `pnpm test`         | Run all tests once (Vitest)                             |
-| `pnpm test:watch`   | Run tests in watch mode                                 |
-| `pnpm eval:agent`   | Agent routing + provider-failover evals                 |
-| `pnpm ingest:kb`    | Embed the knowledge base into pgvector                  |
+| Command                                              | What it does                                           |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `pnpm dev` / `pnpm build` / `pnpm start`             | Develop, build, serve the production build             |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Lint (with architecture rules), type-check, formatting |
+| `pnpm test`                                          | Unit tests                                             |
+| `pnpm test:integration`                              | Integration tests against a real database              |
+| `pnpm eval:agent`                                    | Agent routing and failover evals (mocked models)       |
+| `pnpm eval:quality`                                  | AI quality gate (real models)                          |
+| `pnpm ingest:kb` / `pnpm sync:faq-kb`                | Embed the knowledge base / sync FAQs into it           |
+| `pnpm reindex:products`                              | Re-embed products for semantic search                  |
 
 ---
 
 ## Documentation
 
-- [CONTRIBUTING.md](./CONTRIBUTING.md) — setup, workflow, conventions
-- [docs/03-design/](./docs/03-design/) — high- & low-level design
-- [docs/04-adr/](./docs/04-adr/) — architecture decision records
-- [docs/06-handover/handover.md](./docs/06-handover/handover.md) — owner guide, env vars, deploy, troubleshooting
-- [docs/05-planning/acceptance-report.md](./docs/05-planning/acceptance-report.md) — v1 acceptance results
-- [docs/PHASE-1-SUMMARY.md](./docs/PHASE-1-SUMMARY.md) — Phase 1 build log
+- [Architecture decisions (ADRs)](./docs/04-adr/ADR-README.md): hexagonal design, RAG over fine-tuning, observability, data protection, AI governance and more
+- [High- and low-level design](./docs/03-design/)
+- [Capacity and costs](./docs/05-planning/capacity.md)
+- [Acceptance report](./docs/05-planning/acceptance-report.md)
+- [Owner hand-over and operations](./docs/06-handover/handover.md) · [LLMOps setup](./docs/06-handover/setup-llmops.md)
+- [Contributing](./CONTRIBUTING.md)
 
 ---
 
