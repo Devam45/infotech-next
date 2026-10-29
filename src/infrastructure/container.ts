@@ -128,6 +128,7 @@ import { env } from "@/infrastructure/env";
 import { parseAdminEmails } from "@/lib/admin-emails";
 import { logger, type ILogger } from "@/lib/logger";
 import { ttlCache } from "@/lib/ttl-cache";
+import { cachedRepository } from "@/infrastructure/cached-repository";
 
 /**
  * The shape of the fully-wired application container.
@@ -359,10 +360,19 @@ function describeShop(s: ShopSettings, at: Date): string {
 // CONTAINER ASSEMBLY
 // ============================================================================
 
+/**
+ * Catalogue reads (products, images, categories, reviews, FAQs, gallery) go
+ * through Next's shared data cache inside the Next server; scripts and
+ * tests use the repositories directly.
+ */
+function catalogue<T extends object>(repo: T, tag: string): T {
+  return process.env.NEXT_RUNTIME === "nodejs" ? cachedRepository(repo, tag) : repo;
+}
+
 function buildContainer(): Container {
-  const productRepository = new SupabaseProductRepository();
-  const productImageRepository = new SupabaseProductImageRepository();
-  const galleryRepository = new SupabaseGalleryRepository();
+  const productRepository = catalogue(new SupabaseProductRepository(), "products");
+  const productImageRepository = catalogue(new SupabaseProductImageRepository(), "product-images");
+  const galleryRepository = catalogue(new SupabaseGalleryRepository(), "gallery");
   const conversationRepository = new SupabaseConversationRepository();
   const leadRepository = new SupabaseLeadRepository();
   const ticketRepository = new SupabaseTicketRepository();
@@ -396,7 +406,7 @@ function buildContainer(): Container {
     notifier: ownerNotifications,
     audit: auditLog,
   });
-  const faqRepository = new SupabaseFaqRepository();
+  const faqRepository = catalogue(new SupabaseFaqRepository(), "faqs");
   // FAQs are retrieved from the knowledge base (FaqKnowledgeSync) instead
   // of being pasted into every prompt — ~1.6k fewer tokens per model call.
   const agentOrchestrator = new AgentOrchestrator({
@@ -452,7 +462,7 @@ function buildContainer(): Container {
     vectorStore,
     new LlmRelevanceJudge(models.language),
   );
-  const categoryRepository = new SupabaseCategoryRepository();
+  const categoryRepository = catalogue(new SupabaseCategoryRepository(), "categories");
   const onFaqChanged = async (faqId: string) => {
     const faq = await faqRepository.findById(faqId);
     if (faq) await faqKnowledgeSync.upsert(faq);
@@ -491,7 +501,7 @@ function buildContainer(): Container {
     conversationRepository,
     leadRepository,
     ticketRepository,
-    reviewRepository: new SupabaseReviewRepository(),
+    reviewRepository: catalogue(new SupabaseReviewRepository(), "reviews"),
     galleryRepository,
     knowledgeDocRepository,
     knowledgeChunkRepository,
