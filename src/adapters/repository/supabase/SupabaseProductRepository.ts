@@ -14,6 +14,12 @@ import { getSupabaseAdminClient } from "./client";
 import { translateSupabaseError } from "./errors";
 
 const TABLE = "products";
+/**
+ * Every column except the 768-dim `embedding`: it is ~95% of a row's bytes
+ * and only the database's vector search reads it.
+ */
+const COLUMNS =
+  "id, category_id, name, brand, model, specs, description, price_min, price_max, quantity, condition, is_featured, is_active, embedding_text, created_at, updated_at";
 
 /**
  * Escape Postgres LIKE wildcards (% and _) in user-supplied search input so
@@ -45,7 +51,7 @@ export class SupabaseProductRepository implements IProductRepository {
   }
 
   async findById(id: string): Promise<Product | null> {
-    const { data, error } = await this.db.from(TABLE).select("*").eq("id", id).maybeSingle();
+    const { data, error } = await this.db.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
 
     if (error) translateSupabaseError(error, "find product by id");
     if (!data) return null;
@@ -53,7 +59,7 @@ export class SupabaseProductRepository implements IProductRepository {
   }
 
   async find(filter: ProductFilter): Promise<Product[]> {
-    let query = this.db.from(TABLE).select("*");
+    let query = this.db.from(TABLE).select(COLUMNS);
 
     // Apply filters only when provided
     if (filter.category_id !== undefined) {
@@ -147,7 +153,7 @@ export class SupabaseProductRepository implements IProductRepository {
   async findFeatured(limit = 6): Promise<Product[]> {
     const { data, error } = await this.db
       .from(TABLE)
-      .select("*")
+      .select(COLUMNS)
       .eq("is_featured", true)
       .eq("is_active", true)
       .order("created_at", { ascending: false })
@@ -161,7 +167,7 @@ export class SupabaseProductRepository implements IProductRepository {
     if (ids.length === 0) return [];
     const { data, error } = await this.db
       .from(TABLE)
-      .select("*")
+      .select(COLUMNS)
       .in("id", ids)
       .eq("is_active", true);
     if (error) translateSupabaseError(error, "find products by ids");
@@ -182,7 +188,7 @@ export class SupabaseProductRepository implements IProductRepository {
   async findByCategory(categoryId: string, limit = 50): Promise<Product[]> {
     const { data, error } = await this.db
       .from(TABLE)
-      .select("*")
+      .select(COLUMNS)
       .eq("category_id", categoryId)
       .eq("is_active", true)
       .order("created_at", { ascending: false })
@@ -216,7 +222,7 @@ export class SupabaseProductRepository implements IProductRepository {
   }
 
   async create(data: ProductInput): Promise<Product> {
-    const { data: row, error } = await this.db.from(TABLE).insert(data).select("*").single();
+    const { data: row, error } = await this.db.from(TABLE).insert(data).select(COLUMNS).single();
 
     if (error) translateSupabaseError(error, "create product");
     return this.toDomain(row);
@@ -227,7 +233,7 @@ export class SupabaseProductRepository implements IProductRepository {
       .from(TABLE)
       .update(patch)
       .eq("id", id)
-      .select("*")
+      .select(COLUMNS)
       .maybeSingle();
 
     if (error) translateSupabaseError(error, "update product");

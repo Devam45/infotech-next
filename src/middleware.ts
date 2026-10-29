@@ -31,8 +31,11 @@ export async function middleware(request: NextRequest) {
   if (policy) response.headers.set("Content-Security-Policy", policy);
 
   const supabase = createMiddlewareSupabaseClient(request, response);
-  // Touching getUser() forces the SDK to refresh the cookie if needed.
-  await supabase.auth.getUser();
+  // Refreshes the cookie if the token expired, then checks the token against
+  // the project's public signing key locally: no auth round trip per click.
+  // The admin layout and API guards still call getUser() (owner allowlist,
+  // live 2-step factors, revoked sessions).
+  await supabase.auth.getClaims();
   return response;
 }
 
