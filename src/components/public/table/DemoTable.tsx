@@ -169,7 +169,6 @@ export function DemoTable({
           >
             {units.map((unit, i) => {
               const awake = focus === i || pointed === i;
-              const display = interpolate(t.table.display, { n: i + 1 });
               const stocked = unit.stock && unit.stock.count > 0 ? unit.stock : null;
               return (
                 <div
@@ -194,7 +193,7 @@ export function DemoTable({
                       awake ? "opacity-50 dark:opacity-80" : "opacity-0",
                     )}
                   />
-                  <Link href={unit.href} className="block" aria-label={`${display}: ${unit.title}`}>
+                  <Link href={unit.href} className="block">
                     <DemoLaptop
                       hue={unit.hue}
                       awake={awake}

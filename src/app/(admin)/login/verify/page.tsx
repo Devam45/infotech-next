@@ -30,7 +30,10 @@ export default async function VerifyPage() {
 
   return (
     <I18nProvider locale={locale} dictionary={{ admin: t.admin }}>
-      <main className="aurora relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background p-4">
+      <main
+        id="main-content"
+        className="aurora relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background p-4"
+      >
         <div className="relative w-full max-w-sm rounded-3xl border border-line/70 bg-card p-8 shadow-lift">
           <Image
             src="/logo-iss.png"

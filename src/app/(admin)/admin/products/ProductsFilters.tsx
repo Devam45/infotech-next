@@ -32,8 +32,10 @@ export function ProductsFilters({ categories, brands }: Props) {
   // Local input state so typing isn't tied to URL writes on every keystroke.
   const [searchInput, setSearchInput] = useState(params.get("q") ?? "");
 
-  // Debounce: push the URL 300ms after the user stops typing.
+  // Debounce: push the URL 300ms after the user stops typing. On load the box
+  // already matches the URL; pushing then would drop ?page and re-render.
   useEffect(() => {
+    if (searchInput === (params.get("q") ?? "")) return;
     const t = setTimeout(() => {
       updateParam("q", searchInput || null);
     }, 300);

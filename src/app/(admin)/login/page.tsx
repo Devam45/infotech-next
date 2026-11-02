@@ -30,7 +30,10 @@ export default async function LoginPage() {
 
   return (
     <I18nProvider locale={locale} dictionary={{ admin: t.admin }}>
-      <main className="aurora relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background p-4">
+      <main
+        id="main-content"
+        className="aurora relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background p-4"
+      >
         <div className="absolute right-4 top-4 flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />

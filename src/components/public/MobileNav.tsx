@@ -57,7 +57,7 @@ export function MobileNav() {
         aria-label={t.nav.openMenu}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-paper/70 text-ink transition-colors hover:bg-sheet md:hidden"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-paper/70 text-ink transition-colors hover:bg-sheet lg:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>

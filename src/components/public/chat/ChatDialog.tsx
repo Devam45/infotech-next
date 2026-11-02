@@ -13,6 +13,7 @@
  * agent, streams text + tool parts, and saves the transcript at the end.
  */
 
+import "@/lib/zod-jitless";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";

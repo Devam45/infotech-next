@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { summary } from "@/lib/summary";
 import type { Metadata } from "next";
 import { container } from "@/infrastructure/container";
 import { getShopSettings } from "@/infrastructure/shop-settings";
@@ -53,7 +54,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     image: imageUrls[product.id],
     vars: {
       name: displayName(product),
-      summary: (product.description ?? "").slice(0, 120),
+      summary: summary(product.description, 120),
     },
   });
 }

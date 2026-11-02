@@ -16,8 +16,7 @@ import { getShopSettings } from "@/infrastructure/shop-settings";
 import { logger } from "@/lib/logger";
 
 export type StartEnrollResult =
-  | { ok: true; factorId: string; qrCode: string; secret: string }
-  | { ok: false };
+  { ok: true; factorId: string; qrCode: string; secret: string } | { ok: false };
 
 export async function startTotpEnrollAction(): Promise<StartEnrollResult> {
   const owner = await requireOwner();

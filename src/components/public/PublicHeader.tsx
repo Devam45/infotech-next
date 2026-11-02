@@ -63,7 +63,7 @@ export function PublicHeader() {
 
         <nav
           aria-label={t.nav.main}
-          className="hidden items-center md:flex"
+          className="hidden items-center lg:flex"
         >
           {PUBLIC_NAV.map((item) => {
             const active = isActivePath(pathname, item.href);

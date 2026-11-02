@@ -328,7 +328,6 @@ export const hi: Dictionary = {
 
   table: {
     label: "डेमो टेबल",
-    display: "डिस्प्ले {n}",
     inStock: "{count} स्टॉक में",
     askForOptions: "आज के विकल्प राहुल से पूछें",
     repairNote: "लैपटॉप, डेस्कटॉप, प्रिंटर और CCTV",
@@ -753,6 +752,12 @@ export const hi: Dictionary = {
       definitions: "हर संख्या कैसे निकाली जाती है: docs/05-planning/kpi-definitions.md",
       ofTotal: "{total} में से {count}",
       noData: "पर्याप्त डेटा नहीं",
+      problemsNone: "इस अवधि में सर्वर की कोई चेतावनी या त्रुटि नहीं।",
+      problemsHint:
+        "लाइव साइट की चेतावनियाँ और त्रुटियाँ, 30 दिन तक रखी जाती हैं। कुछ मॉडल फ़ेलओवर सामान्य हैं; लाल या बढ़ती हुई समस्याएँ डेवलपर को भेजें।",
+      problemsUnavailable: "डेटाबेस माइग्रेशन 0010 ज़रूरी है (सेटअप गाइड देखें)।",
+      problemError: "त्रुटि",
+      problemWarning: "चेतावनी",
       kpis: {
         chats: "संभाली गई चैट",
         turns: "जवाब दिए गए संदेश",
@@ -779,6 +784,7 @@ export const hi: Dictionary = {
         unmet: "खोजा गया, पर स्टॉक में नहीं",
         lowRated: "ग्राहकों को नापसंद जवाब",
         openTranscript: "चैट खोलें",
+        problems: "सर्वर की समस्याएँ",
       },
       outcomes: {
         answered: "जवाब दिया",

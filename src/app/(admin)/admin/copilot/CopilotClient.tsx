@@ -5,6 +5,7 @@
  * keyboard) what changed; the agent answers and produces approval cards.
  */
 
+import "@/lib/zod-jitless";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";

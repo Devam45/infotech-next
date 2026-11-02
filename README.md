@@ -169,17 +169,17 @@ flowchart LR
 
 ## Engineering highlights
 
-| Area               | What is in place                                                                                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **AI reliability** | Model failover chain (Groq → Gemini → Mistral) including quota errors mid-stream; semantic answer cache; localized fallback when every model is down.                                                                               |
-| **AI safety**      | Prompt Guard on customer messages, a safeguard model on every answer (flagged answers are never cached), allow-listed links, "AI-generated" label and sources on every answer.                                                      |
-| **AI governance**  | Every turn records its prompt version and model; prompt and model changes need the AI quality gate and a change-log entry ([ADR-015](./docs/04-adr/ADR-015-ai-governance.md)); owner kill switch.                                   |
-| **Observability**  | OpenTelemetry → Langfuse traces, AI-judge and customer 👍/👎 scores; first-party turn metrics and an insights dashboard.                                                                                                            |
-| **Security**       | Owner allowlist with optional TOTP two-step sign-in; httpOnly session cookies; strict per-request CSP on admin and login; row-level security with server-only data access; rate limits shared through Redis; upload content checks. |
-| **Privacy**        | DPDP Act 2023: consent notice at collection, 12-month retention enforced inside Postgres, export and delete on request ([ADR-014](./docs/04-adr/ADR-014-data-protection.md)).                                                       |
-| **Performance**    | Shared data cache for catalogue reads, cleared on every write; lean product queries; fonts and animation code off the critical path. Measured costs and ceilings: [capacity.md](./docs/05-planning/capacity.md).                    |
-| **Reliability**    | Failing page sections hide instead of breaking the page; three-language last-resort error page; health endpoint with an uptime monitor.                                                                                             |
-| **Supply chain**   | CI actions pinned to commit SHAs, least-privilege tokens, production dependency audit, secret scanning, grouped Dependabot updates.                                                                                                 |
+| Area               | What is in place                                                                                                                                                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI reliability** | Model failover chain (Groq → Gemini → Mistral) including quota errors mid-stream; semantic answer cache; localized fallback when every model is down.                                                                                                                                   |
+| **AI safety**      | Prompt Guard on customer messages, a safeguard model on every answer (flagged answers are never cached), allow-listed links, "AI-generated" label and sources on every answer.                                                                                                          |
+| **AI governance**  | Every turn records its prompt version and model; prompt and model changes need the AI quality gate and a change-log entry ([ADR-015](./docs/04-adr/ADR-015-ai-governance.md)); owner kill switch.                                                                                       |
+| **Observability**  | OpenTelemetry → Langfuse traces, AI-judge and customer 👍/👎 scores; first-party turn metrics and an insights dashboard.                                                                                                                                                                |
+| **Security**       | Owner allowlist with optional TOTP two-step sign-in; httpOnly session cookies; strict per-request CSP on admin and login; row-level security with server-only data access; rate limits shared through Redis; upload content checks.                                                     |
+| **Privacy**        | DPDP Act 2023: consent notice at collection, 12-month retention enforced inside Postgres, export and delete on request ([ADR-014](./docs/04-adr/ADR-014-data-protection.md)).                                                                                                           |
+| **Performance**    | Shared data cache for catalogue reads, cleared on every write; lean product queries; fonts and animation code off the critical path. Measured costs and ceilings: [capacity.md](./docs/05-planning/capacity.md).                                                                        |
+| **Reliability**    | Failing page sections hide instead of breaking the page; three-language last-resort error page; health endpoint with an uptime monitor; server warnings and errors kept 30 days on the admin Insights page; weekly encrypted database backups ([guide](./docs/06-handover/backups.md)). |
+| **Supply chain**   | CI actions pinned to commit SHAs, least-privilege tokens, production dependency audit, secret scanning, grouped Dependabot updates.                                                                                                                                                     |
 
 ---
 
@@ -261,7 +261,7 @@ Database: run the files in `infrastructure/db/migrations/` in order in the Supab
 - [High- and low-level design](./docs/03-design/)
 - [Capacity and costs](./docs/05-planning/capacity.md)
 - [Acceptance report](./docs/05-planning/acceptance-report.md)
-- [Owner hand-over and operations](./docs/06-handover/handover.md) · [LLMOps setup](./docs/06-handover/setup-llmops.md)
+- [Owner hand-over and operations](./docs/06-handover/handover.md) · [LLMOps setup](./docs/06-handover/setup-llmops.md) · [Backups and restore](./docs/06-handover/backups.md)
 - [Contributing](./CONTRIBUTING.md)
 
 ---

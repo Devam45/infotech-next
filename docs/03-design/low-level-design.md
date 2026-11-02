@@ -217,12 +217,8 @@ export interface Product {
   updatedAt: Date;
 }
 
-export const ProductCreateSchema = z.object({
-  /* ... */
-});
-export const ProductUpdateSchema = z.object({
-  /* ... */
-});
+export const ProductCreateSchema = z.object({/* ... */});
+export const ProductUpdateSchema = z.object({/* ... */});
 export type ProductCreate = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
 ```
