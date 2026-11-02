@@ -60,6 +60,9 @@ export default async function InsightsPage(props: PageProps) {
     logger.warn("insights unavailable", { err: err instanceof Error ? err.message : String(err) });
   }
 
+  // Kept separately: when Insights fails to load, this is what explains why.
+  const problems = await container.errorLog.summarize(from).catch(() => null);
+
   const of = (r: Ratio) => interpolate(i.ofTotal, { count: r.count, total: r.total });
 
   return (
@@ -295,6 +298,40 @@ export default async function InsightsPage(props: PageProps) {
           <p className="text-[13px] text-muted-foreground">{i.definitions}</p>
         </>
       )}
+
+      <Section title={i.sections.problems}>
+        {problems === null ? (
+          <p className="text-[13px] text-muted-foreground">{i.problemsUnavailable}</p>
+        ) : problems.length === 0 ? (
+          <p className="text-[13px] text-muted-foreground">{i.problemsNone}</p>
+        ) : (
+          <ul className="divide-y divide-line/60 text-[13px]">
+            {problems.slice(0, 15).map((p) => (
+              <li key={`${p.level}|${p.message}`} className="flex gap-3 py-2">
+                <span
+                  className={cn(
+                    "mt-0.5 h-2 w-2 shrink-0 rounded-full",
+                    p.level === "error" ? "bg-danger" : "bg-warm",
+                  )}
+                  aria-label={p.level === "error" ? i.problemError : i.problemWarning}
+                  role="img"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{p.message}</p>
+                  {p.lastDetail && (
+                    <p className="break-words text-muted-foreground">{p.lastDetail}</p>
+                  )}
+                </div>
+                <div className="shrink-0 text-right tabular-nums">
+                  <p className="font-semibold">{p.count}×</p>
+                  <p className="text-muted-foreground">{p.lastSeen.slice(0, 10)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-[13px] text-muted-foreground">{i.problemsHint}</p>
+      </Section>
     </div>
   );
 }

@@ -111,7 +111,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, alt }: Props) {
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[13px] font-semibold text-paper">
         {t.gallery.before}
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[13px] font-semibold text-white">
+      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[13px] font-semibold text-brand-ink">
         {t.gallery.after}
       </div>
 

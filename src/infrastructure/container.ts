@@ -41,6 +41,8 @@ import { SupabaseAnalyticsRepository } from "@/adapters/repository/supabase/Supa
 import { AnalyticsService } from "@/core/services/AnalyticsService";
 import { SupabaseOpsRepository } from "@/adapters/repository/supabase/SupabaseOpsRepository";
 import { SupabasePrivacyRepository } from "@/adapters/repository/supabase/SupabasePrivacyRepository";
+import { SupabaseErrorLogRepository } from "@/adapters/repository/supabase/SupabaseErrorLogRepository";
+import type { IErrorLog } from "@/ports/IErrorLog";
 import { SupabaseInsightsRepository } from "@/adapters/repository/supabase/SupabaseInsightsRepository";
 import type { IInsightsRepository } from "@/ports/IInsightsRepository";
 import { SupabaseSemanticCacheRepository } from "@/adapters/repository/supabase/SupabaseSemanticCacheRepository";
@@ -174,6 +176,7 @@ export interface Container {
   faqKnowledgeSync: FaqKnowledgeSync;
   opsRepository: IOpsRepository;
   insightsRepository: IInsightsRepository;
+  errorLog: IErrorLog;
   scoreSink: IScoreSink;
   /** Screens finished answers; null when SAFEGUARD_MODEL is off or has no key. */
   answerSafeguard: IAnswerSafeguard | null;
@@ -518,6 +521,7 @@ function buildContainer(): Container {
     faqKnowledgeSync,
     opsRepository,
     insightsRepository: new SupabaseInsightsRepository(),
+    errorLog: new SupabaseErrorLogRepository(),
     scoreSink,
     answerSafeguard: models.safeguard ? new LlmSafeguard(models.safeguard) : null,
     answerJudge,

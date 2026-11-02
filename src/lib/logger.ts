@@ -90,6 +90,19 @@ function redact(context: LogContext): LogContext {
   return result;
 }
 
+/** Receives every warning and error after redaction (see setLogSink). */
+export type LogSink = (level: "warn" | "error", message: string, context: LogContext) => void;
+
+let sink: LogSink | null = null;
+
+/**
+ * Also send warnings and errors somewhere that outlives the hosting logs
+ * (set once at server start). The sink must not throw or log.
+ */
+export function setLogSink(next: LogSink | null): void {
+  sink = next;
+}
+
 /**
  * Console-backed structured logger.
  *
@@ -128,6 +141,14 @@ export class ConsoleLogger implements ILogger {
         this.write(level, `${prefix} ${message}`, merged);
       } else {
         this.write(level, `${prefix} ${message}`);
+      }
+    }
+
+    if (sink && (level === "warn" || level === "error")) {
+      try {
+        sink(level, message, merged);
+      } catch {
+        // Logging must never fail the caller.
       }
     }
   }

@@ -331,7 +331,6 @@ export const en = {
 
   table: {
     label: "The demo table",
-    display: "Display {n}",
     inStock: "{count} in stock",
     askForOptions: "Ask Rahul for today's options",
     repairNote: "Laptops, desktops, printers and CCTV",
@@ -759,6 +758,12 @@ export const en = {
       definitions: "How every number is calculated: docs/05-planning/kpi-definitions.md",
       ofTotal: "{count} of {total}",
       noData: "Not enough data",
+      problemsNone: "No server warnings or errors in this period.",
+      problemsHint:
+        "Warnings and errors from the live site, kept for 30 days. A few model failovers are normal; send the developer anything red or growing.",
+      problemsUnavailable: "Needs database migration 0010 (see the setup guide).",
+      problemError: "Error",
+      problemWarning: "Warning",
       kpis: {
         chats: "Chats handled",
         turns: "Messages answered",
@@ -785,6 +790,7 @@ export const en = {
         unmet: "Searched for, not in stock",
         lowRated: "Answers customers disliked",
         openTranscript: "Open chat",
+        problems: "Server problems",
       },
       outcomes: {
         answered: "Answered",

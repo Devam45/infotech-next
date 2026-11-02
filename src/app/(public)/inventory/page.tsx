@@ -89,9 +89,12 @@ export default async function InventoryPage(props: PageProps) {
   const brand = searchParams.brand?.trim() || undefined;
   const page = Math.max(1, Number(searchParams.page) || 1);
 
-  const [categories, brands] = await Promise.all([
+  const [categories, brands, listed] = await Promise.all([
     container.categoryRepository.findAllActive(),
     container.productRepository.findDistinctBrands(),
+    // shortcut: up to 1000 listed products (cached, slim rows); use a grouped
+    // count if the catalogue ever grows past that.
+    container.productRepository.find({ is_active: true, limit: 1000 }),
   ]);
   const categoryId = categorySlug ? categories.find((c) => c.slug === categorySlug)?.id : undefined;
 
@@ -111,10 +114,12 @@ export default async function InventoryPage(props: PageProps) {
   if (categorySlug) baseQuery.category = categorySlug;
   if (brand) baseQuery.brand = brand;
 
-  const categoryOptions = categories.map((c) => ({
-    slug: c.slug,
-    label: t.categories[c.slug] ?? c.name,
-  }));
+  // Only categories with something to show (plus the one in the URL, so an
+  // old link still shows its filter): an empty filter is a dead end.
+  const listedCategories = new Set(listed.map((p) => p.category_id));
+  const categoryOptions = categories
+    .filter((c) => listedCategories.has(c.id) || c.slug === categorySlug)
+    .map((c) => ({ slug: c.slug, label: t.categories[c.slug] ?? c.name }));
 
   const countLabel =
     listing.total === 1

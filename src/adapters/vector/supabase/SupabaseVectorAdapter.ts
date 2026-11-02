@@ -99,25 +99,23 @@ export class SupabaseVectorAdapter implements IVectorStore {
         filter_in_stock_only: (filter.in_stock_only as boolean) ?? false,
       });
       if (error) translateSupabaseError(error, "search products");
-      return (data ?? []).map(
-        (row: Record<string, unknown>): VectorMatch => ({
-          id: row.id as string,
-          content: (row.name as string) ?? "",
-          score: row.similarity as number,
-          metadata: {
-            brand: row.brand,
-            model: row.model,
-            category_name: row.category_name,
-            category_slug: row.category_slug,
-            specs: row.specs,
-            description: row.description,
-            price_min: row.price_min,
-            price_max: row.price_max,
-            quantity: row.quantity,
-            condition: row.condition,
-          },
-        }),
-      );
+      return (data ?? []).map((row: Record<string, unknown>): VectorMatch => ({
+        id: row.id as string,
+        content: (row.name as string) ?? "",
+        score: row.similarity as number,
+        metadata: {
+          brand: row.brand,
+          model: row.model,
+          category_name: row.category_name,
+          category_slug: row.category_slug,
+          specs: row.specs,
+          description: row.description,
+          price_min: row.price_min,
+          price_max: row.price_max,
+          quantity: row.quantity,
+          condition: row.condition,
+        },
+      }));
     }
 
     // knowledge_chunks
@@ -129,18 +127,16 @@ export class SupabaseVectorAdapter implements IVectorStore {
       filter_category: (filter.category as string) ?? null,
     });
     if (error) translateSupabaseError(error, "search knowledge");
-    return (data ?? []).map(
-      (row: Record<string, unknown>): VectorMatch => ({
-        id: row.chunk_id as string,
-        content: (row.content as string) ?? "",
-        score: row.similarity as number,
-        metadata: {
-          doc_id: row.doc_id,
-          doc_title: row.doc_title,
-          doc_category: row.doc_category,
-        },
-      }),
-    );
+    return (data ?? []).map((row: Record<string, unknown>): VectorMatch => ({
+      id: row.chunk_id as string,
+      content: (row.content as string) ?? "",
+      score: row.similarity as number,
+      metadata: {
+        doc_id: row.doc_id,
+        doc_title: row.doc_title,
+        doc_category: row.doc_category,
+      },
+    }));
   }
 
   async delete(collection: VectorCollection, id: string): Promise<void> {
