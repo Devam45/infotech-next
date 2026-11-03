@@ -261,7 +261,7 @@ Database: run the files in `infrastructure/db/migrations/` in order in the Supab
 - [High- and low-level design](./docs/03-design/)
 - [Capacity and costs](./docs/05-planning/capacity.md)
 - [Acceptance report](./docs/05-planning/acceptance-report.md)
-- [Owner hand-over and operations](./docs/06-handover/handover.md) · [LLMOps setup](./docs/06-handover/setup-llmops.md) · [Backups and restore](./docs/06-handover/backups.md)
+- [Owner guide and training checklist](./docs/06-handover/owner-guide.md) · [Hand-over and operations](./docs/06-handover/handover.md) · [LLMOps setup](./docs/06-handover/setup-llmops.md) · [Backups and restore](./docs/06-handover/backups.md)
 - [Contributing](./CONTRIBUTING.md)
 
 ---

@@ -181,15 +181,15 @@ Live behaviour was tested against the real models (not mocks).
 
 ## K. Operational Readiness
 
-| #   | Criterion                         | Status | Evidence                                                                                          |
-| --- | --------------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
-| K1  | Custom domain with HTTPS          | ✅     | 28 Oct 2026: https://infotechsys.in serves with a valid certificate; www and http redirect to it. |
-| K2  | Uptime ping to `/api/health`      | ✅     | Vercel cron daily (stricter than the 6-day requirement; also keeps Supabase awake).               |
-| K3  | Owner trained                     | ⏳     | INF-092 — walkthrough in [handover.md](../06-handover/handover.md).                               |
-| K4  | Owner performs core tasks unaided | ⏳     | During training.                                                                                  |
-| K5  | Home-screen bookmark              | ⏳     | INF-094.                                                                                          |
-| K6  | README: env, setup, deploy        | ✅     | README + handover maintainer notes.                                                               |
-| K7  | ADRs and design docs present      | ✅     | 10 ADRs, design, requirements and planning docs.                                                  |
+| #   | Criterion                         | Status | Evidence                                                                                                                       |
+| --- | --------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| K1  | Custom domain with HTTPS          | ✅     | 28 Oct 2026: https://infotechsys.in serves with a valid certificate; www and http redirect to it.                              |
+| K2  | Uptime ping to `/api/health`      | ✅     | Vercel cron daily (stricter than the 6-day requirement; also keeps Supabase awake).                                            |
+| K3  | Owner trained                     | ⏳     | INF-092 — guide and training checklist ready: [owner-guide.md](../06-handover/owner-guide.md). Session with the owner pending. |
+| K4  | Owner performs core tasks unaided | ⏳     | During training.                                                                                                               |
+| K5  | Home-screen bookmark              | ⏳     | INF-094.                                                                                                                       |
+| K6  | README: env, setup, deploy        | ✅     | README + handover maintainer notes.                                                                                            |
+| K7  | ADRs and design docs present      | ✅     | 10 ADRs, design, requirements and planning docs.                                                                               |
 
 ---
 
