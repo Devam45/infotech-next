@@ -97,7 +97,7 @@ const serverSchema = z.object({
   // Shop memory: the minimum meaning match (calibrated by
   // src/evals/retrieval/repair-memory.eval.ts) and how much a model-number
   // match adds to the ranking.
-  WORKSHOP_MEMORY_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.63),
+  WORKSHOP_MEMORY_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.64),
   WORKSHOP_MODEL_MATCH_WEIGHT: z.coerce.number().min(0).max(2).default(0.5),
   WORKSHOP_ASKS_PER_HOUR: z.coerce.number().int().positive().default(60),
   // AI grading for the workshop quality gate: a different model family from the

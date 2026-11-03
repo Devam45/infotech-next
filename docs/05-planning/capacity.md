@@ -90,8 +90,9 @@ Daily budgets for the free search services (env vars, see ADR-016):
 | YouTube Data API `search.list` | 100 calls a day                   | `WORKSHOP_VIDEO_SEARCHES_PER_DAY=90`                                          |
 | Gemini with YouTube links      | 8 hours of video a day            | `WORKSHOP_VIDEO_MOMENTS_PER_DAY=15` × `WORKSHOP_VIDEO_MAX_MINUTES=30` = 7.5 h |
 
-Shop memory threshold, calibrated on 2026-11-03 by `src/evals/retrieval/repair-memory.eval.ts` (12 records, 12 owner-style questions including 3 in Hinglish, 4 questions that should match nothing):
+Shop memory threshold, calibrated on 2026-11-04 by `src/evals/retrieval/repair-memory.eval.ts`. It uses 12 records and 12 owner-style questions (3 in Hinglish), plus 4 questions that should match nothing and 4 that ask about a different fault on a model that is in memory.
 
-- Every question found its repair first (12/12). True matches scored 0.638–0.829; the lowest was a Hinglish question with no model number.
-- Questions that should match nothing scored up to 0.626 (an NVR disk fault against a camera repair, a MacBook keyboard against an Inspiron keyboard, Epson ink against a LaserJet toner fix).
-- `WORKSHOP_MEMORY_MIN_SIMILARITY=0.63` sits between the two. The margin is narrow (0.012), so re-run the eval as real records accumulate, and recalibrate if it fails.
+- **Records are embedded by their fault, not their model.** The text is the device type, symptom, cause and fix; the model ranks through the separate model-number match. With the model name in the text, a different fault on the same model (an HP 15s keyboard question against the HP 15s charging repair) scored 0.721, above several true matches, so "Seen before" would have shown the wrong repair.
+- Every question still found its repair first (12/12). True matches scored 0.665–0.752.
+- Questions that should match nothing scored up to 0.624, and a different fault on the same model up to 0.622.
+- `WORKSHOP_MEMORY_MIN_SIMILARITY=0.64` sits in the middle of that gap (0.624–0.665). Re-run the eval as real records accumulate, and recalibrate if it fails.

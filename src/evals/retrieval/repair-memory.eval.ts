@@ -140,6 +140,17 @@ const QUERIES: Array<[string, number]> = [
 ];
 
 /** Questions about devices or faults that are not in memory. */
+/**
+ * Same model, different fault: these must not show as "Seen before" for the
+ * record of that model (the likeliest misleading match), [question, record].
+ */
+const SAME_MODEL_OTHER_FAULT: Array<[string, number]> = [
+  ["hp 15s fq5111tu keyboard not working", 0],
+  ["inspiron 3511 screen flickering", 1],
+  ["lbp2900 printing faded pages", 5],
+  ["hikvision camera not recording to the dvr", 8],
+];
+
 const NO_MATCH = [
   "macbook air keyboard backlight not working",
   "samsung galaxy phone screen replacement",
@@ -206,5 +217,17 @@ describe("shop memory retrieval (repair records)", () => {
     );
     expect(env.WORKSHOP_MEMORY_MIN_SIMILARITY).toBeGreaterThan(maxNoMatch);
     expect(env.WORKSHOP_MEMORY_MIN_SIMILARITY).toBeLessThanOrEqual(minCorrectTop1);
+  }, 120_000);
+  it("keeps a different fault on the same model out of Seen before", async () => {
+    const rows: string[] = [];
+    let worst = 0;
+    for (const [query, index] of SAME_MODEL_OTHER_FAULT) {
+      const similarity = (await rank(query)).find((r) => r.index === index)!.similarity;
+      worst = Math.max(worst, similarity);
+      rows.push(`  ${similarity.toFixed(3)} → ${RECORDS[index]!.brand_model}  "${query}"`);
+    }
+    // Vitest shows this output when the test fails, which is when it is needed.
+    console.log([`same model, other fault (worst ${worst.toFixed(3)}):`, ...rows].join("\n"));
+    expect(worst).toBeLessThan(env.WORKSHOP_MEMORY_MIN_SIMILARITY);
   }, 120_000);
 });

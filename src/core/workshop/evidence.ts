@@ -108,8 +108,8 @@ export function formatEvidence(evidence: Evidence[]): string {
 
 /** The text a repair record is embedded from, for shop memory search. */
 export function recordEmbeddingText(draft: RepairRecordDraft): string {
-  return (
-    `${draft.device_type} ${draft.brand_model}. Symptom: ${draft.symptom}. ` +
-    `Cause: ${draft.root_cause}. Fix: ${draft.fix}.`
-  );
+  // The fault, not the model: with the model name in the text, a different fault
+  // on the same model scored above true matches (repair-memory eval). The model
+  // still ranks through the separate model-number match (search_repair_records).
+  return `${draft.device_type}. Symptom: ${draft.symptom}. Cause: ${draft.root_cause}. Fix: ${draft.fix}.`;
 }

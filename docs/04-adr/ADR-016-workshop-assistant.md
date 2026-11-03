@@ -34,9 +34,11 @@ generic or slow answers would make it a failure.
    24 hours (Upstash when configured). When a budget or service runs out, the answer says which
    source is unavailable and still comes from memory and general knowledge.
 6. **Memory search** ranks by meaning (pgvector, 768-dim Gemini embeddings) plus a model-number
-   similarity term (pg_trgm `word_similarity`), weighted by `WORKSHOP_MODEL_MATCH_WEIGHT`; a minimum
-   similarity (`WORKSHOP_MEMORY_MIN_SIMILARITY`) is calibrated by
-   `src/evals/retrieval/repair-memory.eval.ts`.
+   similarity term (pg_trgm `word_similarity`), weighted by `WORKSHOP_MODEL_MATCH_WEIGHT`. Records
+   are embedded by their fault (device type, symptom, cause, fix), not their model name, so a
+   different fault on the same model can't pass as "Seen before"; the model still ranks through the
+   model-number term. The minimum similarity (`WORKSHOP_MEMORY_MIN_SIMILARITY`, 0.64) is calibrated
+   by `src/evals/retrieval/repair-memory.eval.ts`.
 7. **Privacy and retention:** jobs link to an Inbox ticket by id; deleting a customer's data deletes
    their tickets and, by cascade, their workshop jobs, while the anonymised records stay. The data
    export lists their jobs. Jobs are deleted 60 days after their last activity (pg_cron); records
