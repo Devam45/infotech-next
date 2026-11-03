@@ -16,6 +16,7 @@ on:
       - "src/adapters/llm-tasks/**"
       - "src/adapters/language/**"
       - "src/evals/quality/**"
+      - "!src/evals/quality/workshop*.ts"
       - "knowledge-base/**"
   schedule:
     - cron: "0 22 * * 0" # Mondays 03:30 IST

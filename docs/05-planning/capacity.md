@@ -63,3 +63,35 @@ Other services (check each dashboard against these per-unit costs):
 1. **Cut prompt tokens per turn** (5K average). Done in prompt v2.5.0: the fixed part of every model call (system prompt + tool definitions) went from 3,340 to 2,692 tokens (Groq's count), 19% less. Groq's automatic prompt caching would have helped more, but it is not active on this account (tested 2026-10-29: identical requests returned no cached tokens).
 2. **Higher semantic-cache hit rate** (2 of 26 today) for repeated questions (hours, location, warranty).
 3. A paid Groq tier, if traffic outgrows the free tier (not needed at today's volume).
+
+## Workshop assistant
+
+Measured on 2026-11-03 with a temporary probe on this project's keys, before building (plan Task 1). Five structured-output calls per model, extracting the job fields from _"hp 15s fq5111tu dead. no charging light. tried other charger, battery out, same"_; Google models also read one public YouTube repair video.
+
+| Model                                            | Structured output | p50 latency | YouTube video input                | Note                                         |
+| ------------------------------------------------ | ----------------- | ----------- | ---------------------------------- | -------------------------------------------- |
+| `groq:openai/gpt-oss-20b`                        | 5/5               | 1,014 ms    | n/a                                | Correct fields every time                    |
+| `google:gemini-3.6-flash`                        | 5/5               | 4,545 ms    | works, 18.7 s, step found at MM:SS | Correct fields every time                    |
+| `google:gemini-3.8-flash`                        | 0/5               | –           | failed                             | "High demand" errors on the free tier        |
+| `google:gemini-3.1-flash-lite`                   | 0/5               | –           | failed                             | "High demand" errors; also in the chat chain |
+| `groq:meta-llama/llama-4-scout-17b-16e-instruct` | 0/5               | –           | n/a                                | Not available on this account                |
+
+Chosen defaults (none of them is in the customer chat's chain, so the two never share a model allowance):
+
+- `WORKSHOP_MODELS=groq:openai/gpt-oss-20b,google:gemini-3.6-flash` (fastest first).
+- `WORKSHOP_VIDEO_MODEL=google:gemini-3.6-flash`. Finding the moment in a video takes about 20 s, so it runs only when the owner taps.
+- **Photos: not in v1.** Groq's model list for this account (`GET https://api.groq.com/openai/v1/models`, 2026-11-03) has no model that accepts images, and Gemini's free tier uses inputs to improve Google's products. Photos come back as their own task when a free model meets both conditions.
+
+Daily budgets for the free search services (env vars, see ADR-016):
+
+| Service                        | Free allowance                    | Workshop budget                                                               |
+| ------------------------------ | --------------------------------- | ----------------------------------------------------------------------------- |
+| Tavily search                  | 1,000 credits a month (basic = 1) | `WORKSHOP_WEB_SEARCHES_PER_DAY=30`                                            |
+| YouTube Data API `search.list` | 100 calls a day                   | `WORKSHOP_VIDEO_SEARCHES_PER_DAY=90`                                          |
+| Gemini with YouTube links      | 8 hours of video a day            | `WORKSHOP_VIDEO_MOMENTS_PER_DAY=15` × `WORKSHOP_VIDEO_MAX_MINUTES=30` = 7.5 h |
+
+Shop memory threshold, calibrated on 2026-11-03 by `src/evals/retrieval/repair-memory.eval.ts` (12 records, 12 owner-style questions including 3 in Hinglish, 4 questions that should match nothing):
+
+- Every question found its repair first (12/12). True matches scored 0.638–0.829; the lowest was a Hinglish question with no model number.
+- Questions that should match nothing scored up to 0.626 (an NVR disk fault against a camera repair, a MacBook keyboard against an Inspiron keyboard, Epson ink against a LaserJet toner fix).
+- `WORKSHOP_MEMORY_MIN_SIMILARITY=0.63` sits between the two. The margin is narrow (0.012), so re-run the eval as real records accumulate, and recalibrate if it fails.

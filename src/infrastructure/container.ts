@@ -70,6 +70,13 @@ import type { ShopSettings } from "@/ports/types";
 import type { ITranslator } from "@/ports/ITranslator";
 import { withModelFallback, type ChatModel } from "@/adapters/llm/fallback/model-fallback";
 import { ToolDispatcher } from "@/core/agent/ToolDispatcher";
+import { WorkshopService } from "@/core/workshop/WorkshopService";
+import { SupabaseWorkshopJobRepository } from "@/adapters/repository/supabase/SupabaseWorkshopJobRepository";
+import { SupabaseRepairRecordRepository } from "@/adapters/repository/supabase/SupabaseRepairRecordRepository";
+import { TavilyWebSearch } from "@/adapters/search/tavily/TavilyWebSearch";
+import { YouTubeVideoSearch } from "@/adapters/search/youtube/YouTubeVideoSearch";
+import type { IInjectionGuard } from "@/ports/IInjectionGuard";
+import type { IRepairRecordRepository, IWorkshopJobRepository } from "@/ports/IWorkshop";
 import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
 import type { ILanguageDetector } from "@/ports/ILanguageDetector";
 
@@ -201,6 +208,22 @@ export interface Container {
   multiAgentOrchestrator: MultiAgentOrchestrator;
   /** Plain-text shop facts for AI graders. */
   shopContext: (at?: Date) => Promise<string>;
+  /** Prompt-injection guard shared by the chat and the workshop; null when off. */
+  injectionGuard: IInjectionGuard | null;
+  /** AI grading chain (nightly judge, quality evals). */
+  judgeModel: LanguageModel;
+  /** AI grading for the workshop quality gate (WORKSHOP_JUDGE_MODELS, then the judge chain). */
+  workshopJudgeModel: LanguageModel;
+
+  // Workshop assistant (owner-only; ADR-016)
+  workshopJobs: IWorkshopJobRepository;
+  repairRecords: IRepairRecordRepository;
+  /** Null when WORKSHOP_MODELS has no usable model. */
+  workshopModel: LanguageModel | null;
+  workshopVideoModel: LanguageModel | null;
+  /** Null when there is no workshop model. */
+  workshopService: WorkshopService | null;
+  workshopAskLimiter: IRateLimiter;
 
   // Rate limiting
   chatBurstLimiter: IRateLimiter;
@@ -213,6 +236,7 @@ export interface Container {
 }
 
 const HOUR_MS = 60 * 60_000;
+const DAY_MS = 24 * HOUR_MS;
 
 /** Shared Redis limits when Upstash is configured, else per-instance memory. */
 function rateLimiter(name: string, maxRequests: number, windowMs: number): IRateLimiter {
@@ -315,12 +339,23 @@ function createChatModels() {
   const [safeguard] = env.SAFEGUARD_MODEL
     ? chain([parseModelSpec(env.SAFEGUARD_MODEL, "groq")])
     : [];
+  // Workshop: its own chain, never the chat's (separate free allowances).
+  const workshopChain = chain(parseModelList(env.WORKSHOP_MODELS, "groq"));
+  const workshopJudgeChain = chain(parseModelList(env.WORKSHOP_JUDGE_MODELS, "google"));
+  const [workshopVideo] = env.WORKSHOP_VIDEO_MODEL
+    ? chain([parseModelSpec(env.WORKSHOP_VIDEO_MODEL, "google")])
+    : [];
   return {
     chat: wrap(chatChain),
     language: wrap(dedupe(languageChain)),
     judge: wrap(dedupe(judgeChain)),
     guard: guard ?? null,
     safeguard: safeguard ?? null,
+    workshop: workshopChain.length > 0 ? wrap(workshopChain) : null,
+    workshopVideo: workshopVideo ?? null,
+    // Only its own models (never the live chat's); empty = the shared judge chain.
+    workshopJudge:
+      workshopJudgeChain.length > 0 ? wrap(workshopJudgeChain) : wrap(dedupe(judgeChain)),
   };
 }
 
@@ -412,10 +447,11 @@ function buildContainer(): Container {
   const faqRepository = catalogue(new SupabaseFaqRepository(), "faqs");
   // FAQs are retrieved from the knowledge base (FaqKnowledgeSync) instead
   // of being pasted into every prompt — ~1.6k fewer tokens per model call.
+  const injectionGuard = models.guard ? new PromptGuard(models.guard) : null;
   const agentOrchestrator = new AgentOrchestrator({
     model: models.chat,
     languageDetector,
-    injectionGuard: models.guard ? new PromptGuard(models.guard) : undefined,
+    injectionGuard: injectionGuard ?? undefined,
     injectionThreshold: env.PROMPT_GUARD_THRESHOLD,
     toolDispatcher,
     getShopSettings: () => shopSettingsService.get(),
@@ -484,6 +520,35 @@ function buildContainer(): Container {
     onFaqChanged,
   });
 
+  const workshopJobs = new SupabaseWorkshopJobRepository();
+  const repairRecords = new SupabaseRepairRecordRepository();
+  const workshopService = models.workshop
+    ? new WorkshopService({
+        jobs: workshopJobs,
+        records: repairRecords,
+        embeddings: embeddingProvider,
+        web: env.TAVILY_API_KEY ? new TavilyWebSearch(env.TAVILY_API_KEY) : null,
+        videos: env.YOUTUBE_API_KEY ? new YouTubeVideoSearch(env.YOUTUBE_API_KEY) : null,
+        guard: injectionGuard,
+        guardThreshold: env.PROMPT_GUARD_THRESHOLD,
+        budgets: {
+          web: rateLimiter("workshop-web", env.WORKSHOP_WEB_SEARCHES_PER_DAY, DAY_MS),
+          videoSearch: rateLimiter("workshop-video", env.WORKSHOP_VIDEO_SEARCHES_PER_DAY, DAY_MS),
+          videoMoment: rateLimiter("workshop-moment", env.WORKSHOP_VIDEO_MOMENTS_PER_DAY, DAY_MS),
+        },
+        model: models.workshop,
+        videoModel: models.workshopVideo,
+        memory: {
+          minSimilarity: env.WORKSHOP_MEMORY_MIN_SIMILARITY,
+          modelWeight: env.WORKSHOP_MODEL_MATCH_WEIGHT,
+        },
+        videoMaxSeconds: env.WORKSHOP_VIDEO_MAX_MINUTES * 60,
+        tickets: ticketRepository,
+        audit: auditLog,
+        scores: scoreSink,
+      })
+    : null;
+
   return {
     logger,
     llmProvider: createLlmProvider(),
@@ -551,6 +616,16 @@ function buildContainer(): Container {
     agentOrchestrator,
     multiAgentOrchestrator,
     shopContext,
+    injectionGuard,
+    judgeModel: models.judge,
+    workshopJudgeModel: models.workshopJudge,
+
+    workshopJobs,
+    repairRecords,
+    workshopModel: models.workshop,
+    workshopVideoModel: models.workshopVideo,
+    workshopService,
+    workshopAskLimiter: rateLimiter("workshop-ask", env.WORKSHOP_ASKS_PER_HOUR, HOUR_MS),
 
     // Short burst guard per IP (anti-spam), plus the hourly quotas from
     // the acceptance criteria. Shared via Redis when Upstash is configured.

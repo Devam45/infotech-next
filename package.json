@@ -24,6 +24,7 @@
     "eval:all": "pnpm eval:agent && pnpm eval:retrieval",
     "sync:faq-kb": "tsx --env-file=.env.local scripts/sync-faq-knowledge.ts",
     "eval:quality": "vitest run --config vitest.eval.quality.config.ts",
+    "eval:workshop": "vitest run --config vitest.eval.workshop.config.ts",
     "experiment:agents": "tsx --env-file=.env.local scripts/experiment-agents.ts"
   },
   "lint-staged": {

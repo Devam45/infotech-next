@@ -77,6 +77,33 @@ const serverSchema = z.object({
     .string()
     .default("groq:qwen/qwen3.8-27b,google:gemini-3.1-flash-lite,groq:openai/gpt-oss-120b"),
   MISTRAL_API_KEY: z.string().min(1).optional(),
+  // Workshop assistant search (owner-only). Missing = that source is skipped
+  // and the answer says so. Tavily free plan: 1,000 credits a month; YouTube
+  // Data API v3: 100 searches a day.
+  TAVILY_API_KEY: z.string().min(1).optional(),
+  YOUTUBE_API_KEY: z.string().min(1).optional(),
+  // Workshop models ("provider:model"), kept out of the chat chain so the two
+  // never share a model's free allowance (measured in
+  // docs/05-planning/capacity.md). An empty video model turns that step off.
+  WORKSHOP_MODELS: z.string().min(1).default("groq:openai/gpt-oss-20b,google:gemini-3.6-flash"),
+  WORKSHOP_VIDEO_MODEL: z.string().default("google:gemini-3.6-flash"),
+  // Daily budgets for the free search services (sliding 24-hour windows):
+  // Tavily 1,000 credits a month, YouTube search 100 a day, Gemini YouTube
+  // input 8 hours a day (15 moments × 30 minutes = 7.5 h).
+  WORKSHOP_WEB_SEARCHES_PER_DAY: z.coerce.number().int().min(0).default(30),
+  WORKSHOP_VIDEO_SEARCHES_PER_DAY: z.coerce.number().int().min(0).default(90),
+  WORKSHOP_VIDEO_MOMENTS_PER_DAY: z.coerce.number().int().min(0).default(15),
+  WORKSHOP_VIDEO_MAX_MINUTES: z.coerce.number().int().positive().default(30),
+  // Shop memory: the minimum meaning match (calibrated by
+  // src/evals/retrieval/repair-memory.eval.ts) and how much a model-number
+  // match adds to the ranking.
+  WORKSHOP_MEMORY_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.63),
+  WORKSHOP_MODEL_MATCH_WEIGHT: z.coerce.number().min(0).max(2).default(0.5),
+  WORKSHOP_ASKS_PER_HOUR: z.coerce.number().int().positive().default(60),
+  // AI grading for the workshop quality gate: a different model family from the
+  // first workshop model (no self-grading). No fallback onto the live chat's
+  // models: when these are spent, a case is inconclusive and the run re-runs later.
+  WORKSHOP_JUDGE_MODELS: z.string().default("google:gemini-3.6-flash"),
   // Prompt-injection guard for customer messages ("provider:model"; empty
   // turns it off). Scores at or above the threshold restrict that turn.
   PROMPT_GUARD_MODEL: z.string().default("groq:meta-llama/llama-prompt-guard-2-86m"),
@@ -202,6 +229,19 @@ function buildEnv() {
         MODEL_ATTEMPT_TIMEOUT_MS: process.env.MODEL_ATTEMPT_TIMEOUT_MS || undefined,
         MODEL_RATE_LIMIT_WAIT_MS: process.env.MODEL_RATE_LIMIT_WAIT_MS || undefined,
         MISTRAL_API_KEY: process.env.MISTRAL_API_KEY || undefined,
+        TAVILY_API_KEY: process.env.TAVILY_API_KEY || undefined,
+        YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY || undefined,
+        WORKSHOP_MODELS: process.env.WORKSHOP_MODELS || undefined,
+        // Kept as-is so an empty value turns the step off.
+        WORKSHOP_VIDEO_MODEL: process.env.WORKSHOP_VIDEO_MODEL,
+        WORKSHOP_WEB_SEARCHES_PER_DAY: process.env.WORKSHOP_WEB_SEARCHES_PER_DAY || undefined,
+        WORKSHOP_VIDEO_SEARCHES_PER_DAY: process.env.WORKSHOP_VIDEO_SEARCHES_PER_DAY || undefined,
+        WORKSHOP_VIDEO_MOMENTS_PER_DAY: process.env.WORKSHOP_VIDEO_MOMENTS_PER_DAY || undefined,
+        WORKSHOP_VIDEO_MAX_MINUTES: process.env.WORKSHOP_VIDEO_MAX_MINUTES || undefined,
+        WORKSHOP_MEMORY_MIN_SIMILARITY: process.env.WORKSHOP_MEMORY_MIN_SIMILARITY || undefined,
+        WORKSHOP_MODEL_MATCH_WEIGHT: process.env.WORKSHOP_MODEL_MATCH_WEIGHT || undefined,
+        WORKSHOP_ASKS_PER_HOUR: process.env.WORKSHOP_ASKS_PER_HOUR || undefined,
+        WORKSHOP_JUDGE_MODELS: process.env.WORKSHOP_JUDGE_MODELS || undefined,
         AGENT_MODE: process.env.AGENT_MODE || undefined,
         AGENT_HISTORY_WINDOW: process.env.AGENT_HISTORY_WINDOW || undefined,
         SEMANTIC_CACHE_ENABLED: process.env.SEMANTIC_CACHE_ENABLED || undefined,

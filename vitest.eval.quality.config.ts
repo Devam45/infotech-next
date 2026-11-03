@@ -8,7 +8,7 @@
  * Requires: GEMINI_API_KEY, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL
  */
 
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -18,6 +18,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/evals/quality/**/*.eval.ts"],
+    // The workshop gate has its own config and workflow (vitest.eval.workshop.config.ts).
+    exclude: [...configDefaults.exclude, "src/evals/quality/workshop.eval.ts"],
     globals: true,
     fileParallelism: false,
     // A case may wait out several rate limits and be retried once.
