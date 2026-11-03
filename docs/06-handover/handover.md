@@ -1,66 +1,14 @@
 # Hand-over guide — InfoTech-Next
 
-> INF-093. Two audiences: **Part A** is for the shop owner (no technical knowledge needed). **Part B** is for whoever maintains the code.
+> INF-093. Two audiences: **Part A** points the shop owner to the owner guide. **Part B** is for whoever maintains the code.
 
 ---
 
 ## Part A — Running the shop's website
 
-### A1. Signing in
-
-1. Open **https://infotechsys.in/login** on your phone or computer. Tip: on your phone, open it in Chrome, tap ⋮ → **Add to Home screen** so it opens like an app.
-2. Pick your language (EN / हि / म) at the top right — the whole admin switches language.
-3. Sign in with the owner email and password. After 5 wrong attempts sign-in pauses for 15 minutes (this protects the account).
-
-Only the email(s) configured as owner can get in. Anyone else who creates an account is refused.
-
-### A2. Daily routine (2 minutes)
-
-| Where               | What to do                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Dashboard**       | See open requests, AI chats this week, pending reviews. Anything amber needs attention.                         |
-| **Inbox → Leads**   | People who want to buy. Tap **Call** or **WhatsApp**, then set the status (Contacted → Qualified → Won / Lost). |
-| **Inbox → Repairs** | Repair / CCTV installation requests. Set In progress → Completed.                                               |
-| **Chat transcript** | On any lead or repair, tap **Chat transcript** to read exactly what the customer asked the AI assistant.        |
-| **Notes**           | Private notes on each lead/repair — customers never see them.                                                   |
-
-You also get an **email** within seconds whenever the assistant captures a lead or repair, with Call / WhatsApp buttons and the whole conversation.
-
-### A3. Products
-
-- **Add product**: Products → _Add product_. Fill name, brand, category, price **range** (customers never see an exact price), quantity and specifications (RAM, storage…). Save — you land on the product page, where you add photos (they are shrunk automatically on your phone before upload).
-- **Out of stock**: tick products in the list → _Mark out of stock_. Or set the quantity to 0.
-- **Hide a product**: turn off _Visible on website_.
-- **Featured**: turn on _Featured_ to show it on the home page.
-
-The AI assistant and the website's smart search use the name, brand, description and specs — the more detail, the better the recommendations.
-
-### A4. Shop details and hours
-
-**Settings** holds everything the website and the assistant say about the shop: name, phone/WhatsApp, landline, email, address, map pin, brands, social links and **opening hours**. Change anything there and the whole site, Google data and the assistant update within a few minutes — no developer needed.
-
-Holiday or special closing? Edit that day's hours in Settings (and change it back afterwards).
-
-### A5. FAQ, reviews and gallery
-
-- **FAQ**: add the questions customers ask most. Published answers appear on the website **and are treated by the AI assistant as shop policy** (e.g. payment methods, turnaround). Hindi/Marathi visitors see an automatic translation.
-- **Reviews**: approve genuine reviews, mark the best as _Featured_ for the home page. Use _Add review_ for reviews from Google/WhatsApp. Delete test reviews.
-- **Gallery**: upload before/after photo pairs of repairs.
-
-### A6. The AI assistant
-
-- Answers 24×7 in English, Hindi and Marathi (typed or spoken).
-- Searches your real stock, explains specs, suggests things to try at home, and books leads/repairs for you.
-- Never quotes exact prices, never promises warranty or turnaround — it hands those to you.
-- **Chats** in the admin lists every conversation.
-
-If the assistant ever seems wrong about a policy, add or fix the relevant **FAQ** entry — it follows the FAQ.
-
-### A7. If something looks broken
-
-1. Open **https://infotechsys.in/api/health** — every line should say `"ok"`.
-2. If the chat says it has technical trouble, customers are automatically pointed to your WhatsApp; nothing is lost.
-3. Contact the developer with the time it happened and a screenshot.
+The owner's guide (signing in, daily inbox routine, stock, content, the AI assistant and its
+on/off switch, weekly Insights, privacy requests, account safety, and a training checklist) is
+**[owner-guide.md](./owner-guide.md)**. Backups and restoring: **[backups.md](./backups.md)**.
 
 ---
 
