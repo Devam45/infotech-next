@@ -343,9 +343,9 @@ export const en = {
   },
   photos: {
     shopFront: "The front of {shop} with its signboard",
-    ownerCounter: "{owner} at the counter of {shop}",
-    repairBench: "The repair bench at {shop}",
-    shopInterior: "Inside {shop}",
+    shopCounter: "The counter inside {shop}",
+    shopShelves: "Shelves of computer parts and accessories at {shop}",
+    shopBoard: "The {shop} board on the lane outside the shop",
   },
   owner: {
     eyebrow: "Serving {locality} since {year}",
@@ -470,6 +470,8 @@ export const en = {
       },
     },
     shopTitle: "The shop",
+    boardTitle: "Look for this board",
+    boardBody: "It stands on the lane outside. The shop's door is just behind it.",
     mapTitle: "Map showing {shop} in {locality}",
     landline: "Landline: {landline}",
     hoursTitle: "Shop hours",

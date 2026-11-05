@@ -249,7 +249,7 @@ Content sits in a 1280px column (`max-w-7xl`) with 16 / 24 / 32px gutters at mob
 
 The home table is the one structural exception. At lg and up with motion allowed, the table pins under the header for a 160vh scroll and scrolling walks along four laptops in an arc (perspective 1800px, each unit rotated by its distance from focus). On phones, without script, or with reduced motion, the same units form a horizontal snap row; the centred unit is awake. Product rows reuse the same laminate under a snap row that becomes a four-column grid at lg.
 
-Inner pages do not repeat the laptop. Contact shows the shop's visiting card and About a founding-year stamp beside the title (lg only, decorative, from settings); Gallery and FAQ lead with their own content. The home "ask" section shows the chat window itself, and the brands section is the pegboard wall (see Spec Tag).
+Inner pages do not repeat the laptop. Contact shows the shop's visiting card and About a founding-year stamp beside the title (lg only, decorative, from settings); Gallery and FAQ lead with their own content. The home "ask" section shows the chat window itself, and the brands section is the pegboard wall (see Spec Tag). Real shop photographs (`src/lib/photos.ts`) sit in fixed places: the counter in the home owner panel, the shelves on About, the signboard and the lane board on Contact.
 
 Touch targets are at least 44px everywhere; the mobile dock sits above the safe-area inset and slides away while the home table is on screen.
 
@@ -337,7 +337,7 @@ White laminate with a glossy top highlight and a 14px front edge casting a tinte
 - **Do** show real stock and price ranges in tabular figures on card stock.
 - **Do** keep entrances to transform only (`rise` 22px, `enter` 700ms, cubic-bezier(0.16, 1, 0.3, 1)) so text is readable on every frame.
 - **Do** give every reduced-motion or no-script visitor the static swipe row with the centred unit awake.
-- **Do** use the typographic plate when a product has no photo; use the labelled placeholders in `public/photos` until the owner supplies shop photographs.
+- **Do** use the typographic plate when a product has no photo. Shop photographs in `public/photos` are real ones, edited only for crop, level and light.
 - **Do** keep 44px minimum touch targets and the single blue focus ring.
 
 ### Don't:

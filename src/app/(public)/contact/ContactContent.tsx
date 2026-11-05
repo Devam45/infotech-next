@@ -228,7 +228,7 @@ export function ContactContent({
 
       <section className="rise mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="overflow-hidden rounded-3xl border border-line/70 bg-paper shadow-soft lg:col-span-2">
+          <div className="flex flex-col overflow-hidden rounded-3xl border border-line/70 bg-paper shadow-soft lg:col-span-2">
             <div className="aspect-[16/10] w-full">
               <iframe
                 src={mapsEmbedUrl(shop.shop_name, shop, shop)}
@@ -239,6 +239,25 @@ export function ContactContent({
                 allowFullScreen
               />
             </div>
+            <div className="grid flex-1 sm:grid-cols-2">
+              <div className="relative aspect-[4/3] sm:aspect-[unset] sm:min-h-64">
+                <Image
+                  src={SHOP_PHOTOS.shopBoard.src}
+                  fill
+                  alt={interpolate(t.photos.shopBoard, vars)}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                  className="bg-sheet object-cover object-top"
+                />
+              </div>
+              <div className="flex flex-col justify-center p-6 sm:p-8">
+                <h2 className="font-display text-xl font-semibold text-ink">
+                  {t.contact.boardTitle}
+                </h2>
+                <p className="mt-2 text-base leading-relaxed text-ink-soft">
+                  {t.contact.boardBody}
+                </p>
+              </div>
+            </div>
           </div>
           <div className="flex flex-col gap-6">
             <div className="flex flex-col rounded-3xl border border-line/70 bg-paper p-6 shadow-soft">
@@ -248,7 +267,7 @@ export function ContactContent({
                 height={SHOP_PHOTOS.shopFront.height}
                 alt={interpolate(t.photos.shopFront, vars)}
                 sizes="(min-width: 1024px) 400px, 100vw"
-                className="mb-5 aspect-[4/3] w-full object-cover"
+                className="mb-5 aspect-[4/3] w-full rounded-2xl bg-sheet object-cover"
               />
               <h2 className="mt-4 font-display text-xl font-semibold text-ink">
                 {t.contact.shopTitle}

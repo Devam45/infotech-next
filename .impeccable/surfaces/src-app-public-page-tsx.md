@@ -15,7 +15,7 @@ Constraints: real stock, real prices as ranges confirmed by Rahul, no invented p
 
 Memorable moment: walking along a table of switched-on demo laptops that wake as you reach them.
 
-Unresolved: real shop photos (owner supplying); per-category price ranges beyond laptops.
+Unresolved: a photo of Rahul (the owner panel shows the counter until then); per-category price ranges beyond laptops.
 
 ## Direction contract
 
