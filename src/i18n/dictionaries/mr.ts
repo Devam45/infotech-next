@@ -340,9 +340,9 @@ export const mr: Dictionary = {
   },
   photos: {
     shopFront: "{shop} चा दर्शनी भाग आणि फलक",
-    ownerCounter: "{shop} च्या काउंटरवर {owner}",
-    repairBench: "{shop} मधील दुरुस्तीचे टेबल",
-    shopInterior: "{shop} च्या आत",
+    shopCounter: "{shop} मधील काउंटर",
+    shopShelves: "{shop} मधील शेल्फवरील कॉम्प्युटर पार्ट्स आणि अॅक्सेसरीज",
+    shopBoard: "दुकानाबाहेरच्या गल्लीतील {shop} चा फलक",
   },
   owner: {
     eyebrow: "{year} पासून {locality} च्या सेवेत",
@@ -466,6 +466,8 @@ export const mr: Dictionary = {
       },
     },
     shopTitle: "दुकान",
+    boardTitle: "हा फलक शोधा",
+    boardBody: "हा दुकानाबाहेरच्या गल्लीत ठेवलेला असतो. दुकानाचा दरवाजा याच्या अगदी मागे आहे.",
     mapTitle: "{locality} मधील {shop} चा नकाशा",
     landline: "लँडलाइन: {landline}",
     hoursTitle: "दुकानाची वेळ",

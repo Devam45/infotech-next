@@ -31,12 +31,12 @@ export function HomeOwner() {
       <article className="surface rise mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] lg:grid-cols-[1fr_1.15fr]">
         <div className="relative">
           <Image
-            src={SHOP_PHOTOS.ownerCounter.src}
-            width={SHOP_PHOTOS.ownerCounter.width}
-            height={SHOP_PHOTOS.ownerCounter.height}
-            alt={interpolate(t.photos.ownerCounter, vars)}
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="h-full min-h-72 w-full object-cover"
+            src={SHOP_PHOTOS.shopCounter.src}
+            width={SHOP_PHOTOS.shopCounter.width}
+            height={SHOP_PHOTOS.shopCounter.height}
+            alt={interpolate(t.photos.shopCounter, vars)}
+            sizes="(min-width: 1024px) 850px, 100vw"
+            className="h-full min-h-72 w-full bg-sheet object-cover"
           />
         </div>
 

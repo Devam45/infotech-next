@@ -74,12 +74,12 @@ export function AboutContent() {
             ))}
           </div>
           <Image
-            src={SHOP_PHOTOS.shopInterior.src}
-            width={SHOP_PHOTOS.shopInterior.width}
-            height={SHOP_PHOTOS.shopInterior.height}
-            alt={interpolate(t.photos.shopInterior, vars)}
+            src={SHOP_PHOTOS.shopShelves.src}
+            width={SHOP_PHOTOS.shopShelves.width}
+            height={SHOP_PHOTOS.shopShelves.height}
+            alt={interpolate(t.photos.shopShelves, vars)}
             sizes="(min-width: 896px) 832px, 100vw"
-            className="mt-10 aspect-[4/3] w-full object-cover"
+            className="mt-10 aspect-[4/3] w-full rounded-3xl bg-sheet object-cover shadow-soft sm:aspect-[119/54]"
           />
         </m.div>
       </section>

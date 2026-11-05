@@ -340,9 +340,9 @@ export const hi: Dictionary = {
   },
   photos: {
     shopFront: "{shop} का बाहरी हिस्सा और साइनबोर्ड",
-    ownerCounter: "{shop} के काउंटर पर {owner}",
-    repairBench: "{shop} की रिपेयर बेंच",
-    shopInterior: "{shop} के अंदर",
+    shopCounter: "{shop} के अंदर का काउंटर",
+    shopShelves: "{shop} की शेल्फ़ पर कंप्यूटर पार्ट्स और एक्सेसरीज़",
+    shopBoard: "दुकान के बाहर गली में {shop} का बोर्ड",
   },
   owner: {
     eyebrow: "{year} से {locality} की सेवा में",
@@ -468,6 +468,8 @@ export const hi: Dictionary = {
       },
     },
     shopTitle: "दुकान",
+    boardTitle: "यह बोर्ड देखिए",
+    boardBody: "यह दुकान के बाहर गली में रखा रहता है। दुकान का दरवाज़ा ठीक इसके पीछे है।",
     mapTitle: "{locality} में {shop} का नक्शा",
     landline: "लैंडलाइन: {landline}",
     hoursTitle: "दुकान का समय",
