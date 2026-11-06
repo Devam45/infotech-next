@@ -34,6 +34,7 @@ function describeOutput(events: WorkshopEvent[], askMs?: number): WorkshopCaseRe
     askMs,
     question: clarify?.type === "clarify" ? clarify.question : undefined,
     answer: answer && {
+      observationNote: answer.observationNote,
       nothingSpecific: answer.nothingSpecific,
       causes: answer.causes.map((c) => ({
         cause: c.cause,

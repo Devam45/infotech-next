@@ -339,7 +339,7 @@ function createChatModels() {
   const [safeguard] = env.SAFEGUARD_MODEL
     ? chain([parseModelSpec(env.SAFEGUARD_MODEL, "groq")])
     : [];
-  // Workshop: its own chain, never the chat's (separate free allowances).
+  // Workshop: its own setting; its first model is also the chat's (ADR-016 item 4).
   const workshopChain = chain(parseModelList(env.WORKSHOP_MODELS, "groq"));
   const workshopJudgeChain = chain(parseModelList(env.WORKSHOP_JUDGE_MODELS, "google"));
   const [workshopVideo] = env.WORKSHOP_VIDEO_MODEL

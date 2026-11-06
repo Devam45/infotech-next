@@ -118,6 +118,18 @@ describe("WorkshopService.ask", () => {
     expect(answer.answer.modelNeeded).toBe(true);
   });
 
+  it("tells the owner what his observations show and keeps it for follow-ups", async () => {
+    const note = "A fine external monitor clears the GPU, so look at the panel or its cable.";
+    const t = await setup({ composer: [sampleAnswer({ observation_note: note })] });
+
+    await t.ask("ideapad screen flickers, external monitor is fine");
+
+    const answer = t.events.at(-1) as Extract<WorkshopEvent, { type: "answer" }>;
+    expect(answer.answer.observationNote).toBe(note);
+    const job = await t.deps.jobs.findById(t.job.id);
+    expect(job?.messages.at(-1)?.text).toContain(note);
+  });
+
   it("answers off-topic messages without searching", async () => {
     const web = new FakeWebSearch();
     const videos = new FakeVideoSearch();

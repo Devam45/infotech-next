@@ -115,6 +115,7 @@ describe("ComposerOutputSchema", () => {
 
   it("rejects a fourth cause", () => {
     const parsed = ComposerOutputSchema.safeParse({
+      observation_note: "",
       nothing_specific: false,
       causes: [cause, cause, cause, cause],
       videos: [],
@@ -124,6 +125,7 @@ describe("ComposerOutputSchema", () => {
 
   it("accepts three causes", () => {
     const parsed = ComposerOutputSchema.safeParse({
+      observation_note: "",
       nothing_specific: false,
       causes: [cause, cause, cause],
       videos: ["V1"],

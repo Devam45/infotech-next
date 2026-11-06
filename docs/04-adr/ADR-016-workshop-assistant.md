@@ -27,9 +27,13 @@ generic or slow answers would make it a failure.
    Gemini model reading a YouTube link for "find the fix in this video" (on tap only). Result pages
    are never fetched by our server; web snippets pass the Prompt Guard model first and are treated
    as data, not instructions.
-4. **Its own model chain** (`WORKSHOP_MODELS`, `WORKSHOP_VIDEO_MODEL`), none of them in the customer
-   chat's chain, so the two never share a model's free allowance. Chosen by measurement on
-   2026-11-03 (`docs/05-planning/capacity.md`).
+4. **Its own model setting** (`WORKSHOP_MODELS`, `WORKSHOP_VIDEO_MODEL`): `gpt-oss-120b` answers
+   first and `gemini-3.6-flash` takes over when it can't. This amends the design's "must not share
+   the customer chat's allowance": `gpt-oss-120b` is also the chat's main model. The separate model
+   first chosen, `gpt-oss-20b`, was fast but broke the rules on hard cases, and on 2026-11-04 it
+   recommended a modded BIOS file from the evidence. Wrong answers are this feature's failure, and
+   no other free model answered well enough (`docs/05-planning/capacity.md`). When the shared limit
+   is hit, the chat moves to its fallback chain and the workshop to Gemini, so neither stops.
 5. **Daily budgets** per search service, enforced with the existing sliding-window rate limiter over
    24 hours (Upstash when configured). When a budget or service runs out, the answer says which
    source is unavailable and still comes from memory and general knowledge.
@@ -65,6 +69,11 @@ generic or slow answers would make it a failure.
 12. **Every missing source is named:** shop memory, forums or videos that couldn't be searched come
     back as `unavailable`, and the composer is told what wasn't searched, so "no evidence" is never
     mistaken for "nothing exists".
+13. **An answer starts from what he observed** (adds to the design's answer): the model first writes
+    what his observations prove or don't prove on this device, and the answer shows that note. With
+    "nothing specific" first in its output, the model decided it and the order of causes before
+    weighing anything, and kept leaving out what the evidence said about his observations
+    (2026-11-05: a monitor test that clears the GPU, a board with no speaker).
 
 ## Alternatives considered
 
@@ -78,6 +87,15 @@ generic or slow answers would make it a failure.
   source to show (ADR-008).
 - **Letting the model label its own sources.** Rejected: a confident label with nothing behind it
   is exactly the "wrong" failure this feature must avoid.
+- **A model the chat doesn't lean on.** `gpt-oss-20b` passed on dangerous advice (decision 4).
+  `qwen3.8-27b` allows 1,000 output tokens a minute, about one answer, and failed to return valid
+  JSON. `gemini-3.6-flash` allows 20 requests a day. The other free Gemini models either answered
+  "high demand" on 2026-11-04 or, like `gemini-3-flash-preview` at 4–30 s a call, are too slow to
+  answer first.
+- **A review pass by the same model.** A second call that checks an answer and corrects it, tested
+  on saved gate answers on 2026-11-05 before building anything. It fixed 2 of 5 faulty answers, kept
+  an invented part number it was told to remove, and added 2 new mistakes, for about 2.6K more tokens
+  and 3 s per ask.
 
 ## Consequences
 
@@ -88,4 +106,22 @@ generic or slow answers would make it a failure.
 - Each ask makes up to 5 Prompt Guard calls, on the same model as customer-message screening (30
   requests a minute); bursts above that leave snippets unscreened, with the composer rule as the
   second layer.
-- One more model chain and three more env-driven budgets to watch in capacity reviews.
+- The workshop and the customer chat share `gpt-oss-120b`'s free 8K tokens a minute and 200K a day.
+  They rarely collide at today's traffic; a busy chat day can push the owner's answers onto Gemini,
+  which is slower, and a paid Groq tier removes that.
+- `gemini-3.6-flash` allows 20 requests a day per Google project, failed calls included, shared by
+  workshop failover and video moments. The quality gate's judge (18 calls a full run) uses
+  `gemini-3-flash-preview` first and only falls back to it, so the gate can run about once a day. A
+  preview model can be withdrawn; the judge then moves to `gemini-3.6-flash` by itself. CI needs its
+  own Google project so a run can't use up production's allowance.
+- A full gate run costs about 70K tokens, a third of `gpt-oss-120b`'s daily limit, so running it on
+  the live key can push the customer chat onto its fallback.
+- Rules alone don't hold on this model: answers vary between runs even at temperature 0, and a rule
+  in the system prompt was still broken about 1 run in 3. The rules that matter most are repeated as
+  the prompt's last line, and a swollen battery's warning is given word for word.
+- Checks can still be wrong (a backwards swap test, a voltage reading with the power off) in some
+  runs, and an AI judge can miss them, so the gate grades soundness separately (`checksSound`) and
+  its result is not proof. A review pass by the same model doesn't fix this (see above), and neither
+  does higher reasoning effort: at `high`, 5 of 8 streamed answers failed to parse
+  (`docs/05-planning/capacity.md`).
+- One more model setting and three more env-driven budgets to watch in capacity reviews.

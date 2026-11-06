@@ -26,6 +26,9 @@ export type JobReading = z.infer<typeof JobReadingSchema>;
 
 /** The diagnosis: up to three causes, each citing evidence ids. */
 export const ComposerOutputSchema = z.object({
+  // First, so the model weighs his observations before it decides the rest:
+  // with nothing_specific first, it was decided before any thinking.
+  observation_note: z.string().max(500),
   nothing_specific: z.boolean(),
   causes: z
     .array(

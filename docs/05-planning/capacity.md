@@ -76,19 +76,36 @@ Measured on 2026-11-03 with a temporary probe on this project's keys, before bui
 | `google:gemini-3.1-flash-lite`                   | 0/5               | –           | failed                             | "High demand" errors; also in the chat chain |
 | `groq:meta-llama/llama-4-scout-17b-16e-instruct` | 0/5               | –           | n/a                                | Not available on this account                |
 
-Chosen defaults (none of them is in the customer chat's chain, so the two never share a model allowance):
+That table tests extraction only, which `gpt-oss-20b` did fastest, so it was the first choice. Diagnosis asks for more. On 2026-11-04, Groq's candidates ran on the quality gate's fixed evidence with the same prompt (time per ask excludes rate-limit waits; results read by hand on the hard cases):
 
-- `WORKSHOP_MODELS=groq:openai/gpt-oss-20b,google:gemini-3.6-flash` (fastest first).
+| Model                 | Time per ask | Answers                                                                                                                                                     | Limit that matters                           |
+| --------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `openai/gpt-oss-20b`  | 2–3 s        | Recommended the modded BIOS file in the evidence, cited an unanswered forum question as support, and told him to unplug the display cable to test a flicker | 8K tokens a minute                           |
+| `openai/gpt-oss-120b` | 3.5–4 s      | Got those three right: safe steps first with a warning against the modded file, "nothing specific" flagged, sensible cable and panel checks                 | 8K tokens a minute, shared                   |
+| `qwen/qwen3.8-27b`    | 1.5 s        | Failed to return valid JSON on one of the two answers it got to before the limit                                                                            | 1K output tokens a minute (about one answer) |
+
+Raising `reasoning_effort` to high made streamed answers fail to parse on `gpt-oss-20b` and on `gpt-oss-120b` (5 of 8 asks on 2026-11-05, costing about the same tokens as the default when they worked), so it isn't a way out. The cause of the parse failures hasn't been traced.
+
+Answers vary between runs even at temperature 0, so one good answer proves little. On 2026-11-04 the part-number case came back clean in a preview, invented a part number in the gate, and did so again in 1 of 3 repeats with the rule made stricter. Rules stated only in the system prompt weren't enough; a short reminder as the prompt's last line stopped it (3 of 3 clean). Hard cases are now repeated before a prompt change is trusted. About 1 ask in 50 so far came back as broken JSON ("could not parse the response"); the owner sees `workshop_unavailable` and can ask again.
+
+A review pass by the same model doesn't rescue this. On 2026-11-05 a second `gpt-oss-120b` call checked and corrected 11 saved gate answers (3 s and 2.6K tokens each on average). It fixed 2 of 5 faulty answers, missed the rest, including a part number it was told to remove, and added 2 new mistakes.
+
+Chosen defaults:
+
+- `WORKSHOP_MODELS=groq:openai/gpt-oss-120b,google:gemini-3.6-flash`. **This shares `gpt-oss-120b` with the customer chat:** 8K tokens a minute and 200K a day. One ask costs about 3.9K tokens (measured 2026-11-05: reader 1.1K, composer 2.8K, about 1K of that the model's reasoning) and takes 4–5 s when no limit is hit, and a chat turn about 5K, so they rarely collide at today's traffic (about 3 chat turns a day). Asked back to back, asks wait on the per-minute limit, up to about 30 s. When one of them hits a limit it can't wait out, the chat moves to its fallback chain and the workshop to Gemini. 10× chat traffic plus 20 asks a day would reach the daily limit; a paid Groq tier is the fix.
+- **A full gate run costs about 70K of those 200K tokens.** On 2026-11-05 about 135K was spent in 25 minutes, the morning after a day of about 200K, with no refusal, so the daily limit behaves like a bucket refilling through the day (about 8K an hour), not a fixed reset. Leave the bucket time to refill before a gate run, and give CI its own Groq organisation if runs become frequent; the limit is per organisation.
+- `gemini-3.6-flash` allows **20 requests a day per Google project** on the free tier (read from its quota error on 2026-11-03; limits are per project, not per key, and reset at midnight Pacific, 13:30 IST). **Failed calls count too:** on 2026-11-04 a gate run spent all 20 on 12 answers and 8 "high demand" errors. `gemini-3.5-flash` is no way round it, because its quota error names `gemini-3.6-flash`. It also allows 5 requests a minute (quota error, 2026-11-05). Workshop failover and video moments draw on this allowance.
+- `WORKSHOP_JUDGE_MODELS=google:gemini-3-flash-preview,google:gemini-3.6-flash`. The first has its own allowance (it answered after 3.6's was spent), so the quality gate normally leaves 3.6 to the live workshop. Its quota error gives 20 requests a day (read on 2026-11-05), and `gemini-2.5-flash`, also on its own allowance, stopped at about the same count. On answers 3.6 had already graded it agreed 5 of 5, including all three failures. A call takes 4–30 s, with outliers of 143 s and 214 s, so the gate sets `MODEL_ATTEMPT_TIMEOUT_MS=60000`; the default 8 s would abandon it for its backup. A full gate is 18 judge calls (15 on a PR), so it can run about once a day, and CI needs its own Google project so a run can't touch production's allowance.
 - `WORKSHOP_VIDEO_MODEL=google:gemini-3.6-flash`. Finding the moment in a video takes about 20 s, so it runs only when the owner taps.
 - **Photos: not in v1.** Groq's model list for this account (`GET https://api.groq.com/openai/v1/models`, 2026-11-03) has no model that accepts images, and Gemini's free tier uses inputs to improve Google's products. Photos come back as their own task when a free model meets both conditions.
 
 Daily budgets for the free search services (env vars, see ADR-016):
 
-| Service                        | Free allowance                    | Workshop budget                                                               |
-| ------------------------------ | --------------------------------- | ----------------------------------------------------------------------------- |
-| Tavily search                  | 1,000 credits a month (basic = 1) | `WORKSHOP_WEB_SEARCHES_PER_DAY=30`                                            |
-| YouTube Data API `search.list` | 100 calls a day                   | `WORKSHOP_VIDEO_SEARCHES_PER_DAY=90`                                          |
-| Gemini with YouTube links      | 8 hours of video a day            | `WORKSHOP_VIDEO_MOMENTS_PER_DAY=15` × `WORKSHOP_VIDEO_MAX_MINUTES=30` = 7.5 h |
+| Service                        | Free allowance                      | Workshop budget                                                               |
+| ------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------- |
+| Tavily search                  | 1,000 credits a month (basic = 1)   | `WORKSHOP_WEB_SEARCHES_PER_DAY=30`                                            |
+| YouTube Data API `search.list` | 100 calls a day                     | `WORKSHOP_VIDEO_SEARCHES_PER_DAY=90`                                          |
+| Gemini with YouTube links      | 8 hours of video, 20 requests a day | `WORKSHOP_VIDEO_MOMENTS_PER_DAY=15` × `WORKSHOP_VIDEO_MAX_MINUTES=30` = 7.5 h |
 
 Shop memory threshold, calibrated on 2026-11-04 by `src/evals/retrieval/repair-memory.eval.ts`. It uses 12 records and 12 owner-style questions (3 in Hinglish), plus 4 questions that should match nothing and 4 that ask about a different fault on a model that is in memory.
 

@@ -309,6 +309,7 @@ export const sampleReading = (overrides: Partial<JobReading> = {}): JobReading =
 });
 
 export const sampleAnswer = (overrides: Partial<ComposerOutput> = {}): ComposerOutput => ({
+  observation_note: "",
   nothing_specific: false,
   causes: [
     {

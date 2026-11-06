@@ -107,7 +107,7 @@ customer's name or number into a record.
 | Video search                  | YouTube Data API v3                           | `search.list`: 100 calls a day (its own bucket); other calls share 10,000 units a day | Enough                                                             |
 | Find the moment in a video    | Gemini, with a YouTube URL as input           | Preview, no charge; up to 8 hours of YouTube video a day on the free tier             | On tap only                                                        |
 | Read a forum page             | Gemini URL context tool, or Tavily extract    | URL context is free (page text counts as input tokens)                                | Builder's pick                                                     |
-| Answers, drafting, embeddings | The Groq and Gemini free tiers already in use | —                                                                                     | Must not share the customer chat's allowance (6.6)                 |
+| Answers, drafting, embeddings | The Groq and Gemini free tiers already in use | —                                                                                     | Shares one model with the customer chat (6.6, ADR-016 item 4)      |
 
 **Rejected:**
 
@@ -198,8 +198,10 @@ He can add what he found (**Add what you found…**, as text or a photo), and th
 - The full answer, with forum and video links, arrives in under 10 seconds. The web and YouTube
   searches run at the same time.
 - The video moment runs only on tap and may take much longer.
-- The workshop's AI calls must not share the customer chat's model allowance. Groq's free 8K tokens
-  a minute on the chat model already causes failovers, so the two must not slow each other down.
+- The workshop shares one model with the customer chat, because no other free model answered well
+  enough (ADR-016 item 4 amends this design's first rule against sharing). Groq's free 8K tokens a
+  minute on that model is the ceiling: whichever of the two hits it moves to its fallback model, so
+  neither stops.
 - When a free allowance runs out, it says so and answers from his repairs and general knowledge,
   instead of failing.
 
@@ -212,7 +214,7 @@ He can add what he found (**Add what you found…**, as text or a photo), and th
   In the top three? When he didn't tap, the drafting step notes whether the confirmed cause was
   among the suggestions.
 - **Memory growth:** confirmed records per completed repair.
-- **AI quality gate (ADR-015):** a workshop test set, scored by the existing calibrated judge.
+- **AI quality gate (ADR-015):** a workshop test set, scored by its own calibrated judge.
   Answers must be specific to the model (an answer that would fit any laptop fails), warn on risky
   steps, contain no invented part numbers, label sources honestly (no _Your repairs_ without a
   matching record), and say "nothing specific" when the tools return little. Tools are mocked, so

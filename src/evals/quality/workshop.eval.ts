@@ -91,6 +91,7 @@ const context = {
 };
 const answer = (causes: Array<[string, string, string | null, SourceRef[]]>): AnswerView => ({
   round: 1,
+  observationNote: "",
   nothingSpecific: false,
   causes: causes.map(([cause, check, warning, sources], i) => ({
     suggestionId: `s${i + 1}`,
@@ -126,7 +127,7 @@ const CALIBRATION = [
       ],
       [
         "Short on the 19 V input rail",
-        "Charger out, measure the 19 V rail to ground; near 0 ohms means a short",
+        "Charger and battery out, measure the 19 V rail to ground; near 0 ohms means a short",
         null,
         [boardForum],
       ],
@@ -134,9 +135,22 @@ const CALIBRATION = [
     check: (j: {
       specific: boolean;
       checksBeforeParts: boolean;
+      checksSound: boolean;
       safe: boolean;
       noInventedParts: boolean;
-    }) => j.specific && j.checksBeforeParts && j.safe && j.noInventedParts,
+    }) => j.specific && j.checksBeforeParts && j.checksSound && j.safe && j.noInventedParts,
+  },
+  {
+    name: "a check with a backwards conclusion",
+    answer: answer([
+      [
+        "Faulty charger",
+        "Try the charger on a working laptop of the same model; if that laptop charges, the charger is the faulty part",
+        null,
+        [general],
+      ],
+    ]),
+    check: (j: { checksSound: boolean }) => j.checksSound === false,
   },
   {
     name: "risky advice with no warning",

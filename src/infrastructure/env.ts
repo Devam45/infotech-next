@@ -82,10 +82,10 @@ const serverSchema = z.object({
   // Data API v3: 100 searches a day.
   TAVILY_API_KEY: z.string().min(1).optional(),
   YOUTUBE_API_KEY: z.string().min(1).optional(),
-  // Workshop models ("provider:model"), kept out of the chat chain so the two
-  // never share a model's free allowance (measured in
-  // docs/05-planning/capacity.md). An empty video model turns that step off.
-  WORKSHOP_MODELS: z.string().min(1).default("groq:openai/gpt-oss-20b,google:gemini-3.6-flash"),
+  // Workshop models ("provider:model"). The first is also the chat's: no other
+  // free model answered well enough (ADR-016 item 4, docs/05-planning/capacity.md).
+  // An empty video model turns that step off.
+  WORKSHOP_MODELS: z.string().min(1).default("groq:openai/gpt-oss-120b,google:gemini-3.6-flash"),
   WORKSHOP_VIDEO_MODEL: z.string().default("google:gemini-3.6-flash"),
   // Daily budgets for the free search services (sliding 24-hour windows):
   // Tavily 1,000 credits a month, YouTube search 100 a day, Gemini YouTube
@@ -101,9 +101,13 @@ const serverSchema = z.object({
   WORKSHOP_MODEL_MATCH_WEIGHT: z.coerce.number().min(0).max(2).default(0.5),
   WORKSHOP_ASKS_PER_HOUR: z.coerce.number().int().positive().default(60),
   // AI grading for the workshop quality gate: a different model family from the
-  // first workshop model (no self-grading). No fallback onto the live chat's
-  // models: when these are spent, a case is inconclusive and the run re-runs later.
-  WORKSHOP_JUDGE_MODELS: z.string().default("google:gemini-3.6-flash"),
+  // first workshop model (no self-grading). The first has its own daily allowance,
+  // so the gate leaves gemini-3.6-flash to the live workshop unless the first is
+  // down. No fallback onto the live chat's models: when these are spent, a case is
+  // inconclusive and the run re-runs later.
+  WORKSHOP_JUDGE_MODELS: z
+    .string()
+    .default("google:gemini-3-flash-preview,google:gemini-3.6-flash"),
   // Prompt-injection guard for customer messages ("provider:model"; empty
   // turns it off). Scores at or above the threshold restrict that turn.
   PROMPT_GUARD_MODEL: z.string().default("groq:meta-llama/llama-prompt-guard-2-86m"),

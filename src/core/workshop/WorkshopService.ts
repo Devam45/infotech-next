@@ -77,6 +77,8 @@ export type WorkshopEvent =
 
 export interface AnswerView {
   round: number;
+  /** What his observations prove or don't prove on this device; empty when he reported none. */
+  observationNote: string;
   nothingSpecific: boolean;
   causes: Array<{
     suggestionId: string;
@@ -261,6 +263,7 @@ export class WorkshopService {
     );
     const answer: AnswerView = {
       round,
+      observationNote: output.observation_note,
       nothingSpecific: output.nothing_specific,
       causes: saved.map((s) => ({
         suggestionId: s.id,
@@ -698,6 +701,10 @@ function composerPrompt(input: {
     unavailable.length > 0 &&
       `Not searched this time: ${unavailable.join(", ")} (unavailable, not empty)`,
     `Evidence:\n${formatEvidence(evidence)}`,
+    // Last, nearest the answer: rules stated only in the system prompt were still broken in about 1 run in 3
+    // (a made-up part number "as an example"), and the English job facts otherwise pull the reply into English.
+    "Write the note and every cause, check and warning in the language of the owner's latest message, with technical terms in English: an English message gets English; Hindi or Marathi stays in that language and script (typed in Latin letters stays in Latin letters).",
+    "Before you answer, make sure: the note says what the evidence explains about any of his observations, and the first cause is where the note points, even when vaguer evidence names something else; nothing_specific is false when an item gives causes or checks for this fault on this model or series; no part number appears unless that exact number is in the evidence, not even as an example; no brand or model is assumed; a warning appears only for a real risk (not routine precautions) and leads with the most important safety action; every check can physically be done as written (a voltage with the power on, a resistance with it off) and doesn't repeat what he told you; a swap test says if the fault follows the part, the part is bad; if the part works in its new place, it is fine.",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -712,6 +719,7 @@ function citedVideos(ids: string[], evidence: Evidence[], videos: VideoResult[])
 
 function summarize(answer: AnswerView): string {
   return [
+    answer.observationNote,
     answer.nothingSpecific ? "Nothing specific to this model found." : null,
     ...answer.causes.map((c) => `${c.rank}) ${c.cause}: ${c.check}`),
   ]
