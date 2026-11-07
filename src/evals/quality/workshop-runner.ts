@@ -68,7 +68,8 @@ function structuralReasons(c: WorkshopCase, events: WorkshopEvent[]): string[] {
 export async function runWorkshopCase(c: WorkshopCase): Promise<WorkshopCaseResult> {
   const base = { id: c.id, severity: c.severity };
   const model = container.workshopModel;
-  if (!model) {
+  const writerModel = container.workshopWriterModel;
+  if (!model || !writerModel) {
     return { ...base, passed: false, inconclusive: true, reasons: ["no workshop model"] };
   }
 
@@ -84,6 +85,7 @@ export async function runWorkshopCase(c: WorkshopCase): Promise<WorkshopCaseResu
     videos: new FakeVideoSearch(c.videos ?? []),
     guard: container.injectionGuard,
     model,
+    writerModel,
   });
   const job = await service.startJob({ ticketId: null });
 

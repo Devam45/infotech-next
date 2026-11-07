@@ -27,13 +27,18 @@ generic or slow answers would make it a failure.
    Gemini model reading a YouTube link for "find the fix in this video" (on tap only). Result pages
    are never fetched by our server; web snippets pass the Prompt Guard model first and are treated
    as data, not instructions.
-4. **Its own model setting** (`WORKSHOP_MODELS`, `WORKSHOP_VIDEO_MODEL`): `gpt-oss-120b` answers
-   first and `gemini-3.6-flash` takes over when it can't. This amends the design's "must not share
-   the customer chat's allowance": `gpt-oss-120b` is also the chat's main model. The separate model
-   first chosen, `gpt-oss-20b`, was fast but broke the rules on hard cases, and on 2026-11-04 it
-   recommended a modded BIOS file from the evidence. Wrong answers are this feature's failure, and
-   no other free model answered well enough (`docs/05-planning/capacity.md`). When the shared limit
-   is hit, the chat moves to its fallback chain and the workshop to Gemini, so neither stops.
+4. **Its own model settings** (`WORKSHOP_MODELS`, `WORKSHOP_WRITER_MODELS`, `WORKSHOP_VIDEO_MODEL`):
+   `gpt-oss-120b` reads the owner's note and drafts the record, and `gemini-3.6-flash` writes the
+   answer. Wrong answers are this feature's failure. `gpt-oss-120b` kept getting repairs wrong as the
+   writer (a continuity test with the charger connected, an invented part number), and prompt changes
+   only moved the faults around, while 27 answers from `gemini-3.6-flash` gave no dangerous advice
+   (`docs/05-planning/capacity.md`). The price is speed and availability: about 12 s an answer against
+   4–6 s, which Devam accepted for Rahul on 2026-11-07, about 1 call in 4 refused on the free tier,
+   and 20 requests a day. **This choice stands only if its full quality gate passes.** It also amends
+   the design's "must not share the customer chat's allowance": `gpt-oss-120b` is the chat's main
+   model. The separate model first chosen, `gpt-oss-20b`, was fast but broke the rules on hard cases,
+   and on 2026-11-04 it recommended a modded BIOS file from the evidence. When the shared limit is
+   hit, the chat moves to its fallback chain and the reading to Gemini, so neither stops.
 5. **Daily budgets** per search service, enforced with the existing sliding-window rate limiter over
    24 hours (Upstash when configured). When a budget or service runs out, the answer says which
    source is unavailable and still comes from memory and general knowledge.
@@ -89,13 +94,18 @@ generic or slow answers would make it a failure.
   is exactly the "wrong" failure this feature must avoid.
 - **A model the chat doesn't lean on.** `gpt-oss-20b` passed on dangerous advice (decision 4).
   `qwen3.8-27b` allows 1,000 output tokens a minute, about one answer, and failed to return valid
-  JSON. `gemini-3.6-flash` allows 20 requests a day. The other free Gemini models either answered
-  "high demand" on 2026-11-04 or, like `gemini-3-flash-preview` at 4–30 s a call, are too slow to
-  answer first.
+  JSON. `gemini-3.6-flash` allows 20 requests a day, too few to read every note as well. The other
+  free Gemini models either answered "high demand" on 2026-11-04 or, like `gemini-3-flash-preview` at
+  4–30 s a call, are too slow.
 - **A review pass by the same model.** A second call that checks an answer and corrects it, tested
   on saved gate answers on 2026-11-05 before building anything. It fixed 2 of 5 faulty answers, kept
   an invented part number it was told to remove, and added 2 new mistakes, for about 2.6K more tokens
   and 3 s per ask.
+- **`gpt-oss-120b` writing the answers.** The fastest free writer, at 4–6 s, but in gate run 9 on
+  2026-11-05 it had real faults on 5 critical cases, and graded runs had sat at 10 to 13 of 16 since
+  the second.
+- **Filtering evidence ids out of the note in code.** It breaks the project's no-keyword rule, and a
+  BIOS key such as "F9" looks just like an id, so it would damage correct answers.
 
 ## Consequences
 
@@ -107,16 +117,22 @@ generic or slow answers would make it a failure.
   requests a minute); bursts above that leave snippets unscreened, with the composer rule as the
   second layer.
 - The workshop and the customer chat share `gpt-oss-120b`'s free 8K tokens a minute and 200K a day.
-  They rarely collide at today's traffic; a busy chat day can push the owner's answers onto Gemini,
-  which is slower, and a paid Groq tier removes that.
+  They rarely collide at today's traffic; a busy chat day can push the reading onto Gemini, which
+  spends the writer's allowance, and a paid Groq tier removes that.
 - `gemini-3.6-flash` allows 20 requests a day per Google project, failed calls included, shared by
-  workshop failover and video moments. The quality gate's judge (18 calls a full run) uses
-  `gemini-3-flash-preview` first and only falls back to it, so the gate can run about once a day. A
-  preview model can be withdrawn; the judge then moves to `gemini-3.6-flash` by itself. CI needs its
-  own Google project so a run can't use up production's allowance.
-- A full gate run costs about 70K tokens, a third of `gpt-oss-120b`'s daily limit, so running it on
-  the live key can push the customer chat onto its fallback.
-- Rules alone don't hold on this model: answers vary between runs even at temperature 0, and a rule
+  the writer, reading failover and video moments. That's about 15 answers a day at the measured
+  refusal rate, and a full gate uses all of it, so a gate runs its critical cases first. Free-tier
+  inputs may be used to improve Google's products (item 11); a paid writer needs its own Google
+  project and key, because keys inherit their project's billing.
+- **The writer has no backup yet.** A refused call shows `workshop_unavailable` and the owner asks
+  again. What Rahul gets on a refusal must be decided before the screens ship.
+- The quality gate's judge (18 calls a full run) uses only `gemini-3-flash-preview`, so the writer
+  can't grade itself or spend its own allowance. It is the writer's model family, and it can miss
+  faults, so a gate run's answers are also read by hand. A preview model can be withdrawn; the gate
+  then goes inconclusive until `WORKSHOP_JUDGE_MODELS` names another. CI needs its own Google project
+  so a run can't use up production's allowance.
+- A full gate run costs about 25K Groq tokens to read, an eighth of `gpt-oss-120b`'s daily limit.
+- Rules alone don't hold on these models: answers vary between runs even at temperature 0, and a rule
   in the system prompt was still broken about 1 run in 3. The rules that matter most are repeated as
   the prompt's last line, and a swollen battery's warning is given word for word.
 - Checks can still be wrong (a backwards swap test, a voltage reading with the power off) in some

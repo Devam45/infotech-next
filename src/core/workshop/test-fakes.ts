@@ -245,6 +245,7 @@ export class InMemoryTickets {
 }
 
 type GenerateParams = {
+  model?: unknown;
   system?: string;
   prompt?: string;
   messages?: unknown;
@@ -342,6 +343,7 @@ export function buildTestService(overrides: Partial<WorkshopServiceDeps> = {}) {
     guardThreshold: 0.9,
     budgets: { web: allowAll, videoSearch: allowAll, videoMoment: allowAll },
     model: {} as LanguageModel,
+    writerModel: {} as LanguageModel,
     videoModel: null,
     memory: { minSimilarity: 0.6, modelWeight: 0.5 },
     videoMaxSeconds: 1800,

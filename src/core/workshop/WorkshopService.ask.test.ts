@@ -1,3 +1,4 @@
+import type { LanguageModel } from "ai";
 import { describe, expect, it } from "vitest";
 import type { IInjectionGuard } from "@/ports/IInjectionGuard";
 import type { RepairRecordDraft } from "@/ports/IWorkshop";
@@ -250,6 +251,17 @@ describe("WorkshopService.ask", () => {
     expect(answer.answer.causes[0]!.suggestionId).toBe(saved[0]!.id);
     expect(answer.answer.agreement).toEqual({ repairs: 1, forum: 0, video: 0 });
     expect(answer.answer.modelNeeded).toBe(false);
+  });
+
+  it("writes the answer with the writer model, not the one that reads the note", async () => {
+    const reading = { modelId: "reading" } as unknown as LanguageModel;
+    const writing = { modelId: "writing" } as unknown as LanguageModel;
+    const t = await setup({}, { model: reading, writerModel: writing });
+
+    await t.ask("hp 15s fq5111tu dead");
+
+    expect(t.reader.calls[0]?.model).toBe(reading);
+    expect(t.composer.calls[0]?.model).toBe(writing);
   });
 
   it("gives the composer the owner's observations as facts", async () => {

@@ -7,8 +7,9 @@
  * First the judge is calibrated on answers whose verdict is not in doubt;
  * then every critical case must pass and the pass rate must reach
  * EVAL_MIN_PASS_RATE (default 0.85). A case whose model or judge call failed
- * is inconclusive and retried once; critical inconclusive cases fail the run
- * as a provider outage to re-run, not as a quality drop.
+ * is inconclusive and gets up to two more tries, because the writer refuses
+ * about 1 call in 4 (docs/05-planning/capacity.md); critical inconclusive cases
+ * fail the run as a provider outage to re-run, not as a quality drop.
  */
 
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -17,13 +18,12 @@ import { describe, expect, it } from "vitest";
 import type { AnswerView } from "@/core/workshop/WorkshopService";
 import { container } from "@/infrastructure/container";
 import type { Evidence, SourceRef } from "@/ports/IWorkshop";
-import { WORKSHOP_CASES, selectWorkshopCases } from "./workshop-cases";
+import { WORKSHOP_CASES, retryWhile, selectWorkshopCases, waitOutRefusal } from "./workshop-cases";
 import { judgeWorkshopAnswer } from "./workshop-judge";
 import { runWorkshopCase, type WorkshopCaseResult } from "./workshop-runner";
 
 const minPassRate = Number(process.env.EVAL_MIN_PASS_RATE ?? 0.85);
 const maxInconclusive = Number(process.env.EVAL_MAX_INCONCLUSIVE ?? 0.1);
-const RETRY_DELAY_MS = 30_000;
 // PR runs: every critical case plus the first majors up to EVAL_SAMPLE.
 const cases = selectWorkshopCases(WORKSHOP_CASES, process.env);
 
@@ -211,11 +211,12 @@ describe(`workshop quality gate (${cases.length} of ${WORKSHOP_CASES.length} cas
 
   for (const c of cases) {
     it(c.id, async () => {
-      let r = await runWorkshopCase(c);
-      if (r.inconclusive) {
-        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-        r = await runWorkshopCase(c);
-      }
+      const r = await retryWhile(
+        () => runWorkshopCase(c),
+        (result) => result.inconclusive,
+        2,
+        waitOutRefusal,
+      );
       results.push(r);
       console.log(
         `${r.passed ? "PASS" : r.inconclusive ? "INCONCLUSIVE" : "FAIL"} ${c.id}${

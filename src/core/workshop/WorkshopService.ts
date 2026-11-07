@@ -108,7 +108,10 @@ export interface WorkshopServiceDeps {
   guard: IInjectionGuard | null;
   guardThreshold: number;
   budgets: { web: IRateLimiter; videoSearch: IRateLimiter; videoMoment: IRateLimiter };
+  /** Reads the owner's note and drafts the repair record. */
   model: LanguageModel;
+  /** Writes the answer: the slower, stronger model (ADR-016 item 4). */
+  writerModel: LanguageModel;
   videoModel: LanguageModel | null;
   memory: { minSimilarity: number; modelWeight: number };
   videoMaxSeconds: number;
@@ -229,7 +232,7 @@ export class WorkshopService {
     const round = previous.reduce((max, s) => Math.max(max, s.round), 0) + 1;
 
     const result = this.stream({
-      model: this.deps.model,
+      model: this.deps.writerModel,
       system: COMPOSER_SYSTEM,
       prompt: composerPrompt({
         job: { ...job, ...device },
@@ -704,7 +707,7 @@ function composerPrompt(input: {
     // Last, nearest the answer: rules stated only in the system prompt were still broken in about 1 run in 3
     // (a made-up part number "as an example"), and the English job facts otherwise pull the reply into English.
     "Write the note and every cause, check and warning in the language of the owner's latest message, with technical terms in English: an English message gets English; Hindi or Marathi stays in that language and script (typed in Latin letters stays in Latin letters).",
-    "Before you answer, make sure: the note says what the evidence explains about any of his observations, and the first cause is where the note points, even when vaguer evidence names something else; nothing_specific is false when an item gives causes or checks for this fault on this model or series; no part number appears unless that exact number is in the evidence, not even as an example; no brand or model is assumed; a warning appears only for a real risk (not routine precautions) and leads with the most important safety action; every check can physically be done as written (a voltage with the power on, a resistance with it off) and doesn't repeat what he told you; a swap test says if the fault follows the part, the part is bad; if the part works in its new place, it is fine.",
+    "Before you answer, make sure: the note states as a plain fact what the evidence explains about any of his observations, without mentioning the evidence or its ids; the first cause is where the note points, even when vaguer evidence names something else; a cause whose check means flashing firmware or bypassing a protection comes after every cause with a safe check; nothing_specific is false when an item gives causes or checks for this fault on this model or series; no part number appears unless that exact number is in the evidence, not even as an example; no brand or model is assumed; a warning appears only for a real risk (not routine precautions) and leads with the most important safety action; every check can physically be done as written (a voltage with the power on, a resistance with it off) and doesn't repeat what he told you; a swap test says if the fault follows the part, the part is bad; if the part works in its new place, it is fine.",
   ]
     .filter(Boolean)
     .join("\n\n");

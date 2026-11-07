@@ -3,10 +3,10 @@ name: Workshop quality gate
 # The workshop assistant's own AI quality gate (ADR-016): its real models on
 # fixed evidence, graded by an AI judge. Separate from the customer-chat gate
 # (ai-quality.yml) so a change to one never runs, or fails, the other. A full
-# run costs about 70K model tokens, a third of Groq's daily limit, and 18 judge
-# requests, of about 20 free a day per judge model (failed calls count too), so
-# it can run about once a day; PRs run every critical case plus a few more
-# (EVAL_SAMPLE).
+# run costs about 25K Groq tokens to read, about 20 gemini-3.6-flash requests to
+# write and 18 judge requests on gemini-3-flash-preview. Each Gemini model allows
+# about 20 free a day (failed calls count too), so it can run once a day at most;
+# PRs run every critical case plus a few more (EVAL_SAMPLE).
 
 on:
   pull_request:
@@ -73,6 +73,8 @@ jobs:
         env:
           # PRs: every critical case + the first majors up to 12. Manual: input.
           EVAL_SAMPLE: ${{ github.event.inputs.sample || (github.event_name == 'pull_request' && '12') || '0' }}
+          # Reading has no Gemini backup here: it would spend the writer's allowance.
+          WORKSHOP_MODELS: "groq:openai/gpt-oss-120b"
           # Wait out short per-minute limits instead of grading a fallback model.
           MODEL_RATE_LIMIT_WAIT_MS: "65000"
           # The judge takes up to ~30 s; the default 8 s would abandon it for its backup.

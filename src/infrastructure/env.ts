@@ -82,10 +82,16 @@ const serverSchema = z.object({
   // Data API v3: 100 searches a day.
   TAVILY_API_KEY: z.string().min(1).optional(),
   YOUTUBE_API_KEY: z.string().min(1).optional(),
-  // Workshop models ("provider:model"). The first is also the chat's: no other
-  // free model answered well enough (ADR-016 item 4, docs/05-planning/capacity.md).
-  // An empty video model turns that step off.
+  // Workshop models ("provider:model"; ADR-016 item 4, docs/05-planning/capacity.md).
+  // WORKSHOP_MODELS reads the owner's note and drafts the record; its first is also
+  // the chat's. WORKSHOP_WRITER_MODELS writes the answer: the fast model got repairs
+  // wrong. An empty video model turns that step off.
   WORKSHOP_MODELS: z.string().min(1).default("groq:openai/gpt-oss-120b,google:gemini-3.6-flash"),
+  // shortcut: no backup writer, so a refused call shows workshop_unavailable and the
+  // owner asks again; decide what happens on a refusal before the screens ship. A
+  // backup also needs a longer attempt limit: Gemini's first text can take longer
+  // than MODEL_ATTEMPT_TIMEOUT_MS, and only the last model in a chain is exempt.
+  WORKSHOP_WRITER_MODELS: z.string().min(1).default("google:gemini-3.6-flash"),
   WORKSHOP_VIDEO_MODEL: z.string().default("google:gemini-3.6-flash"),
   // Daily budgets for the free search services (sliding 24-hour windows):
   // Tavily 1,000 credits a month, YouTube search 100 a day, Gemini YouTube
@@ -100,14 +106,11 @@ const serverSchema = z.object({
   WORKSHOP_MEMORY_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.64),
   WORKSHOP_MODEL_MATCH_WEIGHT: z.coerce.number().min(0).max(2).default(0.5),
   WORKSHOP_ASKS_PER_HOUR: z.coerce.number().int().positive().default(60),
-  // AI grading for the workshop quality gate: a different model family from the
-  // first workshop model (no self-grading). The first has its own daily allowance,
-  // so the gate leaves gemini-3.6-flash to the live workshop unless the first is
-  // down. No fallback onto the live chat's models: when these are spent, a case is
-  // inconclusive and the run re-runs later.
-  WORKSHOP_JUDGE_MODELS: z
-    .string()
-    .default("google:gemini-3-flash-preview,google:gemini-3.6-flash"),
+  // AI grading for the workshop quality gate: never the writer's own model (no
+  // self-grading), and on its own daily allowance, so the gate can't spend the
+  // writer's. No fallback, not onto the writer and not onto the live chat's models:
+  // when it's spent or refusing, a case is inconclusive and the run re-runs later.
+  WORKSHOP_JUDGE_MODELS: z.string().default("google:gemini-3-flash-preview"),
   // Prompt-injection guard for customer messages ("provider:model"; empty
   // turns it off). Scores at or above the threshold restrict that turn.
   PROMPT_GUARD_MODEL: z.string().default("groq:meta-llama/llama-prompt-guard-2-86m"),
@@ -236,6 +239,7 @@ function buildEnv() {
         TAVILY_API_KEY: process.env.TAVILY_API_KEY || undefined,
         YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY || undefined,
         WORKSHOP_MODELS: process.env.WORKSHOP_MODELS || undefined,
+        WORKSHOP_WRITER_MODELS: process.env.WORKSHOP_WRITER_MODELS || undefined,
         // Kept as-is so an empty value turns the step off.
         WORKSHOP_VIDEO_MODEL: process.env.WORKSHOP_VIDEO_MODEL,
         WORKSHOP_WEB_SEARCHES_PER_DAY: process.env.WORKSHOP_WEB_SEARCHES_PER_DAY || undefined,

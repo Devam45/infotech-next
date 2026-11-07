@@ -212,16 +212,18 @@ export interface Container {
   injectionGuard: IInjectionGuard | null;
   /** AI grading chain (nightly judge, quality evals). */
   judgeModel: LanguageModel;
-  /** AI grading for the workshop quality gate (WORKSHOP_JUDGE_MODELS, then the judge chain). */
+  /** AI grading for the workshop quality gate (WORKSHOP_JUDGE_MODELS). */
   workshopJudgeModel: LanguageModel;
 
   // Workshop assistant (owner-only; ADR-016)
   workshopJobs: IWorkshopJobRepository;
   repairRecords: IRepairRecordRepository;
-  /** Null when WORKSHOP_MODELS has no usable model. */
+  /** Reads notes and drafts records. Null when WORKSHOP_MODELS has no usable model. */
   workshopModel: LanguageModel | null;
+  /** Writes answers. Null when WORKSHOP_WRITER_MODELS has no usable model. */
+  workshopWriterModel: LanguageModel | null;
   workshopVideoModel: LanguageModel | null;
-  /** Null when there is no workshop model. */
+  /** Null when either workshop model is missing. */
   workshopService: WorkshopService | null;
   workshopAskLimiter: IRateLimiter;
 
@@ -339,8 +341,9 @@ function createChatModels() {
   const [safeguard] = env.SAFEGUARD_MODEL
     ? chain([parseModelSpec(env.SAFEGUARD_MODEL, "groq")])
     : [];
-  // Workshop: its own setting; its first model is also the chat's (ADR-016 item 4).
+  // Workshop (ADR-016 item 4): one setting reads and drafts, its first model also the chat's; another writes.
   const workshopChain = chain(parseModelList(env.WORKSHOP_MODELS, "groq"));
+  const workshopWriterChain = chain(parseModelList(env.WORKSHOP_WRITER_MODELS, "google"));
   const workshopJudgeChain = chain(parseModelList(env.WORKSHOP_JUDGE_MODELS, "google"));
   const [workshopVideo] = env.WORKSHOP_VIDEO_MODEL
     ? chain([parseModelSpec(env.WORKSHOP_VIDEO_MODEL, "google")])
@@ -352,6 +355,7 @@ function createChatModels() {
     guard: guard ?? null,
     safeguard: safeguard ?? null,
     workshop: workshopChain.length > 0 ? wrap(workshopChain) : null,
+    workshopWriter: workshopWriterChain.length > 0 ? wrap(workshopWriterChain) : null,
     workshopVideo: workshopVideo ?? null,
     // Only its own models (never the live chat's); empty = the shared judge chain.
     workshopJudge:
@@ -522,32 +526,34 @@ function buildContainer(): Container {
 
   const workshopJobs = new SupabaseWorkshopJobRepository();
   const repairRecords = new SupabaseRepairRecordRepository();
-  const workshopService = models.workshop
-    ? new WorkshopService({
-        jobs: workshopJobs,
-        records: repairRecords,
-        embeddings: embeddingProvider,
-        web: env.TAVILY_API_KEY ? new TavilyWebSearch(env.TAVILY_API_KEY) : null,
-        videos: env.YOUTUBE_API_KEY ? new YouTubeVideoSearch(env.YOUTUBE_API_KEY) : null,
-        guard: injectionGuard,
-        guardThreshold: env.PROMPT_GUARD_THRESHOLD,
-        budgets: {
-          web: rateLimiter("workshop-web", env.WORKSHOP_WEB_SEARCHES_PER_DAY, DAY_MS),
-          videoSearch: rateLimiter("workshop-video", env.WORKSHOP_VIDEO_SEARCHES_PER_DAY, DAY_MS),
-          videoMoment: rateLimiter("workshop-moment", env.WORKSHOP_VIDEO_MOMENTS_PER_DAY, DAY_MS),
-        },
-        model: models.workshop,
-        videoModel: models.workshopVideo,
-        memory: {
-          minSimilarity: env.WORKSHOP_MEMORY_MIN_SIMILARITY,
-          modelWeight: env.WORKSHOP_MODEL_MATCH_WEIGHT,
-        },
-        videoMaxSeconds: env.WORKSHOP_VIDEO_MAX_MINUTES * 60,
-        tickets: ticketRepository,
-        audit: auditLog,
-        scores: scoreSink,
-      })
-    : null;
+  const workshopService =
+    models.workshop && models.workshopWriter
+      ? new WorkshopService({
+          jobs: workshopJobs,
+          records: repairRecords,
+          embeddings: embeddingProvider,
+          web: env.TAVILY_API_KEY ? new TavilyWebSearch(env.TAVILY_API_KEY) : null,
+          videos: env.YOUTUBE_API_KEY ? new YouTubeVideoSearch(env.YOUTUBE_API_KEY) : null,
+          guard: injectionGuard,
+          guardThreshold: env.PROMPT_GUARD_THRESHOLD,
+          budgets: {
+            web: rateLimiter("workshop-web", env.WORKSHOP_WEB_SEARCHES_PER_DAY, DAY_MS),
+            videoSearch: rateLimiter("workshop-video", env.WORKSHOP_VIDEO_SEARCHES_PER_DAY, DAY_MS),
+            videoMoment: rateLimiter("workshop-moment", env.WORKSHOP_VIDEO_MOMENTS_PER_DAY, DAY_MS),
+          },
+          model: models.workshop,
+          writerModel: models.workshopWriter,
+          videoModel: models.workshopVideo,
+          memory: {
+            minSimilarity: env.WORKSHOP_MEMORY_MIN_SIMILARITY,
+            modelWeight: env.WORKSHOP_MODEL_MATCH_WEIGHT,
+          },
+          videoMaxSeconds: env.WORKSHOP_VIDEO_MAX_MINUTES * 60,
+          tickets: ticketRepository,
+          audit: auditLog,
+          scores: scoreSink,
+        })
+      : null;
 
   return {
     logger,
@@ -623,6 +629,7 @@ function buildContainer(): Container {
     workshopJobs,
     repairRecords,
     workshopModel: models.workshop,
+    workshopWriterModel: models.workshopWriter,
     workshopVideoModel: models.workshopVideo,
     workshopService,
     workshopAskLimiter: rateLimiter("workshop-ask", env.WORKSHOP_ASKS_PER_HOUR, HOUR_MS),

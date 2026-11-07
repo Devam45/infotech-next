@@ -195,15 +195,17 @@ He can add what he found (**Add what you found…**, as text or a photo), and th
 
 - **Seen before** appears within about 1 second of **Ask**. It comes from the shop's own database
   and doesn't wait for the model.
-- The full answer, with forum and video links, arrives in under 10 seconds. The web and YouTube
+- The full answer, with forum and video links, arrives in about 12 seconds (Devam moved this from 10
+  on 2026-11-07, because the faster model got repairs wrong; ADR-016 item 4). The web and YouTube
   searches run at the same time.
 - The video moment runs only on tap and may take much longer.
-- The workshop shares one model with the customer chat, because no other free model answered well
+- Reading the note shares one model with the customer chat, because no other free model does it well
   enough (ADR-016 item 4 amends this design's first rule against sharing). Groq's free 8K tokens a
   minute on that model is the ceiling: whichever of the two hits it moves to its fallback model, so
-  neither stops.
-- When a free allowance runs out, it says so and answers from his repairs and general knowledge,
-  instead of failing.
+  neither stops. The answer is written by its own model, `gemini-3.6-flash`.
+- When a free search allowance runs out, it says so and answers from his repairs and general
+  knowledge, instead of failing. The writer is the exception for now: when Google refuses it, the
+  owner sees an error and asks again (ADR-016).
 
 ### 6.7 Measuring it
 

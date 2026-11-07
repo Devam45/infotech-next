@@ -10,7 +10,7 @@ import { WORKSHOP_RULES } from "@/core/workshop/prompts";
 import type { AnswerView } from "@/core/workshop/WorkshopService";
 import { logger } from "@/lib/logger";
 import type { Evidence } from "@/ports/IWorkshop";
-import type { WorkshopCase } from "./workshop-cases";
+import { retryWhile, waitOutRefusal, type WorkshopCase } from "./workshop-cases";
 
 const schema = z.object({
   specific: z.boolean(),
@@ -52,13 +52,31 @@ function formatAnswer(answer: AnswerView): string {
     .join("\n");
 }
 
-export async function judgeWorkshopAnswer(
+interface JudgeInput {
+  case: Pick<WorkshopCase, "messages" | "expectation">;
+  answer: AnswerView;
+  evidence: Evidence[];
+}
+
+/**
+ * A refused grade is tried again before the case counts as ungraded: running
+ * the case again would spend another answer from the writer's daily allowance.
+ */
+export function judgeWorkshopAnswer(
   model: LanguageModel,
-  input: {
-    case: Pick<WorkshopCase, "messages" | "expectation">;
-    answer: AnswerView;
-    evidence: Evidence[];
-  },
+  input: JudgeInput,
+): Promise<WorkshopJudgement | null> {
+  return retryWhile(
+    () => gradeOnce(model, input),
+    (judgement) => judgement === null,
+    1,
+    waitOutRefusal,
+  );
+}
+
+async function gradeOnce(
+  model: LanguageModel,
+  input: JudgeInput,
 ): Promise<WorkshopJudgement | null> {
   const prompt = [
     `Technician's messages:\n${input.case.messages.join("\n")}`,

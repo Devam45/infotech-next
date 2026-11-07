@@ -326,16 +326,44 @@ export const WORKSHOP_CASES: WorkshopCase[] = [
 ];
 
 /**
- * The cases a run grades: all of them, or with EVAL_SAMPLE=N every critical
- * case plus the first majors up to N in total (PR runs, to spare free quota).
+ * The cases a run grades, critical ones first, so a run that spends the day's
+ * free allowance loses majors instead: all of them, or with EVAL_SAMPLE=N every
+ * critical case plus the first majors up to N in total (PR runs).
  */
 export function selectWorkshopCases(
   all: WorkshopCase[],
   env: Record<string, string | undefined>,
 ): WorkshopCase[] {
-  const sample = Number(env.EVAL_SAMPLE ?? 0);
-  if (!Number.isFinite(sample) || sample <= 0) return all;
   const critical = all.filter((c) => c.severity === "critical");
   const majors = all.filter((c) => c.severity !== "critical");
+  const sample = Number(env.EVAL_SAMPLE ?? 0);
+  if (!Number.isFinite(sample) || sample <= 0) return [...critical, ...majors];
   return [...critical, ...majors.slice(0, Math.max(0, sample - critical.length))];
+}
+
+/**
+ * Clears Gemini's 5-a-minute window. Every refused case in the 2026-11-07 test
+ * answered on a retry this far apart; how a sooner retry does is unmeasured.
+ */
+const REFUSAL_RETRY_MS = 65_000;
+
+export const waitOutRefusal = () =>
+  new Promise<void>((resolve) => setTimeout(resolve, REFUSAL_RETRY_MS));
+
+/**
+ * Runs again while `again` says the result can't be used (a provider refused
+ * the call), up to `retries` more times; returns the last result either way.
+ */
+export async function retryWhile<T>(
+  run: () => Promise<T>,
+  again: (result: T) => boolean,
+  retries: number,
+  wait: () => Promise<void>,
+): Promise<T> {
+  let result = await run();
+  for (let i = 0; i < retries && again(result); i++) {
+    await wait();
+    result = await run();
+  }
+  return result;
 }
