@@ -38,8 +38,8 @@ generic or slow answers would make it a failure.
    and 20 requests a day. **This choice stands only if its full quality gate passes.** It didn't: on
    2026-11-09 the full gate passed 15 of 16 cases but failed a critical one, and the rule set before
    that run allowed no more prompt changes after it. Devam chose to stay on free models rather than
-   pay for a stronger writer, so **the assistant is on hold**: the backend stays on its branch,
-   unmerged, and the screens aren't built. It resumes when a newer free model passes the same gate,
+   pay for a stronger writer, so **the assistant is on hold**: the backend was merged on 2026-11-24
+   (#120), but nothing uses it yet: its routes are owner-only and no screens are built. It resumes when a newer free model passes the same gate,
    unchanged. Trying one is a change to `WORKSHOP_WRITER_MODELS` (Google, Groq or Mistral), then the
    gate. It also amends
    the design's "must not share the customer chat's allowance": `gpt-oss-120b` is the chat's main
