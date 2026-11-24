@@ -98,7 +98,7 @@ describe("buildAgentTools tool wiring", () => {
     const tools = buildAgentTools(dispatcher, CTX);
     const args = { query: "what is RAM", language: "en" as const };
     await tools.query_knowledge.execute!(args, opts("t1"));
-    expect(spies.queryKnowledge).toHaveBeenCalledWith(args);
+    expect(spies.queryKnowledge).toHaveBeenCalledWith(args, CTX);
   });
 
   it("search_inventory.execute calls dispatcher.searchInventory", async () => {
@@ -106,7 +106,7 @@ describe("buildAgentTools tool wiring", () => {
     const tools = buildAgentTools(dispatcher, CTX);
     const args = { query: "laptop", maxResults: 5 };
     await tools.search_inventory.execute!(args, opts("t2"));
-    expect(spies.searchInventory).toHaveBeenCalledWith(args);
+    expect(spies.searchInventory).toHaveBeenCalledWith(args, CTX);
   });
 
   it("create_lead.execute calls dispatcher.createLead", async () => {

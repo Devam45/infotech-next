@@ -43,7 +43,7 @@ There are cases where a paid product makes sense:
 
 For these cases, **Kaspersky, Bitdefender, ESET, and Norton** are the established options. Avoid free third-party antivirus apps — they often display ads, sell your browsing data, or push expensive upgrades. Either use Windows Defender (genuinely free) or a paid product, but not the free versions of paid products.
 
-Typical paid antivirus costs: ₹500-2,000 per year per device.
+<!-- price -->Typical paid antivirus costs: ₹500-2,000 per year per device.<!-- /price -->
 
 ## What antivirus does NOT protect you from
 

@@ -57,6 +57,8 @@ export interface ProcessRequest {
   metrics?: TurnMetricsCollector;
   /** Language already detected for this message (skips a second detection). */
   detectedLanguage?: { language: SupportedLanguage; confidence: number };
+  /** The owner is updating prices (PRICES_ON_REQUEST): the agent sees none and quotes none. */
+  pricesOnRequest?: boolean;
 }
 
 /** Options the chat route passes when turning a reply into an HTTP stream. */
@@ -228,6 +230,7 @@ export class AgentOrchestrator {
 
     const tools = buildAgentTools(this.deps.toolDispatcher, {
       conversationId: request.conversationId,
+      pricesOnRequest: request.pricesOnRequest,
     });
     const allowedTools = (Object.keys(tools) as AgentToolName[]).filter(
       (name) => !injectionSuspected || !WRITE_TOOLS.includes(name),
@@ -246,6 +249,7 @@ export class AgentOrchestrator {
         languageConfidence: language.confidence,
         faqs,
         injectionSuspected,
+        pricesOnRequest: request.pricesOnRequest,
       });
       return {
         language,

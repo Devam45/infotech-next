@@ -30,13 +30,13 @@ The latest "AI" branding usually means very little for student work. The process
 
 ## Common budget brackets
 
-**Up to ₹35,000** — entry-level. Pick carefully; many laptops in this range have 4 GB RAM or HDDs, both of which should be avoided. A refurbished business-grade laptop from a known brand can be a better choice at this budget than a new consumer laptop.
+<!-- price -->**Up to ₹35,000** — <!-- /price -->entry-level. Pick carefully; many laptops in this range have 4 GB RAM or HDDs, both of which should be avoided. A refurbished business-grade laptop from a known brand can be a better choice at this budget than a new consumer laptop.
 
-**₹40,000 to ₹55,000** — the sweet spot for most students. 8 to 16 GB RAM, 512 GB SSD, decent build quality, full-day battery.
+<!-- price -->**₹40,000 to ₹55,000** — <!-- /price -->the sweet spot for most students. 8 to 16 GB RAM, 512 GB SSD, decent build quality, full-day battery.
 
-**₹60,000 to ₹80,000** — premium build, lighter weight, longer battery, often better keyboards and screens. Worth it if the student will use the laptop heavily for four-plus years.
+<!-- price -->**₹60,000 to ₹80,000** — <!-- /price -->premium build, lighter weight, longer battery, often better keyboards and screens. Worth it if the student will use the laptop heavily for four-plus years.
 
-**Above ₹80,000** — only justified for design, video, or engineering students who genuinely need the extra power.
+<!-- price -->**Above ₹80,000** — <!-- /price -->only justified for design, video, or engineering students who genuinely need the extra power.
 
 ## A short note on warranty and service
 

@@ -34,7 +34,7 @@ The requirements differ a lot depending on what you actually do.
 - Screen: this is critical — look for "100% sRGB" or "100% DCI-P3" colour coverage; 14 to 16 inches; 1440p or 4K worth the cost here
 - GPU: integrated is fine; dedicated helps for newer AI features
 
-Budget bracket: ₹70,000 to ₹1,10,000.
+<!-- price -->Budget bracket: ₹70,000 to ₹1,10,000.<!-- /price -->
 
 ### For 1080p video editing
 
@@ -44,7 +44,7 @@ Budget bracket: ₹70,000 to ₹1,10,000.
 - Screen: colour-accurate panel
 - GPU: dedicated GPU strongly recommended; RTX 3050/4050 minimum
 
-Budget bracket: ₹90,000 to ₹1,30,000.
+<!-- price -->Budget bracket: ₹90,000 to ₹1,30,000.<!-- /price -->
 
 ### For 4K video editing or 3D
 
@@ -54,7 +54,7 @@ Budget bracket: ₹90,000 to ₹1,30,000.
 - Screen: 16 inches, colour-accurate, 4K helpful
 - GPU: RTX 4060 minimum; RTX 4070 or 4080 for serious work
 
-Budget bracket: ₹1,50,000 and above.
+<!-- price -->Budget bracket: ₹1,50,000 and above.<!-- /price -->
 
 ## The screen is where most people compromise too much
 

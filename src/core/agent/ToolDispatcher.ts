@@ -28,6 +28,7 @@ import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import type { IAuditLog } from "@/ports/ICopilot";
 import { logger } from "@/lib/logger";
 import { normalizeIndianPhone } from "@/lib/phone-utils";
+import { knowledgeText } from "@/lib/price-passages";
 import { CONSENT_NOTICE_VERSION } from "@/core/domain/consent";
 import type { z } from "zod";
 import type { toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
@@ -50,6 +51,8 @@ type CreateTicketParams = z.infer<typeof toolParameterSchemas.create_ticket>;
 export interface ToolContext {
   /** conversations.id for this chat session, or null if persistence failed. */
   conversationId: string | null;
+  /** The owner is updating prices (PRICES_ON_REQUEST): search results carry none. */
+  pricesOnRequest?: boolean;
 }
 
 export interface CaptureNotifier {
@@ -93,7 +96,10 @@ export class ToolDispatcher {
    * search both the customer's language and English and merge by score —
    * the English KB is larger, and the model can translate what it finds.
    */
-  async queryKnowledge(args: QueryKnowledgeParams): Promise<QueryKnowledgeResult> {
+  async queryKnowledge(
+    args: QueryKnowledgeParams,
+    context?: ToolContext,
+  ): Promise<QueryKnowledgeResult> {
     logger.debug("query_knowledge invoked", {
       queryLength: args.query.length,
       language: args.language,
@@ -125,7 +131,7 @@ export class ToolDispatcher {
         docTitle: (match.metadata.doc_title as string | undefined) ?? "",
         docCategory: (match.metadata.doc_category as string | undefined) ?? "",
         language,
-        content: match.content,
+        content: knowledgeText(match.content, context?.pricesOnRequest === true),
         similarity: match.score,
       })),
     };
@@ -135,7 +141,10 @@ export class ToolDispatcher {
   // search_inventory
   // --------------------------------------------------------------------------
 
-  async searchInventory(args: SearchInventoryParams): Promise<SearchInventoryResult> {
+  async searchInventory(
+    args: SearchInventoryParams,
+    context?: ToolContext,
+  ): Promise<SearchInventoryResult> {
     logger.debug("search_inventory invoked", {
       queryLength: args.query.length,
       category: args.category,
@@ -166,7 +175,11 @@ export class ToolDispatcher {
       });
     }
 
-    return { products: matches.map((m) => toProductResult(m, imageUrls[m.id] ?? null)) };
+    const products = matches.map((m) => toProductResult(m, imageUrls[m.id] ?? null));
+    // While prices are on request the model and the chat's cards get none to show.
+    if (context?.pricesOnRequest)
+      return { products: products.map((p) => ({ ...p, priceMin: null, priceMax: null })) };
+    return { products };
   }
 
   // --------------------------------------------------------------------------

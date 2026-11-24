@@ -12,7 +12,7 @@ language: hi
 
 अगर repair का खर्च उतने का 50% से ज़्यादा है जितने में वैसा नया device आए — तो नया लेना better है।
 
-Example: अगर ₹15,000 की repair किसी ऐसे laptop में आ रही है जो आज ₹25,000 का मिलेगा — तो 60% है, नया लेना समझदारी है।
+<!-- price -->Example: अगर ₹15,000 की repair किसी ऐसे laptop में आ रही है जो आज ₹25,000 का मिलेगा — तो 60% है, नया लेना समझदारी है।<!-- /price -->
 
 यह rule perfect नहीं है — लेकिन starting point अच्छा है।
 
@@ -50,13 +50,13 @@ Example: अगर ₹15,000 की repair किसी ऐसे laptop मे�
 ## Device के हिसाब से guidance
 
 **Laptop (consumer)**
-Battery replace करना (₹2,000-₹4,000) 3-4 साल पुराने laptop में भी worth it है। Screen replace करना 4 साल से कम पुराने laptop में worth it। Motherboard repair — लगभग कभी नहीं, बहुत expensive है।
+Battery replace करना<!-- price --> (₹2,000-₹4,000)<!-- /price --> 3-4 साल पुराने laptop में भी worth it है। Screen replace करना 4 साल से कम पुराने laptop में worth it। Motherboard repair — लगभग कभी नहीं, बहुत expensive है।
 
 **Desktop**
 Desktop modular होता है — parts अलग-अलग बदले जा सकते हैं। Power supply, RAM, storage — सब affordable repairs हैं। Motherboard या processor fail हो तो rebuild या replace decide करना पड़ता है।
 
 **Printer**
-₹5,000 से कम का inkjet printer अक्सर repair करने से सस्ता नया लेना पड़ता है। Mid-range और laser printers repair worth it होते हैं।
+<!-- price -->₹5,000 से कम का inkjet printer अक्सर repair करने से सस्ता नया लेना पड़ता है। <!-- /price -->Mid-range और laser printers repair worth it होते हैं।
 
 ## बस दुकान पर आ जाएं
 

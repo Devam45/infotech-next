@@ -20,7 +20,7 @@ Desktop PCs tend to live longer than laptops, but when they go wrong, the sympto
 
 4. **Failed motherboard.** Less common but possible. Often caused by a power surge that bypassed the UPS.
 
-5. **CMOS battery dead.** Will not stop the PC from turning on usually, but can cause boot to fail with strange error messages. Coin-sized battery on the motherboard, ₹50 part.
+5. **CMOS battery dead.** Will not stop the PC from turning on usually, but can cause boot to fail with strange error messages. Coin-sized battery on the motherboard<!-- price -->, ₹50 part<!-- /price -->.
 
 **What to do:** check the obvious (cable, switch, socket). If nothing works, bring the cabinet in — most diagnoses are quick.
 
@@ -116,7 +116,7 @@ Most desktops connect via Ethernet, but some use Wi-Fi cards.
 3. Check network cable on both ends.
 4. Run Windows network troubleshooter (built-in).
 5. Reinstall network drivers.
-6. If using Wi-Fi: try a USB Wi-Fi adapter (under ₹500) to confirm it's the internal Wi-Fi card vs. something else.
+6. If using Wi-Fi: try a USB Wi-Fi adapter<!-- price --> (under ₹500)<!-- /price --> to confirm it's the internal Wi-Fi card vs. something else.
 
 ## Display flickering or strange colours
 

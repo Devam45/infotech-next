@@ -324,6 +324,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         abortSignal: req.signal,
         metrics,
         detectedLanguage,
+        pricesOnRequest: env.PRICES_ON_REQUEST,
       }),
     );
 

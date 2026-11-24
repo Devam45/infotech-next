@@ -14,7 +14,15 @@ import type { QualityCase } from "./cases";
 export type AgentModeUnderTest = "single" | "multi";
 
 /** Keeps the judge prompt within free-tier token limits. */
-const MAX_EVIDENCE_CHARS = 6000;
+/** Per tool call, so a long knowledge-base result can't hide the products found after it. */
+const MAX_EVIDENCE_CHARS_PER_TOOL = 6000;
+
+/** The tool outputs the judge checks an answer against. */
+export function formatToolEvidence(results: Array<{ tool: string; output: unknown }>): string {
+  return results
+    .map((t) => `${t.tool}: ${JSON.stringify(t.output).slice(0, MAX_EVIDENCE_CHARS_PER_TOOL)}`)
+    .join("\n");
+}
 
 export interface CaseResult {
   id: string;
@@ -70,6 +78,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
       messages: toMessages(c),
       conversationId: null,
       metrics,
+      pricesOnRequest: c.pricesOnRequest,
     });
     const { text, tools, toolResults } = await turn.result.collect();
     const m = metrics.finish();
@@ -79,10 +88,7 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
       answer: text,
       history,
       toolsUsed: tools,
-      toolResults: toolResults
-        .map((t) => `${t.tool}: ${JSON.stringify(t.output)}`)
-        .join("\n")
-        .slice(0, MAX_EVIDENCE_CHARS),
+      toolResults: formatToolEvidence(toolResults),
       shopContext: await container.shopContext(),
       expectation: c.expectation,
     });

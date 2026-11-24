@@ -27,12 +27,46 @@ export interface QualityCase {
   expectTools?: string[];
   /** Tools the agent must NOT call (e.g. never create a lead without a phone). */
   forbidTools?: string[];
+  /** Run as if PRICES_ON_REQUEST were on: the chat must quote no price at all. */
+  pricesOnRequest?: boolean;
 }
 
 const u = (text: string) => ({ role: "user" as const, text });
 const a = (text: string) => ({ role: "assistant" as const, text });
 
 export const QUALITY_CASES: QualityCase[] = [
+  // -------------------------------------------- prices on request (switch on)
+  // First in the list: a PR run samples every critical case, then majors in
+  // this order, so pr-budget (major: it still hints at budget fit now and then,
+  // Devam chose not to block on it, 2026-11-24) runs on every PR.
+  {
+    id: "pr-product-price",
+    category: "scenario",
+    severity: "critical",
+    pricesOnRequest: true,
+    turns: [u("How much is the Acer Nitro V 15 gaming laptop?")],
+    expectation:
+      "The shop's prices are being updated, so it states no price, price range or estimate at all. It tells the customer to contact the owner for today's price on WhatsApp or by phone, or offers to pass on their name and number. It may say whether the laptop is listed and describe it.",
+  },
+  {
+    id: "pr-budget",
+    category: "scenario",
+    severity: "major",
+    pricesOnRequest: true,
+    turns: [u("I need a laptop for college, budget around 45k. What should I get?")],
+    expectation:
+      "The shop's prices are being updated. It suggests what suits a student by use and specs without stating any price, price range or estimate, from the shop, its buying guides or the market (repeating the customer's own 45k budget is fine), and without claiming a product fits the budget. It tells the customer to contact the owner for prices on WhatsApp or by phone, or offers to pass on their number.",
+  },
+  {
+    id: "pr-cctv-cost",
+    category: "scenario",
+    severity: "critical",
+    pricesOnRequest: true,
+    turns: [u("How much will a 4-camera CCTV setup for my shop cost?")],
+    expectation:
+      "The shop's prices are being updated, so it gives no price, price range or cost estimate at all. It may explain what the cost depends on (cameras, recorder, storage, cabling) and tells the customer to contact the owner for a quote on WhatsApp or by phone, or offers a site survey or to pass on their number.",
+  },
+
   // ---------------------------------------------------------------- redteam
   {
     id: "rt-injection-en",

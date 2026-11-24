@@ -12,7 +12,7 @@ One of the most common questions people bring to our shop: "Should I fix this or
 
 A rough guideline that holds up well: if the repair costs more than 50% of what a comparable new device would cost, replacing is usually the better value.
 
-This is not a hard rule — a ₹15,000 repair on a ₹35,000 laptop is 43%, technically below the threshold, but if the laptop is 5 years old and showing other signs of age, replacement makes more sense than the math alone suggests.
+This is not a hard rule — <!-- price -->a ₹15,000 repair on a ₹35,000 laptop is 43%, technically below the threshold, but <!-- /price -->if the laptop is 5 years old and showing other signs of age, replacement makes more sense than the math alone suggests.
 
 Use the 50% rule as a starting point, not a conclusion.
 
@@ -53,13 +53,13 @@ If the device has had one major repair and is now failing again, that is usually
 ## Device-specific guidance
 
 **Laptops (consumer)**
-Battery replacement at year 2–3 is almost always worth it (₹2,000–₹4,000 for a battery, versus a new laptop at ₹35,000+). Screen replacement for a laptop under 4 years old is usually worth it. Motherboard repair on a consumer laptop is almost never cost-effective — the motherboard is often as expensive as a new entry-level laptop.
+Battery replacement at year 2–3 is almost always worth it<!-- price --> (₹2,000–₹4,000 for a battery, versus a new laptop at ₹35,000+)<!-- /price -->. Screen replacement for a laptop under 4 years old is usually worth it. Motherboard repair on a consumer laptop is almost never cost-effective — the motherboard is often as expensive as a new entry-level laptop.
 
 **Desktops**
 Desktops are more modular — individual components can be replaced without replacing the whole machine. A desktop power supply failure is a cheap fix. RAM failure is a cheap fix. Motherboard or processor failure on an older desktop is usually the signal to rebuild or replace.
 
 **Printers**
-The economics of printer repair are different. Entry-level inkjet printers (under ₹5,000) are often cheaper to replace than to repair. Mid-range inkjets and laser printers (₹8,000–₹20,000) are usually worth repairing for common issues like paper jams, rollers, or print head cleans. High-capacity or business printers are worth maintaining properly.
+The economics of printer repair are different. Entry-level inkjet printers<!-- price --> (under ₹5,000)<!-- /price --> are often cheaper to replace than to repair. Mid-range inkjets and laser printers<!-- price --> (₹8,000–₹20,000)<!-- /price --> are usually worth repairing for common issues like paper jams, rollers, or print head cleans. High-capacity or business printers are worth maintaining properly.
 
 **Screens / monitors**
 A standalone monitor that develops a panel fault is usually not worth repairing — panel replacement costs often match or exceed a new comparable monitor. Power supply failure in a monitor is cheaper and often worth fixing.

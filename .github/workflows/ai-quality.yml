@@ -85,7 +85,7 @@ jobs:
           AGENT_MODE_EVAL: ${{ github.event.inputs.agent_mode || 'single' }}
           # PRs: all critical cases + a few more (a full run uses ~2/3 of
           # Groq's free daily tokens, shared with the live chat). Weekly: all.
-          EVAL_SAMPLE: ${{ github.event.inputs.sample || (github.event_name == 'pull_request' && '12') || '0' }}
+          EVAL_SAMPLE: ${{ github.event.inputs.sample || (github.event_name == 'pull_request' && '15') || '0' }}
           # Measure the main model: wait out short rate limits, and count an
           # answer a fallback had to give as inconclusive (re-run later).
           MODEL_RATE_LIMIT_WAIT_MS: "45000"

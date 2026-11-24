@@ -10,7 +10,7 @@ Gaming laptops have improved enormously in the last few years, but they are stil
 
 ## Before you buy a gaming laptop, consider a desktop
 
-A gaming desktop at ₹70,000 will outperform a gaming laptop at ₹1,00,000. If the gamer mostly plays at home and does not need to carry the machine to college or LAN events, a desktop is a better use of the money — better performance, easier to upgrade, quieter, and cooler running.
+A gaming desktop<!-- price --> at ₹70,000<!-- /price --> will outperform a gaming laptop<!-- price --> at ₹1,00,000<!-- /price -->. If the gamer mostly plays at home and does not need to carry the machine to college or LAN events, a desktop is a better use of the money — better performance, easier to upgrade, quieter, and cooler running.
 
 If portability is non-negotiable, then a gaming laptop is the right answer. Just buy it with eyes open.
 
@@ -36,13 +36,13 @@ AMD Radeon GPUs (RX 7600M and above) are competitive in pure performance but hav
 
 ## Realistic budget brackets
 
-**₹70,000 to ₹85,000** — entry-level gaming laptop. RTX 3050/4050, 16 GB RAM, 512 GB to 1 TB SSD. Plays most games well at 1080p medium-high.
+<!-- price -->**₹70,000 to ₹85,000** — <!-- /price -->entry-level gaming laptop. RTX 3050/4050, 16 GB RAM, 512 GB to 1 TB SSD. Plays most games well at 1080p medium-high.
 
-**₹90,000 to ₹1,20,000** — strong mid-range. RTX 4060, faster CPUs, better cooling, often better build quality.
+<!-- price -->**₹90,000 to ₹1,20,000** — <!-- /price -->strong mid-range. RTX 4060, faster CPUs, better cooling, often better build quality.
 
-**₹1,30,000 and above** — high-end. RTX 4070 / 4080, premium cooling, high refresh-rate screens, often slimmer designs.
+<!-- price -->**₹1,30,000 and above** — <!-- /price -->high-end. RTX 4070 / 4080, premium cooling, high refresh-rate screens, often slimmer designs.
 
-Below ₹70,000 you are usually looking at a laptop with a weak GPU or compromises on RAM and storage that will limit gaming life within a year. Refurbished business laptops are not gaming laptops — they typically have no dedicated GPU.
+<!-- price -->Below ₹70,000 you are usually looking at a laptop with a weak GPU or compromises on RAM and storage that will limit gaming life within a year. <!-- /price -->Refurbished business laptops are not gaming laptops — they typically have no dedicated GPU.
 
 ## Battery life expectations
 

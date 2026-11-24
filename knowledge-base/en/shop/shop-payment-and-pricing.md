@@ -45,7 +45,7 @@ Keep your purchase invoice — it is:
 
 Repair pricing varies by the type of device, the issue, and the parts required. We give estimates before doing any work — you approve the cost before we proceed.
 
-General ranges (subject to assessment and current part costs):
+<!-- price -->General ranges (subject to assessment and current part costs):
 
 - Screen replacement (laptop): ₹3,000–₹8,000 depending on screen size, resolution, and brand availability
 - Battery replacement (laptop): ₹2,000–₹5,000 depending on brand and model
@@ -57,7 +57,7 @@ General ranges (subject to assessment and current part costs):
 - Virus removal and cleanup: ₹500–₹1,500
 - Printer servicing: ₹500–₹2,000
 
-These are indicative ranges, not fixed prices. Your specific device and problem may be above or below these ranges. The only way to know is to bring the device in.
+These are indicative ranges, not fixed prices. Your specific device and problem may be above or below these ranges. <!-- /price -->The only way to know is to bring the device in.
 
 ## No hidden charges
 

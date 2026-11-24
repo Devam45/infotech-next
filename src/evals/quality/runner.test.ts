@@ -2,7 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/infrastructure/container", () => ({ container: {} }));
 
-import { summarize, type CaseResult } from "./runner";
+import { formatToolEvidence, summarize, type CaseResult } from "./runner";
+
+describe("formatToolEvidence", () => {
+  it("keeps every tool's output when an earlier one is long", () => {
+    const text = formatToolEvidence([
+      { tool: "query_knowledge", output: { chunks: ["x".repeat(20_000)] } },
+      { tool: "search_inventory", output: { products: [{ name: "Dell Inspiron 15 3000" }] } },
+    ]);
+    expect(text).toContain("search_inventory: ");
+    expect(text).toContain("Dell Inspiron 15 3000");
+    expect(text.length).toBeLessThan(20_000);
+  });
+});
 
 function result(id: string, overrides: Partial<CaseResult>): CaseResult {
   return {

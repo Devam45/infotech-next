@@ -48,16 +48,20 @@ Business laptops often include a fingerprint reader (fast login without typing p
 
 ## Budget ranges
 
-**₹40,000–₹55,000**
+<!-- price -->**₹40,000–₹55,000**<!-- /price -->
+
 Entry business use. You can get a decent 14-inch model with 8 GB RAM and 512 GB SSD from HP or Acer's business lines. Not ruggedized but functional for office work.
 
-**₹55,000–₹75,000**
+<!-- price -->**₹55,000–₹75,000**<!-- /price -->
+
 The right zone for most small business owners and professionals. 16 GB RAM, 512 GB SSD, proper metal build, good battery. Dell Vostro or Inspiron Business, HP ProBook 440/445, Lenovo IdeaPad 5 Pro, Asus ExpertBook B1 all live here.
 
-**₹75,000–₹100,000**
+<!-- price -->**₹75,000–₹100,000**<!-- /price -->
+
 Purpose-built business laptops: Dell Latitude, HP EliteBook, Lenovo ThinkPad. Metal build, proper military-grade durability, better keyboards, longer battery, stronger warranty and service options. Worth it if the laptop will be used heavily for 4+ years.
 
-**Above ₹1,00,000**
+<!-- price -->**Above ₹1,00,000**<!-- /price -->
+
 The premium tier: ThinkPad X1 Carbon, HP EliteBook 840, Dell Latitude 9000. Lighter (under 1.2 kg), best-in-class keyboards, longest battery life. Justified for senior professionals and frequent travellers.
 
 ## Consumer vs business tier — what's the real difference?
