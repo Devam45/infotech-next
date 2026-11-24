@@ -6,7 +6,7 @@ language: en
 
 # Buying a Monitor
 
-A good monitor is one of the highest-impact upgrades anyone can make to their computing setup. People will stare at it for thousands of hours over its lifetime. Spending an extra ₹3,000 on the right monitor often improves daily life more than spending ₹10,000 more on a faster CPU.
+A good monitor is one of the highest-impact upgrades anyone can make to their computing setup. People will stare at it for thousands of hours over its lifetime. Spending <!-- price -->an extra ₹3,000 <!-- /price -->on the right monitor often improves daily life more than spending <!-- price -->₹10,000 more <!-- /price -->on a faster CPU.
 
 ## Size — bigger is not always better
 
@@ -73,13 +73,13 @@ Two 24-inch monitors are usually a better setup than one 32-inch monitor for off
 
 ## Budget brackets
 
-**₹8,000 to ₹14,000** — basic 22 to 24 inch Full HD IPS. Fine for billing, office work, students.
+<!-- price -->**₹8,000 to ₹14,000** — <!-- /price -->basic 22 to 24 inch Full HD IPS. Fine for billing, office work, students.
 
-**₹15,000 to ₹25,000** — better 24 to 27 inch IPS, sometimes 1440p. Good colour and build quality. Sweet spot for general use.
+<!-- price -->**₹15,000 to ₹25,000** — <!-- /price -->better 24 to 27 inch IPS, sometimes 1440p. Good colour and build quality. Sweet spot for general use.
 
-**₹25,000 to ₹45,000** — 27-inch 1440p with high refresh rate (for gaming) or strong colour coverage (for creative work).
+<!-- price -->**₹25,000 to ₹45,000** — <!-- /price -->27-inch 1440p with high refresh rate (for gaming) or strong colour coverage (for creative work).
 
-**₹45,000 and above** — 32-inch 4K, professional colour-accurate panels, premium build, OLED.
+<!-- price -->**₹45,000 and above** — <!-- /price -->32-inch 4K, professional colour-accurate panels, premium build, OLED.
 
 ## Brands
 

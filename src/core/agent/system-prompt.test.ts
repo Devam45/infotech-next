@@ -25,6 +25,25 @@ function build(overrides: Partial<Parameters<typeof buildSystemPrompt>[0]> = {})
   });
 }
 
+describe("buildSystemPrompt — prices on request", () => {
+  it("quotes only the catalogue's price ranges by default", () => {
+    const prompt = build();
+    expect(prompt).toContain("Quote only the price RANGE returned by search_inventory");
+    expect(prompt).not.toContain("is updating the shop's prices");
+  });
+
+  it("states no price at all and sends price questions to the owner while prices are on request", () => {
+    const s = makeShopSettings();
+    const prompt = build({ settings: s, pricesOnRequest: true });
+    expect(prompt).not.toContain("Quote only the price RANGE");
+    expect(prompt).toContain(`${s.owner_name.split(" ")[0]} is updating the shop's prices`);
+    // Sending price questions to the owner mustn't turn into a callback promise.
+    expect(prompt.split("\n").at(-1)).toContain("unless create_lead succeeded");
+    // The rule that matters most is repeated as the prompt's last line.
+    expect(prompt.split("\n").at(-1)).toContain("no rupee amount");
+  });
+});
+
 describe("buildSystemPrompt — structure", () => {
   it("has a semantic version", () => {
     expect(SYSTEM_PROMPT_VERSION).toMatch(/^v\d+\.\d+\.\d+$/);

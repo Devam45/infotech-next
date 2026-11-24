@@ -11,6 +11,7 @@ import { HomeCTA } from "./HomeCTA";
 import { HomeFeaturedProductsSkeleton } from "./HomeFeaturedProductsSkeleton";
 import { HomeReviewsSkeleton } from "./HomeReviewsSkeleton";
 import { container } from "@/infrastructure/container";
+import { publicPrices } from "@/infrastructure/public-prices";
 import { pageMetadata } from "@/infrastructure/seo";
 import { getI18n } from "@/i18n/server";
 import { logger } from "@/lib/logger";
@@ -29,7 +30,9 @@ export const dynamic = "force-dynamic";
 const EMPTY = { count: 0, min: null, max: null };
 
 /** How many are in stock and their overall price range, as a spec tag shows it. */
-function summarize(products: Product[]): TableStock {
+function summarize(all: Product[]): TableStock {
+  // While prices are on request the tags show the count only.
+  const products = all.map(publicPrices);
   const mins = products.map((p) => p.price_min).filter((v): v is number => v != null);
   const maxs = products
     .map((p) => p.price_max ?? p.price_min)

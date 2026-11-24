@@ -27,7 +27,7 @@ One of the most reliable brand-to-service-centre pipelines in India. Dell laptop
 _Best for:_ Students, business users, first-time buyers, anyone who prioritizes reliable service.
 
 **HP**
-HP has a wide product range — from entry-level budget laptops to premium EliteBook business machines. Their consumer Pavilion and Laptop 15 lines dominate the ₹35,000–₹55,000 range and are popular with students and home users. HP ProBook and EliteBook lines are well regarded for business use. HP also makes our most commonly recommended home and small-office printers.
+HP has a wide product range — from entry-level budget laptops to premium EliteBook business machines. Their consumer Pavilion and Laptop 15 lines <!-- price -->dominate the ₹35,000–₹55,000 range and <!-- /price -->are popular with students and home users. HP ProBook and EliteBook lines are well regarded for business use. HP also makes our most commonly recommended home and small-office printers.
 
 _Best for:_ Students, home users, small offices, anyone buying a printer.
 
@@ -57,13 +57,13 @@ We keep a rotating inventory — specific models change based on availability an
 
 **Laptops:**
 
-- Student laptops from Dell, HP, Asus, and Acer in the ₹35,000–₹60,000 range
-- Business laptops from Dell and Lenovo in the ₹50,000–₹90,000 range
-- Gaming laptops from Asus and Acer in the ₹65,000–₹1,20,000 range
+- Student laptops from Dell, HP, Asus, and Acer<!-- price --> in the ₹35,000–₹60,000 range<!-- /price -->
+- Business laptops from Dell and Lenovo<!-- price --> in the ₹50,000–₹90,000 range<!-- /price -->
+- Gaming laptops from Asus and Acer<!-- price --> in the ₹65,000–₹1,20,000 range<!-- /price -->
 
 **Desktops:**
 
-- Assembled desktops (custom-built, Intel-based) from ₹25,000 upward
+- Assembled desktops (custom-built, Intel-based)<!-- price --> from ₹25,000 upward<!-- /price -->
 - Branded all-in-ones from HP and Dell
 
 **Printers:**

@@ -32,11 +32,11 @@ This means buying the absolute cheapest PC is sometimes tempting — but the che
 
 ## Budget brackets
 
-**₹25,000 to ₹35,000** — entry-level office desktop. i3 / Ryzen 3, 8 GB RAM, 256 GB SSD, basic monitor. Adequate for single-user billing or basic office use.
+<!-- price -->**₹25,000 to ₹35,000** — <!-- /price -->entry-level office desktop. i3 / Ryzen 3, 8 GB RAM, 256 GB SSD, basic monitor. Adequate for single-user billing or basic office use.
 
-**₹35,000 to ₹50,000** — comfortable mid-range. i5 / Ryzen 5, 16 GB RAM, 512 GB SSD, better monitor. The sweet spot for most shops.
+<!-- price -->**₹35,000 to ₹50,000** — <!-- /price -->comfortable mid-range. i5 / Ryzen 5, 16 GB RAM, 512 GB SSD, better monitor. The sweet spot for most shops.
 
-**₹50,000 and above** — usually only justified by needing dual monitors, a faster build for heavy spreadsheet work, or a more premium monitor.
+<!-- price -->**₹50,000 and above** — <!-- /price -->usually only justified by needing dual monitors, a faster build for heavy spreadsheet work, or a more premium monitor.
 
 ## Should you buy pre-built or assembled?
 

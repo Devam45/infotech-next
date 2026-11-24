@@ -52,11 +52,11 @@ Free options give you 5-15 GB of space, which is enough for documents and limite
 - **OneDrive** — 5 GB free
 - **Apple iCloud** — 5 GB free (if you have any Apple device)
 
-Paid plans for more space are cheap (₹130-300 per month for 100 GB to 200 GB across the major services). For a family with thousands of photos, the paid plan is worth every rupee.
+Paid plans for more space are cheap<!-- price --> (₹130-300 per month for 100 GB to 200 GB across the major services)<!-- /price -->. For a family with thousands of photos, the paid plan is worth every rupee.
 
 **2. Get an external hard drive for big stuff.**
 
-A 1-2 TB external HDD costs ₹4,000-6,500. Plug it in once a week, run a backup, unplug it.
+A 1-2 TB external HDD<!-- price --> costs ₹4,000-6,500<!-- /price -->. Plug it in once a week, run a backup, unplug it.
 
 **3. Set automatic backups so you don't have to remember.**
 
@@ -108,7 +108,7 @@ A backup that has never been tested is not a backup — it's just a hope. Once e
 
 **4. UPS (battery backup) is part of your backup strategy.**
 
-A UPS prevents the kind of sudden shutdowns that corrupt databases. For shops running billing software, a UPS is not optional — it's the first line of defence against data loss. ₹3,000-6,000 well spent.
+A UPS prevents the kind of sudden shutdowns that corrupt databases. For shops running billing software, a UPS is not optional — it's the first line of defence against data loss.<!-- price --> ₹3,000-6,000 well spent.<!-- /price -->
 
 ## Common mistakes that look like backups but aren't
 

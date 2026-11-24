@@ -479,7 +479,8 @@ function buildContainer(): Container {
     new LlmCacheJudge(models.language),
     embeddingProvider,
     {
-      enabled: env.SEMANTIC_CACHE_ENABLED,
+      // Paused while prices are on request: a cached answer could still quote one.
+      enabled: env.SEMANTIC_CACHE_ENABLED && !env.PRICES_ON_REQUEST,
       ttlHours: env.SEMANTIC_CACHE_TTL_HOURS,
       minSimilarity: env.SEMANTIC_CACHE_MIN_SIMILARITY,
     },

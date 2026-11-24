@@ -94,6 +94,11 @@ the affected document.
 - **No exact prices for our shop's products.** General price brackets
   ("₹40,000-55,000 sweet spot") are fine; specific claims like "our shop
   sells this for ₹X" are not.
+- **Wrap every price in `<!-- price -->` … `<!-- /price -->`.** While
+  `PRICES_ON_REQUEST` is on, the chat leaves these passages out; otherwise it
+  reads them without the markers. Wrap the amount and the words that only make
+  sense with it, so the sentence still reads without them, and keep each passage
+  short (well under a paragraph).
 - **End each doc with a soft invitation** to drop by the shop or message —
   the bot uses these docs to ground its answers, and a natural shop-funnel at
   the end of each topic helps convert genuine interest.

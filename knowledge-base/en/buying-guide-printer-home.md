@@ -14,17 +14,17 @@ Printer choice goes wrong more often than laptop choice. The price on the box is
 
 Brands: Epson EcoTank, HP Smart Tank, Canon PIXMA G-series, Brother InkTank.
 
-Refillable ink tanks instead of cartridges. A bottle of ink costs ₹400 to ₹700 and prints 4,000 to 7,000 pages. Cost per page works out to roughly 20 to 50 paise.
+Refillable ink tanks instead of cartridges. A bottle of ink <!-- price -->costs ₹400 to ₹700 and <!-- /price -->prints 4,000 to 7,000 pages.<!-- price --> Cost per page works out to roughly 20 to 50 paise.<!-- /price -->
 
 **Buy this if:** you print regularly — weekly or more often. Anything from school assignments to small shop invoices to home office documents. This is the right default choice for India.
 
-Initial cost: ₹12,000 to ₹25,000.
+<!-- price -->Initial cost: ₹12,000 to ₹25,000.<!-- /price -->
 
 ### Inkjet cartridge printers (avoid for regular printing)
 
 Brands: HP DeskJet, Canon PIXMA non-tank, Epson basic models.
 
-Cheap to buy (₹3,000 to ₹8,000), but cartridges cost ₹1,500 to ₹3,000 and print only 200 to 500 pages. Cost per page is ₹3 to ₹15 — many times more expensive than ink tank printers.
+Cheap to buy<!-- price --> (₹3,000 to ₹8,000)<!-- /price -->, but cartridges <!-- price -->cost ₹1,500 to ₹3,000 and <!-- /price -->print only 200 to 500 pages. Cost per page is <!-- price -->₹3 to ₹15 — <!-- /price -->many times more expensive than ink tank printers.
 
 Cartridges also dry out if the printer is not used for a few weeks. This means the printer effectively breaks if you only print occasionally.
 
@@ -34,13 +34,13 @@ Cartridges also dry out if the printer is not used for a few weeks. This means t
 
 Brands: HP LaserJet, Brother HL-series, Canon i-SENSYS, Samsung Xpress.
 
-Use toner powder, not ink. A toner cartridge costs ₹2,500 to ₹6,000 but prints 1,500 to 3,000 pages. Faster than inkjet for text, sharper text quality, and toner does not dry out — perfect for occasional use.
+Use toner powder, not ink. A toner cartridge <!-- price -->costs ₹2,500 to ₹6,000 but <!-- /price -->prints 1,500 to 3,000 pages. Faster than inkjet for text, sharper text quality, and toner does not dry out — perfect for occasional use.
 
 **Buy this if:** you print mostly black-and-white text (offices, billing, study material, legal documents) in moderate volumes, or you need a printer that sits unused for weeks then must work reliably.
 
 **Do not buy this if:** you print a lot of colour photos or marketing material. Colour laser printers exist but are expensive and inferior to good ink tank printers for photos.
 
-Initial cost: ₹10,000 to ₹20,000 for monochrome; ₹20,000 to ₹45,000 for colour.
+<!-- price -->Initial cost: ₹10,000 to ₹20,000 for monochrome; ₹20,000 to ₹45,000 for colour.<!-- /price -->
 
 ## All-in-one vs print-only
 
@@ -66,8 +66,9 @@ Before deciding, estimate how many pages per month you really print. Then multip
 
 Example: A family printing 100 pages a month for five years = 6,000 pages.
 
-- Cheap inkjet at ₹5,000 with ₹8/page = ₹48,000 in ink over five years. Total: ₹53,000.
-- Ink tank printer at ₹15,000 with ₹0.30/page = ₹1,800 in ink over five years. Total: ₹16,800.
+<!-- price -->- Cheap inkjet at ₹5,000 with ₹8/page = ₹48,000 in ink over five years. Total: ₹53,000.
+
+- Ink tank printer at ₹15,000 with ₹0.30/page = ₹1,800 in ink over five years. Total: ₹16,800.<!-- /price -->
 
 The ink tank printer is 70% cheaper across its life, even though it costs three times as much to buy.
 

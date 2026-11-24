@@ -122,6 +122,23 @@ describe("ToolDispatcher.queryKnowledge", () => {
     expect(result.chunks[0]).toMatchObject({ docTitle: "SSD vs HDD", language: "en" });
   });
 
+  it("drops the knowledge base's marked price passages while prices are on request", async () => {
+    const priced = {
+      ...knowledgeMatch("a", 0.9),
+      content: "Entry level. <!-- price -->₹35,000 to ₹45,000. <!-- /price -->8 GB RAM.",
+    };
+    const { dispatcher } = makeDeps({ searchResults: () => [priced] });
+
+    const normal = await dispatcher.queryKnowledge({ query: "q", language: "en" });
+    const onRequest = await dispatcher.queryKnowledge(
+      { query: "q", language: "en" },
+      { conversationId: null, pricesOnRequest: true },
+    );
+
+    expect(normal.chunks[0]!.content).toBe("Entry level. ₹35,000 to ₹45,000. 8 GB RAM.");
+    expect(onRequest.chunks[0]!.content).toBe("Entry level. 8 GB RAM.");
+  });
+
   it("merges the customer's language with English, best matches first", async () => {
     const { dispatcher } = makeDeps({
       searchResults: (_c, filter) =>
@@ -183,6 +200,15 @@ describe("ToolDispatcher.searchInventory", () => {
       inStock: true,
     });
     expect(result.products[1]).toMatchObject({ imageUrl: null, inStock: false });
+  });
+
+  it("leaves prices out while the shop's prices are on request", async () => {
+    const { dispatcher } = makeDeps({ searchResults: () => [productMatch("p1")] });
+    const result = await dispatcher.searchInventory(
+      { query: "gaming laptop", maxResults: 3 },
+      { conversationId: null, pricesOnRequest: true },
+    );
+    expect(result.products[0]).toMatchObject({ id: "p1", priceMin: null, priceMax: null });
   });
 
   it("omits filter keys that were not provided", async () => {

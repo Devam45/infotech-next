@@ -244,13 +244,13 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       description: QUERY_KNOWLEDGE_DESCRIPTION,
       inputSchema: QueryKnowledgeParamsSchema,
       outputSchema: QueryKnowledgeResultSchema,
-      execute: async (args) => dispatcher.queryKnowledge(args),
+      execute: async (args) => dispatcher.queryKnowledge(args, context),
     }),
     search_inventory: tool({
       description: SEARCH_INVENTORY_DESCRIPTION,
       inputSchema: SearchInventoryParamsSchema,
       outputSchema: SearchInventoryResultSchema,
-      execute: async (args) => dispatcher.searchInventory(args),
+      execute: async (args) => dispatcher.searchInventory(args, context),
     }),
     create_lead: tool({
       description: CREATE_LEAD_DESCRIPTION,

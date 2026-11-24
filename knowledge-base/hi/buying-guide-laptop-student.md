@@ -33,13 +33,13 @@ College में लैपटॉप को घर से class तक, library 
 
 ## Budget के हिसाब से क्या मिलेगा
 
-**₹35,000 तक** — Entry level। ध्यान रखें — बहुत सारे लैपटॉप इस range में 4 GB RAM या HDD के साथ आते हैं, जो बेकार हैं। इस budget में कोई पुराना business-grade branded laptop बेहतर option हो सकता है।
+<!-- price -->**₹35,000 तक** — <!-- /price -->Entry level। ध्यान रखें — बहुत सारे लैपटॉप इस range में 4 GB RAM या HDD के साथ आते हैं, जो बेकार हैं। इस budget में कोई पुराना business-grade branded laptop बेहतर option हो सकता है।
 
-**₹40,000 से ₹55,000** — यह सबसे अच्छी range है। 8-16 GB RAM, 512 GB SSD, अच्छी build quality, पूरे दिन की battery।
+<!-- price -->**₹40,000 से ₹55,000** — <!-- /price -->यह सबसे अच्छी range है। 8-16 GB RAM, 512 GB SSD, अच्छी build quality, पूरे दिन की battery।
 
-**₹60,000 से ₹80,000** — Premium build, हल्का वज़न, बेहतर keyboard और screen। अगर लैपटॉप 4-5 साल तक heavily use करना है तो यह invest करना सही है।
+<!-- price -->**₹60,000 से ₹80,000** — <!-- /price -->Premium build, हल्का वज़न, बेहतर keyboard और screen। अगर लैपटॉप 4-5 साल तक heavily use करना है तो यह invest करना सही है।
 
-**₹80,000 से ऊपर** — सिर्फ Design, Video Editing या Engineering students के लिए जिन्हें सच में extra power चाहिए।
+<!-- price -->**₹80,000 से ऊपर** — <!-- /price -->सिर्फ Design, Video Editing या Engineering students के लिए जिन्हें सच में extra power चाहिए।
 
 ## Warranty की बात
 

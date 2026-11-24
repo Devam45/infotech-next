@@ -5,6 +5,7 @@
  */
 
 import type { Product } from "@/ports/types";
+import { publicPrices } from "@/infrastructure/public-prices";
 
 export interface ProductCardData {
   id: string;
@@ -23,6 +24,7 @@ export interface ProductCardData {
 const MAX_SPECS = 3;
 
 export function toProductCardData(product: Product, imageUrl: string | null): ProductCardData {
+  const { price_min, price_max } = publicPrices(product);
   return {
     id: product.id,
     name: product.name,
@@ -31,8 +33,8 @@ export function toProductCardData(product: Product, imageUrl: string | null): Pr
     condition: product.condition,
     isFeatured: product.is_featured,
     inStock: product.quantity > 0,
-    priceMin: product.price_min,
-    priceMax: product.price_max,
+    priceMin: price_min,
+    priceMax: price_max,
     keySpecs: Object.entries(product.specs ?? {})
       .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== "")
       .slice(0, MAX_SPECS)

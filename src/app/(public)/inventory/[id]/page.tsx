@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { summary } from "@/lib/summary";
 import type { Metadata } from "next";
 import { container } from "@/infrastructure/container";
+import { publicPrices } from "@/infrastructure/public-prices";
 import { getShopSettings } from "@/infrastructure/shop-settings";
 import { SITE_URL, pageMetadata } from "@/infrastructure/seo";
 import { getI18n } from "@/i18n/server";
@@ -25,7 +26,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function loadProduct(id: string): Promise<Product | null> {
   if (!UUID.test(id)) return null;
   const product = await container.productRepository.findById(id);
-  return product && product.is_active ? product : null;
+  return product && product.is_active ? publicPrices(product) : null;
 }
 
 function displayName(p: Product): string {

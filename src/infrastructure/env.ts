@@ -133,6 +133,13 @@ const serverSchema = z.object({
   SEMANTIC_CACHE_TTL_HOURS: z.coerce.number().positive().default(72),
   SEMANTIC_CACHE_MIN_SIMILARITY: z.coerce.number().min(0.5).max(1).default(0.9),
 
+  // Temporary, while the owner updates prices: the site shows "Price on request",
+  // the chat quotes no price at all and its answer cache is paused. Off = normal.
+  PRICES_ON_REQUEST: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+
   // Langfuse (optional). Without keys, tracing is off and nothing changes.
   LANGFUSE_PUBLIC_KEY: z.string().min(1).optional(),
   LANGFUSE_SECRET_KEY: z.string().min(1).optional(),
@@ -255,6 +262,7 @@ function buildEnv() {
         SEMANTIC_CACHE_ENABLED: process.env.SEMANTIC_CACHE_ENABLED || undefined,
         SEMANTIC_CACHE_TTL_HOURS: process.env.SEMANTIC_CACHE_TTL_HOURS || undefined,
         SEMANTIC_CACHE_MIN_SIMILARITY: process.env.SEMANTIC_CACHE_MIN_SIMILARITY || undefined,
+        PRICES_ON_REQUEST: process.env.PRICES_ON_REQUEST || undefined,
         LANGFUSE_PUBLIC_KEY: process.env.LANGFUSE_PUBLIC_KEY || undefined,
         LANGFUSE_SECRET_KEY: process.env.LANGFUSE_SECRET_KEY || undefined,
         LANGFUSE_BASE_URL: process.env.LANGFUSE_BASE_URL || undefined,

@@ -141,6 +141,29 @@ describe("AgentOrchestrator.process", () => {
     });
   });
 
+  it("withholds prices from the tools and the prompt while prices are on request", async () => {
+    const { orchestrator, params, dispatcher } = setup();
+    await orchestrator.process({
+      messages: [user("how much is the Acer?")],
+      conversationId: "conv-9",
+      pricesOnRequest: true,
+    });
+
+    expect(params().system).toContain("is updating the shop's prices");
+    const tools = params().tools as Record<
+      string,
+      { execute: (a: unknown, o: unknown) => unknown }
+    >;
+    await tools.search_inventory!.execute(
+      { query: "acer", maxResults: 3 },
+      { toolCallId: "t", messages: [] },
+    );
+    expect(dispatcher.searchInventory).toHaveBeenCalledWith(expect.anything(), {
+      conversationId: "conv-9",
+      pricesOnRequest: true,
+    });
+  });
+
   it("raises OrchestratorUnavailableError when settings cannot load", async () => {
     const { orchestrator, streamText } = setup({
       settings: async () => {

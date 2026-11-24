@@ -93,6 +93,7 @@ The gate runs only on PRs that touch agent code (all critical cases + a few more
 | ----------------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
 | `AGENT_MODE`                                    | `single`    | `multi` = router + specialists; `ab` = each chat gets one at random (experiment) |
 | `SEMANTIC_CACHE_ENABLED`                        | `true`      | reuse answers to repeat first questions                                          |
+| `PRICES_ON_REQUEST`                             | `false`     | `true` while prices are being updated: no prices on the site or in the chat      |
 | `MODEL_ATTEMPT_TIMEOUT_MS`                      | `8000`      | skip a model that hasn't started answering in time                               |
 | `LANGFUSE_BACKGROUND_SAMPLE_RATE`               | `0.25`      | share of background AI calls traced (chat turns: always)                         |
 | `NIGHTLY_INTENT_BATCH` / `NIGHTLY_JUDGE_SAMPLE` | `40` / `15` | nightly budgets                                                                  |

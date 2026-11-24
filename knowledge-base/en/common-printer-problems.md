@@ -138,8 +138,8 @@ If you have an ink tank printer (Epson EcoTank, HP Smart Tank, Canon G-series):
 
 **Worth repairing:**
 
-- Roller replacement (₹500-1500)
-- Print head cleaning service (₹500-1000)
+- Roller replacement<!-- price --> (₹500-1500)<!-- /price -->
+- Print head cleaning service<!-- price --> (₹500-1000)<!-- /price -->
 - Cartridge / drum replacement (varies by brand)
 - Driver / setup issues (free advice usually)
 

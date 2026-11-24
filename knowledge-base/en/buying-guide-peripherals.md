@@ -14,7 +14,7 @@ Peripherals are the part of a computer setup that touches the user every minute.
 
 **Membrane keyboards** — the standard rubber-dome design. Quiet, cheap, work fine for everyday use. Most office and laptop keyboards are membrane.
 
-Good membrane keyboards from Logitech, Dell, HP, or Lenovo at ₹500 to ₹1,500 are reliable for years.
+Good membrane keyboards from Logitech, Dell, HP, or Lenovo <!-- price -->at ₹500 to ₹1,500 <!-- /price -->are reliable for years.
 
 **Mechanical keyboards** — each key has an individual physical switch. Loud (varies by switch type), expensive, but noticeably better typing feel and durability.
 
@@ -25,7 +25,7 @@ Mechanical switches come in several main types:
 - **Red switches** — smooth, no bump, no click. Preferred by gamers and quiet-typing offices.
 - **Black switches** — like red but stiffer. Less common.
 
-Budget mechanical keyboards start around ₹2,500. Premium ones go above ₹15,000. The sweet spot for most people is ₹3,500 to ₹6,500.
+<!-- price -->Budget mechanical keyboards start around ₹2,500. Premium ones go above ₹15,000. The sweet spot for most people is ₹3,500 to ₹6,500.<!-- /price -->
 
 **Buy mechanical if:** you type for several hours a day, you game seriously, or the typing feel matters to you.
 
@@ -55,7 +55,7 @@ Many keyboards sold in India are US-layout. For users who type Hindi, Marathi, o
 
 ### Wired vs wireless mice
 
-For office work and general use, wireless is now the default — clean desk, easy switching between devices. Logitech, Microsoft, HP, and Dell all make reliable wireless mice from ₹800 upwards.
+For office work and general use, wireless is now the default — clean desk, easy switching between devices. Logitech, Microsoft, HP, and Dell all make reliable wireless mice<!-- price --> from ₹800 upwards<!-- /price -->.
 
 For gaming, wireless is acceptable for casual play but competitive gamers still prefer wired for the slightly lower latency and no risk of battery dying mid-match.
 
@@ -67,20 +67,20 @@ Vertical mice and trackballs help users with wrist pain. They take a week to get
 
 ### Headphones for work / video calls
 
-Wired earphones with mic from any reliable brand (₹500 to ₹1,500) handle calls well. Over-ear headphones (Logitech H390, HP, Plantronics, Jabra Evolve) are better for full work days.
+Wired earphones with mic from any reliable brand <!-- price -->(₹500 to ₹1,500) <!-- /price -->handle calls well. Over-ear headphones (Logitech H390, HP, Plantronics, Jabra Evolve) are better for full work days.
 
 Bluetooth earbuds (Boat, Realme, OnePlus, Sony, Apple) are convenient but vary widely in mic quality. Test mic clarity before buying for serious calling.
 
 ### Speakers for the desk
 
-Small 2.0 speakers (₹1,500 to ₹4,000) are enough for video, music, and casual gaming on a desk. 2.1 systems with a subwoofer add bass for movies and games. Logitech, Creative, F&D, and Sony are reliable choices.
+Small 2.0 speakers <!-- price -->(₹1,500 to ₹4,000) <!-- /price -->are enough for video, music, and casual gaming on a desk. 2.1 systems with a subwoofer add bass for movies and games. Logitech, Creative, F&D, and Sony are reliable choices.
 
 ### Webcams
 
 Modern laptops have decent built-in webcams. For desktops or to upgrade a laptop's video quality:
 
-- **₹1,500 to ₹3,500** — basic 1080p webcam. Fine for meetings.
-- **₹5,000 to ₹10,000** — better low-light handling, sharper image, often autofocus. Worth it for content creators and people in heavy meeting roles.
+- <!-- price -->**₹1,500 to ₹3,500** — <!-- /price -->basic 1080p webcam. Fine for meetings.
+- <!-- price -->**₹5,000 to ₹10,000** — <!-- /price -->better low-light handling, sharper image, often autofocus. Worth it for content creators and people in heavy meeting roles.
 
 Logitech C310, C920, C922 are reliable, well-supported models.
 
@@ -88,8 +88,8 @@ Logitech C310, C920, C922 are reliable, well-supported models.
 
 Often forgotten until power cuts cause problems. Essential for desktop PCs, especially for shops running billing software.
 
-- **600 VA** — supports a basic PC + monitor for 10 to 15 minutes of safe shutdown. Around ₹3,000.
-- **1100 VA / 1500 VA** — supports a stronger PC or two PCs, longer runtime. Around ₹5,500 to ₹9,000.
+- **600 VA** — supports a basic PC + monitor for 10 to 15 minutes of safe shutdown.<!-- price --> Around ₹3,000.<!-- /price -->
+- **1100 VA / 1500 VA** — supports a stronger PC or two PCs, longer runtime.<!-- price --> Around ₹5,500 to ₹9,000.<!-- /price -->
 
 Brands: APC, Microtek, Luminous, V-Guard are widely available and reliable. Replace the internal battery every 2 to 3 years.
 
@@ -97,9 +97,9 @@ Brands: APC, Microtek, Luminous, V-Guard are widely available and reliable. Repl
 
 These small items often get skipped but make daily use much nicer:
 
-- A large cloth mouse pad (₹400 to ₹1,200) makes any mouse work better and protects the desk.
-- Cable organisers (₹200 to ₹500) keep the desk uncluttered and prevent cable wear.
-- USB hubs (₹500 to ₹2,000) add ports to laptops with limited USB-C connectivity.
+- A large cloth mouse pad <!-- price -->(₹400 to ₹1,200) <!-- /price -->makes any mouse work better and protects the desk.
+- Cable organisers <!-- price -->(₹200 to ₹500) <!-- /price -->keep the desk uncluttered and prevent cable wear.
+- USB hubs <!-- price -->(₹500 to ₹2,000) <!-- /price -->add ports to laptops with limited USB-C connectivity.
 
 ## Brand-neutral recommendations
 
