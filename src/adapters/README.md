@@ -16,6 +16,8 @@ This folder contains **concrete vendor implementations** that satisfy the port i
 | `email/console/`       | `IEmailProvider`     | stdout (dev mode)         |
 | `storage/supabase/`    | `IStorageProvider`   | Supabase Storage          |
 | `auth/supabase/`       | `IAuthProvider`      | Supabase Auth             |
+| `search/tavily/`       | `IWebSearch`         | Tavily (forums, web)      |
+| `search/youtube/`      | `IVideoSearch`       | YouTube Data API v3       |
 
 ## Rules
 
