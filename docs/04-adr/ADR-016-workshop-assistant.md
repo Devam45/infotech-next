@@ -1,6 +1,7 @@
 # ADR-016: Workshop assistant — shop memory from confirmed repairs, evidence-cited answers
 
-**Status:** Accepted
+**Status:** Accepted. On hold since 2026-11-09: the writer failed its quality gate and the project
+stays on free models (item 4).
 **Date:** 2026-11-03
 **Design:** `docs/03-design/workshop-assistant-design.md` · **Plan:** `docs/05-planning/workshop-assistant-plan.md`
 
@@ -34,7 +35,13 @@ generic or slow answers would make it a failure.
    only moved the faults around, while 27 answers from `gemini-3.6-flash` gave no dangerous advice
    (`docs/05-planning/capacity.md`). The price is speed and availability: about 12 s an answer against
    4–6 s, which Devam accepted for Rahul on 2026-11-07, about 1 call in 4 refused on the free tier,
-   and 20 requests a day. **This choice stands only if its full quality gate passes.** It also amends
+   and 20 requests a day. **This choice stands only if its full quality gate passes.** It didn't: on
+   2026-11-09 the full gate passed 15 of 16 cases but failed a critical one, and the rule set before
+   that run allowed no more prompt changes after it. Devam chose to stay on free models rather than
+   pay for a stronger writer, so **the assistant is on hold**: the backend stays on its branch,
+   unmerged, and the screens aren't built. It resumes when a newer free model passes the same gate,
+   unchanged. Trying one is a change to `WORKSHOP_WRITER_MODELS` (Google, Groq or Mistral), then the
+   gate. It also amends
    the design's "must not share the customer chat's allowance": `gpt-oss-120b` is the chat's main
    model. The separate model first chosen, `gpt-oss-20b`, was fast but broke the rules on hard cases,
    and on 2026-11-04 it recommended a modded BIOS file from the evidence. When the shared limit is
@@ -104,6 +111,9 @@ generic or slow answers would make it a failure.
 - **`gpt-oss-120b` writing the answers.** The fastest free writer, at 4–6 s, but in gate run 9 on
   2026-11-05 it had real faults on 5 critical cases, and graded runs had sat at 10 to 13 of 16 since
   the second.
+- **A stronger paid writer,** such as `gemini-3.1-pro-preview`: about $12 a month at 20 answers a
+  day (estimate), quality and speed unmeasured. Declined on 2026-11-09, as the project stays on
+  free tiers.
 - **Filtering evidence ids out of the note in code.** It breaks the project's no-keyword rule, and a
   BIOS key such as "F9" looks just like an id, so it would damage correct answers.
 
