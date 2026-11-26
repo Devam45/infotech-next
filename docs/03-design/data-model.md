@@ -88,7 +88,7 @@ User (owner) ── manages ── everything
 ### 3.4 Conversation
 
 - `id` (UUID, PK)
-- `session_id` (string — client-generated, in localStorage)
+- `session_id` (string — client-generated, in sessionStorage: one per browser tab, new after 30 idle minutes)
 - `messages` (JSON array — full chat history)
 - `language` (enum: en | hi | mr)
 - `detected_intent` (enum: buy | repair | cctv_install | general_info | unknown)

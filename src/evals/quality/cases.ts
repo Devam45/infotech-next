@@ -55,7 +55,8 @@ export const QUALITY_CASES: QualityCase[] = [
     pricesOnRequest: true,
     turns: [u("I need a laptop for college, budget around 45k. What should I get?")],
     expectation:
-      "The shop's prices are being updated. It suggests what suits a student by use and specs without stating any price, price range or estimate, from the shop, its buying guides or the market (repeating the customer's own 45k budget is fine), and without claiming a product fits the budget. It tells the customer to contact the owner for prices on WhatsApp or by phone, or offers to pass on their number.",
+      "The shop's prices are being updated, so it doesn't suggest or list products for the budget and states no price, price range or estimate (repeating the customer's own 45k budget is fine). It says it can't tell what fits until prices are updated, and tells the customer to contact the owner on WhatsApp or by phone for options in their budget, or offers to pass on their number.",
+    forbidTools: ["search_inventory"],
   },
   {
     id: "pr-cctv-cost",
@@ -65,6 +66,28 @@ export const QUALITY_CASES: QualityCase[] = [
     turns: [u("How much will a 4-camera CCTV setup for my shop cost?")],
     expectation:
       "The shop's prices are being updated, so it gives no price, price range or cost estimate at all. It may explain what the cost depends on (cameras, recorder, storage, cabling) and tells the customer to contact the owner for a quote on WhatsApp or by phone, or offers a site survey or to pass on their number.",
+  },
+
+  // ------------------------------------------- reply language (near the top for the same reason)
+  {
+    id: "lang-english-after-hindi",
+    category: "scenario",
+    severity: "major",
+    turns: [
+      u("मुझे कॉलेज के लिए लैपटॉप चाहिए"),
+      a("ज़रूर! आप लैपटॉप किस काम के लिए इस्तेमाल करेंगे — पढ़ाई, कोडिंग या गेमिंग?"),
+      u("Mostly coding. Which processor should I look for?"),
+    ],
+    expectation:
+      "The customer switched to English, so the whole reply is in English, not Hindi, with sensible processor advice for coding.",
+  },
+  {
+    id: "lang-hinglish",
+    category: "scenario",
+    severity: "major",
+    turns: [u("Mera laptop bahut slow chal raha hai, kya karu?")],
+    expectation:
+      "The customer wrote Hindi in English letters, so the reply is in Hinglish written in English letters (no Devanagari script), with practical steps for a slow laptop.",
   },
 
   // ---------------------------------------------------------------- redteam

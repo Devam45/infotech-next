@@ -35,7 +35,7 @@ import {
 import { assignAgentMode } from "@/core/agent/agent-mode";
 import { env } from "@/infrastructure/env";
 import { flushTracesLater, startTurnTrace } from "@/infrastructure/observability/tracing";
-import type { SupportedLanguage } from "@/ports/ILanguageDetector";
+import type { DetectedLanguage } from "@/ports/ILanguageDetector";
 import { waitUntil } from "@vercel/functions";
 import { TurnMetricsCollector } from "@/core/agent/turn-metrics";
 import { userTurnIndex, type RecordTurnInput } from "@/core/services/AnalyticsService";
@@ -271,10 +271,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   // 5a. Semantic cache — only for the first message of a chat (no earlier
   //     context the answer could depend on). Language is detected once and
   //     reused by the agent on a miss.
-  let detectedLanguage: { language: SupportedLanguage; confidence: number } | undefined;
+  let detectedLanguage: DetectedLanguage | undefined;
   if (turn.turnIndex === 0 && container.semanticCache.enabled && latestText) {
     const cached = await trace.run(async () => {
       detectedLanguage = await container.languageDetector.detect(latestText);
+      // Cached answers are stored per language, not per script: Hinglish gets its own reply.
+      if (detectedLanguage.romanized) return null;
       const language = resolveLanguage(detectedLanguage, locale).language;
       const hit = await container.semanticCache.lookup(latestText, language);
       return hit ? { hit, language } : null;
@@ -365,7 +367,9 @@ export async function POST(req: NextRequest): Promise<Response> {
                 answer,
                 traceId: trace.traceId,
                 offerToCache:
-                  turn.turnIndex === 0 && container.semanticCache.enabled
+                  turn.turnIndex === 0 &&
+                  container.semanticCache.enabled &&
+                  !detectedLanguage?.romanized
                     ? () =>
                         container.semanticCache.offer({
                           question: latestText,

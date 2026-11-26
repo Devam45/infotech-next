@@ -52,6 +52,12 @@ const ICON_BUTTON =
 export function ChatDialog() {
   const { isOpen, closeChat } = useChatController();
   const session = useChatSession();
+  const { renewIfIdle } = session;
+
+  // A tab left open may be someone else's turn by now.
+  useEffect(() => {
+    if (isOpen) renewIfIdle();
+  }, [isOpen, renewIfIdle]);
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && closeChat()}>

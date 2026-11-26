@@ -56,6 +56,7 @@ Newest first. Earlier prompt history: `git log -- src/core/agent/system-prompt.t
 
 | Date       | Change                                                                                                                                               | Version / model                    | Gate               | PR  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------ | --- |
+| 2026-11-26 | Reply language repeated as the last line (Hinglish gets English letters); with prices on request, budget requests get no product suggestions         | prompt v2.7.0                      | required on the PR | —   |
 | 2026-11-24 | `PRICES_ON_REQUEST` switch: while on, the chat quotes no price (catalogue, buying guides or general) and the site shows "Price on request"           | prompt v2.6.0                      | required on the PR | —   |
 | 2026-10-29 | Prompt rules in one place (tool descriptions no longer contradict the policy rule), headings instead of banners; 3,340 → 2,692 tokens per model call | prompt v2.5.0                      | required on the PR | —   |
 | 2026-10-28 | Owner kill switch for the assistant; public health check no longer lists models                                                                      | —                                  | n/a (no AI paths)  | —   |

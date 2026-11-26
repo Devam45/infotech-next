@@ -48,6 +48,7 @@ import { logger } from "@/lib/logger";
 const LanguageResponseSchema = z.object({
   language: z.enum(["en", "hi", "mr"]),
   confidence: z.number().min(0).max(1),
+  romanized: z.boolean().optional(),
 });
 
 /**
@@ -70,6 +71,8 @@ confidence is your certainty in [0, 1]:
 - 0.7-0.9: clearly one language with minor mixing
 - 0.5-0.7: heavily mixed; you're picking the dominant one
 - 0.3-0.5: very short or ambiguous input
+
+romanized: true when the message is Hindi or Marathi written in English (Latin) letters, like "mujhe laptop chahiye"; false for English or for Devanagari.
 
 For empty, numeric-only, or single-emoji input return { language: "en", confidence: 0 }.
 

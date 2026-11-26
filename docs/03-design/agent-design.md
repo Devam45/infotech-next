@@ -562,13 +562,13 @@ These feed a future analytics dashboard (out of v1 scope) and provide immediate 
 
 ## 12. Glossary
 
-| Term         | Meaning                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------- |
-| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                               |
-| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                             |
-| Tool         | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket |
-| Eval         | A scripted test conversation with expected behaviors                                          |
-| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                  |
-| Fallback     | Switching from primary LLM to secondary when primary fails                                    |
-| Session      | One browser's chat thread, identified by sessionId in localStorage                            |
-| Conversation | DB row tracking one session's full message history                                            |
+| Term         | Meaning                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                                 |
+| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                               |
+| Tool         | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket   |
+| Eval         | A scripted test conversation with expected behaviors                                            |
+| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                    |
+| Fallback     | Switching from primary LLM to secondary when primary fails                                      |
+| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 30 idle min |
+| Conversation | DB row tracking one session's full message history                                              |
