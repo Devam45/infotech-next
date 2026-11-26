@@ -51,9 +51,8 @@ the admin CSP `img-src`; en/hi/mr strings; the owner guide update.
 - Work on branch `feat/workshop-core`, created from an up-to-date `main` before Task 1. **Never run
   `git commit` or `git push`.** Each task ends with the commands for Devam, with no Co-Authored-By
   lines.
-- On Devam's machine, pnpm runs as `npx -y pnpm@11.28.6`, and Prettier checks need
-  `--end-of-line auto`. Before every hand-off, `pnpm lint`, `pnpm typecheck`, `pnpm test` and
-  `pnpm format:check` pass.
+- On Devam's machine, pnpm runs as `npx -y pnpm@11.28.6`. Before every hand-off, `pnpm lint`,
+  `pnpm typecheck`, `pnpm test` and `pnpm format:check` pass.
 
 ## Review Focus
 
