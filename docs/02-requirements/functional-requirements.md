@@ -129,7 +129,7 @@ Every requirement is tagged `FR-<area>-<number>` for traceability into tasks, co
 
 ### Session Management
 
-**FR-BOT-24** Each customer SHALL have a `session_id` persisted in `localStorage` to maintain conversation context across page reloads within a session.
+**FR-BOT-24** Each customer SHALL have a `session_id` kept in `sessionStorage` to maintain conversation context across page reloads within a session. Closing the tab or 30 minutes without a message SHALL start a new conversation, so a different browser, tab or person never continues someone else's chat.
 
 **FR-BOT-25** Conversations SHALL be persisted server-side for owner review and debugging.
 

@@ -113,7 +113,7 @@ describe("LlmLanguageDetector — happy path", () => {
   });
 
   it("passes the LLM's Hindi classification through (Hinglish / romanized)", async () => {
-    const generate = makeFakeGenerate({ language: "hi", confidence: 0.85 });
+    const generate = makeFakeGenerate({ language: "hi", confidence: 0.85, romanized: true });
     const detector = new LlmLanguageDetector(
       fakeModel,
       generate as unknown as GenerateLanguageObjectFn,
@@ -121,7 +121,9 @@ describe("LlmLanguageDetector — happy path", () => {
 
     const result = await detector.detect("mujhe ek laptop chahiye");
 
-    expect(result).toEqual({ language: "hi", confidence: 0.85 });
+    expect(result).toEqual({ language: "hi", confidence: 0.85, romanized: true });
+    // The model itself says whether it was typed in English letters.
+    expect(generate.mock.calls[0]![0].system).toContain("romanized: true when");
   });
 
   it("passes the LLM's Marathi classification through", async () => {

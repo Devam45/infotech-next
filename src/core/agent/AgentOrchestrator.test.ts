@@ -200,6 +200,15 @@ describe("resolveLanguage", () => {
     expect(resolveLanguage({ language: "en", confidence: 0.2 }, "hi").language).toBe("hi");
     expect(resolveLanguage({ language: "en", confidence: 0.2 }, undefined).language).toBe("en");
   });
+
+  it("keeps 'typed in English letters' only from a confident detection", () => {
+    expect(
+      resolveLanguage({ language: "hi", confidence: 0.8, romanized: true }, "en").romanized,
+    ).toBe(true);
+    expect(
+      resolveLanguage({ language: "hi", confidence: 0.2, romanized: true }, "en").romanized,
+    ).toBeFalsy();
+  });
 });
 
 describe("extractLatestUserText", () => {
@@ -247,6 +256,18 @@ describe("AgentOrchestrator.prepare", () => {
     expect(detect).not.toHaveBeenCalled();
     expect(prepared.language).toEqual({ language: "hi", confidence: 0.95 });
     expect(prepared.latestUserText).toBe("namaste");
+  });
+
+  it("answers Hindi typed in English letters in English letters", async () => {
+    const { orchestrator } = setup();
+    const prepared = await orchestrator.prepare({
+      messages: [user("mera laptop slow hai")],
+      conversationId: null,
+      detectedLanguage: { language: "hi", confidence: 0.9, romanized: true },
+    });
+    expect(prepared.system.split("\n").at(-1)).toContain(
+      "written in English letters, the way the customer typed it",
+    );
   });
 });
 

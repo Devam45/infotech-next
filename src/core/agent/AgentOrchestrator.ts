@@ -33,7 +33,11 @@ import {
   type ModelMessage,
   type UIMessage,
 } from "ai";
-import type { ILanguageDetector, SupportedLanguage } from "@/ports/ILanguageDetector";
+import type {
+  DetectedLanguage,
+  ILanguageDetector,
+  SupportedLanguage,
+} from "@/ports/ILanguageDetector";
 import type { ShopSettings } from "@/ports/types";
 import { logger } from "@/lib/logger";
 import { buildSystemPrompt, SYSTEM_PROMPT_VERSION } from "./system-prompt";
@@ -56,7 +60,7 @@ export interface ProcessRequest {
   /** Receives timing, model, token and tool data for this turn. */
   metrics?: TurnMetricsCollector;
   /** Language already detected for this message (skips a second detection). */
-  detectedLanguage?: { language: SupportedLanguage; confidence: number };
+  detectedLanguage?: DetectedLanguage;
   /** The owner is updating prices (PRICES_ON_REQUEST): the agent sees none and quotes none. */
   pricesOnRequest?: boolean;
 }
@@ -186,7 +190,7 @@ export class AgentOrchestrator {
     const latestUserText = extractLatestUserText(request.messages);
 
     let settings: ShopSettings;
-    let detected: { language: SupportedLanguage; confidence: number };
+    let detected: DetectedLanguage;
     let faqs: Array<{ question: string; answer: string }>;
     let injectionScore: number | null;
     try {
@@ -247,6 +251,7 @@ export class AgentOrchestrator {
         now: this.now(),
         language: language.language,
         languageConfidence: language.confidence,
+        romanized: language.romanized,
         faqs,
         injectionSuspected,
         pricesOnRequest: request.pricesOnRequest,
@@ -325,9 +330,9 @@ export class AgentOrchestrator {
 // ============================================================================
 
 export function resolveLanguage(
-  detected: { language: SupportedLanguage; confidence: number },
+  detected: DetectedLanguage,
   hint: SupportedLanguage | undefined,
-): { language: SupportedLanguage; confidence: number } {
+): DetectedLanguage {
   if (detected.confidence >= LANGUAGE_CONFIDENCE_THRESHOLD || !hint) return detected;
   return { language: hint, confidence: LANGUAGE_CONFIDENCE_THRESHOLD };
 }

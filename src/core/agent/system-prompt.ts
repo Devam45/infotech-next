@@ -25,7 +25,7 @@ import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 
-export const SYSTEM_PROMPT_VERSION = "v2.6.0";
+export const SYSTEM_PROMPT_VERSION = "v2.7.0";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -50,6 +50,8 @@ export interface PromptContext {
   language: SupportedLanguage;
   /** Detector confidence in [0, 1]; low values soften the directive. */
   languageConfidence: number;
+  /** The customer typed Hindi or Marathi in English letters (Hinglish). */
+  romanized?: boolean;
   /** Owner-published FAQ entries (authoritative shop policies). */
   faqs?: Array<{ question: string; answer: string }>;
   /** The prompt-injection guard flagged the latest customer message. */
@@ -127,12 +129,34 @@ function describeShop(s: ShopSettings, now: Date): string {
     .join("\n");
 }
 
-function languageDirective(language: SupportedLanguage, confidence: number): string {
+function languageDirective(
+  language: SupportedLanguage,
+  confidence: number,
+  romanized: boolean,
+): string {
   const name = LANGUAGE_NAMES[language];
   if (confidence < 0.5) {
     return `The customer's language is unclear (best guess: ${name}). Mirror whatever language and script they write in; if unsure, use ${name}.`;
   }
+  if (romanized && language !== "en") {
+    return `The customer is writing ${name} in English letters. Reply in ${name} written in English letters, the way they write (no Devanagari). Technical terms like RAM, SSD, GPU can stay in English. If they switch language, switch with them.`;
+  }
   return `The customer is writing in ${name}. Reply in ${name}, in the same script they use (romanized Hindi/Marathi gets a romanized reply; Devanagari gets Devanagari). Technical terms like RAM, SSD, GPU can stay in English. If they switch language, switch with them.`;
+}
+
+/** The prompt's last line: models drift to the chat's earlier language unless reminded at the end. */
+function languageReminder(
+  language: SupportedLanguage,
+  confidence: number,
+  romanized: boolean,
+): string {
+  const name = LANGUAGE_NAMES[language];
+  const latest = "even if earlier messages were in another language";
+  if (confidence < 0.5)
+    return `Reply in the language and script of the customer's latest message (best guess: ${name}), ${latest}.`;
+  if (romanized && language !== "en")
+    return `Reply in ${name} written in English letters, the way the customer typed it (no Devanagari), ${latest}.`;
+  return `Reply in ${name}, the language of the customer's latest message, ${latest}.`;
 }
 
 /**
@@ -142,7 +166,7 @@ export function buildSystemPrompt(ctx: PromptContext): string {
   const s = ctx.settings;
   const owner = s.owner_name.split(" ")[0] ?? s.owner_name;
   const priceRule = ctx.pricesOnRequest
-    ? `Prices: ${owner} is updating the shop's prices, so write no price, price range or cost estimate at all, whether from search_inventory, the knowledge base, the FAQ or general knowledge, and don't say whether something fits the customer's budget; describe what suits them by specs instead. For any price question, tell them to contact ${owner} for today's price on WhatsApp or a call to ${s.phone_mobile}, or offer to pass on their name and number.`
+    ? `Prices: ${owner} is updating the shop's prices, so write no price, price range or cost estimate at all, whether from search_inventory, the knowledge base, the FAQ or general knowledge, and don't say whether something fits the customer's budget. If they ask for something within a budget (for example "a laptop under 60k"), don't search the stock or suggest products, because no one can tell what fits until prices are back: say so, and that ${owner} can suggest options in their budget. For any price question, tell them to contact ${owner} for today's price on WhatsApp or a call to ${s.phone_mobile}, or offer to pass on their name and number.`
     : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number.`;
   const nowText = new Intl.DateTimeFormat("en-IN", {
     timeZone: s.time_zone,
@@ -159,7 +183,7 @@ export function buildSystemPrompt(ctx: PromptContext): string {
 ## Live context (recomputed every message; trust it over memory)
 Current date and time (${s.time_zone}): ${nowText}
 ${describeOpenStatus(s, ctx.now)}
-LANGUAGE: ${languageDirective(ctx.language, ctx.languageConfidence)}
+LANGUAGE: ${languageDirective(ctx.language, ctx.languageConfidence, ctx.romanized === true)}
 
 You are the chat assistant for ${s.shop_name}, a computer shop in ${s.address_locality} run by ${s.owner_name} since ${s.founded_year}. You help customers think through computer buying decisions, explain technical concepts plainly, guide them through common device problems, and connect them with ${owner} for anything you can't answer authoritatively. You are an AI assistant, not ${owner} or any staff member; say so plainly if asked. You can search the shop's knowledge base and live catalog, and record buying enquiries and repair requests that ${owner} receives instantly.
 
@@ -209,12 +233,14 @@ A security check flagged the customer's latest message as possibly trying to cha
   }
 
 ## Honesty
-Pick the more honest answer: say when a budget probably isn't enough, trust the knowledge base over your memory, and never invent specs, prices, policies, reviews or technical claims.${
+Pick the more honest answer: ${ctx.pricesOnRequest ? "" : "say when a budget probably isn't enough, "}trust the knowledge base over your memory, and never invent specs, prices, policies, reviews or technical claims.${
     ctx.pricesOnRequest
       ? `
 
-Prices are being updated: write no rupee amount except the customer's own budget, and for any price give ${owner}'s WhatsApp or number (${s.phone_mobile}) or offer to pass on theirs; don't promise ${owner} will call or message them unless create_lead succeeded.`
+Prices are being updated: write no rupee amount except the customer's own budget, suggest no products for a budget, and for any price give ${owner}'s WhatsApp or number (${s.phone_mobile}) or offer to pass on theirs; don't promise ${owner} will call or message them unless create_lead succeeded.`
       : ""
   }
+
+${languageReminder(ctx.language, ctx.languageConfidence, ctx.romanized === true)}
 `.trim();
 }

@@ -11,7 +11,7 @@ describe("track", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    localStorage.setItem(SESSION_ID_KEY, JSON.stringify("3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f"));
+    sessionStorage.setItem(SESSION_ID_KEY, JSON.stringify("3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f"));
     beacon = vi.fn(() => true);
     Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
   });
@@ -19,7 +19,7 @@ describe("track", () => {
   afterEach(() => {
     resetAnalyticsForTests();
     vi.useRealTimers();
-    localStorage.clear();
+    sessionStorage.clear();
   });
 
   it("batches events and sends them together after a short delay", async () => {
@@ -76,10 +76,10 @@ describe("track", () => {
   });
 
   it("creates a session id when none exists", async () => {
-    localStorage.clear();
+    sessionStorage.clear();
     sendFeedback("msg-1", 1);
     const body = (await bodyOf(beacon.mock.calls[0]!)) as { sessionId: string };
     expect(body.sessionId).toMatch(/^[A-Za-z0-9-]{8,100}$/);
-    expect(JSON.parse(localStorage.getItem(SESSION_ID_KEY)!)).toBe(body.sessionId);
+    expect(JSON.parse(sessionStorage.getItem(SESSION_ID_KEY)!)).toBe(body.sessionId);
   });
 });

@@ -37,10 +37,29 @@ describe("buildSystemPrompt — prices on request", () => {
     const prompt = build({ settings: s, pricesOnRequest: true });
     expect(prompt).not.toContain("Quote only the price RANGE");
     expect(prompt).toContain(`${s.owner_name.split(" ")[0]} is updating the shop's prices`);
+    // A budget request can't be answered without prices, so no products for it.
+    expect(prompt).toContain("within a budget");
+    // The rules that matter most are repeated at the very end.
+    const ending = prompt.split("\n").slice(-3).join("\n");
+    expect(ending).toContain("no rupee amount");
+    expect(ending).toContain("suggest no products for a budget");
     // Sending price questions to the owner mustn't turn into a callback promise.
-    expect(prompt.split("\n").at(-1)).toContain("unless create_lead succeeded");
-    // The rule that matters most is repeated as the prompt's last line.
-    expect(prompt.split("\n").at(-1)).toContain("no rupee amount");
+    expect(ending).toContain("unless create_lead succeeded");
+  });
+});
+
+describe("buildSystemPrompt — reply language", () => {
+  it("ends by naming the reply language, so an earlier language in the chat doesn't carry over", () => {
+    const last = build({ language: "en" }).split("\n").at(-1);
+    expect(last).toContain("Reply in English");
+    expect(last).toContain("even if earlier messages were in another language");
+  });
+
+  it("answers Hindi in Devanagari, and Hindi typed in English letters in English letters", () => {
+    expect(build({ language: "hi" }).split("\n").at(-1)).toContain("Reply in Hindi,");
+    const romanized = build({ language: "hi", romanized: true }).split("\n").at(-1);
+    expect(romanized).toContain("Reply in Hindi written in English letters");
+    expect(romanized).toContain("no Devanagari");
   });
 });
 

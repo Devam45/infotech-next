@@ -44,6 +44,8 @@ export type SupportedLanguage = "en" | "hi" | "mr";
 export interface DetectedLanguage {
   language: SupportedLanguage;
   confidence: number;
+  /** Hindi or Marathi typed in English (Latin) letters, e.g. Hinglish. */
+  romanized?: boolean;
 }
 
 export interface ILanguageDetector {
