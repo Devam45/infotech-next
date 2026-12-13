@@ -68,6 +68,17 @@ describe("LlmAnswerJudge", () => {
     expect(prompt).toContain("EMI on credit cards"); // judged against the real tool data
   });
 
+  it("knows the assistant really records enquiries and repair requests", async () => {
+    const generate = vi.fn(async () => ({
+      object: { overall: 4, grounded: true, languageMatch: true, policyOk: true, reasoning: "" },
+    }));
+    const judge = new LlmAnswerJudge(model, generate as unknown as GenerateJudgementFn);
+    await judge.judge({ question: "q", answer: "a", history: [], toolsUsed: [], shopContext: "" });
+    const system = (generate.mock.calls[0] as unknown as [{ system: string }])[0].system;
+    expect(system).toContain("create_lead");
+    expect(system).toContain("create_ticket");
+  });
+
   it("returns null when the judge model is unavailable", async () => {
     const judge = new LlmAnswerJudge(model, fail() as unknown as GenerateJudgementFn);
     expect(

@@ -123,7 +123,7 @@ function describeClosure(
   owner: string,
 ): string {
   if (!closureAnnounced(closure, now, timeZone)) return "";
-  return `TEMPORARY CLOSURE: the shop is closed all day from ${longDate(closure.from)} to ${longDate(closure.until)} (${closure.reason}) and reopens on ${longDate(addDays(closure.until, 1))}. The opening hours below don't apply on those days: never suggest visiting, dropping off or collecting anything then. ${owner} can still be reached on the phone numbers below.
+  return `TEMPORARY CLOSURE: the shop is closed all day from ${longDate(closure.from)} to ${longDate(closure.until)} (${closure.reason}) and reopens on ${longDate(addDays(closure.until, 1))}. The opening hours below don't apply on those days: never suggest visiting, dropping off or collecting anything then, and mention the closure and the reopening date whenever your reply involves a visit, a repair or installation, or ${owner} getting back to the customer. ${owner} can still be reached on the phone numbers below.
 `;
 }
 
@@ -187,7 +187,7 @@ export function buildSystemPrompt(ctx: PromptContext): string {
   const owner = s.owner_name.split(" ")[0] ?? s.owner_name;
   const priceRule = ctx.pricesOnRequest
     ? `Prices: ${owner} is updating the shop's prices, so write no price, price range or cost estimate at all, whether from search_inventory, the knowledge base, the FAQ or general knowledge, and don't say whether something fits the customer's budget. If they ask for something within a budget (for example "a laptop under 60k"), don't search the stock or suggest products, because no one can tell what fits until prices are back: say so, and that ${owner} can suggest options in their budget. For any price question, tell them to contact ${owner} for today's price on WhatsApp or a call to ${s.phone_mobile}, or offer to pass on their name and number.`
-    : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number.`;
+    : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number. If the customer says they were promised a price or discount, don't repeat that amount or say ${owner} will confirm it: say only that ${owner} confirms final prices.`;
   const nowText = new Intl.DateTimeFormat("en-IN", {
     timeZone: s.time_zone,
     weekday: "long",
