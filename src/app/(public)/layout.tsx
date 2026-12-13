@@ -1,3 +1,4 @@
+import { ClosureNotice } from "@/components/public/ClosureNotice";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { FloatingActions } from "@/components/public/fabs/FloatingActions";
@@ -17,6 +18,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <ChatProvider>
       <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-stone pb-24 text-ink md:pb-0">
+        <ClosureNotice />
         <PublicHeader />
         <main id="main-content" className="flex-1" tabIndex={-1}>
           {children}

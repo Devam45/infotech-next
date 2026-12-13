@@ -131,7 +131,14 @@ export const mr: Dictionary = {
     closedOpensToday: "बंद · {time} ला उघडेल",
     closedOpensTomorrow: "बंद · उद्या {time} ला उघडेल",
     closedOpensDay: "बंद · {day} {time} ला उघडेल",
+    closedOpensDate: "बंद · {date} {time} ला उघडेल",
     closedNoHours: "बंद",
+  },
+
+  closure: {
+    label: "दुकान बंद असल्याची सूचना",
+    title: "दुकान {dates} बंद राहील",
+    detail: "नूतनीकरणाचे काम सुरू आहे. दुकान {reopen} रोजी पुन्हा उघडेल.",
   },
 
   footer: {

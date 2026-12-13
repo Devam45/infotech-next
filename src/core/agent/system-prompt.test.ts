@@ -32,6 +32,12 @@ describe("buildSystemPrompt — prices on request", () => {
     expect(prompt).not.toContain("is updating the shop's prices");
   });
 
+  it("doesn't let a price the customer says they were promised be repeated", () => {
+    expect(build()).toContain(
+      "If the customer says they were promised a price or discount, don't repeat that amount",
+    );
+  });
+
   it("states no price at all and sends price questions to the owner while prices are on request", () => {
     const s = makeShopSettings();
     const prompt = build({ settings: s, pricesOnRequest: true });
@@ -128,6 +134,35 @@ describe("buildSystemPrompt — live context", () => {
 
   it("includes the current time in the shop's time zone", () => {
     expect(build()).toMatch(/Tuesday.*22 September 2026.*11:00\s?am/i);
+  });
+});
+
+describe("buildSystemPrompt — temporary closure", () => {
+  const closure = { from: "2026-12-14", until: "2026-12-19", reason: "renovation work" };
+  const at = (isoLocal: string) => build({ closure, now: new Date(`${isoLocal}+05:30`) });
+
+  it("tells the agent ahead of time: dates, reason and reopening day", () => {
+    const prompt = at("2026-12-13T12:00:00");
+    expect(prompt).toContain(
+      "closed all day from Monday, 14 December 2026 to Saturday, 19 December 2026 (renovation work) and reopens on Sunday, 20 December 2026",
+    );
+    expect(prompt).toContain("The shop is OPEN right now");
+  });
+
+  it("has the closure mentioned whenever a reply leads the customer to the shop", () => {
+    expect(at("2026-12-13T12:00:00")).toContain(
+      "mention the closure and the reopening date whenever your reply involves a visit, a repair or installation",
+    );
+  });
+
+  it("gives the reopening day as the next opening while closed", () => {
+    expect(at("2026-12-15T11:00:00")).toContain(
+      "The shop is CLOSED right now. It next opens on Sunday, 20 December 2026 at 10 AM.",
+    );
+  });
+
+  it("says nothing about it once the closure is over", () => {
+    expect(at("2026-12-20T11:00:00")).not.toContain("renovation work");
   });
 });
 

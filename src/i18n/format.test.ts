@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { negotiateLocale } from "./config";
-import { formatClock, formatRupees, interpolate, publicPriceLabel } from "./format";
+import {
+  formatCalendarDate,
+  formatClock,
+  formatDateRange,
+  formatRupees,
+  interpolate,
+  publicPriceLabel,
+} from "./format";
 
 const labels = { onRequest: "Price on request", approx: "Around {price}" };
 
@@ -36,6 +43,18 @@ describe("formatClock", () => {
   it("formats minutes as a localized clock time", () => {
     expect(formatClock(14 * 60, "en").toLowerCase()).toBe("2 pm");
     expect(formatClock(17 * 60 + 30, "en").toLowerCase()).toBe("5:30 pm");
+  });
+});
+
+describe("calendar dates", () => {
+  it("formats a day as written, whatever the reader's time zone", () => {
+    const long = { weekday: "long", day: "numeric", month: "long" } as const;
+    expect(formatCalendarDate("2026-12-20", "en", long)).toBe("Sunday, 20 December");
+    expect(formatCalendarDate("2026-12-20", "hi", long)).toBe("रविवार, 20 दिसंबर");
+  });
+
+  it("formats a span of days compactly", () => {
+    expect(formatDateRange("2026-12-14", "2026-12-19", "en")).toBe("14–19 December 2026");
   });
 });
 

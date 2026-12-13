@@ -24,8 +24,9 @@ import type { ShopSettings, Weekday } from "@/ports/types";
 import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
+import { addDays, closureAnnounced, longDate, type ShopClosure } from "@/lib/shop-closure";
 
-export const SYSTEM_PROMPT_VERSION = "v2.7.0";
+export const SYSTEM_PROMPT_VERSION = "v2.8.0";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -58,6 +59,8 @@ export interface PromptContext {
   injectionSuspected?: boolean;
   /** The owner is updating prices (PRICES_ON_REQUEST): quote none, send price questions to the owner. */
   pricesOnRequest?: boolean;
+  /** Temporary closure (SHOP_CLOSURE): announced until its last day ends. */
+  closure?: ShopClosure | null;
 }
 
 function describeFaqs(faqs: PromptContext["faqs"]): string {
@@ -92,19 +95,36 @@ export function describeWeeklyHours(settings: ShopSettings): string {
   }).join("; ");
 }
 
-function describeOpenStatus(settings: ShopSettings, now: Date): string {
-  const status = computeOpenStatus(settings.weekly_hours, now, settings.time_zone);
+function describeOpenStatus(
+  settings: ShopSettings,
+  now: Date,
+  closure: ShopClosure | null | undefined,
+): string {
+  const status = computeOpenStatus(settings.weekly_hours, now, settings.time_zone, closure);
   if (status.open) {
     return `The shop is OPEN right now and closes at ${clock(status.closesAtMinutes)} today.`;
   }
   if (!status.next) return "The shop has no opening hours configured right now.";
-  const when =
-    status.next.dayOffset === 0
+  const when = status.reopens
+    ? `on ${longDate(status.reopens)}`
+    : status.next.dayOffset === 0
       ? "later today"
       : status.next.dayOffset === 1
         ? "tomorrow"
         : `on ${WEEKDAY_NAMES[status.next.weekday]}`;
   return `The shop is CLOSED right now. It next opens ${when} at ${clock(status.next.opensAtMinutes)}.`;
+}
+
+/** The closure line of the live context (ending in a newline), or "" when none is announced. */
+function describeClosure(
+  closure: ShopClosure | null | undefined,
+  now: Date,
+  timeZone: string,
+  owner: string,
+): string {
+  if (!closureAnnounced(closure, now, timeZone)) return "";
+  return `TEMPORARY CLOSURE: the shop is closed all day from ${longDate(closure.from)} to ${longDate(closure.until)} (${closure.reason}) and reopens on ${longDate(addDays(closure.until, 1))}. The opening hours below don't apply on those days: never suggest visiting, dropping off or collecting anything then, and mention the closure and the reopening date whenever your reply involves a visit, a repair or installation, or ${owner} getting back to the customer. ${owner} can still be reached on the phone numbers below.
+`;
 }
 
 function describeShop(s: ShopSettings, now: Date): string {
@@ -167,7 +187,7 @@ export function buildSystemPrompt(ctx: PromptContext): string {
   const owner = s.owner_name.split(" ")[0] ?? s.owner_name;
   const priceRule = ctx.pricesOnRequest
     ? `Prices: ${owner} is updating the shop's prices, so write no price, price range or cost estimate at all, whether from search_inventory, the knowledge base, the FAQ or general knowledge, and don't say whether something fits the customer's budget. If they ask for something within a budget (for example "a laptop under 60k"), don't search the stock or suggest products, because no one can tell what fits until prices are back: say so, and that ${owner} can suggest options in their budget. For any price question, tell them to contact ${owner} for today's price on WhatsApp or a call to ${s.phone_mobile}, or offer to pass on their name and number.`
-    : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number.`;
+    : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number. If the customer says they were promised a price or discount, don't repeat that amount or say ${owner} will confirm it: say only that ${owner} confirms final prices.`;
   const nowText = new Intl.DateTimeFormat("en-IN", {
     timeZone: s.time_zone,
     weekday: "long",
@@ -182,8 +202,8 @@ export function buildSystemPrompt(ctx: PromptContext): string {
   return `
 ## Live context (recomputed every message; trust it over memory)
 Current date and time (${s.time_zone}): ${nowText}
-${describeOpenStatus(s, ctx.now)}
-LANGUAGE: ${languageDirective(ctx.language, ctx.languageConfidence, ctx.romanized === true)}
+${describeOpenStatus(s, ctx.now, ctx.closure)}
+${describeClosure(ctx.closure, ctx.now, s.time_zone, owner)}LANGUAGE: ${languageDirective(ctx.language, ctx.languageConfidence, ctx.romanized === true)}
 
 You are the chat assistant for ${s.shop_name}, a computer shop in ${s.address_locality} run by ${s.owner_name} since ${s.founded_year}. You help customers think through computer buying decisions, explain technical concepts plainly, guide them through common device problems, and connect them with ${owner} for anything you can't answer authoritatively. You are an AI assistant, not ${owner} or any staff member; say so plainly if asked. You can search the shop's knowledge base and live catalog, and record buying enquiries and repair requests that ${owner} receives instantly.
 

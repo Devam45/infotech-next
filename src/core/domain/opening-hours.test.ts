@@ -28,6 +28,45 @@ function ist(isoLocal: string): Date {
   return new Date(`${isoLocal}+05:30`);
 }
 
+describe("computeOpenStatus with a closure", () => {
+  // Monday 14 to Saturday 19 December 2026; Sunday the 20th is a normal day.
+  const closure = { from: "2026-12-14", until: "2026-12-19", reason: "renovation work" };
+
+  it("keeps the day before the closure normal", () => {
+    expect(computeOpenStatus(HOURS, ist("2026-12-13T12:00:00"), TZ, closure)).toMatchObject({
+      open: true,
+    });
+  });
+
+  it("skips the closed days when the shop shuts the evening before", () => {
+    expect(computeOpenStatus(HOURS, ist("2026-12-13T21:30:00"), TZ, closure)).toEqual({
+      open: false,
+      next: { weekday: "sun", dayOffset: 7, opensAtMinutes: 600 },
+      reopens: "2026-12-20",
+    });
+  });
+
+  it("is closed during opening hours on a closed day", () => {
+    expect(computeOpenStatus(HOURS, ist("2026-12-15T11:00:00"), TZ, closure)).toEqual({
+      open: false,
+      next: { weekday: "sun", dayOffset: 5, opensAtMinutes: 600 },
+      reopens: "2026-12-20",
+    });
+  });
+
+  it("opens again as usual the day after", () => {
+    expect(computeOpenStatus(HOURS, ist("2026-12-20T10:30:00"), TZ, closure)).toMatchObject({
+      open: true,
+    });
+  });
+
+  it("leaves other weeks unchanged", () => {
+    expect(computeOpenStatus(HOURS, ist("2026-12-21T22:00:00"), TZ, closure)).toEqual(
+      computeOpenStatus(HOURS, ist("2026-12-21T22:00:00"), TZ),
+    );
+  });
+});
+
 describe("toMinutes", () => {
   it("parses HH:MM and rejects malformed values", () => {
     expect(toMinutes("09:30")).toBe(570);

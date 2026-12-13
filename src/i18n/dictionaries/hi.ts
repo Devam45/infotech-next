@@ -131,7 +131,14 @@ export const hi: Dictionary = {
     closedOpensToday: "बंद · {time} पर खुलेगा",
     closedOpensTomorrow: "बंद · कल {time} पर खुलेगा",
     closedOpensDay: "बंद · {day} {time} पर खुलेगा",
+    closedOpensDate: "बंद · {date} {time} पर खुलेगा",
     closedNoHours: "बंद",
+  },
+
+  closure: {
+    label: "दुकान बंद रहने की सूचना",
+    title: "दुकान {dates} बंद रहेगी",
+    detail: "नवीनीकरण का काम चल रहा है। दुकान {reopen} को फिर से खुलेगी।",
   },
 
   footer: {

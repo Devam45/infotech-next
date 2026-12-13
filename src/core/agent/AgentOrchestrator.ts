@@ -45,6 +45,7 @@ import type { IInjectionGuard } from "@/ports/IInjectionGuard";
 import { buildAgentTools } from "./tool-schemas";
 import type { ToolDispatcher } from "./ToolDispatcher";
 import type { TurnMetricsCollector } from "./turn-metrics";
+import type { ShopClosure } from "@/lib/shop-closure";
 
 // ============================================================================
 // PUBLIC TYPES
@@ -63,6 +64,8 @@ export interface ProcessRequest {
   detectedLanguage?: DetectedLanguage;
   /** The owner is updating prices (PRICES_ON_REQUEST): the agent sees none and quotes none. */
   pricesOnRequest?: boolean;
+  /** Temporary closure (SHOP_CLOSURE); the prompt announces it until its last day ends. */
+  closure?: ShopClosure | null;
 }
 
 /** Options the chat route passes when turning a reply into an HTTP stream. */
@@ -255,6 +258,7 @@ export class AgentOrchestrator {
         faqs,
         injectionSuspected,
         pricesOnRequest: request.pricesOnRequest,
+        closure: request.closure,
       });
       return {
         language,
