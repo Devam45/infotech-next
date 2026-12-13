@@ -136,7 +136,15 @@ export const en = {
     closedOpensToday: "Closed · Opens {time}",
     closedOpensTomorrow: "Closed · Opens tomorrow {time}",
     closedOpensDay: "Closed · Opens {day} {time}",
+    closedOpensDate: "Closed · Opens {date}, {time}",
     closedNoHours: "Closed",
+  },
+
+  /** Temporary closure strip on every public page (dates come from SHOP_CLOSURE). */
+  closure: {
+    label: "Shop closure notice",
+    title: "Shop closed {dates}",
+    detail: "Renovation work. We reopen on {reopen}.",
   },
 
   footer: {

@@ -8,6 +8,7 @@
 
 import type { UIMessage } from "ai";
 import { container } from "@/infrastructure/container";
+import { SHOP_CLOSURE } from "@/lib/shop-closure";
 import { TurnMetricsCollector, type TurnMetrics } from "@/core/agent/turn-metrics";
 import type { QualityCase } from "./cases";
 
@@ -79,6 +80,8 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
       conversationId: null,
       metrics,
       pricesOnRequest: c.pricesOnRequest,
+      // As in production: the judge's shop facts carry the closure too.
+      closure: SHOP_CLOSURE,
     });
     const { text, tools, toolResults } = await turn.result.collect();
     const m = metrics.finish();

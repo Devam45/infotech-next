@@ -46,6 +46,7 @@ import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
 import { logger } from "@/lib/logger";
 import { extractClientIp } from "@/lib/http-utils";
 import { SESSION_ID_PATTERN } from "@/lib/session-id";
+import { SHOP_CLOSURE } from "@/lib/shop-closure";
 import { screenAnswer } from "@/core/services/answer-screening";
 
 export const runtime = "nodejs";
@@ -327,6 +328,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         metrics,
         detectedLanguage,
         pricesOnRequest: env.PRICES_ON_REQUEST,
+        closure: SHOP_CLOSURE,
       }),
     );
 

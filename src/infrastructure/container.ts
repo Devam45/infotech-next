@@ -65,6 +65,7 @@ import { PrivacyRequestService } from "@/core/services/PrivacyRequestService";
 import { CopilotService } from "@/core/copilot/CopilotService";
 import { MultiAgentOrchestrator } from "@/core/agent/multi/MultiAgentOrchestrator";
 import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
+import { SHOP_CLOSURE, addDays, closureAnnounced } from "@/lib/shop-closure";
 import type { LanguageModel } from "ai";
 import type { ShopSettings } from "@/ports/types";
 import type { ITranslator } from "@/ports/ITranslator";
@@ -390,6 +391,8 @@ function describeShop(s: ShopSettings, at: Date): string {
     `Owner: ${s.owner_name}. Phone/WhatsApp: ${formatIndianPhoneForDisplay(s.phone_mobile)}.`,
     s.phone_landline && `Landline: ${s.phone_landline}.`,
     `Hours (${s.time_zone}): ${hours}.`,
+    closureAnnounced(SHOP_CLOSURE, at, s.time_zone) &&
+      `Temporarily closed all day from ${SHOP_CLOSURE.from} to ${SHOP_CLOSURE.until} (${SHOP_CLOSURE.reason}), reopening ${addDays(SHOP_CLOSURE.until, 1)}; the hours don't apply on those days.`,
     `Time of the answer: ${at.toLocaleString("en-IN", { timeZone: s.time_zone, weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false })} (${s.time_zone}).`,
     `Authorized brands: ${s.brand_partners.join(", ")}.`,
     `Services: laptops, desktops, printers, accessories, repairs, CCTV installation.`,

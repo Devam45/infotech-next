@@ -9,6 +9,7 @@
 
 import type { OpeningWindow, WeeklyHours, Weekday } from "@/ports/types";
 import { WEEKDAYS } from "@/ports/types";
+import { addDays, isClosureDay, zonedDate, type ShopClosure } from "@/lib/shop-closure";
 
 /** JS getDay() order (0 = Sunday) mapped to our weekday keys. */
 const JS_DAY_TO_WEEKDAY: readonly Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -19,6 +20,8 @@ export type OpenStatus =
       open: false;
       /** Next opening, or null if the schedule has no open windows at all. */
       next: { weekday: Weekday; dayOffset: number; opensAtMinutes: number } | null;
+      /** Set when a closure keeps the shop shut until `next`: that day, YYYY-MM-DD. */
+      reopens?: string;
     };
 
 /** "HH:MM" → minutes since midnight. Returns NaN for malformed input. */
@@ -51,10 +54,17 @@ function sortedWindows(
     .sort((a, b) => a.start - b.start);
 }
 
-/** Whether the shop is open at `now`, and when it next opens/closes. */
-export function computeOpenStatus(hours: WeeklyHours, now: Date, timeZone: string): OpenStatus {
+/** Whether the shop is open at `now`, and when it next opens/closes; closure days count as closed. */
+export function computeOpenStatus(
+  hours: WeeklyHours,
+  now: Date,
+  timeZone: string,
+  closure?: ShopClosure | null,
+): OpenStatus {
   const { weekday, minutes } = zonedNow(now, timeZone);
-  const today = sortedWindows(hours[weekday]);
+  const date = zonedDate(now, timeZone);
+  const closedToday = isClosureDay(closure, date);
+  const today = closedToday ? [] : sortedWindows(hours[weekday]);
 
   const current = today.find((w) => minutes >= w.start && minutes < w.end);
   if (current) {
@@ -71,14 +81,23 @@ export function computeOpenStatus(hours: WeeklyHours, now: Date, timeZone: strin
   }
 
   const todayIndex = JS_DAY_TO_WEEKDAY.indexOf(weekday);
-  for (let offset = 1; offset <= 7; offset++) {
+  // A week past the closure's last day always reaches an open day, if there is one.
+  const closureDaysLeft =
+    closure && closure.until >= date
+      ? (Date.parse(closure.until) - Date.parse(date)) / 86_400_000
+      : 0;
+  let skippedClosure = closedToday;
+  for (let offset = 1; offset <= 7 + closureDaysLeft; offset++) {
     const day = JS_DAY_TO_WEEKDAY[(todayIndex + offset) % 7]!;
+    const nextDate = addDays(date, offset);
+    if (isClosureDay(closure, nextDate)) {
+      skippedClosure = true;
+      continue;
+    }
     const first = sortedWindows(hours[day])[0];
     if (first) {
-      return {
-        open: false,
-        next: { weekday: day, dayOffset: offset, opensAtMinutes: first.start },
-      };
+      const next = { weekday: day, dayOffset: offset, opensAtMinutes: first.start };
+      return skippedClosure ? { open: false, next, reopens: nextDate } : { open: false, next };
     }
   }
   return { open: false, next: null };

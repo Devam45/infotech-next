@@ -9,7 +9,8 @@ import { useEffect, useState } from "react";
 import { computeOpenStatus, type OpenStatus } from "@/core/domain/opening-hours";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useI18n } from "@/i18n/client";
-import { formatClock, interpolate } from "@/i18n/format";
+import { formatCalendarDate, formatClock, interpolate } from "@/i18n/format";
+import { SHOP_CLOSURE } from "@/lib/shop-closure";
 import { cn } from "@/lib/utils";
 
 const CLOSING_SOON_MINUTES = 30;
@@ -30,7 +31,7 @@ export function OpenNowBadge({ className }: { className?: string }) {
 
   useEffect(() => {
     const tick = () =>
-      setStatus(computeOpenStatus(shop.weekly_hours, new Date(), shop.time_zone));
+      setStatus(computeOpenStatus(shop.weekly_hours, new Date(), shop.time_zone, SHOP_CLOSURE));
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
@@ -57,13 +58,18 @@ export function OpenNowBadge({ className }: { className?: string }) {
     label = t.hours.closedNoHours;
   } else {
     const time = formatClock(status.next.opensAtMinutes, locale);
-    const template =
-      status.next.dayOffset === 0
+    // After a closure, the weekday alone could mean this week or next: give the date.
+    const date = status.reopens
+      ? formatCalendarDate(status.reopens, locale, { day: "numeric", month: "short" })
+      : "";
+    const template = date
+      ? t.hours.closedOpensDate
+      : status.next.dayOffset === 0
         ? t.hours.closedOpensToday
         : status.next.dayOffset === 1
           ? t.hours.closedOpensTomorrow
           : t.hours.closedOpensDay;
-    label = interpolate(template, { time, day: t.days[status.next.weekday] });
+    label = interpolate(template, { time, date, day: t.days[status.next.weekday] });
   }
 
   return (

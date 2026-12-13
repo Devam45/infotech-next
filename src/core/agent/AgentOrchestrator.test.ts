@@ -164,6 +164,16 @@ describe("AgentOrchestrator.process", () => {
     });
   });
 
+  it("tells the prompt about a temporary closure", async () => {
+    const { orchestrator, params } = setup();
+    await orchestrator.process({
+      messages: [user("are you open on friday?")],
+      conversationId: null,
+      closure: { from: "2026-09-24", until: "2026-09-25", reason: "a family function" },
+    });
+    expect(params().system).toContain("TEMPORARY CLOSURE");
+  });
+
   it("raises OrchestratorUnavailableError when settings cannot load", async () => {
     const { orchestrator, streamText } = setup({
       settings: async () => {

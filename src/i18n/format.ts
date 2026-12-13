@@ -60,6 +60,31 @@ export function formatDateTime(
   }).format(typeof iso === "string" ? new Date(iso) : iso);
 }
 
+/** A calendar date (YYYY-MM-DD) as written, e.g. "Sunday, 20 December". */
+export function formatCalendarDate(
+  date: string,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  // UTC on both sides, so the day never shifts with the reader's time zone.
+  return new Intl.DateTimeFormat(LOCALE_META[locale].tag, {
+    ...options,
+    timeZone: "UTC",
+    numberingSystem: "latn",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** A span of calendar dates (YYYY-MM-DD), e.g. "14–19 December 2026". */
+export function formatDateRange(from: string, until: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(LOCALE_META[locale].tag, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+    numberingSystem: "latn",
+  }).formatRange(new Date(`${from}T00:00:00Z`), new Date(`${until}T00:00:00Z`));
+}
+
 /** Relative time like "5 minutes ago" / "5 मिनट पहले". */
 export function formatRelative(iso: string, locale: Locale, now = Date.now()): string {
   const diffSec = Math.round((new Date(iso).getTime() - now) / 1000);
