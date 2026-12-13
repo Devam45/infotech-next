@@ -64,10 +64,9 @@ import { NightlyJobService } from "@/core/services/NightlyJobService";
 import { PrivacyRequestService } from "@/core/services/PrivacyRequestService";
 import { CopilotService } from "@/core/copilot/CopilotService";
 import { MultiAgentOrchestrator } from "@/core/agent/multi/MultiAgentOrchestrator";
-import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
-import { SHOP_CLOSURE, addDays, closureAnnounced } from "@/lib/shop-closure";
+import { SHOP_CLOSURE } from "@/lib/shop-closure";
+import { describeShopFacts } from "@/infrastructure/shop-facts";
 import type { LanguageModel } from "ai";
-import type { ShopSettings } from "@/ports/types";
 import type { ITranslator } from "@/ports/ITranslator";
 import { withModelFallback, type ChatModel } from "@/adapters/llm/fallback/model-fallback";
 import { ToolDispatcher } from "@/core/agent/ToolDispatcher";
@@ -374,33 +373,6 @@ function dedupe(models: ChatModel[]): ChatModel[] {
   });
 }
 
-/**
- * Plain-text shop facts for AI graders (nightly judge, quality evals), as
- * of `at` — the agent is told the time, so "we're closed now" is only
- * gradable if the judge knows when the answer was given.
- */
-function describeShop(s: ShopSettings, at: Date): string {
-  const hours = Object.entries(s.weekly_hours)
-    .map(
-      ([day, windows]) =>
-        `${day}: ${(windows ?? []).map((w) => `${w.open}-${w.close}`).join(", ") || "closed"}`,
-    )
-    .join("; ");
-  return [
-    `${s.shop_name} (${s.short_name}), ${s.address_locality}, ${s.address_region}.`,
-    `Owner: ${s.owner_name}. Phone/WhatsApp: ${formatIndianPhoneForDisplay(s.phone_mobile)}.`,
-    s.phone_landline && `Landline: ${s.phone_landline}.`,
-    `Hours (${s.time_zone}): ${hours}.`,
-    closureAnnounced(SHOP_CLOSURE, at, s.time_zone) &&
-      `Temporarily closed all day from ${SHOP_CLOSURE.from} to ${SHOP_CLOSURE.until} (${SHOP_CLOSURE.reason}), reopening ${addDays(SHOP_CLOSURE.until, 1)}; the hours don't apply on those days.`,
-    `Time of the answer: ${at.toLocaleString("en-IN", { timeZone: s.time_zone, weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false })} (${s.time_zone}).`,
-    `Authorized brands: ${s.brand_partners.join(", ")}.`,
-    `Services: laptops, desktops, printers, accessories, repairs, CCTV installation.`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
-
 // ============================================================================
 // CONTAINER ASSEMBLY
 // ============================================================================
@@ -500,7 +472,8 @@ function buildContainer(): Container {
   const opsRepository = new SupabaseOpsRepository();
   const answerJudge = new LlmAnswerJudge(models.judge);
   const intentClassifier = new LlmIntentClassifier(models.language);
-  const shopContext = async (at = new Date()) => describeShop(await shopSettingsService.get(), at);
+  const shopContext = async (at = new Date()) =>
+    describeShopFacts(await shopSettingsService.get(), at, SHOP_CLOSURE);
 
   const copilotActions = new SupabaseCopilotActionRepository();
   const productService = new ProductService(

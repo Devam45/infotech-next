@@ -24,7 +24,7 @@ import type { ShopSettings, Weekday } from "@/ports/types";
 import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
-import { addDays, closureAnnounced, type ShopClosure } from "@/lib/shop-closure";
+import { addDays, closureAnnounced, longDate, type ShopClosure } from "@/lib/shop-closure";
 
 export const SYSTEM_PROMPT_VERSION = "v2.8.0";
 
@@ -93,17 +93,6 @@ export function describeWeeklyHours(settings: ShopSettings): string {
             .join(" and ");
     return `${WEEKDAY_NAMES[day]}: ${text}`;
   }).join("; ");
-}
-
-/** "2026-12-20" → "Sunday, 20 December 2026". */
-function longDate(date: string): string {
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 function describeOpenStatus(

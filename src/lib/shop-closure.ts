@@ -40,6 +40,17 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }
 
+/** "2026-12-20" → "Sunday, 20 December 2026" (English, for the chat and its graders). */
+export function longDate(date: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
 /** Whether the shop is shut all day on `date` (YYYY-MM-DD). */
 export function isClosureDay(closure: ShopClosure | null | undefined, date: string): boolean {
   return !!closure && date >= closure.from && date <= closure.until;
