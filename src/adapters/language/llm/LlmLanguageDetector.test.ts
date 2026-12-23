@@ -19,6 +19,7 @@ import { describe, it, expect, vi } from "vitest";
 import { LlmLanguageDetector } from "./LlmLanguageDetector";
 import type { GenerateLanguageObjectFn } from "./LlmLanguageDetector";
 import type { LanguageModel } from "ai";
+import { z } from "zod";
 import type { DetectedLanguage } from "@/ports/ILanguageDetector";
 
 // ----------------------------------------------------------------------------
@@ -269,5 +270,17 @@ describe("LlmLanguageDetector — call configuration", () => {
 
     const callArgs = generate.mock.calls[0][0] as { model: LanguageModel };
     expect(callArgs.model).toBe(myModel);
+  });
+});
+
+describe("LlmLanguageDetector — response schema", () => {
+  it("requires every field: Groq rejects a schema with an optional one", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1, romanized: false });
+    await new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    ).detect("hello");
+    const schema = z.toJSONSchema(generate.mock.calls[0]![0].schema);
+    expect(schema.required?.slice().sort()).toEqual(Object.keys(schema.properties!).sort());
   });
 });

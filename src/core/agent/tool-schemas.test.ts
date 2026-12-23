@@ -38,6 +38,7 @@ function makeFakeDispatcher(): {
     searchInventory: ReturnType<typeof vi.fn>;
     createLead: ReturnType<typeof vi.fn>;
     createTicket: ReturnType<typeof vi.fn>;
+    checkRepairStatus: ReturnType<typeof vi.fn>;
   };
 } {
   const spies = {
@@ -53,6 +54,7 @@ function makeFakeDispatcher(): {
       ticketId: "ticket-1",
       message: "ok",
     })),
+    checkRepairStatus: vi.fn(async () => ({ found: false, reason: "no_match" })),
   };
   const dispatcher = spies as unknown as ToolDispatcher;
   return { dispatcher, spies };
@@ -63,10 +65,10 @@ function makeFakeDispatcher(): {
 // ---------------------------------------------------------------------------
 
 describe("buildAgentTools registry", () => {
-  it("returns exactly four tools", () => {
+  it("returns exactly five tools", () => {
     const { dispatcher } = makeFakeDispatcher();
     const tools = buildAgentTools(dispatcher, CTX);
-    expect(Object.keys(tools)).toHaveLength(4);
+    expect(Object.keys(tools)).toHaveLength(5);
   });
 
   it("uses the canonical snake_case tool names from the agent-design spec", () => {
@@ -76,6 +78,7 @@ describe("buildAgentTools registry", () => {
     expect(tools).toHaveProperty("search_inventory");
     expect(tools).toHaveProperty("create_lead");
     expect(tools).toHaveProperty("create_ticket");
+    expect(tools).toHaveProperty("check_repair_status");
   });
 
   it("exposes parameter and result schemas under matching keys", () => {
@@ -135,6 +138,45 @@ describe("buildAgentTools tool wiring", () => {
     };
     await tools.create_ticket.execute!(args, opts("t4"));
     expect(spies.createTicket).toHaveBeenCalledWith(args, CTX);
+  });
+
+  it("check_repair_status.execute calls dispatcher.checkRepairStatus", async () => {
+    const { dispatcher, spies } = makeFakeDispatcher();
+    const tools = buildAgentTools(dispatcher, CTX);
+    const args = { reference: "T-1A2B3C", customerPhone: "9820261344" };
+    await tools.check_repair_status.execute!(args, opts("t5"));
+    expect(spies.checkRepairStatus).toHaveBeenCalledWith(args, CTX);
+  });
+
+  it("gives the model a repair's status in plain words, so it can't repeat the code", async () => {
+    const tools = buildAgentTools(makeFakeDispatcher().dispatcher, {
+      ...CTX,
+      shopPhone: "+919000000001",
+    });
+    const seen = async (output: unknown) =>
+      JSON.stringify(
+        await tools.check_repair_status.toModelOutput!({
+          toolCallId: "t",
+          input: { reference: "T-1A2B3C", customerPhone: "9820261344" },
+          output,
+        } as never),
+      );
+    const found = {
+      found: true,
+      reference: "T-1A2B3C",
+      kind: "repair",
+      deviceType: "laptop",
+      requestedOn: "2026-12-10",
+      updatedOn: "2026-12-12",
+    };
+    expect(await seen({ ...found, status: "in_progress" })).toContain("being worked on");
+    expect(await seen({ ...found, status: "in_progress" })).not.toContain("in_progress");
+    expect(await seen({ ...found, status: "in_progress" })).toContain("12 December 2026");
+    // The shop's number sits next to "call": without it the model once gave the customer their own.
+    expect(await seen({ ...found, status: "completed" })).toContain(
+      "call the shop on +919000000001",
+    );
+    expect(await seen({ found: false, reason: "no_match" })).toContain("no_match");
   });
 
   it("passes dispatcher results through to the caller unchanged", async () => {

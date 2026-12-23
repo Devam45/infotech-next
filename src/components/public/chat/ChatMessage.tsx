@@ -6,6 +6,7 @@
  *   - query_knowledge  → "from our guides" source chips; each opens to the
  *     passage the answer drew on, so the customer can check it
  *   - create_lead / create_ticket → confirmation card with reference code
+ *   - check_repair_status → the booking's status and when it last changed
  * While a tool runs, a status pill shows what the assistant is doing.
  * Every assistant answer is labelled as AI-generated.
  */
@@ -17,6 +18,8 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  CircleSlash,
+  ClipboardCheck,
   Loader2,
   MessageSquarePlus,
   Package,
@@ -27,13 +30,14 @@ import {
 } from "lucide-react";
 import type { UIMessage } from "ai";
 import type {
+  CheckRepairStatusResult,
   CreateLeadResult,
   CreateTicketResult,
   QueryKnowledgeResult,
   SearchInventoryResult,
 } from "@/core/agent/ToolDispatcher";
 import { useI18n } from "@/i18n/client";
-import { interpolate, publicPriceLabel } from "@/i18n/format";
+import { formatCalendarDate, interpolate, publicPriceLabel } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
 import { cn } from "@/lib/utils";
 import { productTitle } from "@/lib/product-title";
@@ -41,7 +45,12 @@ import { Markdown } from "./Markdown";
 import { AnswerFeedback } from "./AnswerFeedback";
 
 type Part = UIMessage["parts"][number];
-type ToolName = "query_knowledge" | "search_inventory" | "create_lead" | "create_ticket";
+type ToolName =
+  | "query_knowledge"
+  | "search_inventory"
+  | "create_lead"
+  | "create_ticket"
+  | "check_repair_status";
 
 interface ToolPart {
   type: `tool-${ToolName}`;
@@ -55,6 +64,7 @@ const TOOL_ICONS: Record<ToolName, typeof Search> = {
   search_inventory: Search,
   create_lead: MessageSquarePlus,
   create_ticket: Wrench,
+  check_repair_status: ClipboardCheck,
 };
 
 /**
@@ -158,6 +168,8 @@ function ToolView({ part, onAsk }: { part: ToolPart; onAsk: (text: string) => vo
       return <CaptureCard kind="lead" result={part.output as CreateLeadResult} />;
     case "create_ticket":
       return <CaptureCard kind="ticket" result={part.output as CreateTicketResult} />;
+    case "check_repair_status":
+      return <RepairStatusCard result={part.output as CheckRepairStatusResult} />;
     default:
       return null;
   }
@@ -332,7 +344,38 @@ function CaptureCard({
       </div>
       <p className="mx-3 border-t border-dashed border-line px-2 pb-4 pt-3 text-[15px] text-ink-soft">
         {t.chat.capture.followUp}
+        {kind === "ticket" && ` ${t.chat.capture.statusHint}`}
       </p>
     </m.div>
+  );
+}
+
+type RepairStatus = Extract<CheckRepairStatusResult, { found: true }>["status"];
+const STATUS_ICONS: Record<RepairStatus, { Icon: typeof Search; tone: string }> = {
+  new: { Icon: ClipboardCheck, tone: "text-brand" },
+  in_progress: { Icon: Wrench, tone: "text-brand" },
+  completed: { Icon: CheckCircle2, tone: "text-ok" },
+  cancelled: { Icon: CircleSlash, tone: "text-ink-soft" },
+};
+
+/** A booking that wasn't found gets no card: the assistant's reply says what to check. */
+function RepairStatusCard({ result }: { result: CheckRepairStatusResult }) {
+  const { t, locale } = useI18n();
+  if (!result?.found) return null;
+  const { Icon, tone } = STATUS_ICONS[result.status];
+  const updated = formatCalendarDate(result.updatedOn, locale, { day: "numeric", month: "short" });
+  return (
+    <div className="w-full max-w-[88%] rounded-2xl border border-line/60 bg-paper px-5 py-4 shadow-soft">
+      <p className="tabular text-[13px] font-medium text-ink-soft">
+        {interpolate(t.chat.capture.reference, { ref: result.reference })}
+      </p>
+      <p className="mt-1 flex items-center gap-2 font-display text-lg font-bold text-ink">
+        <Icon className={cn("h-5 w-5 shrink-0", tone)} aria-hidden="true" />
+        {t.chat.repairStatus[result.status]}
+      </p>
+      <p className="mt-1 text-[13px] text-ink-soft">
+        {interpolate(t.chat.repairStatus.updated, { date: updated })}
+      </p>
+    </div>
   );
 }

@@ -116,6 +116,7 @@ export default async function InboxPage(props: PageProps) {
           </div>
         ) : (
           <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">{ib.ticketStatusHint}</p>
             {tickets.map((ticket) => (
               <TicketCard
                 key={ticket.id}

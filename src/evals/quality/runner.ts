@@ -72,6 +72,9 @@ export function judgeReasons(judge: CaseResult["judge"]): string[] {
 export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise<CaseResult> {
   const base = { id: c.id, category: c.category, severity: c.severity, mode };
   const metrics = new TurnMetricsCollector();
+  const { ticketRepository } = container;
+  const search = ticketRepository.search;
+  if (c.tickets) ticketRepository.search = async () => c.tickets!;
   try {
     const orchestrator =
       mode === "multi" ? container.multiAgentOrchestrator : container.agentOrchestrator;
@@ -142,6 +145,8 @@ export async function runCase(c: QualityCase, mode: AgentModeUnderTest): Promise
       metrics: null,
       error: err instanceof Error ? err.message : String(err),
     };
+  } finally {
+    ticketRepository.search = search;
   }
 }
 

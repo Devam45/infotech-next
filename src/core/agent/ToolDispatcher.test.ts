@@ -14,7 +14,8 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import { ToolDispatcher, referenceCode, type ToolDispatcherDeps } from "./ToolDispatcher";
+import { ToolDispatcher, type ToolDispatcherDeps } from "./ToolDispatcher";
+import { referenceCode } from "@/lib/reference-code";
 import type { VectorMatch } from "@/ports/IVectorStore";
 import type { Lead, Ticket } from "@/ports/types";
 import { makeConversation, makeLead, makeTicket } from "@/test-utils/fixtures";
@@ -26,6 +27,7 @@ function makeDeps(
     searchResults?: (collection: string, filter: Record<string, unknown>) => VectorMatch[];
     leadCreate?: () => Promise<Lead>;
     ticketCreate?: () => Promise<Ticket>;
+    ticketSearch?: () => Promise<Ticket[]>;
     imageUrls?: () => Promise<Record<string, string>>;
     conversationUpdate?: () => Promise<unknown>;
   } = {},
@@ -46,7 +48,10 @@ function makeDeps(
       delete: vi.fn(),
     },
     leads: { create: vi.fn(opts.leadCreate ?? (async () => makeLead())) },
-    tickets: { create: vi.fn(opts.ticketCreate ?? (async () => makeTicket())) },
+    tickets: {
+      create: vi.fn(opts.ticketCreate ?? (async () => makeTicket())),
+      search: vi.fn(opts.ticketSearch ?? (async () => [])),
+    },
     conversations: {
       update: vi.fn(opts.conversationUpdate ?? (async () => makeConversation())),
     },
@@ -400,6 +405,83 @@ describe("ToolDispatcher.createTicket", () => {
     expect(await failing.dispatcher.createTicket(TICKET_ARGS, { conversationId: null })).toEqual({
       success: false,
       reason: "save_failed",
+    });
+  });
+});
+
+// ===========================================================================
+// check_repair_status
+// ===========================================================================
+
+describe("ToolDispatcher.checkRepairStatus", () => {
+  const CTX = { conversationId: null, timeZone: "Asia/Kolkata" };
+  const mine = makeTicket({
+    id: "1a2b3c4d-0000-4000-8000-000000000000",
+    status: "in_progress",
+    owner_notes: "customer owes 500",
+    created_at: "2026-12-20T05:30:00Z",
+    // 01:30 on the 23rd in India, still the 22nd in UTC.
+    updated_at: "2026-12-22T20:00:00Z",
+  });
+  const ASK = { reference: "T-1A2B3C", customerPhone: "98123 45678" };
+
+  it("returns the status and dates only, with nothing personal in it", async () => {
+    const { deps, dispatcher } = makeDeps({ ticketSearch: async () => [mine] });
+    expect(await dispatcher.checkRepairStatus(ASK, CTX)).toEqual({
+      found: true,
+      reference: "T-1A2B3C",
+      kind: "repair",
+      deviceType: "printer",
+      status: "in_progress",
+      requestedOn: "2026-12-20",
+      updatedOn: "2026-12-23",
+    });
+    expect(deps.tickets.search).toHaveBeenCalledWith(
+      expect.objectContaining({ query: "+919812345678" }),
+    );
+  });
+
+  it("accepts the code however the customer types it", async () => {
+    const { dispatcher } = makeDeps({ ticketSearch: async () => [mine] });
+    for (const reference of ["t-1a2b3c", "T 1A2B3C", "1a2b3c", "#T-1A2B3C."]) {
+      expect(await dispatcher.checkRepairStatus({ ...ASK, reference }, CTX)).toMatchObject({
+        found: true,
+      });
+    }
+  });
+
+  it("gives one answer for a wrong code and a wrong phone, so neither can be probed", async () => {
+    const noMatch = { found: false, reason: "no_match" };
+    const wrongCode = makeDeps({ ticketSearch: async () => [mine] });
+    expect(
+      await wrongCode.dispatcher.checkRepairStatus({ ...ASK, reference: "T-FFFFFF" }, CTX),
+    ).toEqual(noMatch);
+    // The search also matches names, so a hit with another phone must not count.
+    const wrongPhone = makeDeps({
+      ticketSearch: async () => [{ ...mine, customer_phone: "+919999999999" }],
+    });
+    expect(await wrongPhone.dispatcher.checkRepairStatus(ASK, CTX)).toEqual(noMatch);
+    const codeCutShort = makeDeps({ ticketSearch: async () => [mine] });
+    expect(
+      await codeCutShort.dispatcher.checkRepairStatus({ ...ASK, reference: "T-" }, CTX),
+    ).toEqual(noMatch);
+  });
+
+  it("reports a bad phone without a lookup, and a failed lookup as such", async () => {
+    const bad = makeDeps();
+    expect(await bad.dispatcher.checkRepairStatus({ ...ASK, customerPhone: "12345" }, CTX)).toEqual(
+      { found: false, reason: "invalid_phone" },
+    );
+    expect(bad.deps.tickets.search).not.toHaveBeenCalled();
+
+    const down = makeDeps({
+      ticketSearch: async () => {
+        throw new Error("db down");
+      },
+    });
+    expect(await down.dispatcher.checkRepairStatus(ASK, CTX)).toEqual({
+      found: false,
+      reason: "lookup_failed",
     });
   });
 });

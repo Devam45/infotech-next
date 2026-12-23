@@ -42,10 +42,11 @@ import {
 } from "../AgentOrchestrator";
 import { SYSTEM_PROMPT_VERSION } from "../system-prompt";
 
-export const MULTI_AGENT_VERSION = "multi-v1.0.0";
+export const MULTI_AGENT_VERSION = "multi-v1.1.0";
 export const TRANSFER_TOOL = "transfer_to_specialist";
 
-type ToolName = "query_knowledge" | "search_inventory" | "create_lead" | "create_ticket";
+type ToolName =
+  "query_knowledge" | "search_inventory" | "create_lead" | "create_ticket" | "check_repair_status";
 
 export const SPECIALISTS = {
   sales: {
@@ -57,14 +58,14 @@ export const SPECIALISTS = {
   repair: {
     title: "Repair diagnostician",
     focus:
-      "diagnosing laptop, desktop and printer problems, explaining likely causes and typical price ranges, and booking a repair ticket",
-    tools: ["query_knowledge", "create_ticket"] as ToolName[],
+      "diagnosing laptop, desktop and printer problems, explaining likely causes and typical price ranges, booking a repair ticket, and checking the status of a booked repair",
+    tools: ["query_knowledge", "create_ticket", "check_repair_status"] as ToolName[],
   },
   cctv: {
     title: "CCTV planner",
     focus:
-      "planning CCTV installations (cameras, recording, site survey), typical price ranges, and booking an installation ticket",
-    tools: ["query_knowledge", "create_ticket"] as ToolName[],
+      "planning CCTV installations (cameras, recording, site survey), typical price ranges, booking an installation ticket, and checking its status",
+    tools: ["query_knowledge", "create_ticket", "check_repair_status"] as ToolName[],
   },
   general: {
     title: "Shop concierge",

@@ -17,7 +17,7 @@ export function describeShopFacts(s: ShopSettings, at: Date, closure: ShopClosur
   return [
     `${s.shop_name} (${s.short_name}), ${s.address_locality}, ${s.address_region}.`,
     `Owner: ${s.owner_name}. Phone/WhatsApp: ${formatIndianPhoneForDisplay(s.phone_mobile)}.`,
-    s.phone_landline && `Landline: ${s.phone_landline}.`,
+    s.phone_landline && `Second phone number: ${s.phone_landline}.`,
     `Hours (${s.time_zone}): ${hours}.`,
     closureAnnounced(closure, at, s.time_zone) &&
       `Temporarily closed all day from ${longDate(closure.from)} to ${longDate(closure.until)} (${closure.reason}), reopening ${longDate(addDays(closure.until, 1))}. The hours above don't apply on those days; on every other day they do.`,

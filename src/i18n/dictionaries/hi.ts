@@ -194,6 +194,7 @@ export const hi: Dictionary = {
       "मेरा प्रिंटर ऑफ़लाइन दिखा रहा है",
       "क्या अभी दुकान खुली है?",
       "2BHK फ़्लैट के लिए CCTV",
+      "मेरी रिपेयर का स्टेटस बताइए",
     ],
     placeholder: "कुछ भी पूछें — English, हिन्दी, मराठी…",
     send: "मैसेज भेजें",
@@ -213,6 +214,7 @@ export const hi: Dictionary = {
       search_inventory: "दुकान का स्टॉक खोज रहा है…",
       create_lead: "{owner} के लिए आपकी रिक्वेस्ट सेव कर रहा है…",
       create_ticket: "आपकी रिपेयर रिक्वेस्ट बुक कर रहा है…",
+      check_repair_status: "आपकी रिपेयर का स्टेटस देख रहा है…",
       sources: "हमारी गाइड से",
     },
     product: {
@@ -226,7 +228,15 @@ export const hi: Dictionary = {
       installTitle: "इंस्टॉलेशन रिक्वेस्ट बुक हो गई",
       reference: "रेफ़रेंस {ref}",
       followUp: "आपके दिए नंबर पर आपको कॉल या WhatsApp आएगा।",
+      statusHint: "यह कोड संभालकर रखें: इससे और अपने नंबर से आप यहाँ कभी भी स्टेटस पूछ सकते हैं।",
       failed: "सेव नहीं हो पाया — कृपया दोबारा कोशिश करें या हमें WhatsApp करें।",
+    },
+    repairStatus: {
+      new: "रिक्वेस्ट मिल गई",
+      in_progress: "काम चल रहा है",
+      completed: "काम पूरा हुआ",
+      cancelled: "रद्द",
+      updated: "आख़िरी अपडेट {date}",
     },
     errors: {
       rateLimited: "आप बहुत जल्दी-जल्दी मैसेज भेज रहे हैं — कृपया थोड़ा रुकें।",
@@ -712,16 +722,28 @@ export const hi: Dictionary = {
       error: "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
       notProposed: "यह बदलाव तैयार नहीं हो सका: {error}",
       examples: [
+        "आज किन चीज़ों पर मेरा ध्यान चाहिए?",
         "HP Victus 15 aaya hai, 72-76k, 3 piece",
         "Dell Inspiron को आउट ऑफ़ स्टॉक करें",
-        "नए लीड दिखाइए",
         "FAQ जोड़ें: क्या आप MacBook रिपेयर करते हैं?",
+        "सबसे नए लीड के लिए WhatsApp जवाब लिखिए",
+        "ग्राहक क्या पूछते हैं जिसका जवाब चैट नहीं दे पाता?",
       ],
       tools: {
         search_products: "प्रोडक्ट खोजे जा रहे हैं…",
         list_categories: "कैटेगरी देखी जा रही हैं…",
         list_leads: "लीड देखे जा रहे हैं…",
         list_tickets: "टिकट देखे जा रहे हैं…",
+        list_waiting: "बाकी काम देखे जा रहे हैं…",
+        read_customer_chat: "ग्राहक की चैट पढ़ी जा रही है…",
+        draft_whatsapp: "मैसेज लिखा जा रहा है…",
+        find_unanswered_questions: "हाल की चैट देखी जा रही हैं…",
+      },
+      draft: {
+        title: "{name} के लिए मैसेज",
+        note: "चाहें तो बदल लें। जब तक आप WhatsApp दबाकर वहाँ से न भेजें, कुछ नहीं भेजा जाता।",
+        unchecked:
+          "इस मैसेज की हर बात की पुष्टि नहीं हो पाई। भेजने से पहले स्टॉक, वारंटी, कीमत और तारीख़ जाँच लें।",
       },
       kinds: {
         product_create: "नया प्रोडक्ट",
@@ -1048,6 +1070,8 @@ export const hi: Dictionary = {
       installation: "इंस्टॉलेशन",
       leadNotesPlaceholder: "निजी नोट्स — ग्राहक इन्हें कभी नहीं देखते",
       ticketNotesPlaceholder: "इस रिपेयर के बारे में निजी नोट्स",
+      ticketStatusHint:
+        "ग्राहक अपने T- कोड और नंबर से चैट में रिपेयर का स्टेटस देख सकते हैं, इसलिए स्टेटस अपडेट रखें।",
       requirements: "विवरण",
       ticketWhatsapp: "नमस्ते {name}, आपके {device} रिपेयर के बारे में —",
       open: "खुले",
@@ -1083,6 +1107,7 @@ export const hi: Dictionary = {
         search_inventory: "स्टॉक खोजा",
         create_lead: "लीड सेव की",
         create_ticket: "रिपेयर बुक किया",
+        check_repair_status: "रिपेयर का स्टेटस देखा",
       },
       intents: {
         buy: "ख़रीदारी",

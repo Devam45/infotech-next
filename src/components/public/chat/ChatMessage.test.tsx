@@ -50,6 +50,43 @@ describe("ChatMessage", () => {
     expect(screen.queryByText("A weaker match from the same guide.")).toBeNull();
   });
 
+  const statusMessage = (output: unknown) =>
+    ({
+      id: "s1",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-check_repair_status",
+          toolCallId: "c1",
+          state: "output-available",
+          input: { reference: "T-1A2B3C", customerPhone: "9812345678" },
+          output,
+        },
+      ],
+    }) as UIMessage;
+
+  it("shows a found repair as a status card with its last update", () => {
+    renderMessage(
+      statusMessage({
+        found: true,
+        reference: "T-1A2B3C",
+        kind: "repair",
+        deviceType: "laptop",
+        status: "in_progress",
+        requestedOn: "2026-12-20",
+        updatedOn: "2026-12-23",
+      }),
+    );
+    expect(screen.getByText("Being worked on")).toBeInTheDocument();
+    expect(screen.getByText("Reference T-1A2B3C")).toBeInTheDocument();
+    expect(screen.getByText(/Last updated 23 Dec/)).toBeInTheDocument();
+  });
+
+  it("leaves a booking that wasn't found to the assistant's own words", () => {
+    renderMessage(statusMessage({ found: false, reason: "no_match" }));
+    expect(screen.getByTestId("chat-message-assistant")).toBeEmptyDOMElement();
+  });
+
   it("does not label the customer's own message", () => {
     renderMessage({ id: "u1", role: "user", parts: [{ type: "text", text: "hi" }] });
     expect(screen.queryByText("AI-generated answer")).toBeNull();

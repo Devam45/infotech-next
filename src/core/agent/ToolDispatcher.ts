@@ -23,12 +23,22 @@ import type {
   ILeadRepository,
   ITicketRepository,
 } from "@/ports/IRepository";
-import type { Conversation, DeviceType, Lead, LeadInput, Ticket, TicketInput } from "@/ports/types";
+import type {
+  Conversation,
+  DeviceType,
+  Lead,
+  LeadInput,
+  Ticket,
+  TicketInput,
+  TicketStatus,
+} from "@/ports/types";
 import type { SupportedLanguage } from "@/ports/ILanguageDetector";
 import type { IAuditLog } from "@/ports/ICopilot";
 import { logger } from "@/lib/logger";
 import { normalizeIndianPhone } from "@/lib/phone-utils";
 import { knowledgeText } from "@/lib/price-passages";
+import { referenceCode } from "@/lib/reference-code";
+import { zonedDate } from "@/lib/shop-closure";
 import { CONSENT_NOTICE_VERSION } from "@/core/domain/consent";
 import type { z } from "zod";
 import type { toolParameterSchemas, toolResultSchemas } from "./tool-schemas";
@@ -41,11 +51,13 @@ export type QueryKnowledgeResult = z.infer<typeof toolResultSchemas.query_knowle
 export type SearchInventoryResult = z.infer<typeof toolResultSchemas.search_inventory>;
 export type CreateLeadResult = z.infer<typeof toolResultSchemas.create_lead>;
 export type CreateTicketResult = z.infer<typeof toolResultSchemas.create_ticket>;
+export type CheckRepairStatusResult = z.infer<typeof toolResultSchemas.check_repair_status>;
 
 type QueryKnowledgeParams = z.infer<typeof toolParameterSchemas.query_knowledge>;
 type SearchInventoryParams = z.infer<typeof toolParameterSchemas.search_inventory>;
 type CreateLeadParams = z.infer<typeof toolParameterSchemas.create_lead>;
 type CreateTicketParams = z.infer<typeof toolParameterSchemas.create_ticket>;
+type CheckRepairStatusParams = z.infer<typeof toolParameterSchemas.check_repair_status>;
 
 /** Per-request context the tools need but the model must not control. */
 export interface ToolContext {
@@ -53,6 +65,10 @@ export interface ToolContext {
   conversationId: string | null;
   /** The owner is updating prices (PRICES_ON_REQUEST): search results carry none. */
   pricesOnRequest?: boolean;
+  /** The shop's IANA time zone, for the dates in results. */
+  timeZone?: string;
+  /** The number customers should call, for results that ask them to. */
+  shopPhone?: string;
 }
 
 export interface CaptureNotifier {
@@ -79,6 +95,9 @@ export interface ToolDispatcherDeps {
 const KNOWLEDGE_LIMIT = 5;
 const KNOWLEDGE_THRESHOLD = 0.5;
 const INVENTORY_THRESHOLD = 0.4;
+const ALL_TICKET_STATUSES: TicketStatus[] = ["new", "in_progress", "completed", "cancelled"];
+/** Newest bookings of one phone number to look through. */
+const STATUS_LOOKUP_LIMIT = 50;
 
 // ============================================================================
 // DISPATCHER
@@ -311,6 +330,56 @@ export class ToolDispatcher {
   }
 
   // --------------------------------------------------------------------------
+  // check_repair_status
+  // --------------------------------------------------------------------------
+
+  /**
+   * Status of a booked repair or installation. The code and the phone must
+   * belong to the same booking, and a mismatch never says which one was
+   * wrong, so the tool can't be used to find out who booked what.
+   */
+  async checkRepairStatus(
+    args: CheckRepairStatusParams,
+    context: ToolContext,
+  ): Promise<CheckRepairStatusResult> {
+    const phone = normalizeIndianPhone(args.customerPhone);
+    if (phone === null) return { found: false, reason: "invalid_phone" };
+
+    let tickets: Ticket[];
+    try {
+      tickets = await this.deps.tickets.search({
+        statuses: ALL_TICKET_STATUSES,
+        query: phone,
+        limit: STATUS_LOOKUP_LIMIT,
+      });
+    } catch (e) {
+      logger.error("check_repair_status failed", {
+        err: e instanceof Error ? e.message : String(e),
+      });
+      return { found: false, reason: "lookup_failed" };
+    }
+
+    // Codes are hex, so the T prefix, spaces and dashes can all be dropped.
+    const code = `T-${args.reference.toUpperCase().replace(/[^0-9A-F]/g, "")}`;
+    const ticket = tickets.find(
+      (t) => t.customer_phone === phone && referenceCode("T", t.id) === code,
+    );
+    logger.info("repair status checked", { found: Boolean(ticket) });
+    if (!ticket) return { found: false, reason: "no_match" };
+
+    const day = (iso: string) => zonedDate(new Date(iso), context.timeZone ?? "UTC");
+    return {
+      found: true,
+      reference: code,
+      kind: ticket.is_installation ? "installation" : "repair",
+      deviceType: ticket.device_type,
+      status: ticket.status,
+      requestedOn: day(ticket.created_at),
+      updatedOn: day(ticket.updated_at),
+    };
+  }
+
+  // --------------------------------------------------------------------------
 
   /**
    * Attach customer details and intent to the conversation row so the
@@ -336,11 +405,6 @@ export class ToolDispatcher {
 // ============================================================================
 // HELPERS
 // ============================================================================
-
-/** Short, human-quotable reference like "L-1A2B3C". */
-export function referenceCode(prefix: "L" | "T", id: string): string {
-  return `${prefix}-${id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
-}
 
 function firstName(full: string): string {
   return full.trim().split(/\s+/)[0] ?? full;

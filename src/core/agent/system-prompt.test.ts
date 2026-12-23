@@ -82,9 +82,15 @@ describe("buildSystemPrompt — structure", () => {
     expect(prompt).not.toContain("null");
   });
 
-  it("documents all four tools", () => {
+  it("documents all five tools", () => {
     const prompt = build();
-    for (const tool of ["query_knowledge", "search_inventory", "create_lead", "create_ticket"]) {
+    for (const tool of [
+      "query_knowledge",
+      "search_inventory",
+      "create_lead",
+      "create_ticket",
+      "check_repair_status",
+    ]) {
       expect(prompt).toContain(tool);
     }
   });
@@ -96,6 +102,8 @@ describe("buildSystemPrompt — shop facts come from settings", () => {
     expect(prompt).toContain("Test Computers and Services");
     expect(prompt).toContain("Asha Owner");
     expect(prompt).toContain("+919000000001");
+    expect(prompt).toContain("Second phone number: 022-0000000");
+    expect(prompt).not.toMatch(/landline/i);
     expect(prompt).toContain("Testnagar");
     expect(prompt).toContain("Dell, HP");
   });
@@ -106,7 +114,7 @@ describe("buildSystemPrompt — shop facts come from settings", () => {
     });
     expect(prompt).toContain("Vikram Rao");
     expect(prompt).not.toContain("Asha");
-    expect(prompt).not.toContain("Landline:");
+    expect(prompt).not.toMatch(/second (phone )?number/i);
   });
 
   it("describes the weekly hours, including closed days", () => {

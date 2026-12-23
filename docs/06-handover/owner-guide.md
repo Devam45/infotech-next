@@ -44,6 +44,10 @@ within seconds**, and it appears in **Inbox**.
 
 **Repairs**: the same, with **New → In progress → Completed** (or **Cancelled**).
 
+> **Keep the repair status up to date: customers can see it.** In the website chat they can ask
+> "is my repair ready?" with their **T- code** and phone number, and the assistant tells them the
+> status you set here. The code is on each repair card, in case a customer has lost it.
+
 > **Goal: answer every lead the same day.** A lead left on **New** for 2 days is usually a lost
 > customer.
 
@@ -79,6 +83,16 @@ Several products sold out? Tick them → **Mark out of stock**.
 **Copilot** lets you type changes the way you'd say them, in English, हिंदी or मराठी, for
 example: _"HP Victus 15 arrived, 72–76k, 3 pieces"_. It prepares the change; **nothing changes
 until you tap Approve**.
+
+It also helps you decide and reply:
+
+- _"What needs my attention today?"_ lists who has waited longest, urgent repairs, and products
+  without stock, a photo or a price.
+- _"Draft a WhatsApp reply to the newest lead"_ reads that customer's chat and writes a message.
+  Change what you like, tap **WhatsApp**, and send it yourself. **Nothing is sent for you.**
+  If the card shows a yellow warning, check the stock, warranty, price and dates before sending.
+- _"What do customers ask that the chat can't answer?"_ finds the gaps. Tell it the answer, and it
+  prepares the FAQ for you to approve.
 
 ---
 
@@ -172,6 +186,7 @@ Do these together once, on your own phone:
 - [ ] Change one product's stock with **− / +**
 - [ ] Add a product with a price range and a photo
 - [ ] Use **Copilot** to update a product, then **Approve**
+- [ ] Ask **Copilot** what needs your attention, and let it draft one WhatsApp reply
 - [ ] Approve a review and make it **Featured**
 - [ ] Change one day's opening hours, check the website, change it back
 - [ ] Switch the AI assistant off, see the WhatsApp message in the chat, switch it back on

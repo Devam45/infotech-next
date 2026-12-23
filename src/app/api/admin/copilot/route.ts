@@ -1,7 +1,8 @@
 /**
  * POST /api/admin/copilot — the owner copilot's chat stream (ADR-012).
  *
- * Owner-only. The agent can read catalog/leads/tickets and PROPOSE changes;
+ * Owner-only. The agent can read catalog/leads/tickets/chats, draft WhatsApp
+ * messages the owner sends themselves, and PROPOSE changes;
  * proposals are executed only when the owner approves them in the UI
  * (server actions in admin/copilot/actions.ts), and every execution is
  * written to the audit log.
@@ -83,6 +84,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       categories: container.categoryRepository,
       leads: container.leadRepository,
       tickets: container.ticketRepository,
+      reviews: container.reviewRepository,
+      productImages: container.productImageService,
+      conversations: container.conversationRepository,
+      faqs: container.faqRepository,
+      gapFinder: container.knowledgeGapFinder,
+      judge: container.answerJudge,
       actor,
     });
     const trace = await startTurnTrace({

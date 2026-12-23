@@ -238,6 +238,8 @@ export class AgentOrchestrator {
     const tools = buildAgentTools(this.deps.toolDispatcher, {
       conversationId: request.conversationId,
       pricesOnRequest: request.pricesOnRequest,
+      timeZone: settings.time_zone,
+      shopPhone: settings.phone_mobile,
     });
     const allowedTools = (Object.keys(tools) as AgentToolName[]).filter(
       (name) => !injectionSuspected || !WRITE_TOOLS.includes(name),
