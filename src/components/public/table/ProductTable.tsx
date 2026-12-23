@@ -3,8 +3,8 @@
 /**
  * A further stretch of the demo table: each featured product stands on it
  * as a switched-on unit, its real photo on the screen (or its brand on the
- * wallpaper when there is none), with a spec tag carrying the full price
- * range, stock and "Ask AI". Wide screens show the stretch whole and
+ * wallpaper when there is none), with a spec tag below carrying the price,
+ * stock and "Ask AI". Wide screens show the stretch whole and
  * light the unit you point at; phones swipe it.
  */
 
@@ -18,7 +18,6 @@ import { interpolate, publicPriceLabel } from "@/i18n/format";
 import { useChatController } from "@/components/public/chat/ChatProvider";
 import { productTitle } from "@/lib/product-title";
 import { cn } from "@/lib/utils";
-import { SpecCable } from "./Fixtures";
 import { DemoLaptop, type Hue } from "./DemoLaptop";
 
 const HUES: Hue[] = ["coral", "violet", "mint", "sunset"];
@@ -31,15 +30,18 @@ export function ProductTable({ products }: { products: ProductCardData[] }) {
   const [focus, setFocus] = useState(0);
   const [pointed, setPointed] = useState<number | null>(null);
 
-  // Phones: the unit in the middle of the swipe row is in focus.
+  // Phones: the unit in the middle of the swipe row is in focus. Wide
+  // screens show the whole row, so the first stays lit until one is pointed at.
   useEffect(() => {
+    const row = track.current;
     const io = new IntersectionObserver(
       (entries) => {
+        if (!row || row.scrollWidth <= row.clientWidth) return;
         for (const e of entries) {
           if (e.isIntersecting) setFocus(Number((e.target as HTMLElement).dataset.index));
         }
       },
-      { root: track.current, threshold: 0.6 },
+      { root: row, threshold: 0.6 },
     );
     unitRefs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
@@ -79,10 +81,10 @@ export function ProductTable({ products }: { products: ProductCardData[] }) {
                     />
                   ) : (
                     <div className="flex h-full flex-col justify-end">
-                      <span className="font-display text-[clamp(1.6rem,3vw,2.6rem)] font-extrabold uppercase leading-none">
+                      <span className="line-clamp-2 font-display text-[clamp(1.25rem,11cqw,2.6rem)] font-extrabold uppercase leading-none">
                         {product.brand ?? product.name.split(" ")[0]}
                       </span>
-                      <span className="mt-1 text-[clamp(0.7rem,0.9vw,0.85rem)] font-medium text-white/90">
+                      <span className="mt-1 text-[clamp(0.7rem,4.4cqw,0.9rem)] font-medium text-white/90">
                         {t.common.photoOnRequest}
                       </span>
                     </div>
@@ -90,19 +92,15 @@ export function ProductTable({ products }: { products: ProductCardData[] }) {
                 </DemoLaptop>
               </Link>
 
-              {/* The spec tag on its security cable. */}
-              <div className="relative mt-1 pl-3 pt-7">
-                <SpecCable />
-                <div
-                  data-awake={awake}
-                  className="spec-tag surface relative w-[min(17rem,88%)] rounded-xl px-4 pb-3 pt-6 text-left"
-                >
+              {/* The spec tag. */}
+              <div className="relative mt-4">
+                <div className="surface relative w-[min(17rem,88%)] rounded-xl px-4 pb-3 pt-4 text-left">
                   <span aria-hidden="true" className="tabular absolute right-3 top-2.5 text-[13px] font-semibold text-ink-soft">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <Link
                     href={`/inventory/${product.id}`}
-                    className="mt-0.5 block font-display text-lg font-bold leading-tight text-ink hover:text-brand"
+                    className="mt-0.5 block pr-6 font-display text-lg font-bold leading-tight text-ink hover:text-brand"
                   >
                     {product.name}
                   </Link>

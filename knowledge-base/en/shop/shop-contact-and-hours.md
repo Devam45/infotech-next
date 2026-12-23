@@ -21,26 +21,24 @@ We are on Bhagat Singh Road in Dombivli East, near the Bank of India. If you are
 ## Contact numbers
 
 **Mobile and WhatsApp:** +91 98202 61344
-**Landline:** 0251-2801545
+**Second number:** +91 93219 26241
 **Email:** rjdixit@yahoo.com
 
 WhatsApp is the fastest way to reach us for non-urgent questions, repair status updates, or to describe a problem before visiting. We respond to WhatsApp messages during shop hours and sometimes outside them.
-
-The landline reaches the shop directly during business hours.
 
 ## Shop hours
 
 | Day       | Morning            | Afternoon / Evening |
 | --------- | ------------------ | ------------------- |
 | Monday    | 10:00 AM – 1:00 PM | Closed (half day)   |
-| Tuesday   | 10:00 AM – 2:00 PM | 5:00 PM – 9:00 PM   |
-| Wednesday | 10:00 AM – 2:00 PM | 5:00 PM – 9:00 PM   |
-| Thursday  | 10:00 AM – 2:00 PM | 5:00 PM – 9:00 PM   |
-| Friday    | 10:00 AM – 2:00 PM | 5:00 PM – 9:00 PM   |
-| Saturday  | 10:00 AM – 2:00 PM | 5:00 PM – 9:00 PM   |
-| Sunday    | 10:00 AM – 2:00 PM | 5:00 PM – 9:00 PM   |
+| Tuesday   | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
+| Wednesday | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
+| Thursday  | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
+| Friday    | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
+| Saturday  | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
+| Sunday    | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
 
-**Lunch break:** 2:00 PM – 5:00 PM daily (including Monday — Monday closes at 1 PM for the full afternoon).
+**Lunch break:** 1:30 PM – 2:00 PM, Tuesday to Sunday. Monday is a half day: the shop closes at 1 PM.
 
 The shop is closed on major public holidays. If you are coming specifically for a repair or purchase and are unsure whether we are open, WhatsApp before visiting.
 
@@ -54,7 +52,7 @@ For non-urgent questions (pricing, availability, advice), our chat assistant on 
 
 Infotech Systems was founded in 2010 by Rahul Dixit. We have been in Dombivli East for over 15 years, serving individuals, families, students, and small businesses across Dombivli and the surrounding areas.
 
-We are a family-run business. When you call the landline or WhatsApp the mobile, you are reaching Rahul or someone from the family — not a call centre. When you bring a device in for repair, Rahul assesses it personally.
+We are a family-run business. When you call or WhatsApp us, you are reaching Rahul or someone from the family — not a call centre. When you bring a device in for repair, Rahul assesses it personally.
 
 Our quality policy, which we have followed since founding: _We shall deliver defect-free products, services and solutions to meet the requirements of our external customers — the first time, every time._
 

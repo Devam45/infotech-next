@@ -72,7 +72,6 @@ export async function PublicFooter() {
                   <a href={telUrl(shop.phone_landline)} className={LINK}>
                     <Phone className="h-4 w-4" aria-hidden="true" />
                     <span className="tabular">{shop.phone_landline}</span>
-                    <span className="text-ink-soft">({t.common.landline})</span>
                   </a>
                 )}
                 {shop.email && (

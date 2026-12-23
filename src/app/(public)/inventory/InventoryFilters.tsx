@@ -53,8 +53,12 @@ export function InventoryFilters({ categories, brands }: Props) {
     updateParams({ q: searchInput.trim() || null, page: null });
   }
 
+  // One category is no choice: the menu appears once a second one has products.
+  const showCategories = categories.length > 1;
   const hasActiveFilters =
-    currentQ !== "" || currentCategory !== ALL_VALUE || currentBrand !== ALL_VALUE;
+    currentQ !== "" ||
+    (showCategories && currentCategory !== ALL_VALUE) ||
+    currentBrand !== ALL_VALUE;
 
   return (
     <div className="space-y-4">
@@ -113,22 +117,24 @@ export function InventoryFilters({ categories, brands }: Props) {
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           {t.inventory.filter}
         </div>
-        <Select
-          value={currentCategory}
-          onValueChange={(v) => updateParams({ category: v, page: null })}
-        >
-          <SelectTrigger className={selectClass} aria-label={t.inventory.category}>
-            <SelectValue placeholder={t.inventory.category} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_VALUE}>{t.inventory.allCategories}</SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat.slug} value={cat.slug}>
-                {cat.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {showCategories && (
+          <Select
+            value={currentCategory}
+            onValueChange={(v) => updateParams({ category: v, page: null })}
+          >
+            <SelectTrigger className={selectClass} aria-label={t.inventory.category}>
+              <SelectValue placeholder={t.inventory.category} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_VALUE}>{t.inventory.allCategories}</SelectItem>
+              {categories.map((cat) => (
+                <SelectItem key={cat.slug} value={cat.slug}>
+                  {cat.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         <Select value={currentBrand} onValueChange={(v) => updateParams({ brand: v, page: null })}>
           <SelectTrigger className={selectClass} aria-label={t.inventory.brand}>
             <SelectValue placeholder={t.inventory.brand} />

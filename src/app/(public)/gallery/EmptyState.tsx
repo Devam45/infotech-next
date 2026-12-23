@@ -11,7 +11,7 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
 
   return (
     <div className="mx-auto mt-12 max-w-md text-center">
-      <div className="mx-auto inline-flex h-24 w-24 items-center justify-center rounded-full bg-brand">
+      <div className="mx-auto inline-flex h-24 w-24 items-center justify-center rounded-full bg-brand/10">
         <Camera className="h-10 w-10 text-brand" aria-hidden="true" />
       </div>
       <h2 className="mt-6 font-display text-2xl font-bold tracking-tight text-ink">

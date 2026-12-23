@@ -64,8 +64,8 @@ Monitors, keyboards, mice, headsets, webcams, UPS, networking equipment, pen dri
 **दुकान का पता:** Shop No. 1/A, Parshuram Bhuvan, Patkarwada, Bhagat Singh Road, Near Bank of India, Dombivli East, Maharashtra 421201
 
 **Mobile / WhatsApp:** +91 98202 61344
-**Landline:** 0251-2801545
+**दूसरा नंबर:** +91 93219 26241
 
 **Timing:**
 सोमवार: सुबह 10 बजे से 1 बजे तक (half day)
-मंगल से रविवार: सुबह 10 बजे से 2 बजे तक, और शाम 5 बजे से रात 9 बजे तक
+मंगल से रविवार: सुबह 10 बजे से दोपहर 1:30 बजे तक, और दोपहर 2 बजे से रात 9 बजे तक

@@ -286,7 +286,7 @@ export function ContactContent({
                   className="mt-3 inline-flex items-center gap-1.5 text-[15px] text-ink-soft hover:text-brand"
                 >
                   <Phone className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                  {interpolate(t.contact.landline, { landline: shop.phone_landline })}
+                  {shop.phone_landline}
                 </a>
               )}
             </div>
