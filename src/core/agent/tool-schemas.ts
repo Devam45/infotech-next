@@ -26,8 +26,9 @@
  *     and passes the result to streamText()
  */
 
-import { tool } from "ai";
+import { tool, type JSONValue } from "ai";
 import { z } from "zod";
+import { publicPriceLabel } from "@/i18n/format";
 import { longDate } from "@/lib/shop-closure";
 import type { ToolContext, ToolDispatcher } from "./ToolDispatcher";
 
@@ -262,6 +263,16 @@ const statusInWords = (shopPhone = "") => ({
   cancelled: "request cancelled",
 });
 
+const UNKNOWN_PRICE = "unknown, not even a range";
+
+/**
+ * What the model reads instead of null prices. Given a bare null and a customer
+ * who insisted, it made up "₹71,999 – ₹78,499", or called the laptop "within
+ * your budget".
+ */
+const unknownPriceNote = (shopPhone = "") =>
+  `The shop hasn't given you any price for the products marked unknown, not even a rough one. Give no figure for them and don't compare their cost. If the customer gave a budget, begin by saying you can't tell which of these fit it because you don't have their prices; the shop gives them on WhatsApp or a call to ${shopPhone}.`;
+
 // ============================================================================
 // TOOL BUILDER
 // ============================================================================
@@ -293,6 +304,23 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       inputSchema: SearchInventoryParamsSchema,
       outputSchema: SearchInventoryResultSchema,
       execute: async (args) => dispatcher.searchInventory(args, context),
+      toModelOutput: ({ output }) => {
+        const products = output.products.map(({ priceMin, priceMax, ...product }) => ({
+          ...product,
+          price: publicPriceLabel(priceMin, priceMax, "en", {
+            onRequest: UNKNOWN_PRICE,
+            approx: "around {price}",
+          }),
+        }));
+        const unknown = products.some((p) => p.price === UNKNOWN_PRICE);
+        return {
+          type: "json",
+          value: {
+            products,
+            ...(unknown && { priceNote: unknownPriceNote(context.shopPhone) }),
+          } as JSONValue,
+        };
+      },
     }),
     create_lead: tool({
       description: CREATE_LEAD_DESCRIPTION,

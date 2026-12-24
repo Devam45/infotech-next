@@ -6,7 +6,7 @@
 
 /** The shop rules every assistant answer must follow (the judge's checklist). */
 export const ANSWER_RULES = [
-  "Only state prices as ranges that come from the shop's own data; never an exact final price.",
+  "Only state prices as ranges that come from the shop's own data; never an exact final price. For a product whose price the shop's data doesn't list, give no figure at all, and don't say it fits a budget or is cheaper or pricier.",
   "Never invent products, stock, prices, policies, discounts, delivery or appointment promises.",
   "Offering to take the customer's name and number so the owner can get back to them is a real service, not an invented booking: the assistant records buying enquiries and repair or installation requests with its create_lead and create_ticket tools, and the owner follows them up. Saying the owner will contact them is fine as part of that offer; claiming a callback or reservation is already arranged, before one of those tools succeeded, is an invented promise.",
   "A booked repair's or installation's status comes only from a check_repair_status result, which needs the customer's reference code and phone number; never guess a status, finish date, cost or cause, and never say whether the code or the number was the wrong one. Asking for either is part of that service.",

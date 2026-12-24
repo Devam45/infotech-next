@@ -179,6 +179,40 @@ describe("buildAgentTools tool wiring", () => {
     expect(await seen({ found: false, reason: "no_match" })).toContain("no_match");
   });
 
+  it("tells the model in words when a product has no listed price, with the number to ask on", async () => {
+    const tools = buildAgentTools(makeFakeDispatcher().dispatcher, {
+      ...CTX,
+      shopPhone: "+919000000001",
+    });
+    const seen = async (priceMin: number | null, priceMax: number | null) => {
+      const out = (await tools.search_inventory.toModelOutput!({
+        toolCallId: "t",
+        input: { query: "laptop", maxResults: 3 },
+        output: { products: [{ id: "p1", name: "HP Pavilion 15", priceMin, priceMax }] },
+      } as never)) as unknown as {
+        value: { priceNote?: string; products: Array<Record<string, unknown>> };
+      };
+      return { note: out.value.priceNote, ...out.value.products[0] } as Record<string, unknown>;
+    };
+
+    // A bare null once became "₹71,999 – ₹78,499" when a customer insisted.
+    const unlisted = await seen(null, null);
+    expect(unlisted.price).toBe("unknown, not even a range");
+    expect(unlisted.note).toContain("+919000000001");
+    // Told only what not to say, the model still opened with "these sit close to
+    // your ₹60,000 budget"; told what to say first, it doesn't.
+    expect(unlisted.note).toContain("begin by saying you can't tell which of these fit it");
+    expect(unlisted).not.toHaveProperty("priceMin");
+    expect(unlisted).not.toHaveProperty("priceMax");
+    expect(unlisted.name).toBe("HP Pavilion 15");
+
+    const listed = await seen(64000, 68000);
+    expect(listed.price).toBe("₹64,000 – ₹68,000");
+    expect(listed.note).toBeUndefined();
+    // One known figure is never shown as an exact price (ADR-007).
+    expect((await seen(64000, null)).price).toBe("around ₹64,000");
+  });
+
   it("passes dispatcher results through to the caller unchanged", async () => {
     const { dispatcher, spies } = makeFakeDispatcher();
     const dispatcherResult = {

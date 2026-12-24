@@ -38,6 +38,18 @@ describe("buildSystemPrompt — prices on request", () => {
     );
   });
 
+  it("allows no figure and no budget claim for a product without a listed price", () => {
+    const prompt = build();
+    expect(prompt).toContain("says a price is unknown");
+    expect(prompt).toContain("not even a rough one");
+    // "Say when a budget probably isn't enough" needs a price to compare with.
+    expect(prompt).toContain(
+      "say when a listed price is above their budget, and that you can't tell what fits when a price is unknown",
+    );
+    // While prices are on request, no product has one and the stricter rule applies.
+    expect(build({ pricesOnRequest: true })).not.toContain("says a price is unknown");
+  });
+
   it("states no price at all and sends price questions to the owner while prices are on request", () => {
     const s = makeShopSettings();
     const prompt = build({ settings: s, pricesOnRequest: true });

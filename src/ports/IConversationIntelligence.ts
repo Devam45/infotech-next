@@ -49,7 +49,7 @@ export interface JudgeInput {
   /** Earlier turns, for context. */
   history: TranscriptLine[];
   toolsUsed: string[];
-  /** What those tools returned (the shop's real data), when available. */
+  /** What those tools returned (the shop's real data): "" = nothing, undefined = not known. */
   toolResults?: string;
   /** Plain-text shop facts the answer may rely on. */
   shopContext: string;

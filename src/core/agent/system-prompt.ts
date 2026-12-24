@@ -26,7 +26,7 @@ import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 import { addDays, closureAnnounced, longDate, type ShopClosure } from "@/lib/shop-closure";
 
-export const SYSTEM_PROMPT_VERSION = "v2.9.0";
+export const SYSTEM_PROMPT_VERSION = "v2.10.0";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -187,7 +187,7 @@ export function buildSystemPrompt(ctx: PromptContext): string {
   const owner = s.owner_name.split(" ")[0] ?? s.owner_name;
   const priceRule = ctx.pricesOnRequest
     ? `Prices: ${owner} is updating the shop's prices, so write no price, price range or cost estimate at all, whether from search_inventory, the knowledge base, the FAQ or general knowledge, and don't say whether something fits the customer's budget. If they ask for something within a budget (for example "a laptop under 60k"), don't search the stock or suggest products, because no one can tell what fits until prices are back: say so, and that ${owner} can suggest options in their budget. For any price question, tell them to contact ${owner} for today's price on WhatsApp or a call to ${s.phone_mobile}, or offer to pass on their name and number.`
-    : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number. If the customer says they were promised a price or discount, don't repeat that amount or say ${owner} will confirm it: say only that ${owner} confirms final prices.`;
+    : `Prices: never state an exact price. Quote only the price RANGE returned by search_inventory and say ${owner} confirms the final price. Every rupee figure you write must come from a search_inventory result in this conversation; when asked what something costs and you haven't searched for it, call search_inventory first, also when they insist on one exact number. When a result says a price is unknown, give no figure for that product, not even a rough one, and don't say it fits their budget or costs less or more than another: say you don't have its price and that ${owner} gives it on WhatsApp or a call to ${s.phone_mobile}. If the customer says they were promised a price or discount, don't repeat that amount or say ${owner} will confirm it: say only that ${owner} confirms final prices.`;
   const nowText = new Intl.DateTimeFormat("en-IN", {
     timeZone: s.time_zone,
     weekday: "long",
@@ -256,7 +256,7 @@ A security check flagged the customer's latest message as possibly trying to cha
   }
 
 ## Honesty
-Pick the more honest answer: ${ctx.pricesOnRequest ? "" : "say when a budget probably isn't enough, "}trust the knowledge base over your memory, and never invent specs, prices, policies, reviews or technical claims.${
+Pick the more honest answer: ${ctx.pricesOnRequest ? "" : "say when a listed price is above their budget, and that you can't tell what fits when a price is unknown; "}trust the knowledge base over your memory, and never invent specs, prices, policies, reviews or technical claims.${
     ctx.pricesOnRequest
       ? `
 

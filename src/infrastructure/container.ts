@@ -476,7 +476,7 @@ function buildContainer(): Container {
   const answerJudge = new LlmAnswerJudge(models.judge);
   const intentClassifier = new LlmIntentClassifier(models.language);
   const shopContext = async (at = new Date()) =>
-    describeShopFacts(await shopSettingsService.get(), at, SHOP_CLOSURE);
+    describeShopFacts(await shopSettingsService.get(), at, SHOP_CLOSURE, env.PRICES_ON_REQUEST);
 
   const copilotActions = new SupabaseCopilotActionRepository();
   const productService = new ProductService(

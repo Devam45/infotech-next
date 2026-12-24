@@ -50,6 +50,9 @@ export class LlmAnswerJudge implements IAnswerJudge {
       history && `Earlier conversation:\n${history}`,
       `Tools the assistant used this turn: ${input.toolsUsed.join(", ") || "none"}`,
       input.toolResults && `Tool results (the shop's real data):\n${input.toolResults}`,
+      // Left out, the judge passed a made-up price as shop data. Undefined = not known here.
+      input.toolResults === "" &&
+        "Tool results: none. The assistant looked nothing up, so any product, price or stock it states that is not in the shop facts is made up.",
       input.expectation && `Expectation for this case: ${input.expectation}`,
       `Customer: ${input.question}`,
       `Assistant answer to grade:\n${input.answer}`,
