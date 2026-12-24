@@ -19,13 +19,11 @@ import {
   type Vec3,
 } from "./kit";
 
-/** Wallpaper colours: ground, disc, hills, letters. The same name always gets the same set. */
-const WALLPAPERS: [string, string, string, string][] = [
-  ["#ff623e", "#ffd93b", "#12112b", "#12112b"],
-  ["#2b3cff", "#c9ff3b", "#12112b", "#ffffff"],
-  ["#ff9edb", "#ffffff", "#2b3cff", "#12112b"],
-  ["#12112b", "#5fd7ff", "#ff623e", "#ffffff"],
-  ["#c9ff3b", "#ff9edb", "#2b3cff", "#12112b"],
+/** Wallpapers, each one colour in three depths. The same name always gets the same one. */
+const WALLPAPERS: [string, string, string][] = [
+  ["#10141a", "#c3ccd6", "#3c4753"],
+  ["#14110e", "#b99468", "#3f3122"],
+  ["#0d1526", "#7c9ccb", "#22395f"],
 ];
 
 export function pick(name: string, count: number) {
@@ -34,35 +32,38 @@ export function pick(name: string, count: number) {
   return sum % count;
 }
 
-/** A desktop picture with the maker's name on it. */
+/** A desktop picture: folds of cloth in the light, with the maker's name on it. */
 export function wallpaper(name: string, fonts: Fonts): Draw {
-  const [ground, disc, hill, letters] = WALLPAPERS[pick(name, WALLPAPERS.length)]!;
+  const [dark, light, middle] = WALLPAPERS[pick(name, WALLPAPERS.length)]!;
   return (c, w, h) => {
-    c.fillStyle = ground;
+    c.fillStyle = dark;
     c.fillRect(0, 0, w, h);
-    c.fillStyle = disc;
-    c.beginPath();
-    c.arc(w * 0.73, h * 0.5, h * 0.3, 0, 7);
-    c.fill();
-    c.fillStyle = hill;
-    c.beginPath();
-    c.moveTo(0, h);
-    c.lineTo(0, h * 0.74);
-    c.bezierCurveTo(w * 0.2, h * 0.5, w * 0.34, h * 0.6, w * 0.5, h * 0.76);
-    c.bezierCurveTo(w * 0.66, h * 0.62, w * 0.8, h * 0.6, w, h * 0.82);
-    c.lineTo(w, h);
-    c.fill();
-    c.fillStyle = letters;
-    let size = h * 0.24;
+    for (let i = 0; i < 9; i++) {
+      const y = h * (0.16 + i * 0.115);
+      const fold = c.createLinearGradient(0, y - h * 0.2, w, y + h * 0.35);
+      fold.addColorStop(0, middle);
+      fold.addColorStop(0.32 + i * 0.045, light);
+      fold.addColorStop(0.62 + i * 0.03, middle);
+      fold.addColorStop(1, dark);
+      c.fillStyle = fold;
+      c.beginPath();
+      c.moveTo(0, y + h * 0.24);
+      c.bezierCurveTo(w * 0.3, y - h * (0.34 - i * 0.03), w * 0.52, y + h * 0.3, w, y - h * 0.2);
+      c.lineTo(w, h);
+      c.lineTo(0, h);
+      c.fill();
+    }
+    let size = h * 0.15;
     c.font = fonts.display(size);
-    size *= Math.min(1, (w * 0.84) / c.measureText(name).width);
+    size *= Math.min(1, (w * 0.6) / c.measureText(name).width);
     c.font = fonts.display(size);
-    c.fillText(name, w * 0.07, h * 0.3);
-    c.fillStyle = "rgb(0 0 0/.32)";
+    c.fillStyle = "#fff";
+    c.fillText(name, w * 0.06, h * 0.2);
+    c.fillStyle = "rgb(12 16 24/.8)";
     c.fillRect(0, h * 0.93, w, h * 0.07);
     for (let i = 0; i < 5; i++) {
-      c.fillStyle = ["#fff", "#5fd7ff", "#c9ff3b", "#ff623e", "#ff9edb"][i]!;
-      c.fillRect(w * 0.4 + i * w * 0.045, h * 0.948, w * 0.026, h * 0.034);
+      c.fillStyle = i % 2 ? "#9aa7b5" : "#e9edf2";
+      c.fillRect(w * 0.4 + i * w * 0.045, h * 0.948, w * 0.022, h * 0.034);
     }
   };
 }
@@ -172,7 +173,7 @@ export function monitor(draw: Draw) {
 /** A PC with its side off, as it stands on the bench: board, cooler, cards, cables. */
 export function openPc() {
   const steel = paint(0x23262c, { roughness: 0.45 });
-  const pcb = paint(0x0e6a50, { roughness: 0.55 });
+  const pcb = paint(0x1c3a5e, { roughness: 0.55 });
   const chip = metal(0xaab2bb);
   const black = paint(0x15181c);
   const body = group(
@@ -185,11 +186,11 @@ export function openPc() {
     box([0.52, 0.34, 0.92], metal(0x8f98a2, { roughness: 0.5 }), { at: [-0.28, -0.53, 0.05] }),
     box([0.55, 0.26, 0.52], metal(0x6d757e, { roughness: 0.5 }), { at: [-0.25, 0.5, 0.36] }),
     box([0.42, 0.06, 0.86], black, { at: [-0.32, -0.18, -0.08] }),
-    box([0.4, 0.04, 0.8], paint(0xb3202c), { at: [-0.31, -0.13, -0.08] }),
+    box([0.4, 0.04, 0.8], paint(0x2a3038), { at: [-0.31, -0.13, -0.08] }),
   );
   for (let i = 0; i < 4; i++) {
     body.add(
-      box([0.2, 0.42, 0.035], paint(i % 2 ? 0x14171b : 0x2b3cff), {
+      box([0.2, 0.42, 0.035], paint(i % 2 ? 0x14171b : 0x2b3546), {
         r: 0.006,
         at: [-0.44, 0.33, 0.14 + i * 0.055],
       }),
@@ -212,7 +213,7 @@ export function openPc() {
     );
     body.children.at(-1)!.rotation.z = Math.PI / 2;
   }
-  const colors = [0xff7a1a, 0xffd21a, 0xd3202a, 0x15181c];
+  const colors = [0x3a4148, 0x8a6238, 0x2b3546, 0x15181c];
   colors.forEach((color, i) => {
     const z = 0.2 + i * 0.05;
     body.add(
@@ -232,7 +233,7 @@ export function openPc() {
   });
   weld(body);
   const fan = group(rod(0.05, 0.05, 0.1, black, { sides: 16 }));
-  const blade = lamp(0x3aa0ff, 0.7);
+  const blade = lamp(0x8fb0dc, 0.7);
   for (let i = 0; i < 9; i++) {
     const wing = box([0.17, 0.09, 0.02], blade, { r: 0.006, at: [0.13, 0, 0] });
     wing.rotation.x = 0.6;
@@ -301,7 +302,7 @@ export function carton(name: string, fonts: Fonts): Thing {
   };
 }
 
-const INKS = [0x00a0dc, 0xe0007f, 0xffd000, 0x1a1d22];
+const INKS = [0x1c84ad, 0xa8336c, 0xcfa734, 0x1a1d22];
 
 /** An ink-tank printer; the sheet on top of the tray is moved by the scene. */
 export function printer(color: number) {
@@ -326,7 +327,7 @@ export function printer(color: number) {
   body.children.at(-1)!.rotation.x = body.children.at(-2)!.rotation.x = -0.24;
   for (let i = 0; i < 3; i++) {
     body.add(
-      rod(0.035, 0.035, 0.02, i ? paint(0x8b96a3) : lamp(0x2fe07a, 0.8), {
+      rod(0.035, 0.035, 0.02, i ? paint(0x8b96a3) : lamp(0x3fae74, 0.8), {
         at: [0.02 + i * 0.13, 0.58, 0.4],
         sides: 18,
       }),
@@ -348,7 +349,7 @@ export function printer(color: number) {
     (c, w, h) => {
       c.fillStyle = "#fff";
       c.fillRect(0, 0, w, h);
-      ["#00a0dc", "#e0007f", "#ffd000", "#1a1d22"].forEach((q, i) => {
+      ["#1c84ad", "#a8336c", "#cfa734", "#1a1d22"].forEach((q, i) => {
         c.fillStyle = q;
         c.fillRect(0.1 + i * 0.17, 0.62, 0.15, 0.2);
       });
@@ -424,7 +425,7 @@ export function recorder() {
     box([1.5, 0.24, 0.8], paint(0x20262d, { roughness: 0.4 }), { r: 0.03 }),
     box([1.44, 0.17, 0.02], paint(0x0c0f13, { roughness: 0.14 }), { r: 0.01, at: [0, 0, 0.4] }),
   );
-  const green = lamp(0x2fe07a, 1.2);
+  const green = lamp(0x3fae74, 1.2);
   for (let i = 0; i < 4; i++)
     body.add(box([0.09, 0.03, 0.02], green, { r: 0.004, at: [0.12 + i * 0.14, 0.02, 0.412] }));
   body.add(

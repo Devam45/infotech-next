@@ -24,11 +24,11 @@ import {
   type Vec3,
 } from "./kit";
 
-const BLUE = "#2b3cff";
-const RED = "#ff2f3d";
-const INK = "#12112b";
-const WALL = "#ff9edb";
-const BAND = "#2b3cff";
+const BLUE = "#1d49ab";
+const RED = "#b5141d";
+const INK = "#121927";
+const WALL = "#cfccc5";
+const BAND = "#2b3546";
 
 /** Fresh paint: one flat colour, a breath lighter and darker here and there. */
 function fresh(base: string, seed: number) {
@@ -37,7 +37,7 @@ function fresh(base: string, seed: number) {
     c.fillStyle = base;
     c.fillRect(0, 0, w, h);
     for (let i = 0; i < 90; i++) {
-      c.fillStyle = `rgb(${roll() > 0.5 ? "255 255 255" : "18 17 43"}/${0.025 * roll()})`;
+      c.fillStyle = `rgb(${roll() > 0.5 ? "255 255 255" : "18 25 39"}/${0.025 * roll()})`;
       c.beginPath();
       c.ellipse(roll() * w, roll() * h, 0.4 + roll() * 1.6, 0.2 + roll() * 0.9, roll() * 3, 0, 7);
       c.fill();
@@ -89,12 +89,37 @@ function front() {
   wall(5.8, 4.4, 0, 7.4, WALL, 13);
   const band = matt(0xffffff, { map: picture(12, 2, fresh(BAND, 14), 70), bumpMap: rough });
   for (const x of [-8.9, 8.9]) g.add(box([12, 2, 0.46], band, { r: 0.03, at: [x, 0.4, -0.16] }));
-  const line = matt(0xffffff);
+  const line = matt(0xb5b2ab);
   for (const x of [-8.9, 8.9])
     g.add(box([12, 0.07, 0.48], line, { r: 0.01, at: [x, 1.43, -0.16] }));
 
+  const frame = paint(0x232c3b, { roughness: 0.42 });
+
+  // the shut shop next door: the lane goes on past the end of the wall
+  const door = card(
+    6.4,
+    5.2,
+    (c, w, h) => {
+      c.fillStyle = "#56627a";
+      c.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 0.26) {
+        c.fillStyle = "rgb(12 18 32/.42)";
+        c.fillRect(0, y, w, 0.05);
+        c.fillStyle = "rgb(255 255 255/.12)";
+        c.fillRect(0, y + 0.05, w, 0.03);
+      }
+    },
+    60,
+    { roughness: 0.6 },
+  );
+  door.position.set(-20.6, 2.4, -0.55);
+  g.add(
+    box([12, 11.4, 0.4], matt(0x8f9bb0, { bumpMap: rough }), { r: 0.02, at: [-21, 5.4, -0.8] }),
+    box([7.2, 0.3, 1.1], frame, { at: [-20.6, 5.3, -0.1] }),
+    door,
+  );
+
   // door frame, steps with bright tops, canopy
-  const frame = paint(BLUE, { roughness: 0.3 });
   for (const x of [-1, 1]) {
     g.add(box([0.32, 5.3, 0.66], frame, { at: [x * 2.85, 2.6, 0] }));
     g.add(box([0.12, 5.1, 0.74], frame, { at: [x * 3.06, 2.55, 0] }));
@@ -104,13 +129,13 @@ function front() {
     box([6.3, 0.12, 0.76], frame, { at: [0, 5.5, 0] }),
   );
   const slab = matt(0xffffff, {
-    map: picture(7.6, 1.9, fresh("#eceef8", 21), 80),
+    map: picture(7.6, 1.9, fresh("#c4c1b9", 21), 80),
     bumpMap: rough,
   });
   g.add(box([7.6, 0.34, 1.95], slab, { r: 0.04, at: [0, 5.87, 0.85] }));
-  g.add(box([7.66, 0.1, 0.1], matt(0xffffff), { r: 0.02, at: [0, 5.72, 1.8] }));
-  const riser = matt(0xe4e6f4, { bumpMap: rough });
-  const tread = paint(0xc9ff3b, { roughness: 0.45 });
+  g.add(box([7.66, 0.1, 0.1], matt(0x232c3b), { r: 0.02, at: [0, 5.72, 1.8] }));
+  const riser = matt(0x9d9a93, { bumpMap: rough });
+  const tread = paint(0xb9b6ae, { roughness: 0.7 });
   g.add(
     box([7, 0.2, 1.6], riser, { at: [0, -0.18, 0.85] }),
     box([7, 0.06, 1.62], tread, { at: [0, -0.06, 0.85] }),
@@ -123,10 +148,10 @@ function front() {
     card(1.9, 0.62, (c, w, h) => {
       c.fillStyle = INK;
       c.fillRect(0, 0, w, h);
-      c.strokeStyle = "#ffffff";
+      c.strokeStyle = "#8b6f4a";
       c.lineWidth = 0.05;
       c.strokeRect(0.07, 0.07, w - 0.14, h - 0.14);
-      c.fillStyle = "#ff9edb";
+      c.fillStyle = "#a88255";
       for (let i = 0; i < 9; i++) c.fillRect(0.2 + i * 0.17, 0.2, 0.08, 0.22);
     }),
   );
@@ -195,7 +220,7 @@ function front() {
   g.add(unit, contact(2.4, 1.7, [-6.55, 6.35, 0.015], 0.5, "back"));
 
   // a grilled window with wooden shutters
-  const wood = paint(0xffffff, { roughness: 0.4 });
+  const wood = paint(0x4a3524, { roughness: 0.5 });
   const pane = group(box([1.9, 2.3, 0.1], paint(0x18313a, { roughness: 0.12 })));
   for (const x of [-1.02, 1.02]) pane.add(box([0.16, 2.6, 0.26], wood, { at: [x, 0, 0.06] }));
   for (const y of [-1.22, 1.22]) pane.add(box([2.2, 0.16, 0.26], wood, { at: [0, y, 0.06] }));
@@ -215,37 +240,37 @@ function front() {
 function lane() {
   const roll = dice(311);
   const ground = card(
-    30,
+    40,
     15,
     (c, w, h) => {
-      c.fillStyle = "#a9adc6";
+      c.fillStyle = "#83868a";
       c.fillRect(0, 0, w, h);
       for (let y = 0, row = 0; y < h; y += 0.78, row++) {
         for (let x = -1; x < w; x += 1.3) {
           const light = 62 + roll() * 12;
-          c.fillStyle = `hsl(${230 + roll() * 10} ${14 + roll() * 8}% ${light + 8}%)`;
+          c.fillStyle = `hsl(${32 + roll() * 12} ${4 + roll() * 5}% ${light}%)`;
           c.beginPath();
           c.roundRect(x + (row % 2) * 0.65 + 0.03, y + 0.03, 1.24, 0.72, 0.06);
           c.fill();
         }
       }
       for (let i = 0; i < 90; i++) {
-        c.fillStyle = `rgb(50 50 90/${roll() * 0.07})`;
+        c.fillStyle = `rgb(40 44 52/${roll() * 0.07})`;
         c.beginPath();
         c.ellipse(roll() * w, roll() * h, 0.3 + roll() * 2, 0.2 + roll() * 0.7, 0, 0, 7);
         c.fill();
       }
       const near = c.createLinearGradient(0, 0, 0, 2.2);
-      near.addColorStop(0, "rgb(24 24 60/.45)");
-      near.addColorStop(1, "rgb(24 24 60/0)");
+      near.addColorStop(0, "rgb(20 24 32/.45)");
+      near.addColorStop(1, "rgb(20 24 32/0)");
       c.fillStyle = near;
       c.fillRect(0, 0, w, 2.2);
     },
-    56,
+    48,
     { roughness: 0.95 },
   );
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(0, -0.28, 7.5);
+  ground.position.set(-7, -0.28, 7.5);
   return ground;
 }
 
@@ -289,11 +314,11 @@ function overDoor([main, sub]: [string, string], fonts: Fonts) {
     sign.add(box([0.07, 0.07, 0.8], metal(0x6d747c), { at: [x, 1.0, -0.42] }));
   }
   const bulbs: T.MeshStandardMaterial[] = [];
-  const cap = metal(0x8a90a8, { roughness: 0.4 });
+  const cap = metal(0x8a9098, { roughness: 0.4 });
   for (let i = 0; i < 13; i++) {
     const glow = new T.MeshStandardMaterial({
       color: 0xfff1c4,
-      emissive: 0xff9a2e,
+      emissive: 0xffb866,
       emissiveIntensity: 0,
       roughness: 0.2,
     });
@@ -343,7 +368,7 @@ function tallBoard([main, sub]: [string, string], lines: string[], brands: strin
   face.position.z = 0.065;
   g.add(face);
   for (const y of [-1.4, 1.2])
-    g.add(box([0.16, 0.1, 0.3], metal(0x8a90a8), { at: [0.86, y, -0.1] }));
+    g.add(box([0.16, 0.1, 0.3], metal(0x8a9098), { at: [0.86, y, -0.1] }));
   g.position.set(4.35, 2.75, 0.24);
   return g;
 }
@@ -424,44 +449,9 @@ function leafShape(w: number, h: number) {
   return g;
 }
 
-/** A round-ended flag, hung by its straight top edge. */
-function flagShape(w: number, h: number) {
-  const s = new T.Shape();
-  s.moveTo(-w / 2, 0);
-  s.lineTo(w / 2, 0);
-  s.lineTo(w / 2, w / 2 - h);
-  s.absarc(0, w / 2 - h, w / 2, 0, -Math.PI, true);
-  s.closePath();
-  return new T.ShapeGeometry(s, 16);
-}
-
-/** Flags along the canopy's edge; `sway` moves them in the breeze or a gust. */
-function flags() {
-  const colors = [0xc9ff3b, 0xffffff, 0xff623e, 0x5fd7ff];
-  const count = 17;
-  const x = (i: number) => (i - (count - 1) / 2) * 0.445;
-  const mesh = many(
-    flagShape(0.42, 0.62),
-    matt(0xffffff, { side: T.DoubleSide, roughness: 0.8 }),
-    Array.from({ length: count }, (_, i) => ({
-      at: [x(i), 5.72, 1.87],
-      color: colors[i % colors.length]!,
-    })),
-  );
-  mesh.frustumCulled = false;
-  const sway = (now: number, gust: number) => {
-    for (let i = 0; i < count; i++) {
-      const lift = 0.1 + Math.sin(now * 1.7 + i * 0.55) * 0.09 + Math.abs(gust) * 3;
-      place(mesh, i, { at: [x(i), 5.72, 1.87], turn: [-lift, 0, gust * 0.6] });
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  };
-  return { mesh, sway };
-}
-
 function plants(small: boolean) {
   const roll = dice(4711);
-  const greens = [0x0f9d58, 0x17b867, 0x46d17f, 0x0b7a45, 0x7be08f];
+  const greens = [0x2a5236, 0x37654a, 0x54775a, 0x203f2b, 0x6d8c66];
   const list: Placed[] = [];
   const bush = ([x, y, z]: Vec3, wide: number, tall: number, count: number, size: number) => {
     for (let i = 0; i < count; i++) {
@@ -486,7 +476,7 @@ function plants(small: boolean) {
     matt(0xffffff, { side: T.DoubleSide, roughness: 0.6 }),
     list,
   );
-  const clay = paint(0xff623e, { roughness: 0.5 });
+  const clay = paint(0x3a4250, { roughness: 0.5 });
   const stem = matt(0x5c4030);
   const pot = (x: number, z: number, r: number, h: number) =>
     group(
@@ -532,7 +522,7 @@ type Outline = [[number, number], ...number[][]];
 /** A scooter parked in the lane: its panels are cut from curved side views. */
 function scooter() {
   const g = group();
-  const body = paint(0xc9ff3b, { roughness: 0.16 });
+  const body = paint(0x1f3a68, { roughness: 0.18 });
   const trim = paint(0x20242a, { roughness: 0.55 });
   const chrome = metal(0xdfe4e8, { roughness: 0.14 });
   const rubber = matt(0x17181b);
@@ -702,7 +692,7 @@ function dapple() {
       8,
       (c) => {
         c.filter = "blur(7px)";
-        c.fillStyle = "#12112b";
+        c.fillStyle = "#121927";
         for (let i = 0; i < 130; i++) {
           const x = 8 - Math.abs(roll() + roll() - 1) * 9;
           const y = Math.abs(roll() + roll() - 1) * 9;
@@ -734,9 +724,8 @@ export function buildStreet(texts: StreetTexts, fonts: Fonts, small: boolean) {
   const { sign, bulbs } = overDoor(texts.name, fonts);
   const board = tallBoard(texts.name, texts.boardLines, texts.brands, fonts);
   const { gate, set } = foldingGate();
-  const { mesh: bunting, sway } = flags();
   const shade = dapple();
-  const root = group(front(), lane(), sign, board, gate, bunting, plants(small), shade);
+  const root = group(front(), lane(), sign, board, gate, plants(small), shade);
   root.add(
     contact(1.9, 4.6, [4.45, 2.6, 0.012], 0.45, "back"),
     contact(9.9, 2.8, [0.1, 7.2, 0.014], 0.5, "back"),
@@ -747,5 +736,5 @@ export function buildStreet(texts: StreetTexts, fonts: Fonts, small: boolean) {
     bike.rotation.y = 0.16;
     root.add(bike, contact(3.4, 0.9, [-6.1, -0.266, 2.5], 0.6));
   }
-  return { root, sign, board, gate, bulbs, flags: bunting, shade, setGate: set, sway };
+  return { root, sign, board, gate, bulbs, shade, setGate: set };
 }

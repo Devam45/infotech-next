@@ -3,7 +3,7 @@ import { black, board, changing, during, live, part, steel, type Machine } from 
 
 const W = 4.2;
 const D = 2.9;
-const INKS = [0x00a7e6, 0xec008c, 0xffd400, 0x16191d];
+const INKS = [0x1c84ad, 0xa8336c, 0xcfa734, 0x16191d];
 const css = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
 
 /** The test page: colour blocks, three overlapping discs, lines of text. */
@@ -84,7 +84,7 @@ export function buildPrinter(): Machine {
     ] as const
   ).map(([y, z]) => {
     const rubber = matt(0x2a2f36);
-    const mark = matt(0xff7a1a);
+    const mark = matt(0x4c6a9c);
     const axle = live(group(rod(0.05, 0.05, 3.7, steel(), { sides: 18 })));
     for (let i = 0; i < 5; i++) {
       axle.add(rod(0.17, 0.17, 0.42, rubber, { at: [0, -1.35 + i * 0.68, 0], sides: 30 }));
@@ -109,7 +109,7 @@ export function buildPrinter(): Machine {
     weld(
       group(
         box([0.95, 0.4, 0.62], dark(), { r: 0.06, at: [0, 0.02, 0.06] }),
-        box([0.7, 0.06, 0.3], paint(0xff7a1a), { r: 0.02, at: [0, 0.26, 0.06] }),
+        box([0.7, 0.06, 0.3], paint(0x4c6a9c), { r: 0.02, at: [0, 0.26, 0.06] }),
         box([0.5, 0.05, 0.4], steel(), { r: 0.01, at: [0, -0.2, 0.06] }),
       ),
     ),
@@ -194,8 +194,8 @@ export function buildPrinter(): Machine {
       box([1.5, 0.05, 0.34], paint(0x10161d, { roughness: 0.14 }), {
         at: [-1.1, 0.18, D / 2 - 0.27],
       }),
-      rod(0.05, 0.05, 0.04, lamp(0x2fe07a, 1.2), { at: [-0.2, 0.19, D / 2 - 0.27], sides: 18 }),
-      rod(0.09, 0.09, 0.05, paint(0xff7a1a), { at: [0.35, 0.19, D / 2 - 0.27], sides: 24 }),
+      rod(0.05, 0.05, 0.04, lamp(0x3fae74, 1.2), { at: [-0.2, 0.19, D / 2 - 0.27], sides: 18 }),
+      rod(0.09, 0.09, 0.05, paint(0x4c6a9c), { at: [0.35, 0.19, D / 2 - 0.27], sides: 24 }),
       rod(0.09, 0.09, 0.05, buttons, { at: [0.67, 0.19, D / 2 - 0.27], sides: 24 }),
       rod(0.09, 0.09, 0.05, buttons, { at: [0.99, 0.19, D / 2 - 0.27], sides: 24 }),
     );

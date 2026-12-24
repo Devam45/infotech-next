@@ -13,30 +13,30 @@ function fourViews(c: CanvasRenderingContext2D) {
       "#8fc7e8",
       [
         ["#a08a6a", 0, 0.3, 1.02, 0.2],
-        ["#7b1e3b", 0.6, 0.08, 0.3, 0.3],
-        ["#f7c21a", 0.66, 0.16, 0.18, 0.22],
+        ["#5a3a46", 0.6, 0.08, 0.3, 0.3],
+        ["#c9a25c", 0.66, 0.16, 0.18, 0.22],
       ],
     ],
     [
       "#e7ddc9",
       [
         ["#3a2a24", 0.1, 0.2, 0.5, 0.2],
-        ["#1257c9", 0.2, 0.1, 0.2, 0.12],
-        ["#ffc21a", 0.75, 0.05, 0.12, 0.4],
+        ["#3a5a90", 0.2, 0.1, 0.2, 0.12],
+        ["#c9a25c", 0.75, 0.05, 0.12, 0.4],
       ],
     ],
     [
       "#5b7f58",
       [
         ["#8e9298", 0, 0.3, 1.02, 0.2],
-        ["#c2310f", 0.3, 0.16, 0.4, 0.2],
+        ["#8a4a34", 0.3, 0.16, 0.4, 0.2],
       ],
     ],
     [
       "#28323e",
       [
-        ["#ffd23e", 0.1, 0.1, 0.3, 0.24],
-        ["#ff7a1a", 0.55, 0.1, 0.3, 0.24],
+        ["#c9a25c", 0.1, 0.1, 0.3, 0.24],
+        ["#a8744a", 0.55, 0.1, 0.3, 0.24],
       ],
     ],
   ];
@@ -103,7 +103,7 @@ export function buildCamera(): Machine {
       tube,
       rod(0.62, 0.7, 0.16, skin, { at: [0, 0, -1.02], lying: true, sides: 64 }),
       ring(0.66, 0.74, skin, 0.95),
-      box([0.7, 0.04, 0.9], paint(0xff7a1a), { r: 0.02, at: [0, -0.71, 0] }),
+      box([0.7, 0.04, 0.9], paint(0x59616b), { r: 0.02, at: [0, -0.71, 0] }),
     );
     weld(barrel.root);
   }
@@ -115,10 +115,10 @@ export function buildCamera(): Machine {
     const face = circuit(0.76, 0.76, 13);
     face.position.z = 0.03;
     chip.root.add(
-      rod(0.56, 0.56, 0.05, paint(0x0c5f47), { lying: true, sides: 52 }),
+      rod(0.56, 0.56, 0.05, paint(0x14304f), { lying: true, sides: 52 }),
       face,
       box([0.42, 0.42, 0.07], dark, { r: 0.02, at: [0, 0, 0.05] }),
-      box([0.26, 0.26, 0.03], paint(0x4a6bd8, { roughness: 0.05 }), { r: 0.01, at: [0, 0, 0.1] }),
+      box([0.26, 0.26, 0.03], paint(0x4c6a9c, { roughness: 0.05 }), { r: 0.01, at: [0, 0, 0.1] }),
     );
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
@@ -143,7 +143,7 @@ export function buildCamera(): Machine {
     lens.root.add(
       rod(0.36, 0.42, 0.7, paint(0x14181e, { roughness: 0.3 }), { lying: true, sides: 52 }),
       ring(0.32, 0.4, metal(0x8d97a2), 0.36),
-      ring(0.36, 0.44, paint(0xff7a1a), 0.05),
+      ring(0.36, 0.44, paint(0x59616b), 0.05),
       ring(0.38, 0.43, metal(0x59616b), -0.16),
       eye,
     );
@@ -153,7 +153,7 @@ export function buildCamera(): Machine {
   const lights = part([0, 0, 0.86], [0, 0, 2.25], [0, 0, 0]);
   const led = new T.MeshStandardMaterial({
     color: 0xffe3dc,
-    emissive: 0xff2f1a,
+    emissive: 0xc23a26,
     emissiveIntensity: 0.1,
     roughness: 0.3,
   });
@@ -205,7 +205,7 @@ export function buildCamera(): Machine {
           14,
         ),
         rod(0.15, 0.15, 0.34, metal(0xc8ced6), { at: [0, 0, 0.05], lying: true, sides: 22 }),
-        rod(0.18, 0.18, 0.16, paint(0xff7a1a), { at: [0, 0, -0.16], lying: true, sides: 6 }),
+        rod(0.18, 0.18, 0.16, paint(0x59616b), { at: [0, 0, -0.16], lying: true, sides: 6 }),
       ),
     ),
   );
@@ -229,7 +229,7 @@ export function buildCamera(): Machine {
     for (let i = 0; i < 4; i++) {
       const m = new T.MeshStandardMaterial({
         color: 0x33404d,
-        emissive: 0x2fe07a,
+        emissive: 0x3fae74,
         emissiveIntensity: 0,
       });
       channels.push(m);
@@ -255,7 +255,7 @@ export function buildCamera(): Machine {
     phone.root.scale.setScalar(1.3);
   }
 
-  const spark = lamp(0x2fe07a, 0);
+  const spark = lamp(0x3fae74, 0);
   barrel.root.add(rod(0.05, 0.05, 0.03, spark, { at: [0, 0.52, 0.98], lying: true, sides: 16 }));
   return {
     parts: { mount, barrel, chip, lens, lights, front, hood, cable, recorder, phone },

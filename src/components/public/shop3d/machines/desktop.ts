@@ -93,7 +93,7 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
     const face = circuit(2.7, 2.8, 41);
     face.rotation.y = Math.PI / 2;
     face.position.x = 0.036;
-    main.root.add(box([0.06, 2.8, 2.7], paint(0x0c5f47), { r: 0.02 }), face);
+    main.root.add(box([0.06, 2.8, 2.7], paint(0x14304f), { r: 0.02 }), face);
     const chip = (h: number, d: number, y: number, z: number, out = 0.08, m: T.Material = dark) =>
       box([out, h, d], m, { r: 0.015, at: [0.03 + out / 2, y, z] });
     main.root.add(
@@ -122,8 +122,8 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
   const sticks = [0, 1].map((i) => {
     const pins = gold();
     const stick = group(
-      box([0.42, 1.24, 0.07], paint(i ? 0x1b5fbf : 0xe0452b, { roughness: 0.3 }), { r: 0.02 }),
-      box([0.08, 1.24, 0.08], lamp(i ? 0x6fc0ff : 0xff9a7a, 0.7), { r: 0.02, at: [0.2, 0, 0] }),
+      box([0.42, 1.24, 0.07], paint(0x16202f, { roughness: 0.3 }), { r: 0.02 }),
+      box([0.08, 1.24, 0.08], lamp(0x9db7dd, 0.7), { r: 0.02, at: [0.2, 0, 0] }),
     );
     for (let k = 0; k < 18; k++)
       stick.add(box([0.06, 0.045, 0.075], pins, { r: 0.004, at: [-0.22, -0.55 + k * 0.064, 0] }));
@@ -175,13 +175,13 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
   }
 
   const card3d = part([-0.05, -0.3, -0.35], [1.75, -0.4, -0.35], [1.2, 0, 0]);
-  const cardFans = [0, 1].map(() => fan(0.36, 9, 0x3a424c, 0xc9ff3b));
+  const cardFans = [0, 1].map(() => fan(0.36, 9, 0x3a424c, 0x59616b));
   {
     const skin = paint(0x1d2229, { roughness: 0.32 });
     card3d.root.add(
       box([1.15, 0.34, 2.5], skin, { r: 0.05 }),
-      box([0.04, 0.3, 2.3], paint(0x2b3cff, { roughness: 0.3 }), { at: [0.58, 0, 0] }),
-      box([1.0, 0.05, 2.56], paint(0x0c5f47), { r: 0.01, at: [0, 0.2, 0] }),
+      box([0.04, 0.3, 2.3], paint(0x4c6a9c, { roughness: 0.3 }), { at: [0.58, 0, 0] }),
+      box([1.0, 0.05, 2.56], paint(0x14304f), { r: 0.01, at: [0, 0.2, 0] }),
       box([0.9, 0.5, 0.04], steel(), { r: 0.01, at: [0, 0.08, -1.29] }),
     );
     cardFans.forEach((f, i) => {
@@ -196,7 +196,7 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
   // power supply with its cables; the plug goes in and the light comes on
   const power = part([0, -1.55, -1.05], [0.5, -1.75, -1.05], [1.6, 0.35, 1]);
   const plug = live(new T.Group());
-  const ready = lamp(0x2fe07a, 0);
+  const ready = lamp(0x3fae74, 0);
   {
     const skin = metal(0x646c76, { roughness: 0.45 });
     const dark = black();
@@ -211,7 +211,7 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
       box([0.03, 0.26, 0.26], dark, { at: [0.755, 0.18, 0.56] }),
       box([0.03, 0.09, 0.16], ready, { r: 0.01, at: [0.76, -0.24, 0.56] }),
     );
-    [0xff7a1a, 0xffd21a, 0xd3202a, 0x15181c].forEach((color, i) => {
+    [0x3a4148, 0x8a6238, 0x2b3546, 0x15181c].forEach((color, i) => {
       power.root.add(
         pipe(
           [
@@ -276,7 +276,7 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
     );
     arm.position.set(0.5, 0.2, 0.32);
     disk.root.add(platter, arm);
-    const colors = ["#c9ff3b", "#2b3cff", "#ff623e", "#ff9edb", "#5fd7ff"];
+    const colors = ["#1f3a68", "#4c6a9c", "#8fa8cc", "#b8946a", "#5b6670"];
     for (let i = 0; i < 5; i++) {
       const file = card(
         0.5,

@@ -41,8 +41,8 @@ function wall(w: number, h: number, color: string) {
       [w, 0, w - 1.2, 0, 0.2],
     ] as const) {
       const g = c.createLinearGradient(x0, y0, x1, y1);
-      g.addColorStop(0, `rgb(43 50 140/${a})`);
-      g.addColorStop(1, "rgb(43 50 140/0)");
+      g.addColorStop(0, `rgb(52 44 34/${a})`);
+      g.addColorStop(1, "rgb(52 44 34/0)");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
     }
@@ -59,9 +59,9 @@ function shell() {
   const g = group();
   const deep = -BACK;
   for (const [w, x, z, turn, color] of [
-    [deep, LEFT, -deep / 2, Math.PI / 2, "#7ce0ff"],
-    [deep, RIGHT, -deep / 2, -Math.PI / 2, "#ffb3e2"],
-    [RIGHT - LEFT, 0, BACK, 0, "#ffffff"],
+    [deep, LEFT, -deep / 2, Math.PI / 2, "#d6d2c9"],
+    [deep, RIGHT, -deep / 2, -Math.PI / 2, "#d6d2c9"],
+    [RIGHT - LEFT, 0, BACK, 0, "#dedad1"],
   ] as const) {
     const p = wall(w, TOP, color);
     p.position.set(x, TOP / 2, z);
@@ -74,7 +74,7 @@ function shell() {
     [2.3, TOP, 4.05, TOP / 2],
     [5.9, 0.9, 0, TOP - 0.45],
   ] as const) {
-    const p = wall(w, h, "#ffffff");
+    const p = wall(w, h, "#d6d2c9");
     p.position.set(x, y, -0.42);
     p.rotation.y = Math.PI;
     g.add(p);
@@ -88,7 +88,7 @@ function shell() {
         for (let x = 0; x < w; x += 1.04) {
           c.fillStyle = `hsl(232 ${18 + roll() * 8}% ${88 + roll() * 4}%)`;
           c.fillRect(x, y, 1.02, 1.02);
-          c.strokeStyle = "rgb(90 95 160/.1)";
+          c.strokeStyle = "rgb(90 92 98/.1)";
           c.lineWidth = 0.02;
           c.beginPath();
           c.moveTo(x + roll(), y);
@@ -96,7 +96,7 @@ function shell() {
           c.stroke();
         }
       }
-      c.fillStyle = "#c3c7e2";
+      c.fillStyle = "#948b7c";
       for (let i = 0; i <= 10; i++) {
         c.fillRect(i * 1.04 - 0.012, 0, 0.024, h);
         c.fillRect(0, i * 1.04 - 0.012, w, 0.024);
@@ -108,7 +108,7 @@ function shell() {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0.14, -4.4);
   g.add(floor);
-  const skirt = paint(0x2b3cff, { roughness: 0.4 });
+  const skirt = paint(0x3d2b1e, { roughness: 0.4 });
   g.add(
     box([0.06, 0.26, deep], skirt, { r: 0.01, at: [LEFT + 0.03, 0.26, -deep / 2] }),
     box([0.06, 0.26, deep], skirt, { r: 0.01, at: [RIGHT - 0.03, 0.26, -deep / 2] }),
@@ -119,9 +119,9 @@ function shell() {
 /** The plaster ceiling: a raised middle framed in lime moulding, with sunk lights. */
 function ceiling(small: boolean) {
   const g = group();
-  const trim = paint(0xc9ff3b, { roughness: 0.4 });
+  const trim = paint(0x5f4a39, { roughness: 0.4 });
   const plain = matt(0xffffff);
-  const middle = matt(0xe3e6ff);
+  const middle = matt(0xece6da);
   const flat = (w: number, d: number, x: number, y: number, z: number, m: T.Material) => {
     const p = new T.Mesh(new T.PlaneGeometry(w, d), m);
     p.rotation.x = Math.PI / 2;
@@ -158,7 +158,7 @@ function ceiling(small: boolean) {
   g.children.forEach((c) => (c.castShadow = false));
   weld(g);
 
-  const wood = paint(0xff623e, { roughness: 0.28 });
+  const wood = paint(0x46352a, { roughness: 0.28 });
   const fan = group(
     rod(0.34, 0.27, 0.24, wood, { sides: 36 }),
     rod(0.2, 0.12, 0.1, trim, { at: [0, -0.16, 0] }),
@@ -189,14 +189,14 @@ function ceiling(small: boolean) {
 /** Printed cartons: a few designs, copied many times along the shelves. */
 export function cartons(fonts: Fonts, words: string[]) {
   const looks: [string, string, string][] = [
-    ["#2b3cff", "#fff", "#c9ff3b"],
-    ["#12112b", "#fff", "#ff9edb"],
-    ["#c9ff3b", "#12112b", "#2b3cff"],
-    ["#ff623e", "#12112b", "#ffffff"],
-    ["#ff9edb", "#12112b", "#ff2f3d"],
-    ["#ffffff", "#12112b", "#2b3cff"],
-    ["#5fd7ff", "#12112b", "#ffffff"],
-    ["#ffd93b", "#12112b", "#ff623e"],
+    ["#b8946a", "#2a1d10", "#8d6a3f"],
+    ["#1b2230", "#e8e6e0", "#8e98a3"],
+    ["#a98a63", "#241a10", "#1f3a68"],
+    ["#1f3a68", "#ffffff", "#a9bdd9"],
+    ["#4c6a9c", "#ffffff", "#c9d6e8"],
+    ["#e9e6df", "#1b1f26", "#1f3a68"],
+    ["#c3a57e", "#241a10", "#6d4a2a"],
+    ["#39434f", "#ffffff", "#c8d0da"],
   ];
   return looks.map(([ground, ink, band], i) => {
     const word = words[i % words.length]!;
@@ -330,15 +330,15 @@ export function buildRoom(texts: RoomTexts, fonts: Fonts, small: boolean) {
     4.5,
     (c, w, h) => {
       const g = c.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, "#cfd5ff");
-      g.addColorStop(0.5, "#aab4f5");
-      g.addColorStop(1, "#cfd5ff");
+      g.addColorStop(0, "#3b332b");
+      g.addColorStop(0.5, "#2b2520");
+      g.addColorStop(1, "#3b332b");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 0.075) {
-        c.fillStyle = "rgb(255 255 255/.5)";
+        c.fillStyle = "rgb(196 168 134/.3)";
         c.fillRect(0, y, w, 0.03);
-        c.fillStyle = "rgb(43 60 200/.22)";
+        c.fillStyle = "rgb(0 0 0/.3)";
         c.fillRect(0, y + 0.055, w, 0.014);
       }
     },
@@ -365,8 +365,8 @@ export function buildRoom(texts: RoomTexts, fonts: Fonts, small: boolean) {
     root.add(p);
   };
   for (const [x, a, b] of [
-    [-0.5, "#ff623e", "#ff9edb"],
-    [0.86, "#2b3cff", "#c9ff3b"],
+    [-0.5, "#16243c", "#b88a52"],
+    [0.86, "#20262c", "#8fa3b5"],
   ] as const) {
     paper(1.15, 0.82, [x, 3.95, -7.09], (c, w, h) => {
       c.fillStyle = "#fff";
@@ -393,23 +393,23 @@ export function buildRoom(texts: RoomTexts, fonts: Fonts, small: boolean) {
   paper(1.5, 2.05, [-3.05, 3.2, -7.09], (c, w, h) => {
     c.fillStyle = "#ffffff";
     c.fillRect(0, 0, w, h);
-    c.fillStyle = "#ff9edb";
+    c.fillStyle = "#b88a52";
     c.fillRect(0, 0, w, 0.86);
-    c.fillStyle = "#c9ff3b";
+    c.fillStyle = "#e9e2d4";
     c.beginPath();
     c.arc(w * 0.72, 0.62, 0.3, 0, 7);
     c.fill();
     c.fillStyle = "#1a2129";
     c.fillRect(0.28, 0.42, 0.94, 0.56);
-    c.fillStyle = "#2b3cff";
+    c.fillStyle = "#1f3a68";
     c.fillRect(0.33, 0.47, 0.84, 0.46);
     c.fillStyle = "#c3cbd3";
     c.fillRect(0.18, 0.98, 1.14, 0.07);
     c.textAlign = "center";
-    c.fillStyle = "#2b3cff";
+    c.fillStyle = "#1f3a68";
     c.font = fonts.display(0.23);
     c.fillText(texts.poster[0], w / 2, 1.42, w - 0.16);
-    c.fillStyle = "#12112b";
+    c.fillStyle = "#121927";
     c.font = fonts.text(0.115, 700);
     c.fillText(texts.poster[1], w / 2, 1.64, w - 0.16);
     c.font = fonts.text(0.1);
@@ -417,7 +417,7 @@ export function buildRoom(texts: RoomTexts, fonts: Fonts, small: boolean) {
   });
 
   // glass shelves on the left wall, dark shelves on the right, all full
-  const pane = glass(0xcfd8ff, 0.5);
+  const pane = glass(0xd5dfe6, 0.5);
   const bracket = metal(0x9aa2aa);
   const boxes: { design: number; placed: Placed }[] = [];
   for (let k = 0; k < 3; k++) {
@@ -473,7 +473,7 @@ export function buildRoom(texts: RoomTexts, fonts: Fonts, small: boolean) {
 
   // the big yellow cabinet of coloured drawers, the small one on the shelf
   const cabinet = drawers(
-    [0x2b3cff, 0xff9edb, 0xff623e, 0xc9ff3b],
+    [0x3b4a5c, 0x8a5f37, 0x5d6a78, 0xa8875a],
     paint(0xffffff, { roughness: 0.3 }),
     [1.1, 2.5, 1.15],
   );
@@ -520,7 +520,7 @@ export function buildRoom(texts: RoomTexts, fonts: Fonts, small: boolean) {
 
 /** The red wall clock; `set` turns its hands to a time of day. */
 function wallClock(fonts: Fonts) {
-  const red = paint(0xd8232f, { roughness: 0.25 });
+  const red = paint(0xa52a2f, { roughness: 0.25 });
   const rim = new T.Mesh(new T.TorusGeometry(0.52, 0.08, 18, 60), red);
   const face = card(
     1.02,

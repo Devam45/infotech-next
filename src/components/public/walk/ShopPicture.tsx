@@ -8,7 +8,6 @@
  */
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from "react";
-import { useTheme } from "next-themes";
 import { Box } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { useShop } from "@/components/providers/ShopProvider";
@@ -16,17 +15,9 @@ import { splitWordmark } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 import { WIDE } from "@/lib/wide";
 import { use3d } from "@/components/public/shop3d/use-3d";
-import type { ShopScene, Sky } from "@/components/public/shop3d/shop-scene";
+import type { ShopScene } from "@/components/public/shop3d/shop-scene";
+import type { LaneStill } from "./lane-still";
 import type { WalkStop } from "./walk-stops";
-
-/** Evening light over the lane, by the clock on the shop's wall. */
-function lightNow(night: boolean, timeZone: string): Sky {
-  if (night) return "night";
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone }).format(),
-  );
-  return hour >= 17 && hour < 19 ? "gold" : "day";
-}
 
 const shown = (stop: WalkStop) => stop.items.flatMap((item, i) => (item.kind ? [i] : []));
 
@@ -34,6 +25,8 @@ export function ShopPicture({
   stops,
   ref,
   step,
+  still,
+  hour,
   gate,
   open,
   hovered,
@@ -44,6 +37,10 @@ export function ShopPicture({
   stops: WalkStop[];
   ref: Ref<ShopScene | null>;
   step: number;
+  /** The picture of the lane until the 3D one is up. */
+  still: LaneStill;
+  /** The time in the lane: 18.5 is half past six. */
+  hour: number;
   gate: boolean;
   /** The opened item: its stop (from 1) and place in the list. */
   open: { stop: number; index: number } | null;
@@ -55,7 +52,6 @@ export function ShopPicture({
 }) {
   const { t } = useI18n();
   const shop = useShop();
-  const { resolvedTheme } = useTheme();
   const host = useRef<HTMLDivElement>(null);
   const tags = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<ShopScene | null>(null);
@@ -112,7 +108,6 @@ export function ShopPicture({
       if (gone) return;
       setScene(made);
       setLive(true);
-      calls.current.onReady();
     })();
     return () => {
       gone = true;
@@ -123,13 +118,16 @@ export function ShopPicture({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
 
-  const night = resolvedTheme === "dark";
+  // Only now can the page reach the scene through its ref.
+  useEffect(() => {
+    if (scene) calls.current.onReady();
+  }, [scene, calls]);
   const first = useRef(true);
   useEffect(() => {
     if (!scene) return;
-    scene.setSky(lightNow(night, shop.time_zone), first.current);
+    scene.setHour(hour, first.current);
     first.current = false;
-  }, [scene, night, shop.time_zone]);
+  }, [scene, hour]);
   useEffect(() => {
     if (scene) scene.gate = gate || step > 0;
   }, [scene, gate, step]);
@@ -145,21 +143,30 @@ export function ShopPicture({
   }, [scene, open, hovered, step, stops]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-bubble dark:bg-coal">
+    <div className="absolute inset-0 overflow-hidden bg-stone">
       <picture>
-        <source media={WIDE} srcSet="/walk/lane-wide.webp" />
+        <source media={WIDE} srcSet={`/walk/lane-${still}-wide.webp`} />
         <img
-          src="/walk/lane-tall.webp"
+          src={`/walk/lane-${still}-tall.webp`}
           alt=""
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.45]"
+          className="absolute inset-0 h-full w-full object-cover object-right-top"
         />
       </picture>
+      {/* No 3D (yet): the stops at least stand inside the shop. */}
+      {!live && step > 0 && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/walk/counter.webp"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
       <div
         ref={host}
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 touch-pan-y transition-opacity duration-500 [&>canvas]:block",
+          "absolute inset-0 touch-pan-y transition-opacity duration-300 [&>canvas]:block",
           !live && "opacity-0",
         )}
       />
@@ -174,8 +181,10 @@ export function ShopPicture({
                 data-tag={s + 1}
                 onClick={() => onPick(s + 1, i)}
                 className={cn(
-                  "invisible absolute left-0 top-0 max-w-56 truncate whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-sm font-bold text-coal shadow-[0_6px_14px_-6px_rgb(0_0_0/0.6)] after:absolute after:-inset-y-2.5 after:inset-x-0 narrow:max-w-40 narrow:px-2 narrow:py-0.5 narrow:text-[13px]",
-                  hovered === i && step === s + 1 && "bg-acid",
+                  "invisible absolute left-0 top-0 max-w-56 truncate whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-bold after:absolute after:-inset-y-2.5 after:inset-x-0 narrow:max-w-40 narrow:px-2 narrow:py-0.5 narrow:text-[13px]",
+                  hovered === i && step === s + 1
+                    ? "z-10 bg-lamp text-coal"
+                    : "bg-stone/85 text-ink",
                 )}
               >
                 {stop.items[i]!.label}
@@ -187,7 +196,7 @@ export function ShopPicture({
         <button
           type="button"
           onClick={load}
-          className="btn btn-paper absolute bottom-4 left-1/2 -translate-x-1/2 wide:bottom-28 wide:left-2/3"
+          className="btn btn-paper absolute left-1/2 top-1/3 z-10 -translate-x-1/2 wide:left-2/3"
         >
           <Box aria-hidden="true" />
           {t.walk.show3d}

@@ -65,8 +65,8 @@ export default async function DeviceRepairPage(props: PageProps) {
           <dl className="mt-10 grid gap-5 lg:grid-cols-3">
             {d.times.map((time) => (
               <div key={time.title} className="surface p-6 sm:p-8">
-                <dt className="font-display text-2xl text-brand sm:text-3xl">{time.title}</dt>
-                <dd className="mt-3 text-lg">{time.body}</dd>
+                <dt className="t-item font-display">{time.title}</dt>
+                <dd className="mt-3 text-lg text-ink-soft">{time.body}</dd>
               </div>
             ))}
           </dl>
@@ -78,7 +78,7 @@ export default async function DeviceRepairPage(props: PageProps) {
 
       <nav aria-label={r.other} className="px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3">
-          <h2 className="mr-4 font-display text-3xl">{r.other}</h2>
+          <h2 className="mr-4 font-display text-2xl">{r.other}</h2>
           {DeviceTypeSchema.options
             .filter((other) => other !== device)
             .map((other) => (

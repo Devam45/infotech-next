@@ -65,11 +65,11 @@ export function circuit(w: number, h: number, seed = 7) {
     w,
     h,
     (c) => {
-      c.fillStyle = "#0c5f47";
+      c.fillStyle = "#14304f";
       c.fillRect(0, 0, w, h);
       c.lineWidth = 0.012;
       for (let y = 0.05; y < h; y += 0.05) {
-        c.strokeStyle = roll() > 0.4 ? "#1f8a67" : "#2fa67f";
+        c.strokeStyle = roll() > 0.4 ? "#2f5f91" : "#4a7fb3";
         const a = roll() * w * 0.5;
         const drop = (roll() - 0.5) * 0.4;
         c.beginPath();
@@ -85,7 +85,7 @@ export function circuit(w: number, h: number, seed = 7) {
         c.arc(roll() * w, roll() * h, 0.013, 0, 7);
         c.fill();
       }
-      c.fillStyle = "#dff3ea";
+      c.fillStyle = "#dbe6f3";
       for (let i = 0; i < 16 * w; i++) c.fillRect(roll() * w, roll() * h, 0.07, 0.014);
     },
     200,
@@ -99,7 +99,7 @@ export function board(w: number, d: number, seed = 7) {
   const face = circuit(w, d, seed);
   face.rotation.x = -Math.PI / 2;
   face.position.y = 0.032;
-  return group(box([w, 0.06, d], paint(0x0c5f47), { r: 0.02 }), face);
+  return group(box([w, 0.06, d], paint(0x14304f), { r: 0.02 }), face);
 }
 
 /** A picture that is painted again as the repair goes on. */
@@ -138,7 +138,7 @@ export function booting(
 ) {
   return changing(w, h, px, (c, k) => {
     if (k >= 1) return desktop(c);
-    c.fillStyle = "#0b57d0";
+    c.fillStyle = "#1b2b4d";
     c.fillRect(0, 0, w, h);
     c.fillStyle = "#fff";
     const q = h * 0.11;
@@ -207,7 +207,7 @@ export function dusting(center: Vec3, radius: number, axis: "x" | "y", count = 6
 }
 
 /** A fan with curved blades, turning about y. */
-export function fan(radius: number, blades: number, color: number, hub = 0xff7a1a) {
+export function fan(radius: number, blades: number, color: number, hub = 0x2a323c) {
   const wing = paint(color, { roughness: 0.4 });
   const g = live(group(rod(radius * 0.32, radius * 0.32, 0.14, paint(hub), { sides: 24 })));
   for (let i = 0; i < blades; i++) {

@@ -74,7 +74,7 @@ export function buildLaptop(name: string, fonts: Fonts): Machine {
     const label = card(3.3, 0.95, (c, w, h) => {
       c.fillStyle = "#1b2027";
       c.fillRect(0, 0, w, h);
-      c.fillStyle = "#ff7a1a";
+      c.fillStyle = "#8d97a2";
       c.fillRect(0, 0, 0.34, h);
       c.strokeStyle = "#fff";
       c.lineWidth = 0.05;
@@ -97,7 +97,7 @@ export function buildLaptop(name: string, fonts: Fonts): Machine {
       const cell = new T.MeshStandardMaterial({
         color: 0x2c343e,
         roughness: 0.4,
-        emissive: 0x2fe07a,
+        emissive: 0xd99a4a,
         emissiveIntensity: 0,
       });
       cells.push(cell);
@@ -145,7 +145,7 @@ export function buildLaptop(name: string, fonts: Fonts): Machine {
     weld(main.root);
   }
   const memory = part([0, -0.02, -0.62], [0, -0.12, -0.62], [0.2, 0, 1.9]);
-  const sticks = [0x1b5fbf, 0xe0452b].map((color, i) => {
+  const sticks = [0x16202f, 0x16202f].map((color, i) => {
     const dark = black();
     const pins = gold();
     const stick = group(box([1.05, 0.05, 0.36], paint(color), { r: 0.01 }));
@@ -214,7 +214,7 @@ export function buildLaptop(name: string, fonts: Fonts): Machine {
       }),
     );
     const cap = paint(0x2b333d, { roughness: 0.6 });
-    const bright = paint(0x2b333d, { roughness: 0.6, emissive: 0xffc21a });
+    const bright = paint(0x2b333d, { roughness: 0.6, emissive: 0xc9a25c });
     marked = bright;
     const broken = new Set(["1,4", "1,9", "2,6", "3,3", "2,11"]);
     for (let r = 0; r < 5; r++) {
@@ -317,7 +317,7 @@ export function buildLaptop(name: string, fonts: Fonts): Machine {
       charge: (k) =>
         cells.forEach((cell, i) => {
           const full = during(k, 0.1 + i * 0.16, 0.2 + i * 0.16);
-          cell.emissive.set(i === 0 && k < 0.3 ? 0xff3b1f : 0x2fe07a);
+          cell.emissive.set(i === 0 && k < 0.3 ? 0xd0402c : 0xd99a4a);
           cell.emissiveIntensity = i === 0 ? Math.max(0.9, full) : full;
         }),
       boot: picture.draw,
@@ -373,7 +373,7 @@ function crackPicture(w: number, h: number) {
         }
         c.stroke();
       }
-      ["#ff2fae", "#21e0ff", "#fff34a"].forEach((color, i) => {
+      ["#c9d6e8", "#4c6a9c", "#8fa3b5"].forEach((color, i) => {
         c.fillStyle = color;
         c.fillRect(w * (0.2 + i * 0.06), 0, 0.02, h);
       });

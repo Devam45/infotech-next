@@ -265,6 +265,8 @@ export interface Stage {
   onTick: (dt: number, now: number) => void;
   /** Called when the canvas gets a new size. */
   onFit: (w: number, h: number) => void;
+  /** Draws the picture. Replace it to put more than one view on the canvas. */
+  draw: () => void;
   /** Redraw the shadow with the next picture (it is kept while nothing moves). */
   shadow: () => void;
   /** Resolves when the first picture can be drawn without holding up the page. */
@@ -278,7 +280,14 @@ export function createStage(
     fov,
     light,
     shadowBox,
-  }: { fov: number; light: Vec3; shadowBox: [number, number, number, number] },
+    studio = new RoomEnvironment(),
+  }: {
+    fov: number;
+    light: Vec3;
+    shadowBox: [number, number, number, number];
+    /** What the metal and glass mirror. */
+    studio?: T.Scene;
+  },
 ): Stage | null {
   let renderer: T.WebGLRenderer;
   try {
@@ -291,8 +300,9 @@ export function createStage(
   renderer.setPixelRatio(ratio);
   // asking for errors makes the page wait for the graphics card
   renderer.debug.checkShaderErrors = process.env.NODE_ENV === "development";
-  renderer.toneMapping = T.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  // the film curve: soft highlights, deep shadows
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -305,7 +315,7 @@ export function createStage(
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(fov, 1, 0.1, 80);
   const environment = new T.PMREMGenerator(renderer);
-  scene.environment = environment.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = environment.fromScene(studio, 0.03).texture;
   environment.dispose();
 
   const sun = new T.DirectionalLight(0xffffff, 2.5);
@@ -335,6 +345,7 @@ export function createStage(
     pointer,
     onTick: () => {},
     onFit: () => {},
+    draw: () => renderer.render(scene, camera),
     shadow: () => {
       renderer.shadowMap.needsUpdate = true;
     },
@@ -406,7 +417,7 @@ export function createStage(
       fit();
     }
     api.onTick(Math.min(gap, 0.05), now / 1000);
-    renderer.render(scene, camera);
+    api.draw();
   }
 
   const sizes = new ResizeObserver(fit);
@@ -417,6 +428,18 @@ export function createStage(
   sight.observe(host);
   addEventListener("pointermove", move, { passive: true });
   return api;
+}
+
+/**
+ * Draw into a picture exactly as onto the page, film curve and all (three.js
+ * knows such a target as "XR"). Then the page's own graphics programs serve;
+ * any other target needs a second set, and the page freezes while it is made.
+ */
+export function likePage(target: T.WebGLRenderTarget) {
+  target.texture.type = T.UnsignedByteType;
+  target.texture.colorSpace = T.SRGBColorSpace;
+  target.texture.internalFormat = "RGBA8";
+  return Object.assign(target, { isXRRenderTarget: true });
 }
 
 /** Lets the page react to a tap between two pieces of building work. */

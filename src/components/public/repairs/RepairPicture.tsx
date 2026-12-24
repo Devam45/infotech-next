@@ -2,45 +2,53 @@
 
 /**
  * The machine in 3D. A still picture of it stands there first and stays when
- * the browser has no WebGL; the text beside it says everything either way.
+ * the browser has no WebGL; the list beside it says everything either way.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { useTheme } from "next-themes";
 import { Box } from "lucide-react";
 import type { DeviceType } from "@/core/domain/Ticket";
 import { useI18n } from "@/i18n/client";
 import { useShop } from "@/components/providers/ShopProvider";
 import { use3d } from "@/components/public/shop3d/use-3d";
-import type { RepairScene } from "@/components/public/shop3d/repair-scene";
+import type { Lens, RepairScene } from "@/components/public/shop3d/repair-scene";
 import { cn } from "@/lib/utils";
 
 export function RepairPicture({
   device,
   step,
+  cover,
   scene,
   onPick,
-  onHover,
+  onLens,
 }: {
   device: DeviceType;
   /** -1 is the whole machine. */
   step: number;
-  scene: React.RefObject<RepairScene | null>;
-  onPick: (step: number) => void;
-  onHover: (step: number | null) => void;
+  cover: boolean;
+  scene: RefObject<RepairScene | null>;
+  onPick: (step: number | null) => void;
+  onLens: (lens: Lens) => void;
 }) {
   const { t } = useI18n();
   const shop = useShop();
-  const { loading, ask, load } = use3d();
-  const [live, setLive] = useState(false);
+  const night = useTheme().resolvedTheme === "dark";
   const host = useRef<HTMLDivElement>(null);
-  const line = useRef<SVGSVGElement>(null);
-  const now = useRef({ device, step, onPick, onHover });
-  now.current = { device, step, onPick, onHover };
+  const { loading, ask, load } = use3d(host);
+  const [live, setLive] = useState(false);
+  const now = useRef({ device, step, cover, night, onPick });
+  now.current = { device, step, cover, night, onPick };
 
   useEffect(() => {
     if (!loading) return;
     let gone = false;
     let made: RepairScene | null = null;
+    const tell = (to: RepairScene) => {
+      to.show(now.current.device, now.current.step);
+      to.cover = now.current.cover;
+      to.setNight(now.current.night);
+    };
     void (async () => {
       try {
         const { buildRepairs } = await import("@/components/public/shop3d/repair-scene");
@@ -51,13 +59,12 @@ export function RepairPicture({
       }
       if (gone || !made) return made?.dispose();
       made.onPick = (at) => now.current.onPick(at);
-      made.onHover = (at) => now.current.onHover(at);
-      made.onAnchor = (point) => drawLine(line.current, point);
-      made.show(now.current.device, now.current.step);
+      made.onLens = onLens;
+      tell(made);
       await made.start();
       if (gone) return;
       // the visitor may have moved on in the meantime
-      made.show(now.current.device, now.current.step);
+      tell(made);
       scene.current = made;
       setLive(true);
     })();
@@ -66,9 +73,13 @@ export function RepairPicture({
       made?.dispose();
       scene.current = null;
     };
-  }, [loading, scene, shop.short_name]);
+  }, [loading, scene, shop.short_name, onLens]);
 
   useEffect(() => scene.current?.show(device, step), [scene, device, step]);
+  useEffect(() => scene.current?.setNight(night), [scene, night]);
+  useEffect(() => {
+    if (scene.current) scene.current.cover = cover;
+  }, [scene, cover]);
 
   return (
     <>
@@ -77,7 +88,7 @@ export function RepairPicture({
         src={`/walk/${device}.webp`}
         alt=""
         className={cn(
-          "absolute inset-0 h-full w-full object-contain transition-opacity duration-300 wide:left-[38%] wide:w-[62%]",
+          "pointer-events-none absolute left-1/2 top-1/2 aspect-square max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 narrow:w-[96%] narrow:-translate-y-[51%] wide:h-full",
           live && "opacity-0",
         )}
       />
@@ -89,19 +100,11 @@ export function RepairPicture({
           !live && "opacity-0",
         )}
       />
-      <svg
-        ref={line}
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute inset-0 hidden h-full w-full fill-none stroke-current stroke-[2.5] wide:block"
-      >
-        <path />
-        <circle r="7" className="fill-current" />
-      </svg>
       {ask && !live && (
         <button
           type="button"
           onClick={load}
-          className="btn btn-paper absolute bottom-3 left-1/2 -translate-x-1/2 wide:bottom-28 wide:left-2/3"
+          className="btn btn-paper absolute left-1/2 top-1/2 -translate-x-1/2"
         >
           <Box aria-hidden="true" />
           {t.walk.seeRepair}
@@ -109,21 +112,4 @@ export function RepairPicture({
       )}
     </>
   );
-}
-
-/** Draw the line from the step's title to the part it is about. */
-function drawLine(svg: SVGSVGElement | null, to: { x: number; y: number } | null) {
-  if (!svg) return;
-  const title = to && document.querySelector<HTMLElement>('[data-panel][data-on="true"] h2');
-  svg.style.visibility = title ? "visible" : "hidden";
-  if (!title || !to) return;
-  const box = svg.getBoundingClientRect();
-  const from = title.getBoundingClientRect();
-  const y = from.bottom - box.top + 14;
-  const x = from.left - box.left;
-  const turn = Math.max(x + 60, to.x - Math.abs(to.y - y));
-  svg.querySelector("path")!.setAttribute("d", `M${x} ${y}H${turn}L${to.x} ${to.y}`);
-  const dot = svg.querySelector("circle")!;
-  dot.setAttribute("cx", String(to.x));
-  dot.setAttribute("cy", String(to.y));
 }

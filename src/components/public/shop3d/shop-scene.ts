@@ -16,6 +16,7 @@ import {
   glass,
   group,
   lamp,
+  likePage,
   many,
   matt,
   metal,
@@ -45,6 +46,8 @@ import {
   type Thing,
 } from "./things";
 import { isWide } from "@/lib/wide";
+import { fitLens } from "./framing";
+import { puddles } from "./puddles";
 
 /** What a thing looks like in the shop. */
 export type ThingKind =
@@ -67,8 +70,6 @@ export interface SceneItem {
 
 export interface SceneTexts extends StreetTexts, RoomTexts {}
 
-export type Sky = "day" | "gold" | "night";
-
 export interface Tag {
   x: number;
   y: number;
@@ -82,8 +83,8 @@ export interface ShopScene {
   focus: number | null;
   hover: number | null;
   gate: boolean;
-  setSky: (sky: Sky, now?: boolean) => void;
-  gust: (force: number) => void;
+  /** The light at an hour of the day (18.5 is half past six); `now` skips the fade. */
+  setHour: (hour: number, now?: boolean) => void;
   onPick: (stop: number, item: number | null) => void;
   onHover: (stop: number | null, item: number | null) => void;
   /** Where the names of the things at the current stop belong, in pixels. */
@@ -92,20 +93,64 @@ export interface ShopScene {
   dispose: () => void;
 }
 
-const LIGHT: Record<
-  Sky,
-  { sun: number; power: number; fill: number; lamp: number; sign: number; bulb: number }
-> = {
-  day: { sun: 0xffffff, power: 2.7, fill: 0.55, lamp: 24, sign: 0, bulb: 0 },
-  gold: { sun: 0xffe2cc, power: 2.6, fill: 0.46, lamp: 32, sign: 3, bulb: 0.6 },
-  night: { sun: 0x7f9be0, power: 0.6, fill: 0.16, lamp: 46, sign: 16, bulb: 2.2 },
+interface Light {
+  sky: number;
+  sun: number;
+  power: number;
+  fill: number;
+  lamp: number;
+  sign: number;
+  bulb: number;
+}
+
+type Hour = { light: Light; from: Vec3 };
+const GOLDEN: Hour = {
+  light: { sky: 0xdcb492, sun: 0xffb877, power: 2.5, fill: 0.34, lamp: 40, sign: 5, bulb: 1 },
+  from: [10, 6.5, 13],
 };
+const DUSK: Hour = {
+  light: { sky: 0x1f3a70, sun: 0x7d9fe6, power: 0.8, fill: 0.2, lamp: 78, sign: 26, bulb: 3.2 },
+  from: [-6, 13, 14],
+};
+const NIGHT: Hour = {
+  light: { sky: 0x0b1220, sun: 0x4c68b4, power: 0.34, fill: 0.07, lamp: 84, sign: 30, bulb: 3.6 },
+  from: [-6, 13, 14],
+};
+
+/** The light over the lane from midnight to midnight, and where it comes from. */
+const HOURS: ({ hour: number } & Hour)[] = [
+  { hour: 0, ...NIGHT },
+  { hour: 5.5, ...NIGHT },
+  { hour: 6.4, ...DUSK },
+  { hour: 7.2, ...GOLDEN },
+  {
+    hour: 10,
+    light: { sky: 0xb9cfe8, sun: 0xfff1de, power: 2.9, fill: 0.5, lamp: 20, sign: 0, bulb: 0.1 },
+    from: [-9, 10, 13],
+  },
+  {
+    hour: 14,
+    light: { sky: 0xa9c5e6, sun: 0xffffff, power: 3.0, fill: 0.55, lamp: 20, sign: 0, bulb: 0 },
+    from: [-3, 15, 11],
+  },
+  { hour: 17.4, ...GOLDEN },
+  { hour: 18.5, ...DUSK },
+  {
+    hour: 20,
+    light: { sky: 0x0f1c38, sun: 0x5674c4, power: 0.42, fill: 0.09, lamp: 84, sign: 32, bulb: 3.6 },
+    from: [-6, 13, 14],
+  },
+  { hour: 24, ...NIGHT },
+];
+
+/** Just above the paving. */
+const WET = -0.255;
 
 /** Where the eye is at each stop, and what it looks at. */
 const PATH: [Vec3, Vec3][] = [
   [
-    [0, 3.6, 18.4],
-    [0, 4.0, 0],
+    [4.0, 2.0, 17.2],
+    [-0.9, 3.95, 0],
   ],
   [
     [0.75, 3.95, 3.9],
@@ -123,6 +168,15 @@ const PATH: [Vec3, Vec3][] = [
     [0.5, 2.9, 0.5],
     [2.4, 4.15, -6.8],
   ],
+];
+
+/** What the first look must show: the sign with its bulbs, down to the doorstep. */
+const FRONT: Vec3[] = [
+  [-4.85, 6.1, 0.45],
+  [4.85, 6.1, 0.45],
+  [-4.85, 8.95, 0.45],
+  [4.85, 8.95, 0.45],
+  [0, WET, 2.4],
 ];
 
 interface Slot {
@@ -199,24 +253,24 @@ export async function buildShop(
   // ---- the glass counter with what is for sale ----------------------------
   const counterAt: Vec3 = [0.75, 0.12, -4.7];
   {
-    const wood = paint(0x2b3cff, { roughness: 0.35 });
+    const wood = paint(0x46352a, { roughness: 0.42 });
     const long = 5;
     const g = group(
       box([long, 0.12, 1.7], wood, { at: [0, 0.1, 0] }),
       box([long, 1.72, 0.1], wood, { at: [0, 0.92, -0.78] }),
       box([0.1, 1.72, 1.62], wood, { at: [-long / 2 + 0.05, 0.92, 0] }),
       box([0.1, 1.72, 1.62], wood, { at: [long / 2 - 0.05, 0.92, 0] }),
-      box([long - 0.2, 0.04, 1.5], glass(0xdfe3ff, 0.45), { r: 0.01, at: [0, 0.95, 0] }),
+      box([long - 0.2, 0.04, 1.5], glass(0xdfe8ea, 0.45), { r: 0.01, at: [0, 0.95, 0] }),
       box([long + 0.04, 0.06, 0.06], metal(0xb9bfc6), { at: [0, 1.79, 0.84] }),
     );
     for (const x of [-long / 6, long / 6])
       g.add(box([0.05, 1.6, 0.05], metal(0xb9bfc6), { at: [x, 0.95, 0.82] }));
     weld(g);
-    const front = box([long - 0.1, 1.6, 0.03], glass(0xdfe3ff, 0.16), {
+    const front = box([long - 0.1, 1.6, 0.03], glass(0xdfe8ea, 0.16), {
       r: 0.01,
       at: [0, 0.98, 0.8],
     });
-    const top = box([long + 0.1, 0.06, 1.8], glass(0xdfe3ff, 0.24), { r: 0.02, at: [0, 1.83, 0] });
+    const top = box([long + 0.1, 0.06, 1.8], glass(0xdfe8ea, 0.24), { r: 0.02, at: [0, 1.83, 0] });
     front.castShadow = top.castShadow = false;
     // the flame mouse mat that really lies on this counter
     const mat = card(
@@ -249,8 +303,8 @@ export async function buildShop(
     mat.rotation.x = -Math.PI / 2;
     mat.position.set(-1.7, 1.866, 0.5);
     const spray = group(
-      rod(0.09, 0.09, 0.36, glass(0x4fb4e8, 0.75), { at: [2.25, 2.05, 0.52], sides: 20 }),
-      rod(0.035, 0.05, 0.12, paint(0x2fa35a), { at: [2.25, 2.29, 0.52], sides: 14 }),
+      rod(0.09, 0.09, 0.36, glass(0xa9c4d6, 0.6), { at: [2.25, 2.05, 0.52], sides: 20 }),
+      rod(0.035, 0.05, 0.12, paint(0x2b3546), { at: [2.25, 2.29, 0.52], sides: 14 }),
       box([0.05, 0.05, 0.16], paint(0xffffff), { at: [2.25, 2.36, 0.56] }),
     );
     const shown = room.prints.map((): Placed[] => []);
@@ -303,20 +357,20 @@ export async function buildShop(
     for (const z of [-2.75, -0.92, 0.92, 2.75])
       g.add(box([1.55, 1.62, 0.09], wood, { at: [0, 0.95, z] }));
     g.add(box([1.5, 0.05, 5.4], wood, { at: [0, 0.95, 0] }));
-    g.add(box([1.1, 0.02, 1.2], matt(0xff9edb), { r: 0.008, at: [0.18, 1.85, 1.55] }));
+    g.add(box([1.1, 0.02, 1.2], matt(0x2f4a63), { r: 0.008, at: [0.18, 1.85, 1.55] }));
     g.position.set(benchX, 0.04, -3.7);
     const tools = group(
-      screwdriver(0xff7a1a, [benchX + 0.62, 1.95, -1.4], 0.5),
-      screwdriver(0xd3202a, [benchX + 0.66, 1.95, -2.72], -0.35),
-      screwdriver(0xffd21a, [benchX + 0.7, 1.95, -4.45], -0.7),
-      rod(0.16, 0.13, 0.3, paint(0xff623e), { at: [benchX - 0.45, top + 0.16, -5.95], sides: 24 }),
+      screwdriver(0x2a2f35, [benchX + 0.62, 1.95, -1.4], 0.5),
+      screwdriver(0x59616b, [benchX + 0.66, 1.95, -2.72], -0.35),
+      screwdriver(0x1f3a68, [benchX + 0.7, 1.95, -4.45], -0.7),
+      rod(0.16, 0.13, 0.3, paint(0x3a4148), { at: [benchX - 0.45, top + 0.16, -5.95], sides: 24 }),
     );
     for (let i = 0; i < 6; i++) {
       const pen = rod(
         0.018,
         0.018,
         0.5,
-        paint([0xff2f3d, 0xc9ff3b, 0xff9edb, 0x2b3cff, 0xff623e, 0x12112b][i]!),
+        paint([0x1f3a68, 0x1b1f26, 0x4c6a9c, 0x1b1f26, 0x8a6238, 0x1b1f26][i]!),
         {
           at: [benchX - 0.45 + Math.cos(i) * 0.07, top + 0.42, -5.95 + Math.sin(i) * 0.07],
           sides: 8,
@@ -340,7 +394,7 @@ export async function buildShop(
         18,
         8,
       ),
-      rod(0.05, 0.19, 0.24, paint(0xd3202a, { roughness: 0.3 }), {
+      rod(0.05, 0.19, 0.24, paint(0x1f3a68, { roughness: 0.3 }), {
         at: [benchX - 0.22, top + 1.15, -4.52],
         sides: 26,
       }),
@@ -368,7 +422,7 @@ export async function buildShop(
     scene.add(contact(2.1, 6.2, [benchX + 0.1, 0.152, -3.7], 0.55));
 
     const screenOf = monitor((c, w, h) => {
-      c.fillStyle = "#2b3cff";
+      c.fillStyle = "#1f3a68";
       c.fillRect(0, 0, w, h);
       c.fillStyle = "#fff";
       for (const [x, y] of [
@@ -436,10 +490,10 @@ export async function buildShop(
   const sheets: ((k: number) => void)[] = [];
   const cabinetX = RIGHT - 0.98;
   {
-    const wood = paint(0xffffff, { roughness: 0.4 });
+    const wood = paint(0x5a4433, { roughness: 0.45 });
     const g = group(
       box([1.75, 1.42, 3.9], wood, { r: 0.03, at: [0, 0.87, 0] }),
-      box([1.85, 0.08, 4], paint(0x2b3cff), { at: [0, 1.6, 0] }),
+      box([1.85, 0.08, 4], paint(0x2a2520), { at: [0, 1.6, 0] }),
     );
     const knob = metal(0xc9cfd6);
     for (let i = 0; i < 3; i++) {
@@ -461,7 +515,7 @@ export async function buildShop(
     const yaw = -Math.PI / 2;
     if (kind === "ink") {
       const g = group();
-      [0x00a0dc, 0xe0007f, 0xffd000, 0x1a1d22].forEach((ink, k) => {
+      [0x1c84ad, 0xa8336c, 0xcfa734, 0x1a1d22].forEach((ink, k) => {
         const x = -0.42 + k * 0.28;
         g.add(
           rod(0.1, 0.1, 0.42, paint(ink, { roughness: 0.2 }), { at: [x, 0.21, 0.28], sides: 22 }),
@@ -486,12 +540,7 @@ export async function buildShop(
 
   await breathe();
   // ---- CCTV: camera in the corner, recorder, and a TV that shows its picture --
-  const feed = new T.WebGLRenderTarget(small ? 320 : 640, small ? 200 : 400);
-  // Painted like the screen itself (three.js knows that as an "XR" target), so
-  // the TV needs no second set of graphics programs.
-  Object.assign(feed, { isXRRenderTarget: true });
-  feed.texture.colorSpace = T.SRGBColorSpace;
-  feed.texture.internalFormat = "RGBA8";
+  const feed = likePage(new T.WebGLRenderTarget(small ? 320 : 640, small ? 200 : 400));
   const lens = new T.PerspectiveCamera(66, 1.6, 0.3, 40);
   let eye: T.Object3D | null = null;
   let corner: T.Object3D | null = null;
@@ -522,9 +571,9 @@ export async function buildShop(
   live.position.z = 0.066;
   {
     const shelf = group(
-      box([3.0, 0.07, 1.0], paint(0x2b3cff), { at: [1.55, 2.92, -6.7] }),
-      box([0.07, 0.4, 0.8], paint(0x2b3cff), { at: [0.3, 2.72, -6.75] }),
-      box([0.07, 0.4, 0.8], paint(0x2b3cff), { at: [2.8, 2.72, -6.75] }),
+      box([3.0, 0.07, 1.0], paint(0x2a2520), { at: [1.55, 2.92, -6.7] }),
+      box([0.07, 0.4, 0.8], paint(0x2a2520), { at: [0.3, 2.72, -6.75] }),
+      box([0.07, 0.4, 0.8], paint(0x2a2520), { at: [2.8, 2.72, -6.75] }),
     );
     const wire = matt(0x15171a);
     shelf.add(
@@ -580,7 +629,7 @@ export async function buildShop(
       const white = paint(0xf1f3f4, { roughness: 0.4 });
       const g = group(
         box([0.62, 0.42, 0.34], white, { r: 0.03, at: [0, 0.21, 0] }),
-        box([0.05, 0.05, 0.02], lamp(0x2fe07a, 1.4), { at: [0.2, 0.33, 0.175] }),
+        box([0.05, 0.05, 0.02], lamp(0x3fae74, 1.4), { at: [0.2, 0.33, 0.175] }),
       );
       for (let k = 0; k < 4; k++) {
         const ring = new T.Mesh(
@@ -629,17 +678,23 @@ export async function buildShop(
   hitBox([1.8, 1.5, 4.4], [cabinetX, 0.8, -2.45], 3, null);
   hitBox([5.4, 1.8, 1.7], [counterAt[0], 0.95, counterAt[2]], 1, null);
 
+  // ---- the lane after rain -------------------------------------------------------
+  const wet = puddles(small ? 512 : 1100);
+  wet.position.set(0, WET, 10.4);
+  scene.add(wet);
+
   await breathe();
   // ---- light ------------------------------------------------------------------
-  const inside = new T.PointLight(0xfffaf0, 24, 17, 1.65);
+  const inside = new T.PointLight(0xffe3c4, 26, 17, 1.65);
   inside.position.set(0.1, 4.9, -3.4);
-  const second = new T.PointLight(0xfff4e6, 8, 10, 1.7);
+  const second = new T.PointLight(0xffdcb6, 9, 10, 1.7);
   second.position.set(0.6, 4.6, -6.4);
-  const onSign = new T.PointLight(0xfff1dd, 0, 14, 1.6);
+  const onSign = new T.PointLight(0xffe6cb, 0, 14, 1.6);
   onSign.position.set(0, 7.3, 3.2);
   scene.add(inside, second, onSign);
+  const sky = (scene.background = new T.Color());
   const now = { sun: new T.Color(0xffffff), power: 2.7, fill: 0.55, lamp: 24, sign: 0, bulb: 0 };
-  let to = LIGHT.day;
+  let to = HOURS[0]!.light;
   const target = new T.Color();
   let jump = true;
 
@@ -665,11 +720,9 @@ export async function buildShop(
   const toEye = new T.Vector3();
   const up = new T.Vector3(0, 1, 0);
   let phone = false;
-  let lens0 = 31;
+  let lane = { fov: 31, x: 0, y: 0 };
   let lens1 = 35;
   let size: [number, number] = [1, 1];
-  let wind = 0;
-  let windSpeed = 0;
   let frame = 0;
   let had: Slot | null = null;
 
@@ -677,18 +730,29 @@ export async function buildShop(
     size = [w, h];
     phone = !isWide();
     const shape = w / h;
-    lens0 = phone
+    lens1 = phone
       ? shape < 0.75
         ? 54
         : shape < 1.1
           ? 47
           : 40
       : shape < 1.15
-        ? 44
+        ? 48
         : shape < 1.6
-          ? 40
-          : 31;
-    lens1 = phone ? lens0 : lens0 + 4;
+          ? 44
+          : 35;
+    // The whole sign shows on every screen: beside the words, or above them on phones.
+    const [[ex, ey, ez], at] = PATH[0]!;
+    lane = fitLens(
+      [ex, ey, phone ? ez - 2.6 : ez],
+      at,
+      FRONT,
+      size,
+      phone
+        ? { left: 6, right: w - 6, top: 54, bottom: h * 0.74 }
+        : { left: w * 0.3, right: w * 0.985, top: h * 0.035, bottom: h * 0.97 },
+      phone ? [0.5, 0.35] : [1, 0],
+    );
   };
 
   const clockParts = new Intl.DateTimeFormat("en-GB", {
@@ -704,19 +768,38 @@ export async function buildShop(
     focus: null,
     hover: null,
     gate: false,
-    setSky: (sky, at_once = false) => {
-      to = LIGHT[sky];
-      jump ||= at_once;
-    },
-    gust: (force) => {
-      windSpeed += force;
+    setHour: (hour, atOnce = false) => {
+      const next = HOURS.findIndex((h) => h.hour >= hour);
+      const i = next < 0 ? HOURS.length - 1 : Math.max(1, next);
+      const a = HOURS[i - 1]!;
+      const b = HOURS[i]!;
+      const k = clamp((hour - a.hour) / (b.hour - a.hour));
+      const between = (key: Exclude<keyof Light, "sun" | "sky">) =>
+        mix(a.light[key], b.light[key], k);
+      const blend = (key: "sun" | "sky") =>
+        new T.Color(a.light[key]).lerp(target.set(b.light[key]), k).getHex();
+      to = {
+        sky: blend("sky"),
+        sun: blend("sun"),
+        power: between("power"),
+        fill: between("fill"),
+        lamp: between("lamp"),
+        sign: between("sign"),
+        bulb: between("bulb"),
+      };
+      sun.position.set(
+        mix(a.from[0], b.from[0], k),
+        mix(a.from[1], b.from[1], k),
+        mix(a.from[2], b.from[2], k),
+      );
+      stage.shadow();
+      jump ||= atOnce;
     },
     onPick: () => {},
     onHover: () => {},
     onTags: () => {},
     start: () => {
       street.setGate(0);
-      street.sway(0, 0);
       return stage.start();
     },
     dispose: () => {
@@ -768,18 +851,18 @@ export async function buildShop(
     if (Math.abs(swing) > 0.0005)
       look.sub(camera.position).applyAxisAngle(up, swing).add(camera.position);
     camera.lookAt(look);
-    camera.fov = mix(lens1, lens0, outside);
+    camera.fov = mix(lens1, lane.fov, outside);
     const [w, h] = size;
+    const walked = Math.min(1, u);
     // beside the board; the board takes more of a squarer screen
-    const aside = phone ? 0 : mix(0.17, 0.19, Math.min(1, u)) + (w / h < 1.6 ? 0.045 : 0);
-    camera.setViewOffset(w, h, -w * aside, 0, w, h);
+    const aside = phone ? 0 : w * (0.19 + (w / h < 1.6 ? 0.045 : 0));
+    // on a phone the words stand over the lower half, so the shop moves up
+    const rise = phone ? -h * (0.17 + Math.min(1, k) * 0.05) : 0;
+    camera.setViewOffset(w, h, -mix(lane.x, aside, walked), -mix(lane.y, rise, walked), w, h);
 
     // what moves by itself
-    street.flags.visible = u < 0.8;
-    street.shade.visible = u < 1;
-    windSpeed += (-wind * 22 - windSpeed * 2.2) * dt;
-    wind += windSpeed * dt;
-    if (u < 0.8) street.sway(still ? 0 : time, still ? 0 : wind);
+    street.shade.visible = u < 1 && now.power > 1.6;
+    wet.visible = u < 0.95;
     if (!still) {
       room.fan.rotation.y -= dt * 7;
       if (pcFan) pcFan.rotation.y = time * 8;
@@ -812,6 +895,7 @@ export async function buildShop(
     const fade = jump || still ? 1 : Math.min(1, dt * 2.6);
     jump = false;
     now.sun.lerp(target.set(to.sun), fade);
+    sky.lerp(target.set(to.sky), fade);
     for (const q of ["power", "fill", "lamp", "sign", "bulb"] as const)
       now[q] += (to[q] - now[q]) * fade;
     sun.color.copy(now.sun);
@@ -830,10 +914,8 @@ export async function buildShop(
       lens.lookAt(-1.4 + Math.sin(still ? 0 : time * 0.5) * 0.8, 1.3, -2.2);
       live.visible = (corner as T.Object3D).visible = false;
       renderer.setRenderTarget(feed);
-      renderer.setClearColor(now.power > 1 ? 0xbfe2f2 : 0x0b1f33, 1);
       renderer.render(scene, lens);
       renderer.setRenderTarget(null);
-      renderer.setClearColor(0, 0);
       live.visible = (corner as T.Object3D).visible = true;
     }
     if (frame === 1) stage.shadow();

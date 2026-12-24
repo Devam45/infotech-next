@@ -53,7 +53,7 @@ function renderWalk() {
   render(
     <I18nProvider locale="en" dictionary={t}>
       <ShopProvider settings={makeShopSettings()}>
-        <ShopWalk stops={stops} />
+        <ShopWalk stops={stops} now={12 * 60} />
       </ShopProvider>
     </I18nProvider>,
   );

@@ -41,7 +41,7 @@ export function ItemBoard({
     // Little room under the picture on a phone: the buttons come before photo and specs.
     <div data-testid="walk-item" className="narrow:flex narrow:flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-1">
-        <button type="button" onClick={onBack} className="link -ml-1 text-aqua">
+        <button type="button" onClick={onBack} className="link -ml-1 text-lamp">
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           {interpolate(t.walk.backTo, { stop: stopName })}
         </button>
@@ -73,13 +73,13 @@ export function ItemBoard({
       <h3
         ref={heading}
         tabIndex={-1}
-        className="mt-3 font-display text-[clamp(1.5rem,1.2rem+1.8vw,2.6rem)] outline-none"
+        className="mt-3 font-display text-[clamp(1.375rem,1.2rem+0.9vw,2rem)] outline-none"
       >
         {item.name}
       </h3>
 
       {product?.imageUrl && (
-        <div className="relative mt-4 aspect-[2/1] max-h-[24svh] w-full overflow-hidden rounded-2xl bg-sheet narrow:order-1">
+        <div className="relative mt-4 aspect-[2/1] max-h-[24svh] w-full overflow-hidden rounded-xl bg-sheet narrow:order-1">
           <Image
             src={product.imageUrl}
             alt={item.name}
