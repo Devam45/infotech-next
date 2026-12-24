@@ -146,9 +146,10 @@ describe("buildSystemPrompt — live context", () => {
     expect(build({ now: OPEN_TIME })).toContain("The shop is OPEN right now and closes at 2 PM");
   });
 
-  it("states the shop is closed with the next opening", () => {
+  // Left to work the day out, the model said "tomorrow, Thursday" on a Thursday.
+  it("states the shop is closed with the next opening and names tomorrow's weekday", () => {
     expect(build({ now: CLOSED_TIME })).toContain(
-      "The shop is CLOSED right now. It next opens tomorrow at 10 AM.",
+      "The shop is CLOSED right now. It next opens tomorrow, Wednesday, at 10 AM.",
     );
   });
 

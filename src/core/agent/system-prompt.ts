@@ -26,7 +26,7 @@ import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 import { addDays, closureAnnounced, longDate, type ShopClosure } from "@/lib/shop-closure";
 
-export const SYSTEM_PROMPT_VERSION = "v2.10.0";
+export const SYSTEM_PROMPT_VERSION = "v2.10.1";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -110,7 +110,7 @@ function describeOpenStatus(
     : status.next.dayOffset === 0
       ? "later today"
       : status.next.dayOffset === 1
-        ? "tomorrow"
+        ? `tomorrow, ${WEEKDAY_NAMES[status.next.weekday]},`
         : `on ${WEEKDAY_NAMES[status.next.weekday]}`;
   return `The shop is CLOSED right now. It next opens ${when} at ${clock(status.next.opensAtMinutes)}.`;
 }
