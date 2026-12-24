@@ -11,6 +11,7 @@
  */
 
 import dynamic from "next/dynamic";
+import type { DeviceType } from "@/core/domain/Ticket";
 import type { AnalyticsSurface } from "@/core/domain/analytics-events";
 import { pageSurface } from "@/components/analytics/click-tracking";
 import { track } from "@/components/analytics/track";
@@ -28,8 +29,16 @@ import {
 const loadDialog = () => import("./ChatDialog").then((m) => m.ChatDialog);
 const ChatDialog = dynamic(loadDialog, { ssr: false });
 
+/** A machine the shop repairs, with its common problems, for the first screen. */
+export interface ChatMachine {
+  device: DeviceType;
+  name: string;
+  jobs: string[];
+}
+
 interface ChatController {
   isOpen: boolean;
+  machines: ChatMachine[];
   /**
    * Open the assistant; when `message` is given it is sent immediately.
    * `surface` says where it was opened from (defaults to the current page).
@@ -41,9 +50,17 @@ interface ChatController {
   pendingVersion: number;
 }
 
+const NO_MACHINES: ChatMachine[] = [];
+
 const ChatContext = createContext<ChatController | null>(null);
 
-export function ChatProvider({ children }: { children: ReactNode }) {
+export function ChatProvider({
+  children,
+  machines = NO_MACHINES,
+}: {
+  children: ReactNode;
+  machines?: ChatMachine[];
+}) {
   const [isOpen, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [pendingVersion, setPendingVersion] = useState(0);
@@ -86,8 +103,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ isOpen, openChat, closeChat, takePendingMessage, pendingVersion }),
-    [isOpen, openChat, closeChat, takePendingMessage, pendingVersion],
+    () => ({ isOpen, machines, openChat, closeChat, takePendingMessage, pendingVersion }),
+    [isOpen, machines, openChat, closeChat, takePendingMessage, pendingVersion],
   );
 
   return (

@@ -71,6 +71,11 @@ const config: Config = {
         stone: "rgb(var(--c-bg) / <alpha-value>)",
         paper: "rgb(var(--c-paper) / <alpha-value>)",
         sheet: "rgb(var(--c-sheet) / <alpha-value>)",
+        mist: "rgb(var(--c-mist) / <alpha-value>)",
+        haze: "rgb(var(--c-haze) / <alpha-value>)",
+        sand: "rgb(var(--c-sand) / <alpha-value>)",
+        glow: "rgb(var(--c-glow) / <alpha-value>)",
+        lamp: "rgb(var(--c-lamp) / <alpha-value>)",
         ink: {
           DEFAULT: "rgb(var(--c-ink) / <alpha-value>)",
           soft: "rgb(var(--c-ink-soft) / <alpha-value>)",
@@ -78,7 +83,7 @@ const config: Config = {
         line: "rgb(var(--c-line) / <alpha-value>)",
         ok: "rgb(var(--c-ok) / <alpha-value>)",
         danger: "rgb(var(--c-danger) / <alpha-value>)",
-        // WhatsApp's own green: ink text on it passes AA (9:1).
+        // WhatsApp's green, deepened so white text on it passes AA.
         wa: "rgb(var(--c-wa) / <alpha-value>)",
         brand: {
           DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
@@ -90,11 +95,7 @@ const config: Config = {
         iris: "rgb(var(--c-accent-3) / <alpha-value>)",
         warm: "rgb(var(--c-warm) / <alpha-value>)",
         // Fixed paint: the same by day and by night.
-        coal: "#12112b",
-        cobalt: "#2b3cff",
-        acid: "#c9ff3b",
-        bubble: "#ff9edb",
-        coral: "#ff623e",
+        coal: "#121c30",
         // Legacy alias kept so untouched screens still compile.
         "brand-accent": {
           DEFAULT: "rgb(var(--c-accent-3) / <alpha-value>)",
@@ -102,16 +103,18 @@ const config: Config = {
         },
       },
       boxShadow: {
-        soft: "0 10px 22px -14px rgb(var(--shadow-color) / 0.35)",
-        lift: "0 24px 44px -18px rgb(var(--shadow-color) / 0.45)",
+        soft: "0 1px 2px rgb(var(--shadow-color) / 0.05), 0 6px 16px -10px rgb(var(--shadow-color) / 0.14)",
+        lift: "0 2px 6px -2px rgb(var(--shadow-color) / 0.1), 0 18px 40px -18px rgb(var(--shadow-color) / 0.3)",
         glow: "none",
       },
       borderRadius: {
         "4xl": "2rem",
         lg: "var(--radius)",
-        md: "0.75rem",
-        sm: "0.5rem",
+        md: "0.5rem",
+        sm: "0.375rem",
       },
+      // One emphasis weight for the whole site.
+      fontWeight: { bold: "600" },
       transitionTimingFunction: { pop: "var(--pop)" },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

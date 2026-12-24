@@ -55,25 +55,21 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
 
   return (
     <>
-      <PageHead
-        field="acid"
-        title={`${t.faq.titleLead} ${t.faq.titleAccent}`}
-        intro={t.faq.subtitle}
-      >
+      <PageHead title={`${t.faq.titleLead} ${t.faq.titleAccent}`} intro={t.faq.subtitle}>
         <form onSubmit={ask} className="mt-8 max-w-3xl" role="search">
           <label htmlFor="faq-ask" className="sr-only">
             {t.faq.askLabel}
           </label>
-          <div className="flex items-center rounded-full bg-white p-1.5 text-coal shadow-lift focus-within:shadow-[0_0_0_4px_#12112b]">
+          <div className="flex items-center rounded-xl border border-line bg-paper p-1.5 text-ink shadow-soft focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.18)]">
             <input
               id="faq-ask"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={t.faq.askPlaceholder}
               maxLength={300}
-              className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-coal/70 focus-visible:outline-none sm:px-4"
+              className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-ink-soft focus-visible:outline-none sm:px-4"
             />
-            <button type="submit" className="btn min-h-12 bg-coal px-4 text-white sm:px-6">
+            <button type="submit" className="btn btn-main px-4 sm:px-6">
               <Sparkles aria-hidden="true" />
               {t.faq.askButton}
             </button>
@@ -89,7 +85,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
 
       {groups.length === 0 ? (
         <section className="mx-auto max-w-3xl px-4 py-16">
-          <h2 className="font-display text-4xl">{t.faq.emptyTitle}</h2>
+          <h2 className="t-section font-display">{t.faq.emptyTitle}</h2>
           <p className="mt-3 text-lg">{t.faq.emptyBody}</p>
         </section>
       ) : (
@@ -114,7 +110,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
           <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
             {groups.map(({ id, items }) => (
               <section key={id} id={id} className="scroll-mt-20 pt-10">
-                <h2 className="mb-5 font-display text-[clamp(1.9rem,1.4rem+1.8vw,3rem)]">
+                <h2 className="mb-5 font-display text-[clamp(1.5rem,1.3rem+0.9vw,2rem)]">
                   {t.faq.categories[id]}
                 </h2>
                 <FaqList items={items} />

@@ -20,8 +20,7 @@ export interface PillTab {
   lang?: string;
 }
 
-const TAB =
-  "relative flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full";
+const TAB = "relative flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-md";
 
 export function PillTabs({
   label,
@@ -49,7 +48,7 @@ export function PillTabs({
     const tab = chosen();
     if (!row.current || !tab || !tab.offsetWidth) return setClip(null);
     const right = row.current.offsetWidth - tab.offsetLeft - tab.offsetWidth;
-    setClip(`inset(4px ${right}px 4px ${tab.offsetLeft}px round 999px)`);
+    setClip(`inset(4px ${right}px 4px ${tab.offsetLeft}px round 8px)`);
   }, []);
 
   useLayoutEffect(place);
@@ -74,7 +73,7 @@ export function PillTabs({
     <div
       ref={scroller}
       className={cn(
-        "max-w-full overflow-x-auto rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "max-w-full overflow-x-auto rounded-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >
@@ -82,7 +81,7 @@ export function PillTabs({
         ref={row}
         role="group"
         aria-label={label}
-        className="relative inline-flex rounded-full bg-paper p-1 text-ink"
+        className="relative inline-flex rounded-xl bg-sheet p-1 text-ink"
       >
         {items.map((item) => {
           const on = item.key === value;
@@ -95,7 +94,7 @@ export function PillTabs({
               TAB,
               tabClassName,
               "after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:outline-offset-[-3px]",
-              on && clip === null && "bg-warm text-coal",
+              on && clip === null && "bg-brand text-brand-ink",
             ),
           };
           return item.href ? (
@@ -124,7 +123,7 @@ export function PillTabs({
         {clip && (
           <div
             aria-hidden="true"
-            className="glide-top pointer-events-none absolute inset-0 flex bg-warm p-1 text-coal"
+            className="glide-top pointer-events-none absolute inset-0 flex bg-brand p-1 text-brand-ink"
             style={{ clipPath: clip }}
           >
             {items.map((item) => (

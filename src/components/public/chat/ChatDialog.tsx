@@ -3,10 +3,10 @@
 /**
  * ChatDialog — the AI assistant panel.
  *
- * Anchored bottom-right on desktop, full-screen sheet on mobile. Built on
- * the Radix dialog primitive for focus trapping, Escape-to-close and
- * screen-reader semantics. Only finished answers are announced to screen
- * readers (not every streamed word).
+ * Bottom right on desktop, where it can grow to a wide reading column; the
+ * whole screen on phones. Built on the Radix dialog primitive for focus
+ * trapping, Escape-to-close and screen-reader semantics. Only finished
+ * answers are announced to screen readers (not every streamed word).
  *
  * Wire format: useChat → POST /api/chat with { id: sessionId, messages,
  * locale }. The server links the session to a conversation row, runs the
@@ -16,22 +16,30 @@
 import "@/lib/zod-jitless";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, m } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import {
   AlertCircle,
+  ArrowDown,
   ArrowUp,
-  Cctv,
-  Clock,
-  Laptop,
+  Maximize2,
   MessageCircle,
   Mic,
-  Printer,
+  Minimize2,
   RotateCcw,
   RotateCw,
+  Sparkles,
   Square,
   X,
 } from "lucide-react";
@@ -40,19 +48,21 @@ import { useI18n } from "@/i18n/client";
 import { LOCALE_META } from "@/i18n/config";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
-import { OpenNowBadge } from "@/components/public/OpenNowBadge";
 import { useChatSession } from "@/hooks/use-chat-session";
 import { useSpeechInput } from "@/hooks/use-speech-input";
 import { whatsappUrl } from "@/lib/shop";
 import { cn } from "@/lib/utils";
+import { isStill } from "@/components/public/use-story";
 import { HoldButton } from "@/components/public/ui/HoldButton";
-import { ChatMessage, canRateMessage } from "./ChatMessage";
+import { ChatMessage, canRateMessage, messageText } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
+import { ChatWelcome } from "./ChatWelcome";
 
 export function ChatDialog() {
   const { isOpen, closeChat } = useChatController();
   const session = useChatSession();
   const { renewIfIdle } = session;
+  const [big, setBig] = useState(false);
 
   // A tab left open may be someone else's turn by now.
   useEffect(() => {
@@ -62,34 +72,50 @@ export function ChatDialog() {
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && closeChat()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 sm:bg-transparent" />
+        <DialogPrimitive.Overlay
+          className={cn(
+            "fixed inset-0 z-50 bg-coal/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            !big && "sm:bg-transparent",
+          )}
+        />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           data-analytics-surface="chat"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-paper outline-none",
-            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(760px,calc(100vh-3rem))] sm:w-[440px] sm:rounded-[2rem] sm:shadow-lift",
+            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:rounded-2xl sm:shadow-lift sm:ring-1 sm:ring-line",
+            big
+              ? "sm:h-[calc(100vh-3rem)] sm:w-[min(56rem,calc(100vw-3rem))]"
+              : "sm:h-[min(48rem,calc(100vh-3rem))] sm:w-[30rem]",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
           )}
         >
           {/* Keyed by session so "new conversation" mounts a fresh chat. */}
-          <ChatPanel key={session.sessionId} session={session} />
+          <ChatPanel
+            key={session.sessionId}
+            session={session}
+            big={big}
+            onBig={() => setBig((was) => !was)}
+          />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );
 }
 
-/** Plain text of a message (for the screen-reader announcement). */
-function messageText(message: UIMessage | undefined): string {
-  return (message?.parts ?? [])
-    .map((p) => (p.type === "text" ? p.text : ""))
-    .join(" ")
-    .trim();
-}
+/** Where every line of the window starts and ends, also when it is wide. */
+const COLUMN = "mx-auto w-full max-w-[44rem] px-5";
 
-function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) {
+function ChatPanel({
+  session,
+  big,
+  onBig,
+}: {
+  session: ReturnType<typeof useChatSession>;
+  big: boolean;
+  onBig: () => void;
+}) {
   const { t, locale } = useI18n();
   const shop = useShop();
   const { takePendingMessage, pendingVersion, closeChat } = useChatController();
@@ -112,6 +138,9 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isBusy = status === "submitted" || status === "streaming";
+  const follow = useRef(true);
+  const lastTop = useRef(0);
+  const [away, setAway] = useState(false);
 
   // Server-restored history (new device) — only if nothing was sent yet.
   useEffect(() => {
@@ -123,6 +152,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       const value = raw.trim();
       if (!value || isBusy) return;
       clearError();
+      follow.current = true;
       void sendMessage({ text: value });
       setText("");
     },
@@ -136,11 +166,24 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run per queued message only
   }, [pendingVersion]);
 
-  // Keep the newest content in view while streaming.
-  useEffect(() => {
+  // Keep the newest words in view while they arrive, unless the reader has
+  // scrolled up to read something again.
+  const toLatest = useCallback(() => {
+    follow.current = true;
     const el = scrollRef.current;
-    if (el && messages.length > 0) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [messages, status]);
+    el?.scrollTo({ top: el.scrollHeight, behavior: isStill() ? "instant" : "smooth" });
+  }, []);
+  useEffect(() => {
+    if (messages.length > 0 && follow.current) toLatest();
+  }, [messages, status, toLatest]);
+  function onScroll() {
+    const el = scrollRef.current!;
+    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    if (atEnd) follow.current = true;
+    else if (el.scrollTop < lastTop.current) follow.current = false;
+    lastTop.current = el.scrollTop;
+    setAway(!follow.current);
+  }
 
   // Focus the box only where there's a pointer and keyboard; on touch
   // screens the keyboard would cover the suggestions.
@@ -149,6 +192,19 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
     const id = setTimeout(() => inputRef.current?.focus(), 150);
     return () => clearTimeout(id);
   }, []);
+
+  // A started sentence: the cursor goes behind it.
+  const started = useRef(false);
+  const start = (sentence: string) => {
+    started.current = true;
+    setText(sentence);
+  };
+  useLayoutEffect(() => {
+    if (!started.current) return;
+    started.current = false;
+    inputRef.current?.focus();
+    inputRef.current?.setSelectionRange(text.length, text.length);
+  }, [text]);
 
   const speech = useSpeechInput(LOCALE_META[locale].tag, setText);
 
@@ -163,68 +219,103 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
   const showThinking = status === "submitted" || (isBusy && last?.role === "user");
   const finishedAnswer = !isBusy && last?.role === "assistant" ? messageText(last) : "";
 
+  const empty = messages.length === 0;
+
   return (
     <>
-      {/* Header: the shop, its live hours, and the way to start afresh. */}
-      <div className="field-cobalt shrink-0">
-        <div className="flex items-center gap-3 px-5 pt-5">
-          <span className="flex h-11 shrink-0 items-center rounded-2xl bg-white px-2">
-            <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <DialogPrimitive.Title className="font-display text-xl leading-tight">
-              {t.chat.title}
-            </DialogPrimitive.Title>
-            <p className="truncate text-[15px] text-white/85">
-              {isBusy ? t.chat.statusBusy : t.chat.statusIdle}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={closeChat}
-            className="knob bg-white text-coal"
-            aria-label={t.common.close}
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+      {/* Over the picture at first, then a bar of its own. */}
+      <div
+        className={cn(
+          "dark flex shrink-0 items-center gap-1 py-2.5 pl-5 pr-2.5 text-ink",
+          empty ? "absolute inset-x-0 top-0 z-10" : "bg-stone",
+        )}
+      >
+        <span className="flex h-10 shrink-0 items-center rounded-lg bg-white px-2">
+          <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-5 w-auto" />
+        </span>
+        <div className="min-w-0 flex-1 pl-2">
+          <DialogPrimitive.Title className="truncate font-display text-lg leading-tight">
+            {t.chat.title}
+          </DialogPrimitive.Title>
+          <p className="truncate text-sm leading-snug text-ink/80">
+            {isBusy ? t.chat.statusBusy : t.chat.statusIdle}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 px-5 pb-4 pt-3">
-          <OpenNowBadge className="h-9 bg-white text-[15px] text-coal" />
-          {messages.length > 0 && !isBusy && (
-            <HoldButton
-              onConfirm={session.reset}
-              question={t.chat.newChatConfirm}
-              className="btn min-h-9 rounded-full bg-white/15 px-4 text-[15px]"
-            >
-              <RotateCcw aria-hidden="true" />
-              {t.chat.newChatHold}
-            </HoldButton>
+        <button
+          type="button"
+          onClick={onBig}
+          className="knob hidden transition-colors hover:bg-ink/10 sm:inline-grid"
+          aria-label={big ? t.chat.shrink : t.chat.expand}
+          title={big ? t.chat.shrink : t.chat.expand}
+        >
+          {big ? (
+            <Minimize2 className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Maximize2 className="h-5 w-5" aria-hidden="true" />
           )}
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={closeChat}
+          className="knob transition-colors hover:bg-ink/10"
+          aria-label={t.common.close}
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Messages */}
-      <div
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto px-4 pb-5"
-        data-testid="chat-messages"
-        role="log"
-        aria-live="off"
-      >
-        {messages.length === 0 ? (
-          <Welcome owner={owner} onPick={send} />
-        ) : (
-          <div className="flex flex-col gap-4 pt-5">
-            {messages.map((m, i) => (
-              <ChatMessage
-                key={m.id}
-                message={m as UIMessage}
-                onAsk={send}
-                showFeedback={canRateMessage(m as UIMessage, isBusy && i === messages.length - 1)}
-              />
-            ))}
-            <AnimatePresence>{showThinking && <ThinkingDots key="thinking" />}</AnimatePresence>
-          </div>
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={scrollRef}
+          onScroll={onScroll}
+          className="h-full overflow-y-auto overscroll-contain"
+          data-testid="chat-messages"
+          role="log"
+          aria-live="off"
+        >
+          {empty ? (
+            <ChatWelcome owner={owner} onSend={send} onStart={start} />
+          ) : (
+            <div className={cn(COLUMN, "flex flex-col gap-6 pb-6 pt-5")}>
+              {messages.map((m, i) => (
+                <ChatMessage
+                  key={m.id}
+                  message={m as UIMessage}
+                  onAsk={send}
+                  streaming={isBusy && i === messages.length - 1}
+                  showFeedback={canRateMessage(m as UIMessage, isBusy && i === messages.length - 1)}
+                />
+              ))}
+              {showThinking && (
+                <p className="flex items-center gap-2.5 text-ink-soft">
+                  <Sparkles className="h-5 w-5 text-warm" aria-hidden="true" />
+                  <span className="shimmer-text">{t.chat.statusBusy}</span>
+                </p>
+              )}
+              {!isBusy && (
+                <HoldButton
+                  onConfirm={session.reset}
+                  question={t.chat.newChatConfirm}
+                  className="btn mt-1 min-h-11 self-start px-3.5 text-[15px] text-ink-soft"
+                >
+                  <RotateCcw aria-hidden="true" />
+                  {t.chat.newChatHold}
+                </HoldButton>
+              )}
+            </div>
+          )}
+        </div>
+        {away && !empty && (
+          <button
+            type="button"
+            onClick={toLatest}
+            aria-label={t.chat.toLatest}
+            title={t.chat.toLatest}
+            className="knob absolute bottom-3 left-1/2 -ml-[1.375rem] rounded-full bg-brand text-brand-ink shadow-lift"
+          >
+            <ArrowDown className="h-5 w-5" aria-hidden="true" />
+          </button>
         )}
       </div>
       {/* Announce each finished answer once, not every streamed token. */}
@@ -260,8 +351,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       </AnimatePresence>
 
       {/* Composer */}
-      <div className="px-4 pb-3 pt-2">
-        <div className="flex items-end gap-1.5 rounded-[1.75rem] bg-sheet p-1.5 pl-4 focus-within:shadow-[inset_0_0_0_2.5px_rgb(var(--c-accent))]">
+      <div className={cn(COLUMN, "shrink-0 px-4 pb-2 pt-2 sm:px-5")}>
+        <div className="flex items-end gap-1 rounded-2xl bg-paper p-1.5 pl-4 shadow-[inset_0_0_0_1px_rgb(var(--input))] transition-shadow duration-150 focus-within:shadow-[inset_0_0_0_2px_rgb(var(--c-accent))] dark:bg-sheet">
           <textarea
             ref={inputRef}
             value={text}
@@ -271,7 +362,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
             rows={1}
             maxLength={2000}
             aria-label={t.chat.inputLabel}
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none [field-sizing:content] placeholder:text-[15px] placeholder:text-ink-soft focus-visible:outline-none"
+            className="max-h-36 min-h-12 flex-1 resize-none bg-transparent py-3 text-[17px] leading-6 text-ink outline-none [field-sizing:content] placeholder:text-base placeholder:text-ink-soft focus-visible:outline-none"
           />
           {speech.supported && !isBusy && (
             <button
@@ -281,11 +372,23 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               aria-label={speech.listening ? t.chat.voice.stop : t.chat.voice.start}
               aria-pressed={speech.listening}
               className={cn(
-                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors",
-                speech.listening ? "bg-danger text-paper" : "text-ink hover:bg-paper",
+                "inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-colors",
+                speech.listening ? "bg-danger text-paper" : "text-ink hover:bg-sheet",
               )}
             >
-              <Mic className="h-5 w-5" aria-hidden="true" />
+              {speech.listening ? (
+                <span aria-hidden="true" className="flex h-5 items-center gap-[3px]">
+                  {[0, 200, 90, 300].map((delay) => (
+                    <span
+                      key={delay}
+                      className="sound-bar h-full w-[3px] rounded-full bg-current"
+                      style={{ animationDelay: `-${delay}ms` }}
+                    />
+                  ))}
+                </span>
+              ) : (
+                <Mic className="h-5 w-5" aria-hidden="true" />
+              )}
             </button>
           )}
           {isBusy ? (
@@ -293,7 +396,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               type="button"
               onClick={() => void stop()}
               aria-label={t.chat.stop}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper"
+              className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-paper"
             >
               <Square className="h-4 w-4 fill-current" aria-hidden="true" />
             </button>
@@ -303,13 +406,13 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               onClick={() => send(text)}
               disabled={!text.trim()}
               aria-label={t.chat.send}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-ink transition-[opacity,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink transition-[background-color,color,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
         </div>
-        <p className="mt-2 px-1 text-[13px] leading-snug text-ink-soft">
+        <p className="mt-2 text-[13px] leading-snug text-ink-soft">
           {interpolate(t.chat.disclaimer, { owner })}{" "}
           {/* Consent notice at the point of collection (DPDP); its version is
               stored with each lead/ticket (core/domain/consent.ts). */}
@@ -322,77 +425,13 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
           href={whatsappUrl(shop.phone_mobile, t.wa.general)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-ok hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold hover:underline"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          <MessageCircle className="h-5 w-5 text-ok" aria-hidden="true" />
           {interpolate(t.chat.footerWhatsapp, { owner })}
         </a>
       </div>
     </>
-  );
-}
-
-/** Look of each example question, in the order the dictionaries list them. */
-const TILES = [
-  { Icon: Laptop, paint: "bg-acid" },
-  { Icon: Printer, paint: "bg-bubble" },
-  { Icon: Clock, paint: "bg-[#5fd7ff]" },
-  { Icon: Cctv, paint: "bg-coral" },
-];
-
-function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => void }) {
-  const { t } = useI18n();
-  const shop = useShop();
-  return (
-    <>
-      <div className="field-cobalt -mx-4 rounded-b-[2rem] px-5 pb-7 pt-2">
-        <p className="font-display text-[1.75rem] [@media(min-height:720px)]:text-[2.25rem]">
-          {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
-        </p>
-        <p className="mt-3 leading-snug">{interpolate(t.chat.greetingBody, { owner })}</p>
-      </div>
-      <ul className="mt-4 grid grid-cols-2 gap-2.5">
-        {t.chat.suggestions.map((s, i) => {
-          const { Icon, paint } = TILES[i % TILES.length]!;
-          return (
-            <li key={s} className="rise" style={{ animationDelay: `${i * 45}ms` }}>
-              <button
-                type="button"
-                onClick={() => onPick(s)}
-                data-track="suggestion_clicked"
-                className={cn(
-                  "flex h-full min-h-[6.25rem] w-full flex-col justify-between gap-2 rounded-3xl p-4 text-left font-bold leading-snug text-coal transition-transform duration-200 ease-pop active:scale-[0.97] [@media(hover:hover)]:hover:-translate-y-1",
-                  paint,
-                )}
-              >
-                <Icon className="h-6 w-6" aria-hidden="true" />
-                {s}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
-}
-
-function ThinkingDots() {
-  return (
-    <m.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      className="flex w-fit items-center gap-1 rounded-3xl rounded-bl-md bg-sheet px-4 py-3.5"
-    >
-      {[0, 0.15, 0.3].map((delay) => (
-        <m.span
-          key={delay}
-          className="h-2 w-2 rounded-full bg-brand"
-          animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay }}
-        />
-      ))}
-    </m.div>
   );
 }
 

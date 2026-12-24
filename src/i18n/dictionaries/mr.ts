@@ -187,7 +187,7 @@ export const mr: Dictionary = {
 
   chat: {
     title: "AI असिस्टंट",
-    statusIdle: "AI सहाय्यक · लॅपटॉप, दुरुस्ती, दुकानाबद्दलचे प्रश्न",
+    statusIdle: "आमचा स्टॉक, दुरुस्ती आणि वेळा माहीत आहेत",
     statusBusy: "विचार करत आहे…",
     greetingTitle: "नमस्कार! मी {shortName} चा असिस्टंट आहे.",
     greetingBody:
@@ -199,13 +199,23 @@ export const mr: Dictionary = {
       "2BHK फ्लॅटसाठी CCTV",
       "माझ्या दुरुस्तीची स्थिती सांगा",
     ],
-    placeholder: "काहीही विचारा — English, हिन्दी, मराठी…",
+    placeholder: "मराठी, हिन्दी, English मध्ये विचारा",
     send: "मेसेज पाठवा",
     stop: "उत्तर थांबवा",
     inputLabel: "चॅट मेसेज",
     newChatConfirm: "नवीन संभाषण सुरू करायचे? सध्याचे चॅट पुसले जाईल.",
     newChatHold: "नवीन संभाषणासाठी दाबून ठेवा",
     loadingHistory: "संभाषण लोड होत आहे…",
+    expand: "विंडो मोठी करा",
+    shrink: "विंडो लहान करा",
+    brokenTitle: "काही चालत नाही का?",
+    problemTitle: "यात काय बिघाड आहे?",
+    otherMachine: "दुसरं मशीन",
+    otherProblem: "दुसरं काही",
+    questionsTitle: "नेहमी विचारले जाणारे प्रश्न",
+    copy: "उत्तर कॉपी करा",
+    copied: "कॉपी झालं",
+    toLatest: "सगळ्यात नव्या मेसेजवर जा",
     aiLabel: "AI ने तयार केलेले उत्तर",
     disclaimer: "AI कडून चूक होऊ शकते. किंमत आणि बुकिंग {owner} निश्चित करतात.",
     consentNotice:
@@ -219,6 +229,7 @@ export const mr: Dictionary = {
       create_ticket: "तुमची दुरुस्ती विनंती बुक करत आहे…",
       check_repair_status: "तुमच्या दुरुस्तीची स्थिती पाहत आहे…",
       sources: "आमच्या मार्गदर्शिकेतून",
+      stockChecked: "दुकानातला स्टॉक पाहिला",
     },
     product: {
       view: "तपशील पहा",
@@ -328,20 +339,24 @@ export const mr: Dictionary = {
     ourStock: "आमचा स्टॉक पाहा",
     gate: "दुकानाचं गेट",
     show3d: "दुकान 3D मध्ये पाहा",
-    hint: "फिरण्यासाठी ओढा. उघडण्यासाठी एखाद्या वस्तूला स्पर्श करा.",
+    time: "गल्लीतली दिवसाची वेळ",
   },
 
   /** The machines opened up in 3D on the repair pages. */
   story: {
     label: "उघडलेलं मशीन",
     machines: "तुमचं मशीन निवडा",
-    open: "उघडून पाहा",
+    sold: "विक्री इथे.",
+    fixed: "दुरुस्ती इथे.",
+    cover: "कव्हर काढा",
+    coverBack: "कव्हर परत लावा",
+    start: "काय दुरुस्त करायचं आहे?",
+    homeTitle: "आम्ही विकतो. दुरुस्तही करतो.",
+    homeBody: "लॅपटॉप, डेस्कटॉप, प्रिंटर आणि CCTV. आत पाहा, मग बिघाड निवडा.",
     book: "ही दुरुस्ती बुक करा",
     again: "पुन्हा दाखवा",
     all: "सर्व दुरुस्ती",
-    whole: "पूर्ण मशीन",
     howItWorks: "दुरुस्ती कशी होते",
-    hint: "फिरवण्यासाठी ओढा. दुरुस्ती पाहण्यासाठी एखाद्या भागाला स्पर्श करा.",
   },
 
   services: {

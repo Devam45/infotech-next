@@ -49,14 +49,14 @@ export function CallMenu() {
         aria-expanded={open}
         aria-controls="call-menu"
         onClick={() => setOpen((o) => !o)}
-        className="knob bg-warm text-coal"
+        className="knob bg-brand text-brand-ink"
       >
         <Phone className="h-5 w-5" aria-hidden="true" />
       </button>
       <div
         id="call-menu"
         data-open={open}
-        className="menu absolute right-0 top-[calc(100%+0.75rem)] w-72 origin-[calc(100%-1.4rem)_-0.75rem] rounded-lg bg-paper p-2 text-ink shadow-lift"
+        className="menu absolute right-0 top-[calc(100%+0.75rem)] w-72 origin-[calc(100%-1.4rem)_-0.75rem] rounded-lg border border-line bg-paper p-2 text-ink shadow-lift"
       >
         <a href={telUrl(shop.phone_mobile)} className={ROW} onClick={() => setOpen(false)}>
           <span className="tabular">{formatIndianPhoneForDisplay(shop.phone_mobile)}</span>

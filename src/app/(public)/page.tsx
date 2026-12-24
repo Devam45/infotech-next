@@ -1,11 +1,15 @@
+import type { Viewport } from "next";
 import { OptionalSection } from "@/components/OptionalSection";
 import { ShopWalk } from "@/components/public/walk/ShopWalk";
+import { zonedNow } from "@/core/domain/opening-hours";
 import { walkStops, type ShelfProduct } from "@/components/public/walk/walk-stops";
 import { toProductCardData } from "@/components/public/product-card-data";
 import type { Product } from "@/ports/types";
 import { HomeAsk } from "./HomeAsk";
 import { HomePartners } from "./HomePartners";
 import { HomeFeaturedProducts } from "./HomeFeaturedProducts";
+import { HomeRepairs } from "./HomeRepairs";
+import { storyMachines } from "./repairs/RepairSections";
 import { HomeReviews } from "./HomeReviews";
 import { HomeOwner } from "./HomeOwner";
 import { HomeCTA } from "./HomeCTA";
@@ -27,6 +31,8 @@ export async function generateMetadata() {
 }
 
 export const dynamic = "force-dynamic";
+/** The phone's own bar joins the evening header of this page. */
+export const viewport: Viewport = { themeColor: "#0b1120" };
 
 /** Only these categories stand in the 3D shop, so only their photos are looked up. */
 const WALK_SLUGS = new Set(["laptops", "desktops", "printers", "cctv", "cameras", "nvr-dvr"]);
@@ -65,7 +71,12 @@ async function primaryImages(ids: string[]): Promise<Record<string, string>> {
 }
 
 export default async function HomePage() {
-  const [shelf, shop, { t }] = await Promise.all([getShelf(), getShopSettings(), getI18n()]);
+  const [shelf, shop, { t }, machines] = await Promise.all([
+    getShelf(),
+    getShopSettings(),
+    getI18n(),
+    storyMachines(),
+  ]);
   const images = await primaryImages(
     shelf
       .filter(({ slug }) => WALK_SLUGS.has(slug))
@@ -84,11 +95,15 @@ export default async function HomePage() {
 
   return (
     <>
-      <ShopWalk stops={walkStops(forWalk, t, { locality: shop.address_locality })} />
+      <ShopWalk
+        stops={walkStops(forWalk, t, { locality: shop.address_locality })}
+        now={zonedNow(new Date(), shop.time_zone).minutes}
+      />
       {/* DB-backed sections stream independently; a failure hides only that section. */}
       <OptionalSection name="featured products" loading={<HomeFeaturedProductsSkeleton />}>
         <HomeFeaturedProducts />
       </OptionalSection>
+      <HomeRepairs machines={machines} />
       <HomeAsk />
       <HomePartners stock={perBrand} />
       <OptionalSection name="reviews" loading={<HomeReviewsSkeleton />}>

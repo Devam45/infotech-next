@@ -74,7 +74,7 @@ export function HoldButton({
       {children}
       <span
         aria-hidden="true"
-        className="hold-fill absolute inset-0 flex items-center justify-center bg-coral text-coal [gap:inherit] [padding:inherit]"
+        className="hold-fill absolute inset-0 flex items-center justify-center bg-danger text-paper [gap:inherit] [padding:inherit]"
       >
         {children}
       </span>

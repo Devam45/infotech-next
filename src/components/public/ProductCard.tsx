@@ -62,7 +62,7 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-2xl decoration-[3px] underline-offset-[6px] group-hover:underline">
+        <h3 className="font-display text-xl decoration-1 underline-offset-4 group-hover:underline">
           <span data-t>{product.name}</span>
         </h3>
         {product.keySpecs.length > 0 && (

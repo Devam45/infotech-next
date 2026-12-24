@@ -4,6 +4,8 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { FloatingActions } from "@/components/public/fabs/FloatingActions";
 import { MobileActionBar } from "@/components/public/fabs/MobileActionBar";
 import { ChatProvider } from "@/components/public/chat/ChatProvider";
+import { DeviceTypeSchema } from "@/core/domain/Ticket";
+import { getI18n } from "@/i18n/server";
 
 /**
  * Public-facing layout shared by every customer-facing page.
@@ -12,9 +14,14 @@ import { ChatProvider } from "@/components/public/chat/ChatProvider";
  * floating buttons. Both step aside while a 3D story with its own bar is on
  * screen. ChatProvider lets any page open the assistant.
  */
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const { t } = await getI18n();
+  const machines = DeviceTypeSchema.options.map((device) => {
+    const { name, jobs } = t.repairs.devices[device];
+    return { device, name, jobs: jobs.map((job) => job.title) };
+  });
   return (
-    <ChatProvider>
+    <ChatProvider machines={machines}>
       <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-stone text-ink">
         <ClosureNotice />
         <PublicHeader />

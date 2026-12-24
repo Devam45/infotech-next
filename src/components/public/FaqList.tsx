@@ -9,7 +9,7 @@ export function FaqList({
   items: ReadonlyArray<{ id: string; question: string; answer: string }>;
 }) {
   return (
-    <div className="surface divide-y-2 divide-sheet px-5 sm:px-7">
+    <div className="surface divide-y divide-line px-5 sm:px-7">
       {items.map((item) => (
         <details key={item.id} className="group">
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-4 text-lg font-bold leading-snug hover:text-aqua [&::-webkit-details-marker]:hidden">

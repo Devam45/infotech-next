@@ -29,11 +29,7 @@ export default async function PrivacyPage() {
 
   return (
     <>
-      <PageHead
-        field="coal"
-        title={`${t.privacy.titleLead} ${t.privacy.titleAccent}`}
-        intro={t.privacy.intro}
-      >
+      <PageHead title={`${t.privacy.titleLead} ${t.privacy.titleAccent}`} intro={t.privacy.intro}>
         <p className="mt-4">
           {interpolate(t.privacy.lastUpdated, { date: t.privacy.updatedDate })}
         </p>
@@ -43,7 +39,7 @@ export default async function PrivacyPage() {
       <article className="mx-auto max-w-3xl space-y-12 px-4 py-14 text-[1.0625rem] sm:px-6 lg:px-8">
         {t.privacy.sections.map((section) => (
           <section key={section.title}>
-            <h2 className="font-display text-3xl">{section.title}</h2>
+            <h2 className="font-display text-2xl">{section.title}</h2>
             <div className="mt-4">
               <Markdown text={interpolate(section.body, vars)} />
             </div>
@@ -51,7 +47,7 @@ export default async function PrivacyPage() {
         ))}
 
         <section>
-          <h2 className="font-display text-3xl">{t.privacy.contactTitle}</h2>
+          <h2 className="font-display text-2xl">{t.privacy.contactTitle}</h2>
           <p className="mt-4">{t.privacy.contactBody}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {shop.email && (

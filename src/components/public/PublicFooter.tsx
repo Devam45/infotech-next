@@ -29,19 +29,19 @@ export async function PublicFooter() {
   ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
 
   return (
-    <footer data-analytics-surface="footer" className="field-coal relative isolate pb-24 md:pb-0">
+    <footer data-analytics-surface="footer" className="field-deep relative isolate pb-24 md:pb-0">
       <div className="mx-auto max-w-[84rem] px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <h2 className="font-display text-[clamp(2.75rem,6vw,5.25rem)]">{t.footer.invite}</h2>
-            <p className="mt-5 max-w-md text-lg text-white/85">
+            <h2 className="t-section font-display">{t.footer.invite}</h2>
+            <p className="mt-4 max-w-md text-lg text-white/75">
               {interpolate(t.footer.about, vars)}
             </p>
             <a
               href={mapsSearchUrl(shop.shop_name, shop)}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn mt-8 bg-warm text-coal"
+              className="btn btn-paper mt-7"
             >
               <MapPin aria-hidden="true" />
               {t.footer.directions}
@@ -50,7 +50,7 @@ export async function PublicFooter() {
 
           <div className="grid gap-10 sm:grid-cols-2 lg:col-span-6">
             <div>
-              <h3 className="font-display text-2xl text-warm">{t.footer.visitUs}</h3>
+              <h3 className="font-display text-lg text-white/75">{t.footer.visitUs}</h3>
               <address className="mt-3 not-italic leading-relaxed">
                 {addressLines(shop).map((line) => (
                   <span key={line} className="block">
@@ -78,13 +78,13 @@ export async function PublicFooter() {
               </div>
             </div>
             <div>
-              <h3 className="font-display text-2xl text-warm">{t.footer.hours}</h3>
+              <h3 className="font-display text-lg text-white/75">{t.footer.hours}</h3>
               <WeeklyHoursList hours={shop.weekly_hours} t={t} locale={locale} className="mt-3" />
             </div>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t-2 border-white/20 py-6 text-[15px] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col gap-4 border-t border-white/15 py-6 text-[15px] sm:flex-row sm:items-center sm:justify-between">
           <nav aria-label={t.nav.main} className="flex flex-wrap gap-x-5">
             {PUBLIC_NAV.map((item) => (
               <Link key={item.href} href={item.href} className={LINK}>

@@ -188,7 +188,7 @@ export const hi: Dictionary = {
 
   chat: {
     title: "AI असिस्टेंट",
-    statusIdle: "AI सहायक · लैपटॉप, रिपेयर, दुकान से जुड़े सवाल",
+    statusIdle: "हमारा स्टॉक, रिपेयर और समय जानता है",
     statusBusy: "सोच रहा है…",
     greetingTitle: "नमस्ते! मैं {shortName} का असिस्टेंट हूँ।",
     greetingBody:
@@ -200,13 +200,23 @@ export const hi: Dictionary = {
       "2BHK फ़्लैट के लिए CCTV",
       "मेरी रिपेयर का स्टेटस बताइए",
     ],
-    placeholder: "कुछ भी पूछें — English, हिन्दी, मराठी…",
+    placeholder: "हिन्दी, मराठी, English में पूछें",
     send: "मैसेज भेजें",
     stop: "जवाब रोकें",
     inputLabel: "चैट मैसेज",
     newChatConfirm: "नई बातचीत शुरू करें? मौजूदा चैट मिट जाएगी।",
     newChatHold: "नई बातचीत के लिए दबाकर रखें",
     loadingHistory: "बातचीत लोड हो रही है…",
+    expand: "विंडो बड़ी करें",
+    shrink: "विंडो छोटी करें",
+    brokenTitle: "कुछ काम नहीं कर रहा?",
+    problemTitle: "इसमें क्या दिक्कत है?",
+    otherMachine: "दूसरी मशीन",
+    otherProblem: "कुछ और",
+    questionsTitle: "अक्सर पूछे जाने वाले सवाल",
+    copy: "जवाब कॉपी करें",
+    copied: "कॉपी हो गया",
+    toLatest: "सबसे नए मैसेज पर जाएँ",
     aiLabel: "AI द्वारा बनाया गया जवाब",
     disclaimer: "AI से गलती हो सकती है। कीमत और बुकिंग {owner} पक्की करते हैं।",
     consentNotice:
@@ -220,6 +230,7 @@ export const hi: Dictionary = {
       create_ticket: "आपकी रिपेयर रिक्वेस्ट बुक कर रहा है…",
       check_repair_status: "आपकी रिपेयर का स्टेटस देख रहा है…",
       sources: "हमारी गाइड से",
+      stockChecked: "दुकान का स्टॉक देख लिया",
     },
     product: {
       view: "डिटेल देखें",
@@ -329,20 +340,24 @@ export const hi: Dictionary = {
     ourStock: "हमारा स्टॉक देखें",
     gate: "दुकान का गेट",
     show3d: "दुकान 3D में देखें",
-    hint: "घूमने के लिए खींचिए। खोलने के लिए किसी चीज़ को छुइए।",
+    time: "गली में दिन का समय",
   },
 
   /** The machines opened up in 3D on the repair pages. */
   story: {
     label: "खुली हुई मशीन",
     machines: "अपनी मशीन चुनिए",
-    open: "खोलकर देखें",
+    sold: "बिक्री यहाँ।",
+    fixed: "रिपेयर यहाँ।",
+    cover: "कवर हटाइए",
+    coverBack: "कवर वापस लगाइए",
+    start: "क्या ठीक करवाना है?",
+    homeTitle: "हम बेचते हैं। ठीक भी करते हैं।",
+    homeBody: "लैपटॉप, डेस्कटॉप, प्रिंटर और CCTV। अंदर देखिए, फिर खराबी चुनिए।",
     book: "यह रिपेयर बुक करें",
     again: "फिर से दिखाएँ",
     all: "सभी रिपेयर",
-    whole: "पूरी मशीन",
     howItWorks: "रिपेयर कैसे होता है",
-    hint: "घुमाने के लिए खींचिए। रिपेयर देखने के लिए किसी पुर्ज़े को छुइए।",
   },
 
   services: {

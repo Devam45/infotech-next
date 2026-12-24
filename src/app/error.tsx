@@ -27,11 +27,9 @@ export default function RouteError({ error, reset }: Props) {
   }, [error]);
 
   return (
-    <div className="field-coal grid min-h-[calc(100svh-var(--head))] place-items-center px-4 py-16">
+    <div className="grid min-h-[calc(100svh-var(--head))] place-items-center bg-mist px-4 py-16">
       <div className="board enter max-w-2xl p-7 sm:p-12">
-        <h1 className="font-display text-[clamp(2.2rem,1.4rem+3vw,3.75rem)]">
-          {t.errors.errorTitle}
-        </h1>
+        <h1 className="t-section font-display">{t.errors.errorTitle}</h1>
         <p className="mt-5 text-lg">{t.errors.errorBody}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <button type="button" onClick={reset} className="btn btn-main">

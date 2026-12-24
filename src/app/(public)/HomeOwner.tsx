@@ -26,7 +26,7 @@ export function HomeOwner() {
   };
 
   return (
-    <section className="bg-sheet px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <Image
           src={SHOP_PHOTOS.shopCounter.src}
@@ -34,16 +34,16 @@ export function HomeOwner() {
           height={SHOP_PHOTOS.shopCounter.height}
           alt={interpolate(t.photos.shopCounter, vars)}
           sizes="(min-width: 1024px) 620px, 100vw"
-          className="rise w-full rounded-[2rem]"
+          className="rise w-full rounded-2xl"
         />
         <div>
-          <h2 className="font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]">{t.owner.title}</h2>
+          <h2 className="t-section font-display">{t.owner.title}</h2>
           <div className="mt-6 max-w-[60ch] space-y-4 text-lg">
             {t.owner.body.map((paragraph) => (
               <p key={paragraph.slice(0, 24)}>{interpolate(paragraph, vars)}</p>
             ))}
           </div>
-          <p className="mt-6 font-display text-3xl">{interpolate(t.owner.signature, vars)}</p>
+          <p className="mt-6 font-display text-xl">{interpolate(t.owner.signature, vars)}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={telUrl(shop.phone_mobile)} className="btn btn-main">
               <Phone aria-hidden="true" />

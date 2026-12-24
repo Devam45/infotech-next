@@ -43,14 +43,16 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
 
   return (
     <div>
-      <h1 className="text-balance font-display text-[clamp(2.25rem,1.5rem+2.6vw,3.9rem)]">
+      <h1 className="text-balance font-display text-[clamp(1.875rem,1.4rem+1.7vw,2.875rem)]">
         {product.name}
       </h1>
-      <p className="mt-4 text-lg">{[...meta, product.model].filter(Boolean).join(", ")}</p>
+      <p className="mt-3 text-lg text-ink-soft">
+        {[...meta, product.model].filter(Boolean).join(", ")}
+      </p>
 
-      <div className="board mt-7 p-5 sm:p-8">
+      <div className="surface mt-7 p-5 sm:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-          <p className="tabular font-display text-[clamp(1.8rem,1.5rem+1.2vw,2.5rem)]">
+          <p className="tabular font-display text-[clamp(1.375rem,1.2rem+0.8vw,1.875rem)]">
             {publicPriceLabel(product.priceMin, product.priceMax, locale, {
               onRequest: t.common.priceOnRequest,
               approx: t.common.approxPrice,
@@ -112,15 +114,15 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
 
       {product.description && (
         <section className="mt-12">
-          <h2 className="font-display text-3xl">{t.product.description}</h2>
+          <h2 className="font-display text-2xl">{t.product.description}</h2>
           <p className="mt-3 max-w-[62ch] whitespace-pre-line text-lg">{product.description}</p>
         </section>
       )}
 
       {product.specs.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-3xl">{t.product.specs}</h2>
-          <dl className="surface mt-4 divide-y-2 divide-sheet px-5 py-1">
+          <h2 className="font-display text-2xl">{t.product.specs}</h2>
+          <dl className="surface mt-4 divide-y divide-line px-5 py-1">
             {product.specs.map(([key, value]) => (
               <div key={key} className="grid grid-cols-[2fr_3fr] gap-4 py-3">
                 <dt className="text-ink-soft">{key}</dt>

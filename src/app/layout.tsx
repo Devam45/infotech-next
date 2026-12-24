@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 import "./globals.css";
 
 // One face for everything: Anek, drawn for Latin and Devanagari together, so
-// English, Hindi and Marathi look like one shop. Headings use its heavy, wide
-// end. The files are cut down by fonts/slim.py; each loads only when the page
+// English, Hindi and Marathi look like one shop. Headings use its semibold.
+// The files are cut down by fonts/slim.py; each loads only when the page
 // has letters in its range, and globals.css joins the three as --font-sans.
 const latin = localFont({
   src: "./fonts/anek-latin.woff2",
@@ -106,7 +106,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#191930" },
+    { media: "(prefers-color-scheme: dark)", color: "#131c30" },
   ],
   width: "device-width",
   initialScale: 1,

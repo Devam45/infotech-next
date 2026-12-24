@@ -1,5 +1,5 @@
 /**
- * Customer reviews on a leaf-green wall, best rated and newest first. Real
+ * Customer reviews, best rated and newest first. Real
  * reviews only (owner-approved).
  */
 
@@ -32,13 +32,11 @@ export async function HomeReviews() {
   });
 
   return (
-    <section className="field-bubble overflow-hidden px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section className="overflow-hidden bg-sand px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
         <div>
-          <h2 className="font-display text-[clamp(2.25rem,1.4rem+2.8vw,3.75rem)]">
-            {t.reviews.title}
-          </h2>
-          <p className="mt-4 max-w-sm text-lg">
+          <h2 className="t-section font-display">{t.reviews.title}</h2>
+          <p className="mt-4 max-w-sm text-lg text-ink-soft">
             {interpolate(t.reviews.subtitle, { locality: shop.address_locality })}
           </p>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-/** Floating WhatsApp button (tablet/desktop), in WhatsApp's own green. */
+/** Floating WhatsApp button (tablet/desktop), in WhatsApp's green. */
 
 import { MessageCircle } from "lucide-react";
 import { useI18n } from "@/i18n/client";
@@ -17,7 +17,7 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t.fab.whatsapp}
-      className="btn btn-wa min-h-12 shadow-lift"
+      className="btn btn-wa shadow-lift"
     >
       <MessageCircle aria-hidden="true" />
       {t.fab.whatsappTooltip}

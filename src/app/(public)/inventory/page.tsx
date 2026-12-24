@@ -146,10 +146,8 @@ export default async function InventoryPage(props: PageProps) {
         brands={brands}
         head={
           <>
-            <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.4rem,1.4rem+4vw,5rem)]">
-              {t.inventory.title}
-            </h1>
-            <p className="mt-4 max-w-[60ch] text-lg">{t.inventory.subtitle}</p>
+            <h1 className="t-page max-w-[20ch] text-balance font-display">{t.inventory.title}</h1>
+            <p className="mt-4 max-w-[60ch] text-lg text-ink-soft">{t.inventory.subtitle}</p>
           </>
         }
       >
@@ -161,7 +159,7 @@ export default async function InventoryPage(props: PageProps) {
         {hasResults ? (
           <>
             <div className="mt-8 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-3xl">
+              <h2 className="font-display text-2xl">
                 <span data-t>
                   {query
                     ? interpolate(t.inventory.bestMatches, { query })

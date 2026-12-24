@@ -37,7 +37,7 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
               i === index ? "enter" : "invisible",
             )}
           >
-            <blockquote className="font-display text-[clamp(1.35rem,1rem+1.7vw,2.35rem)] leading-snug">
+            <blockquote className="font-display text-[clamp(1.25rem,1.1rem+0.8vw,1.75rem)] leading-snug">
               “{r.comment}”
             </blockquote>
             <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -51,7 +51,7 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
                   <Star
                     key={n}
                     aria-hidden="true"
-                    className={cn("h-5 w-5 text-coral", n <= r.rating && "fill-coral")}
+                    className={cn("h-5 w-5 text-warm", n <= r.rating && "fill-warm")}
                   />
                 ))}
               </span>
@@ -66,7 +66,7 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
             type="button"
             onClick={() => step(-1)}
             aria-label={t.common.previous}
-            className="knob bg-white/60"
+            className="knob border border-line bg-paper"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -75,13 +75,13 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
             items={reviews.map((r) => ({ key: r.id, label: r.name }))}
             value={review.id}
             onChange={(id) => setIndex(reviews.findIndex((r) => r.id === id))}
-            className="min-w-0"
+            className="min-w-0 [&>div]:bg-paper"
           />
           <button
             type="button"
             onClick={() => step(1)}
             aria-label={t.common.next}
-            className="knob bg-coal text-white"
+            className="knob bg-brand text-brand-ink"
           >
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>

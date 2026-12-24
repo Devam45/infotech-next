@@ -38,7 +38,7 @@ export function OpenNowBadge({ className }: { className?: string }) {
   }, [shop.weekly_hours, shop.time_zone]);
 
   const base =
-    "inline-flex h-9 items-center gap-2.5 whitespace-nowrap rounded-full bg-paper px-3.5 text-[15px] font-bold";
+    "inline-flex h-9 items-center gap-2.5 whitespace-nowrap rounded-md bg-paper px-3 text-[15px] font-bold";
 
   if (!status) {
     return <span className={cn(base, "text-ink-soft", className)}>{t.hours.checking}</span>;

@@ -64,14 +64,14 @@ export function InventoryFilters({ categories, brands, head, children }: Props) 
 
   return (
     <>
-      <header className="field-cobalt px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
+      <header className="bg-mist px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
         <div className="mx-auto max-w-7xl">
           {head}
           <form onSubmit={onSubmit} role="search" className="mt-8 max-w-3xl">
             <label htmlFor="inventory-search" className="sr-only">
               {t.inventory.searchLabel}
             </label>
-            <div className="flex items-center rounded-full bg-white p-1.5 text-coal shadow-lift focus-within:shadow-[0_0_0_4px_#c9ff3b]">
+            <div className="flex items-center rounded-xl border border-line bg-paper p-1.5 text-ink shadow-soft focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.18)]">
               <input
                 id="inventory-search"
                 type="search"
@@ -79,7 +79,7 @@ export function InventoryFilters({ categories, brands, head, children }: Props) 
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={t.inventory.searchPlaceholder}
                 maxLength={200}
-                className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-coal/70 focus-visible:outline-none sm:px-4 [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-ink-soft focus-visible:outline-none sm:px-4 [&::-webkit-search-cancel-button]:hidden"
               />
               {searchInput && (
                 <button
@@ -103,7 +103,7 @@ export function InventoryFilters({ categories, brands, head, children }: Props) 
                 <span className="max-sm:sr-only">{t.common.search}</span>
               </ProgressButton>
             </div>
-            <p className="mt-3">{t.inventory.semanticHint}</p>
+            <p className="mt-3 text-ink-soft">{t.inventory.semanticHint}</p>
           </form>
         </div>
       </header>

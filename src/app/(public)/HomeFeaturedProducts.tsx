@@ -1,4 +1,4 @@
-/** Today's picks, on one big card; every line opens its product. */
+/** Today's picks, on one card; every line opens its product. */
 
 import Image from "next/image";
 import Link from "next/link";
@@ -33,23 +33,21 @@ export async function HomeFeaturedProducts() {
   const products = featured.map((p) => toProductCardData(p, null));
 
   return (
-    <section className="field-cobalt px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
-            <h2 className="font-display text-[clamp(2.4rem,1.4rem+3.8vw,4.75rem)]">
-              {t.featured.title}
-            </h2>
-            <p className="mt-4 max-w-xl text-lg">{t.featured.subtitle}</p>
+            <h2 className="t-section font-display">{t.featured.title}</h2>
+            <p className="mt-4 max-w-xl text-lg text-ink-soft">{t.featured.subtitle}</p>
           </div>
-          <Link href="/inventory" className="btn bg-warm text-coal">
+          <Link href="/inventory" className="btn btn-line">
             {t.featured.viewAll}
             <ArrowRight aria-hidden="true" />
           </Link>
         </div>
 
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
-          <ul className="board divide-y-2 divide-sheet px-5 sm:px-9 sm:py-3">
+          <ul className="surface divide-y divide-line px-5 sm:px-8 sm:py-2">
             {products.map((product) => {
               const title = productTitle(product.brand, product.name);
               return (
@@ -59,10 +57,10 @@ export async function HomeFeaturedProducts() {
                     className="group grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                   >
                     <span className="min-w-0">
-                      <h3 className="font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.4rem)] text-aqua decoration-4 underline-offset-8 group-hover:underline">
+                      <h3 className="t-item font-display decoration-1 underline-offset-[6px] group-hover:underline">
                         {title}
                       </h3>
-                      <span className="mt-1.5 block">
+                      <span className="mt-1 block text-ink-soft">
                         {product.keySpecs.map(([, value]) => value).join(", ")}
                       </span>
                     </span>
@@ -70,7 +68,7 @@ export async function HomeFeaturedProducts() {
                       <span className="block font-bold">
                         {t.product.condition[product.condition]}
                       </span>
-                      <span className="tabular block">
+                      <span className="tabular block text-ink-soft">
                         {publicPriceLabel(product.priceMin, product.priceMax, locale, {
                           onRequest: t.common.priceOnRequest,
                           approx: t.common.approxPrice,
@@ -90,9 +88,9 @@ export async function HomeFeaturedProducts() {
               height={SHOP_PHOTOS.shopBoard.height}
               alt={interpolate(t.photos.shopBoard, { shop: shop.shop_name })}
               sizes="(min-width: 1024px) 400px, 100vw"
-              className="rounded-3xl"
+              className="rounded-2xl"
             />
-            <figcaption className="mt-3">{t.contact.boardBody}</figcaption>
+            <figcaption className="mt-3 text-ink-soft">{t.contact.boardBody}</figcaption>
           </figure>
         </div>
       </div>

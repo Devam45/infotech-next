@@ -3,12 +3,14 @@
 /**
  * Site header, a plain bar over the loud pages: the logo, the pages, search,
  * language, night colours and the phone. Phones show the logo, search and
- * the menu; the rest lives in the menu and the dock.
+ * the menu; the rest lives in the menu and the dock. On the home page it is
+ * midnight, like the lane below it.
  */
 
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { splitLocalePath } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
@@ -24,11 +26,15 @@ export function PublicHeader() {
   const pathname = usePathname();
   const { t } = useI18n();
   const shop = useShop();
+  const home = splitLocalePath(pathname).path === "/";
 
   return (
     <header
       data-analytics-surface="header"
-      className="sticky top-0 z-40 w-full bg-paper text-ink shadow-[0_1px_0_rgb(var(--c-ink)/0.08)]"
+      className={cn(
+        "sticky top-0 z-40 w-full text-ink",
+        home ? "dark bg-stone" : "bg-paper shadow-[0_1px_0_rgb(var(--c-line))]",
+      )}
     >
       <div className="mx-auto flex h-16 max-w-[84rem] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
         <Link
@@ -45,7 +51,7 @@ export function PublicHeader() {
               className="h-9 w-auto dark:h-8"
             />
           </span>
-          <span className="truncate font-display text-base min-[380px]:text-xl sm:text-[1.375rem] lg:hidden xl:inline">
+          <span className="truncate font-display text-base min-[380px]:text-lg sm:text-xl lg:hidden xl:inline">
             {shop.short_name}
           </span>
         </Link>
@@ -60,8 +66,8 @@ export function PublicHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-11 items-center whitespace-nowrap rounded-full px-3.5 font-bold transition-colors hover:bg-sheet",
-                  active && "bg-warm text-coal hover:bg-warm",
+                  "flex h-11 items-center whitespace-nowrap rounded-lg px-3 text-ink-soft transition-colors hover:text-ink",
+                  active && "bg-sheet font-bold text-ink",
                 )}
               >
                 {t.nav[item.key]}
@@ -71,7 +77,7 @@ export function PublicHeader() {
         </nav>
 
         <HeaderSearch />
-        <LanguageSwitcher className="hidden sm:block [&>div]:bg-sheet" />
+        <LanguageSwitcher className="hidden sm:block" />
         <div className="hidden sm:block">
           <ThemeToggle />
         </div>

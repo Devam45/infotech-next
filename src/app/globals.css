@@ -3,37 +3,41 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN TOKENS — "Loud and clear"
-   Clean white, deep ink, and flat blocks of electric cobalt, acid lime,
-   hot pink and coral. Night (.dark) keeps the same colours on near-black.
-   No gradients. Values are "r g b" triplets so Tailwind can add alpha.
+   DESIGN TOKENS — "Blue Hour"
+   The shop just after sunset: cool blue outside, warm lamp light inside.
+   Outside is every page's ground, from mist to midnight. Inside is one
+   colour, lamp light: it means "lit, open, press here" and nothing else.
+   Night (.dark) is the same street an hour later. Values are "r g b"
+   triplets so Tailwind can add alpha.
    ============================================================ */
 
 @layer base {
   :root {
     --c-bg: 255 255 255;
     --c-paper: 255 255 255;
-    --c-sheet: 239 240 248;
-    --c-ink: 18 17 43; /* 18:1 on white */
-    --c-ink-soft: 84 84 112;
-    --c-line: 214 216 232;
-    --c-accent: 43 60 255; /* cobalt, white text 6.5:1 */
+    --c-sheet: 242 245 250;
+    --c-mist: 228 234 243; /* outside: tops of pages, the machine closed */
+    --c-haze: 200 212 231; /* one step deeper */
+    --c-sand: 251 243 229; /* lamp light on a wall */
+    --c-glow: 243 217 177; /* inside: the machine opened */
+    --c-lamp: 240 196 138; /* the lamp itself, on dark ground */
+    --c-ink: 18 28 48; /* 17:1 on white */
+    --c-ink-soft: 83 94 117; /* 6:1 on sheet */
+    --c-line: 222 228 238;
+    --c-accent: 24 39 71; /* midnight blue, white text 14:1 */
     --c-accent-ink: 255 255 255;
-    --c-accent-2: 34 49 224; /* cobalt as text */
-    --c-accent-3: 43 60 255;
-    --c-warm: 201 255 59; /* acid lime: the chosen thing, ink text 16:1 */
-    --c-ok: 9 122 60;
-    --c-danger: 206 32 32;
-    --c-wa: 37 211 102; /* WhatsApp's own green, ink text 9:1 */
+    --c-accent-2: 43 78 142; /* dusk blue: links */
+    --c-accent-3: 107 138 188;
+    --c-warm: 150 98 26; /* lamp light as text: stars, "closing soon" */
+    --c-ok: 26 107 70;
+    --c-danger: 176 42 42;
+    --c-wa: 21 115 77; /* WhatsApp's green, deepened: white text 5.8:1 */
 
-    /* Fields: whole blocks of one colour. */
-    --f-cobalt: 43 60 255;
-    --f-coal: 18 17 43;
-    --f-acid: 201 255 59;
-    --f-bubble: 255 158 219;
-    --f-coral: 255 98 62;
+    /* Whole blocks with white text: midnight, and the dusk above it. */
+    --f-deep: 13 21 38;
+    --f-navy: 27 43 77;
 
-    --shadow-color: 18 17 43;
+    --shadow-color: 13 21 38;
 
     --bg-base: var(--c-bg);
     --bg-surface: var(--c-paper);
@@ -58,15 +62,15 @@
     --destructive: var(--c-danger);
     --destructive-foreground: 255 255 255;
     --border: var(--c-line);
-    --input: 160 163 190;
+    --input: 196 202 212;
     --ring: var(--c-accent);
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     --chart-1: var(--c-accent-3);
     --chart-2: var(--c-accent);
     --chart-3: var(--c-warm);
     --chart-4: var(--c-ok);
-    --chart-5: 255 98 62;
+    --chart-5: 140 151 168;
 
     --sidebar: var(--c-paper);
     --sidebar-foreground: var(--c-ink);
@@ -79,38 +83,41 @@
 
     --out: cubic-bezier(0.23, 1, 0.32, 1);
     --in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --pop: cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Header height; sticky things sit right under it. */
     --head: 4rem;
   }
 
-  /* Night: the same loud colours on near-black. */
+  /* Night: the same street an hour later. The lamp becomes the button. */
   .dark {
-    --c-bg: 12 12 26;
-    --c-paper: 25 25 48;
-    --c-sheet: 40 40 70;
-    --c-ink: 247 247 255;
-    --c-ink-soft: 187 188 216;
-    --c-line: 62 62 98;
-    --c-accent: 201 255 59; /* lime takes over as the action, dark text */
-    --c-accent-ink: 18 17 43;
-    --c-accent-2: 168 178 255;
-    --c-accent-3: 134 148 255;
-    --c-warm: 201 255 59;
-    --c-ok: 98 222 148;
-    --c-danger: 255 138 128;
+    --c-bg: 11 17 32;
+    --c-paper: 19 28 48;
+    --c-sheet: 28 39 63;
+    --c-mist: 17 26 47;
+    --c-haze: 36 54 88;
+    --c-sand: 23 33 56;
+    --c-glow: 219 184 136;
+    --c-lamp: 240 196 138;
+    --c-ink: 238 241 247;
+    --c-ink-soft: 166 178 201;
+    --c-line: 43 56 83;
+    --c-accent: 240 196 138; /* the lamp, dark text 10:1 */
+    --c-accent-ink: 18 28 48;
+    --c-accent-2: 169 193 236;
+    --c-accent-3: 122 151 204;
+    --c-warm: 236 188 122;
+    --c-ok: 126 205 164;
+    --c-danger: 244 152 142;
+    --c-wa: 27 122 83;
 
-    --f-cobalt: 35 48 214;
-    --f-coal: 25 25 48;
-    --f-acid: 190 243 52;
-    --f-bubble: 243 140 206;
-    --f-coral: 245 92 58;
+    --f-deep: 8 13 25;
+    --f-navy: 24 38 68;
 
     --shadow-color: 0 0 0;
 
-    --input: 110 110 160;
-    --destructive-foreground: 18 17 43;
+    --input: 76 90 120;
+    --destructive-foreground: 18 28 48;
   }
 }
 
@@ -132,15 +139,14 @@
     font-feature-settings: "kern" 1;
   }
 
-  /* Headings: the same face, wide, heavy and tight. */
+  /* Headings: the same face, one step heavier and a little tighter. */
   h1,
   h2,
   h3,
   .font-display {
-    font-weight: 800;
-    font-stretch: 108%;
-    letter-spacing: -0.03em;
-    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.12;
     text-wrap: balance;
   }
 
@@ -156,7 +162,7 @@
   :lang(hi) :is(h1, h2, h3, .font-display),
   :lang(mr) :is(h1, h2, h3, .font-display) {
     letter-spacing: 0;
-    line-height: 1.2;
+    line-height: 1.3;
   }
 
   /* Browser surfaces carry the palette too. */
@@ -193,17 +199,17 @@
 }
 
 /* ============================================================
-   MATERIALS — cards, colour blocks, buttons
+   MATERIALS — cards, the dark block, sizes, buttons
    ============================================================ */
 
 @layer components {
   /* Cards and panels. */
   .surface {
     background: rgb(var(--c-paper));
-    border-radius: 1.5rem;
+    border-radius: 1rem;
     box-shadow:
-      0 0 0 1px rgb(var(--c-ink) / 0.06),
-      0 20px 36px -26px rgb(var(--shadow-color) / 0.45);
+      0 0 0 1px rgb(var(--c-line)),
+      0 1px 2px rgb(var(--shadow-color) / 0.04);
   }
 
   /* A flat pane over content: docks and the admin's bars. */
@@ -217,36 +223,34 @@
     --focus: rgb(var(--c-ink));
     background: rgb(var(--c-paper));
     color: rgb(var(--c-ink));
-    border-radius: 1.75rem;
-    box-shadow: 0 34px 60px -30px rgb(var(--shadow-color) / 0.6);
+    border-radius: 1.125rem;
+    box-shadow:
+      0 0 0 1px rgb(var(--c-line)),
+      0 18px 44px -22px rgb(var(--shadow-color) / 0.28);
   }
 
-  /* Blocks of one colour, with the text colour that reads on them. */
-  .field-cobalt,
-  .field-coal {
+  /* Blocks after dark: the assistant, the close, the footer. The lamp is the button. */
+  .field-deep,
+  .field-navy {
+    background: rgb(var(--f-deep));
     color: #fff;
     --focus: #fff;
+    --c-accent: var(--c-lamp);
+    --c-accent-ink: 18 28 48;
   }
-  .field-acid,
-  .field-bubble,
-  .field-coral {
-    color: #12112b;
-    --focus: #12112b;
+  .field-navy {
+    background: rgb(var(--f-navy));
   }
-  .field-cobalt {
-    background: rgb(var(--f-cobalt));
+
+  /* Heading sizes: a page, a section, a thing in a section. */
+  .t-page {
+    font-size: clamp(2.125rem, 1.5rem + 2.3vw, 3.5rem);
   }
-  .field-coal {
-    background: rgb(var(--f-coal));
+  .t-section {
+    font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.625rem);
   }
-  .field-acid {
-    background: rgb(var(--f-acid));
-  }
-  .field-bubble {
-    background: rgb(var(--f-bubble));
-  }
-  .field-coral {
-    background: rgb(var(--f-coral));
+  .t-item {
+    font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   }
 
   .btn {
@@ -254,14 +258,16 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 3.25rem;
-    padding: 0.35rem 1.5rem;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 1.0625rem;
+    min-height: 3rem;
+    padding: 0.35rem 1.25rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 1rem;
     line-height: 1.25;
     text-align: center;
-    transition: transform 160ms var(--out);
+    transition:
+      transform 160ms var(--out),
+      background-color 160ms ease;
     -webkit-tap-highlight-color: transparent;
   }
   .btn:active {
@@ -276,43 +282,45 @@
     background: rgb(var(--c-accent));
     color: rgb(var(--c-accent-ink));
   }
+  /* WhatsApp is known by its green mark; the button itself stays quiet. */
   .btn-wa {
-    background: rgb(var(--c-wa));
-    color: #12112b;
+    background: rgb(var(--c-paper));
+    color: rgb(var(--c-ink));
+    box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.2);
+  }
+  .btn-wa > svg {
+    color: rgb(var(--c-ok));
   }
   .btn-paper {
     background: #fff;
-    color: #12112b;
-  }
-  .btn-deep {
-    background: #12112b;
-    color: #fff;
+    color: #121c30;
   }
   .btn-line {
-    box-shadow: inset 0 0 0 2px currentColor;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
-    .btn-main:hover,
-    .btn-wa:hover,
-    .btn-deep:hover {
-      filter: brightness(1.1);
+    .btn-main:hover {
+      background: rgb(var(--c-accent) / 0.9);
+    }
+    .btn-wa:hover {
+      background: rgb(var(--c-sheet));
     }
     .btn-paper:hover {
-      background: #e4e6fb;
+      background: #eceef2;
     }
     .btn-line:hover {
-      background: color-mix(in srgb, currentColor 12%, transparent);
+      background: color-mix(in srgb, currentColor 6%, transparent);
     }
   }
 
-  /* Round icon buttons and small controls. */
+  /* Icon buttons and small controls. */
   .knob {
     display: inline-grid;
     place-items: center;
     flex: none;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 999px;
+    border-radius: 0.625rem;
     transition: transform 160ms var(--out);
     -webkit-tap-highlight-color: transparent;
   }
@@ -323,15 +331,48 @@
     opacity: 0.4;
   }
 
+  /* A slider with a round lamp for a thumb. */
+  .slider {
+    appearance: none;
+    height: 2.75rem;
+    background: none;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 99px;
+    background: rgb(var(--c-ink) / 0.32);
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 99px;
+    background: rgb(var(--c-ink) / 0.32);
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: calc(2px - 0.75rem);
+    border-radius: 50%;
+    background: rgb(var(--c-lamp));
+  }
+  .slider::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(var(--c-lamp));
+  }
+
   /* A text link that is easy to hit. */
   .link {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     min-height: 2.75rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1px;
     text-underline-offset: 5px;
   }
 
@@ -368,7 +409,7 @@
 
   /* A button that becomes its own progress bar. */
   .go-plate {
-    clip-path: inset(0 round 999px);
+    clip-path: inset(0 round 0.625rem);
     transition:
       clip-path 300ms var(--in-out),
       opacity 200ms ease;
@@ -420,14 +461,14 @@
 
   /* The search field, uncovered from its icon. */
   .find-field {
-    clip-path: inset(0 0 0 calc(100% - 2.75rem) round 999px);
+    clip-path: inset(0 0 0 calc(100% - 2.75rem) round 0.625rem);
     visibility: hidden;
     transition:
       clip-path 300ms var(--out),
       visibility 0s 300ms;
   }
   .find-field[data-open="true"] {
-    clip-path: inset(0 round 999px);
+    clip-path: inset(0 round 0.625rem);
     visibility: visible;
     transition:
       clip-path 300ms var(--out),
@@ -444,19 +485,13 @@
    even in a throttled background tab or on a slow phone. */
 @keyframes rise {
   from {
-    transform: translateY(var(--rise, 22px));
+    transform: translateY(var(--rise, 14px));
   }
 }
-/* A board on its chains, let go. */
+/* A board settling into place. */
 @keyframes hang {
   from {
-    transform: rotateX(-16deg);
-  }
-  45% {
-    transform: rotateX(7deg);
-  }
-  75% {
-    transform: rotateX(-2.5deg);
+    transform: translateY(16px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -466,8 +501,7 @@
     animation-delay: var(--d, 0ms);
   }
   .hang-in {
-    transform-origin: 50% -7rem;
-    animation: hang 900ms cubic-bezier(0.35, 0.1, 0.3, 1) both;
+    animation: hang 500ms var(--out) both;
   }
 
   /* Scroll entrances via the native scroll timeline; where unsupported
@@ -484,6 +518,15 @@
 /* "Working…" text for live AI tool activity: a gentle opacity breath. */
 .shimmer-text {
   animation: breathe 1.8s ease-in-out infinite;
+}
+/* The microphone is on. */
+.sound-bar {
+  animation: sound 640ms ease-in-out infinite alternate;
+}
+@keyframes sound {
+  from {
+    transform: scaleY(0.25);
+  }
 }
 @keyframes breathe {
   0%,
@@ -506,9 +549,11 @@
 
 /* One visible focus ring everywhere, in the colour that reads on the wall behind. */
 :focus-visible {
-  outline: 3px solid var(--focus, rgb(var(--c-ink)));
+  outline: 2px solid var(--focus, rgb(var(--c-ink)));
   outline-offset: 3px;
 }
+/* Not on titles and panels that only take the focus so a screen reader follows along. */
+[tabindex="-1"]:focus-visible,
 [data-radix-collection-item]:focus-visible,
 [role="option"]:focus-visible {
   outline: none;

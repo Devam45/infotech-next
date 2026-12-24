@@ -1,21 +1,21 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-24T19:00:00+05:30",
-  "title": "Infotech Systems and Solutions: Loud and Clear",
+  "title": "Infotech Systems and Solutions: Blue Hour",
   "extensions": {
     "themes": {
-      "light": "White with loud blocks",
-      "dark": "The same colours on near-black (.dark)"
+      "light": "White and evening blues, midnight blocks, lamp light for what is lit",
+      "dark": "Midnight with lamp-coloured actions (.dark)"
     },
     "shadows": [
       {
         "name": "surface",
-        "value": "0 20px 36px -26px rgb(18 17 43 / 0.45)",
+        "value": "0 0 0 1px #dee4ee, 0 1px 2px rgb(13 21 38 / 0.04)",
         "purpose": "cards and panels"
       },
       {
         "name": "board",
-        "value": "0 34px 60px -30px rgb(18 17 43 / 0.6)",
+        "value": "0 0 0 1px #dee4ee, 0 18px 44px -22px rgb(13 21 38 / 0.28)",
         "purpose": "the big card"
       }
     ],
@@ -32,7 +32,7 @@
       },
       {
         "name": "pop",
-        "value": "cubic-bezier(0.3, 1.5, 0.5, 1)",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
         "purpose": "the day and night switch"
       }
     ],
@@ -58,33 +58,33 @@
       "refersTo": "button-main",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-main\">Come in</button>",
-      "css": ".ds-main{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.35rem 1.5rem;border:0;border-radius:999px;font:700 1.0625rem/1.25 'Anek Devanagari',system-ui,sans-serif;background:#2b3cff;color:#fff}.ds-main:active{transform:scale(.97)}"
+      "css": ".ds-main{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3rem;padding:.35rem 1.25rem;border:0;border-radius:.625rem;font:600 1.0625rem/1.25 'Anek Devanagari',system-ui,sans-serif;background:#182747;color:#fff}.ds-main:active{transform:scale(.97)}"
     },
     {
       "name": "WhatsApp button",
       "kind": "button",
       "refersTo": "button-whatsapp",
-      "description": "Only for WhatsApp.",
+      "description": "Only for WhatsApp: quiet, with the green icon.",
       "html": "<button class=\"ds-wa\">WhatsApp</button>",
-      "css": ".ds-wa{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.35rem 1.5rem;border:0;border-radius:999px;font:700 1.0625rem/1.25 'Anek Devanagari',system-ui,sans-serif;background:#25d366;color:#12112b}.ds-wa:active{transform:scale(.97)}"
+      "css": ".ds-wa{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3rem;padding:.35rem 1.25rem;border:0;border-radius:.625rem;font:600 1.0625rem/1.25 'Anek Devanagari',system-ui,sans-serif;background:#fff;color:#121c30;box-shadow:0 0 0 1px #dee4ee}.ds-wa:active{transform:scale(.97)}"
     },
     {
       "name": "Big card",
       "kind": "card",
       "refersTo": "surface",
-      "description": "White, very round, one soft shadow.",
+      "description": "White, a thin line, one soft shadow.",
       "html": "<div class=\"ds-board\"><h2>Laptops, repairs &amp; CCTV</h2></div>",
-      "css": ".ds-board{background:#fff;color:#12112b;border-radius:1.75rem;padding:1.75rem;box-shadow:0 34px 60px -30px rgb(18 17 43 / .6)}.ds-board h2{margin:0;font:800 2.5rem/1 'Anek Devanagari',system-ui,sans-serif;letter-spacing:-.03em}"
+      "css": ".ds-board{background:#fff;color:#121c30;border-radius:1.125rem;padding:1.5rem;box-shadow:0 0 0 1px #dee4ee,0 18px 44px -22px rgb(13 21 38 / .28)}.ds-board h2{margin:0;font:600 2.25rem/1.12 'Anek Devanagari',system-ui,sans-serif;letter-spacing:-.022em}"
     }
   ],
   "narrative": {
-    "northStar": "Loud and Clear",
-    "overview": "Flat blocks of cobalt, lime, pink and coral on clean white, one heavy typeface, and the real shop in 3D. Lime marks what is chosen, and there is always a way back.",
+    "northStar": "Blue Hour",
+    "overview": "Cool evening blues outside, lamp light inside, and the real shop in 3D. On dark ground the lamp colour marks what to press and what is chosen, and there is always a way back.",
     "keyCharacteristics": [
-      "Whole blocks of one loud colour",
-      "Anek ExtraBold headlines, set large and tight",
+      "Cool outside, lamp light inside",
+      "Anek SemiBold headlines, slightly tight",
       "A 3D shop that opens real stock",
-      "Machines that come apart step by step"
+      "A lens that looks inside each machine"
     ],
     "rules": [
       {

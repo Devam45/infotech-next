@@ -10,7 +10,7 @@ import { ClosingCoupon } from "@/components/public/ClosingCoupon";
 import { PageHead } from "@/components/public/PageHead";
 import { SHOP_PHOTOS } from "@/lib/photos";
 
-const TITLE = "font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
+const TITLE = "t-section font-display";
 
 export function AboutContent() {
   const { t } = useI18n();
@@ -29,11 +29,7 @@ export function AboutContent() {
 
   return (
     <>
-      <PageHead
-        field="coral"
-        title={t.about.titleWords.join(" ")}
-        intro={interpolate(t.about.intro, vars)}
-      />
+      <PageHead title={t.about.titleWords.join(" ")} intro={interpolate(t.about.intro, vars)} />
 
       <section className="px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
@@ -52,7 +48,7 @@ export function AboutContent() {
               height={SHOP_PHOTOS.shopFront.height}
               alt={interpolate(t.photos.shopFront, vars)}
               sizes="(min-width: 1024px) 560px, 100vw"
-              className="rise w-full rounded-[2rem]"
+              className="rise w-full rounded-2xl"
             />
             <Image
               src={SHOP_PHOTOS.shopShelves.src}
@@ -60,23 +56,21 @@ export function AboutContent() {
               height={SHOP_PHOTOS.shopShelves.height}
               alt={interpolate(t.photos.shopShelves, vars)}
               sizes="(min-width: 1024px) 560px, 100vw"
-              className="rise w-full rounded-[2rem]"
+              className="rise w-full rounded-2xl"
             />
           </div>
         </div>
       </section>
 
-      <section className="field-acid px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="bg-sand px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <h2 className="max-w-[20ch] font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] text-coal">
-            {t.about.valuesTitle}
-          </h2>
-          <p className="mt-4 max-w-[56ch] text-lg">{t.about.valuesSubtitle}</p>
+          <h2 className="t-section max-w-[24ch] font-display">{t.about.valuesTitle}</h2>
+          <p className="mt-4 max-w-[56ch] text-lg text-ink-soft">{t.about.valuesSubtitle}</p>
           <ul className="mt-10 grid gap-x-14 gap-y-9 sm:grid-cols-2">
             {t.about.values.map((value) => (
               <li key={value.title}>
-                <h3 className="font-display text-2xl text-coal sm:text-3xl">{value.title}</h3>
-                <p className="mt-2 max-w-[52ch] text-lg">{value.description}</p>
+                <h3 className="t-item font-display">{value.title}</h3>
+                <p className="mt-2 max-w-[52ch] text-lg text-ink-soft">{value.description}</p>
               </li>
             ))}
           </ul>
@@ -87,7 +81,7 @@ export function AboutContent() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {shop.quality_policy && (
             <figure className="board rise p-7 sm:p-10">
-              <blockquote className="font-display text-[clamp(1.4rem,1.1rem+1.3vw,2.1rem)] leading-snug">
+              <blockquote className="font-display text-[clamp(1.25rem,1.1rem+0.8vw,1.75rem)] leading-snug">
                 “{shop.quality_policy}”
               </blockquote>
               <figcaption className="mt-5 font-bold">{t.about.policyTitle}</figcaption>
@@ -100,7 +94,7 @@ export function AboutContent() {
                 <p key={p.slice(0, 24)}>{p}</p>
               ))}
             </div>
-            <p className="mt-6 font-display text-2xl">{interpolate(t.about.signature, vars)}</p>
+            <p className="mt-6 font-display text-xl">{interpolate(t.about.signature, vars)}</p>
           </div>
         </div>
       </section>
