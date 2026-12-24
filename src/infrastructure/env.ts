@@ -133,6 +133,10 @@ const serverSchema = z.object({
   SEMANTIC_CACHE_TTL_HOURS: z.coerce.number().positive().default(72),
   SEMANTIC_CACHE_MIN_SIMILARITY: z.coerce.number().min(0.5).max(1).default(0.9),
 
+  // The shop's "Ask for reviews" link from its Google Business Profile. Unset =
+  // no review button on finished repairs.
+  GOOGLE_REVIEW_URL: z.string().url().optional(),
+
   // Temporary, while the owner updates prices: the site shows "Price on request",
   // the chat quotes no price at all and its answer cache is paused. Off = normal.
   PRICES_ON_REQUEST: z
@@ -262,6 +266,7 @@ function buildEnv() {
         SEMANTIC_CACHE_ENABLED: process.env.SEMANTIC_CACHE_ENABLED || undefined,
         SEMANTIC_CACHE_TTL_HOURS: process.env.SEMANTIC_CACHE_TTL_HOURS || undefined,
         SEMANTIC_CACHE_MIN_SIMILARITY: process.env.SEMANTIC_CACHE_MIN_SIMILARITY || undefined,
+        GOOGLE_REVIEW_URL: process.env.GOOGLE_REVIEW_URL || undefined,
         PRICES_ON_REQUEST: process.env.PRICES_ON_REQUEST || undefined,
         LANGFUSE_PUBLIC_KEY: process.env.LANGFUSE_PUBLIC_KEY || undefined,
         LANGFUSE_SECRET_KEY: process.env.LANGFUSE_SECRET_KEY || undefined,

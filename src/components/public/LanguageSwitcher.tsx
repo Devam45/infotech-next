@@ -2,8 +2,9 @@
 
 /**
  * Language switcher: en / हि / म as a segmented control. Each option is a
- * full 44px target; the choice is stored in a cookie by a server action
- * and the page re-renders in that language.
+ * full 44px target; the choice is stored in a cookie by a server action.
+ * Public pages then open at their address in that language (/hi/…); admin
+ * pages have one address and re-render.
  */
 
 import { useTransition } from "react";
@@ -12,7 +13,7 @@ import { useI18n } from "@/i18n/client";
 import { setLocaleAction } from "@/i18n/actions";
 import { isTrackedPath } from "@/components/analytics/click-tracking";
 import { track } from "@/components/analytics/track";
-import { LOCALES, LOCALE_META } from "@/i18n/config";
+import { LOCALES, LOCALE_META, localePath, splitLocalePath } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 export function LanguageSwitcher({ className }: { className?: string }) {
@@ -41,12 +42,18 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           disabled={pending}
           onClick={() => {
             if (l === locale) return;
-            if (isTrackedPath(window.location.pathname)) {
+            const { pathname, search } = window.location;
+            const isPublic = isTrackedPath(pathname);
+            if (isPublic) {
               track("language_switched", { surface: "header", properties: { from: locale, to: l } });
             }
             startTransition(async () => {
               await setLocaleAction(l);
-              router.refresh();
+              // A full load: header and footer are kept between pages in the browser,
+              // so Back would otherwise mix two languages.
+              if (isPublic) {
+                window.location.assign(localePath(l, splitLocalePath(pathname).path) + search);
+              } else router.refresh();
             });
           }}
           className={cn(

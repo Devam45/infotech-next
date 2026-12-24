@@ -47,7 +47,13 @@ within seconds**, and it appears in **Inbox**.
 > **Goal: answer every lead the same day.** A lead left on **New** for 2 days is usually a lost
 > customer.
 
-Finished ones move to the **Closed** tab. Use **Search by name or phone** to find anyone.
+Finished ones move to the **Closed** tab. A **Completed** repair there has a button **Ask for a
+Google review**: it opens WhatsApp with a thank-you message and your review link, and you press
+send. Nothing is sent by itself. Ask every customer, not only the happy ones, and don't offer
+anything in return: Google doesn't allow either. (No button? The developer still has to add your
+review link.)
+
+Use **Search by name or phone** to find anyone.
 
 ---
 
@@ -117,6 +123,9 @@ Switch it back **on** (and **Save settings**) when it's sorted.
 
 Open **Insights** and look at:
 
+- **Visits**: how many people opened the website, how many tapped WhatsApp or call, which pages
+  they opened and which website sent them. Some visits are robots such as Google's, so look at
+  whether the number goes up or down, not at the exact figure.
 - **Messages per day**: how many people are chatting.
 - **Searched for, not in stock**: what customers want that you don't have. **Use this to decide
   what to stock.**

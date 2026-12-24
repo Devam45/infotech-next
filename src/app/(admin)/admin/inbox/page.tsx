@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { container } from "@/infrastructure/container";
+import { env } from "@/infrastructure/env";
 import { getI18n } from "@/i18n/server";
 import { interpolate } from "@/i18n/format";
 import { Button } from "@/components/ui/button";
@@ -121,6 +122,7 @@ export default async function InboxPage(props: PageProps) {
                 key={ticket.id}
                 ticket={ticket}
                 conversation={convo(ticket.conversation_id)}
+                reviewUrl={env.GOOGLE_REVIEW_URL}
               />
             ))}
           </div>

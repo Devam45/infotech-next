@@ -12,6 +12,7 @@ export type {
   InsightConversation,
   InsightFeedback,
   InsightLead,
+  InsightPageView,
   InsightQuality,
   InsightSearch,
   InsightTurn,
@@ -39,7 +40,17 @@ export interface ModeStats {
   csat: number | null;
 }
 
+export interface VisitorStats {
+  visits: number;
+  pageViews: number;
+  contacted: Ratio;
+  pages: Array<{ path: string; count: number }>;
+  /** null = typed address, bookmark, or an app that doesn't say. */
+  sources: Array<{ source: string | null; count: number }>;
+}
+
 export interface Insights {
+  visitors: VisitorStats;
   chatsHandled: number;
   turns: number;
   answerSuccess: Ratio;
@@ -101,6 +112,25 @@ function countBy<T>(items: T[], key: (t: T) => string): Array<{ key: string; cou
   return [...map.entries()]
     .map(([k, count]) => ({ key: k, count }))
     .sort((a, b) => b.count - a.count);
+}
+
+function visitorStats({ pageViews, contactedSessions }: InsightsInput): VisitorStats {
+  const sourceBySession = new Map<string, string | null>();
+  for (const v of pageViews) {
+    sourceBySession.set(v.session_id, sourceBySession.get(v.session_id) ?? v.source);
+  }
+  const sessions = [...sourceBySession.keys()];
+  return {
+    visits: sessions.length,
+    pageViews: pageViews.length,
+    contacted: ratio(sessions.filter((s) => contactedSessions.has(s)).length, sessions.length),
+    pages: countBy(pageViews, (v) => v.path)
+      .slice(0, 10)
+      .map(({ key, count }) => ({ path: key, count })),
+    sources: countBy([...sourceBySession.values()], (s) => s ?? "")
+      .slice(0, 10)
+      .map(({ key, count }) => ({ source: key || null, count })),
+  };
 }
 
 const FAILED: TurnOutcome[] = ["error", "offline_fallback"];
@@ -192,6 +222,7 @@ export function computeInsights(input: InsightsInput): Insights {
   const turnById = new Map(answered.map((t) => [`${t.session_id}|${t.message_id}`, t]));
 
   return {
+    visitors: visitorStats(input),
     chatsHandled: handled.length,
     turns: turns.length,
     answerSuccess: ratio(answered.length, nonAborted.length),

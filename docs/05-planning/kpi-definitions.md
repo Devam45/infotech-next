@@ -52,6 +52,15 @@ Rate-limited requests are **not** turns (they are rejected before processing and
 | **Zero-result search rate** | `inventory_search` events with `result_count = 0` ÷ all `inventory_search` events                                                                                                              |                                                                                                                                                                 |
 | **Language mix**            | share of chats handled by conversation `language`                                                                                                                                              |                                                                                                                                                                 |
 
+**Added 24 Dec 2026** (new numbers; none of the definitions above changed). Page views are recorded only from the release that adds them:
+
+| KPI              | Formula                                                              | Notes                                                                                                 |
+| ---------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Visits**       | distinct `session_id` over `page_viewed` events                      | One browser tab; a person with two tabs counts twice. Robots that run the page's scripts are included |
+| **Pages opened** | count of `page_viewed` events                                        | Public pages only, never admin or login                                                               |
+| **Contact rate** | visits with ≥ 1 `escalation_clicked` event from any surface ÷ visits | A tap on WhatsApp or call, not a message received                                                     |
+| **Source**       | host name of the other website on the visit's first page             | Apps and typed addresses don't say, so they count as "Direct or unknown"                              |
+
 ## Reporting rules
 
 1. Always show the **count** next to a percentage ("31 of 44 chats, 70%"), never a percentage alone.

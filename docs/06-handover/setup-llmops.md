@@ -97,6 +97,7 @@ The gate runs only on PRs that touch agent code (all critical cases + a few more
 | `MODEL_ATTEMPT_TIMEOUT_MS`                      | `8000`      | skip a model that hasn't started answering in time                               |
 | `LANGFUSE_BACKGROUND_SAMPLE_RATE`               | `0.25`      | share of background AI calls traced (chat turns: always)                         |
 | `NIGHTLY_INTENT_BATCH` / `NIGHTLY_JUDGE_SAMPLE` | `40` / `15` | nightly budgets                                                                  |
+| `GOOGLE_REVIEW_URL`                             | not set     | the shop's Google review link; adds a review button to finished repairs          |
 
 ## 8. Running the experiment
 

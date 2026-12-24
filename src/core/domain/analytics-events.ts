@@ -5,6 +5,7 @@
  */
 
 export const ANALYTICS_EVENT_NAMES = [
+  "page_viewed",
   "chat_opened",
   "suggestion_clicked",
   "escalation_clicked",
@@ -23,6 +24,7 @@ export const ANALYTICS_SURFACES = [
   "home",
   "inventory",
   "product",
+  "repairs",
   "contact",
   "faq",
   "about",

@@ -19,6 +19,8 @@ The privacy policy promises that chats and enquiries that didn't lead to a purch
 - **Consent at the point of collection**: a notice under the chat input with a link to the policy, the assistant states the purpose when it first asks for a number, and every lead/ticket stores `consent_notice_version` (`core/domain/consent.ts`).
 - The app's own event-retention step in the nightly job was removed: one place deletes data.
 
+**Update, December 2026:** `analytics_events` also records public page views: the page's path, the host name of the website that linked to it, and the tab's random session ID, for every visitor and not only people who chat. No IP address, no search words, no cookie. The same 12-month deletion applies and the privacy policy says so.
+
 ## Consequences
 
 - Positive: the policy's promises are enforced by the database itself and tested by `infrastructure/db/tests/0007_data_protection.test.sql` (runs in a rolled-back transaction, safe on production). Data requests take a minute and leave an audit trail.
