@@ -140,7 +140,11 @@ export default async function ProductDetailPage(props: PageProps) {
         {/* Phones read the title and price first; desktops see the photos beside them. */}
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 lg:sticky lg:top-20 lg:order-1 lg:self-start">
-            <ProductGallery images={galleryImages} productName={name} />
+            <ProductGallery
+              images={galleryImages}
+              productName={name}
+              brand={product.brand ?? product.name.split(" ")[0] ?? product.name}
+            />
           </div>
           <div className="order-1 lg:order-2">
             <ProductInfo

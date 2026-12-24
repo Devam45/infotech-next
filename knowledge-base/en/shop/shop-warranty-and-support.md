@@ -88,8 +88,8 @@ Register the product's warranty on the manufacturer's website or app within 30 d
 For warranty questions, repair estimates, or any after-sales support:
 
 **WhatsApp:** +91 98202 61344 (fastest response)
-**Landline:** 0251-2801545 (during shop hours)
+**Second number:** +91 93219 26241
 **Email:** rjdixit@yahoo.com
 **Visit:** Shop No. 1/A, Parshuram Bhuvan, Patkarwada, Bhagat Singh Road, Near Bank of India, Dombivli East, Maharashtra 421201
 
-Shop hours: Monday 10 AM–1 PM; Tuesday–Sunday 10 AM–2 PM and 5 PM–9 PM.
+Shop hours: Monday 10 AM–1 PM; Tuesday–Sunday 10 AM–1:30 PM and 2 PM–9 PM.

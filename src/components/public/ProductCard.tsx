@@ -6,8 +6,8 @@
  * The whole card links to the product and lifts on hover; the Ask button
  * sits above that link.
  *
- * Without a photo the frame becomes a typographic plate (the brand set
- * large on a soft tint, "Photo on request") — never a stand-in image.
+ * Without a photo the frame shows a PhotoPlate (the brand on a demo-screen
+ * wallpaper, "Photo on request") — never a stand-in image.
  */
 
 import Image from "next/image";
@@ -19,6 +19,7 @@ import { interpolate, publicPriceLabel } from "@/i18n/format";
 import { useChatController } from "@/components/public/chat/ChatProvider";
 import { cn } from "@/lib/utils";
 import { productTitle } from "@/lib/product-title";
+import { PhotoPlate } from "@/components/public/PhotoPlate";
 
 export function ProductCard({
   product,
@@ -35,6 +36,7 @@ export function ProductCard({
   const { t, locale } = useI18n();
   const { openChat } = useChatController();
   const title = productTitle(product.brand, product.name);
+  const brand = product.brand ?? product.name.split(" ")[0] ?? product.name;
   const label = product.isFeatured
     ? t.common.featured
     : product.condition === "refurbished"
@@ -66,14 +68,7 @@ export function ProductCard({
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         ) : (
-          <div className="aurora flex h-full flex-col items-start justify-end p-5">
-            <span className="font-display text-[clamp(2.5rem,6vw,3.5rem)] font-extrabold uppercase leading-none text-brand/25">
-              {product.brand ?? product.name.split(" ")[0]}
-            </span>
-            <span className="mt-2 text-[13px] font-medium text-ink-soft">
-              {t.common.photoOnRequest}
-            </span>
-          </div>
+          <PhotoPlate brand={brand} label={t.common.photoOnRequest} />
         )}
         {label && (
           <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[13px] font-semibold text-ink">

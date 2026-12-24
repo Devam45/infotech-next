@@ -247,7 +247,7 @@ A cool lilac-grey showroom ground and white card stock, carried by one action bl
 
 Content sits in a 1280px column (`max-w-7xl`) with 16 / 24 / 32px gutters at mobile / sm / lg. Sections are full-bleed walls with 96px vertical padding, 128px from lg. The usual section is a two-column split at lg (text column against a larger object column, ratios around 1 : 1.3), stacking on phones. The header is 56px, sticky, glass.
 
-The home table is the one structural exception. At lg and up with motion allowed, the table pins under the header for a 160vh scroll and scrolling walks along four laptops in an arc (perspective 1800px, each unit rotated by its distance from focus). On phones, without script, or with reduced motion, the same units form a horizontal snap row; the centred unit is awake. Product rows reuse the same laminate under a snap row that becomes a four-column grid at lg.
+The home table is the one structural exception. At lg and up the four laptops stand in one row and the page scrolls normally (a pinned scroll-walk was removed in Dec 2026: visitors felt the page stick); pointing at a unit wakes it. On phones the same units form a horizontal snap row; the centred unit is awake. Product rows reuse the same laminate under a snap row that becomes a four-column grid at lg.
 
 Inner pages do not repeat the laptop. Contact shows the shop's visiting card and About a founding-year stamp beside the title (lg only, decorative, from settings); Gallery and FAQ lead with their own content. The home "ask" section shows the chat window itself, and the brands section is the pegboard wall (see Spec Tag). Real shop photographs (`src/lib/photos.ts`) sit in fixed places: the counter in the home owner panel, the shelves on About, the signboard and the lane board on Contact.
 
@@ -269,13 +269,13 @@ Depth is physical: objects sit on a table and cast tinted shadow, screens cast c
 
 **The Lit-By-Screens Rule.** Coloured light comes from a screen and lands on the table or wall below and behind it. Nothing else glows except blue actions.
 
-**The Glass Front Rule.** Frosted glass (78% card stock, saturate 170%, blur 18px) belongs to the shop's front only: header, mobile dock, and small chips laid over images.
+**The Glass Front Rule.** Frosted glass (78% card stock, saturate 170%, blur 18px) belongs to the shop's front only: header, mobile dock, and small chips laid over images. Below lg the glass is an almost solid pane (96% card stock, no backdrop blur): the blur was redrawn on every scroll frame and made mid-range phones stutter.
 
 ## Shapes
 
 Soft, physical corners. Radii form a ladder: screen glass 4px; buttons, tags and the Ask AI button 12px; fields and the generic card 16px; card stock surfaces 20px; product cards 24px; large panels (owner, palm rest) 32px; WhatsApp actions, chips and status badges fully round. The laptop lid is 14px at the top and 5px at the hinge; the deck is 18px at its front corners.
 
-Recurring silhouettes: the open laptop (lid at 6–14deg lean, deck at 60deg), the spec tag with its punched hole and SVG cable, the white laminate with a 14px front edge, and dealer stickers slightly tilted on aluminium.
+Recurring silhouettes: the open laptop (lid at 6–14deg lean, deck at 60deg), the spec tag below its laptop, the white laminate with a 14px front edge, and dealer stickers slightly tilted on aluminium.
 
 ## Components
 
@@ -303,7 +303,7 @@ Rounded, confident, 44px tall; they lift 2px on hover and press in on active (sc
 - **Background:** card stock; image wells in sheet.
 - **Shadow Strategy:** card stock at rest, lift on hover with a 4px rise (see Elevation).
 - **Border:** 1px hairline at 60–70% alpha; a hairline divider above the price row.
-- **Missing photo:** the well becomes a typographic plate — the brand set huge in display 800 at 25% blue over the section's screen-light pools, with "Photo on request". Never a stand-in image.
+- **Missing photo:** the well becomes a typographic plate (`PhotoPlate`) — the brand set huge in white display 800 on a demo-screen wallpaper, the same hue for the same brand, with "Photo on request". Cards and the product page use the same plate (Dec 2026; the 25%-blue version was hard to read). Never a stand-in image.
 
 ### Inputs / Fields
 
@@ -318,11 +318,11 @@ Rounded, confident, 44px tall; they lift 2px on hover and press in on active (sc
 
 ### Demo Laptop (signature)
 
-CSS 3D laptop: black glass lid in an aluminium rim with camera dot and hinge bar; brushed-aluminium deck with a keyboard well, trackpad, a dealer sticker and a power LED. The screen is a two-hue wallpaper with a diagonal glass reflection and real HTML content. Idle units sit at 80% brightness with a 14deg lean; the awake unit straightens to 6deg (900ms springy ease), goes to full brightness, its LED turns green, its light spills onto the table, and its wallpaper bloom drifts slowly (9s).
+CSS 3D laptop: black glass lid in an aluminium rim with camera dot and hinge bar; brushed-aluminium deck with a keyboard well, trackpad, a dealer sticker and a power LED. The screen is a two-hue wallpaper with a diagonal glass reflection and real HTML content. Idle units sit at 80% brightness with a 14deg lean; the awake unit straightens to 6deg (900ms springy ease), goes to full brightness, its LED turns green, and its light spills onto the table. Nothing loops: the wallpaper stays still (a looping drift repainted every frame). Screen text is sized to the screen (`cqw`), and below 16rem of screen width only the title shows.
 
 ### Spec Tag (signature)
 
-Card-stock tag, 12px radius, faint paper grain, punched hole top-left, hung by an SVG security cable from the laptop's lock slot. Contents: unit number top-right (13px tabular, ink-soft), title in display 700, stock count and price range in tabular figures, and a blue "open" link. It swings once (1.6s) when its laptop wakes. On the brands pegboard (`.pegboard`, hardboard with punched holes) each authorized brand hangs as a tag on a chrome peg (`.peg`) with its live stock and price range, links to the inventory filtered by brand, and swings when hovered or focused. After hours it stays light card stock (re-scoped darker ink tokens) so it reads as paper under screen light.
+Card-stock tag, 12px radius, set just below its laptop on the table (the security cables were removed in Dec 2026: on phones they read as a wire hanging off the next laptop). Contents: unit number top-right (13px tabular, ink-soft), title in display 700, stock count and price range in tabular figures, and a blue "open" link. On the brands pegboard (`.pegboard`, hardboard with punched holes) each authorized brand hangs as a tag on a chrome peg (`.peg`) with its live stock and price range, links to the inventory filtered by brand, and swings when hovered or focused. After hours it stays light card stock (re-scoped darker ink tokens) so it reads as paper under screen light.
 
 ### Counter and Table
 

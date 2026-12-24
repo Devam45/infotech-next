@@ -9,7 +9,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowUp, ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronRight, MessageCircle, Sparkles } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
@@ -32,11 +32,15 @@ export function HomeHero({ stock }: { stock: HeroStock }) {
     brands: shop.brand_partners.join(", "),
   };
 
+  // A category with nothing listed sends the visitor to the shop, not to an empty list.
+  const shelf = (slug: keyof HeroStock) =>
+    stock[slug].count > 0 ? `/inventory?category=${slug}` : "/contact";
+
   const units: TableUnit[] = [
     {
       key: "laptops",
       hue: "coral",
-      href: "/inventory?category=laptops",
+      href: shelf("laptops"),
       ...items.laptops,
       stock: stock.laptops,
       note: t.table.laptopNote,
@@ -45,7 +49,7 @@ export function HomeHero({ stock }: { stock: HeroStock }) {
     {
       key: "cctv",
       hue: "mint",
-      href: "/inventory?category=cctv",
+      href: shelf("cctv"),
       ...items.cctv,
       stock: stock.cctv,
       note: t.table.cctvNote,
@@ -53,7 +57,7 @@ export function HomeHero({ stock }: { stock: HeroStock }) {
     {
       key: "printers",
       hue: "sunset",
-      href: "/inventory?category=printers",
+      href: shelf("printers"),
       ...items.printers,
       stock: stock.printers,
       note: t.table.printerNote,
@@ -79,10 +83,19 @@ export function HomeHero({ stock }: { stock: HeroStock }) {
       </div>
 
       <div className="enter flex flex-col gap-3" style={{ ["--d" as string]: "120ms" }}>
-        <form onSubmit={ask} role="search" className="flex gap-2">
-          <label htmlFor="hero-ask" className="sr-only">
-            {t.hero.askLabel}
-          </label>
+        <label
+          htmlFor="hero-ask"
+          className="flex items-center gap-1.5 text-[15px] font-semibold text-ink"
+        >
+          <Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
+          {t.hero.askLabel}
+        </label>
+        <form
+          onSubmit={ask}
+          role="search"
+          aria-label={t.hero.askLabel}
+          className="-mt-1 flex gap-2"
+        >
           <input
             ref={inputRef}
             id="hero-ask"
@@ -95,10 +108,10 @@ export function HomeHero({ stock }: { stock: HeroStock }) {
           />
           <button
             type="submit"
-            aria-label={t.hero.askButton}
-            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+            className="bg-gradient-brand inline-flex h-14 shrink-0 items-center justify-center gap-1.5 rounded-2xl px-4 text-[15px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 sm:px-5"
           >
-            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            {t.hero.askButton}
           </button>
         </form>
         <div className="flex flex-wrap items-center gap-3">

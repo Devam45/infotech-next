@@ -46,12 +46,13 @@ export function DemoLaptop({ hue, awake, title, description, sticker, children, 
         <div className="laptop-screen block">
           <div className="screen-on wallpaper flex flex-col justify-end p-[6%] text-left text-white">
             {children ?? (
-              <div className="block rounded-xl bg-black/35 p-[5%] backdrop-blur-sm">
-                <div className="block font-display text-[clamp(1.1rem,1.9vw,2rem)] font-bold leading-tight">
+              // Sized to the screen (cqw), not the window, so the text fits a small unit in a row as well as a big one.
+              <div className="block rounded-xl bg-black/45 p-[5%]">
+                <div className="line-clamp-2 font-display text-[clamp(1rem,8cqw,2rem)] font-bold leading-tight">
                   {title}
                 </div>
                 {description && (
-                  <div className="mt-1 line-clamp-2 block text-[clamp(0.75rem,0.95vw,0.95rem)] leading-snug text-white/90">
+                  <div className="screen-note mt-1 line-clamp-2 text-[clamp(0.75rem,4.6cqw,0.95rem)] leading-snug text-white/90">
                     {description}
                   </div>
                 )}

@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { X, ChevronLeft, ChevronRight, Package, ZoomIn } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
+import { PhotoPlate } from "@/components/public/PhotoPlate";
 
 interface GalleryImage {
   id: string;
@@ -15,9 +16,11 @@ interface GalleryImage {
 interface Props {
   images: GalleryImage[];
   productName: string;
+  /** Shown on the plate when there are no photos. */
+  brand: string;
 }
 
-export function ProductGallery({ images, productName }: Props) {
+export function ProductGallery({ images, productName, brand }: Props) {
   const { t } = useI18n();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -51,9 +54,8 @@ export function ProductGallery({ images, productName }: Props) {
 
   if (images.length === 0) {
     return (
-      <div className="aurora flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-3xl border border-line/70 bg-paper">
-        <Package className="h-16 w-16 text-ink/25" aria-hidden="true" />
-        <p className="text-sm text-ink-soft">{t.product.noImages}</p>
+      <div className="aspect-[4/3] overflow-hidden rounded-3xl">
+        <PhotoPlate brand={brand} label={t.common.photoOnRequest} className="p-6 sm:p-8" />
       </div>
     );
   }

@@ -73,7 +73,10 @@ export default async function GalleryPage(props: PageProps) {
             <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
               {t.gallery.title}
             </h1>
-            <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
+            {/* "Drag the slider…" only makes sense once there is something to drag. */}
+            {counts.all > 0 && (
+              <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
+            )}
           </div>
         </div>
 

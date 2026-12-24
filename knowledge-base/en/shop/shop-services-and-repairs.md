@@ -84,11 +84,11 @@ If you bring something we cannot handle, we will tell you and point you to someo
 Shop No. 1/A, Parshuram Bhuvan, Patkarwada, Bhagat Singh Road, Near Bank of India, Dombivli East, Maharashtra 421201.
 
 Mobile / WhatsApp: +91 98202 61344
-Landline: 0251-2801545
+Second number: +91 93219 26241
 Email: rjdixit@yahoo.com
 
 **Hours:**
 Monday: 10:00 AM – 1:00 PM (half day)
-Tuesday to Sunday: 10:00 AM – 2:00 PM and 5:00 PM – 9:00 PM
+Tuesday to Sunday: 10:00 AM – 1:30 PM and 2:00 PM – 9:00 PM
 
-We are closed for a lunch break from 2 PM to 5 PM daily.
+We close for a short lunch break from 1:30 PM to 2 PM, Tuesday to Sunday.

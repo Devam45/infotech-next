@@ -10,6 +10,7 @@ import { Markdown } from "@/components/public/chat/Markdown";
 import { useChatController } from "@/components/public/chat/ChatProvider";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useI18n } from "@/i18n/client";
+import { interpolate } from "@/i18n/format";
 import { telUrl, whatsappUrl } from "@/lib/shop";
 import { CATEGORY_ICONS } from "./faq-data";
 import { ClosingCoupon } from "@/components/public/ClosingCoupon";
@@ -158,7 +159,7 @@ export function FaqContent({ faqs, translated }: { faqs: FaqEntry[]; translated:
 
       <ClosingCoupon
         title={t.faq.finalTitle}
-        body={t.faq.finalBody}
+        body={interpolate(t.faq.finalBody, { owner })}
         whatsappMessage={t.wa.faq}
         whatsappLabel={t.common.whatsappUs}
         third={{
