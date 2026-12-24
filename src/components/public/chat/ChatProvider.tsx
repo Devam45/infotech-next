@@ -58,24 +58,21 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     else setTimeout(warm, 3000);
   }, []);
 
-  const openChat = useCallback(
-    (message?: string, options?: { surface?: AnalyticsSurface }) => {
-      if (message?.trim()) {
-        pending.current = message.trim();
-        setPendingVersion((v) => v + 1);
-      }
-      if (!openRef.current) {
-        track("chat_opened", {
-          surface: options?.surface ?? pageSurface(window.location.pathname),
-          properties: { prefilled: Boolean(message?.trim()) },
-        });
-      }
-      openRef.current = true;
-      setMounted(true);
-      setOpen(true);
-    },
-    [],
-  );
+  const openChat = useCallback((message?: string, options?: { surface?: AnalyticsSurface }) => {
+    if (message?.trim()) {
+      pending.current = message.trim();
+      setPendingVersion((v) => v + 1);
+    }
+    if (!openRef.current) {
+      track("chat_opened", {
+        surface: options?.surface ?? pageSurface(window.location.pathname),
+        properties: { prefilled: Boolean(message?.trim()) },
+      });
+    }
+    openRef.current = true;
+    setMounted(true);
+    setOpen(true);
+  }, []);
 
   const closeChat = useCallback(() => {
     openRef.current = false;

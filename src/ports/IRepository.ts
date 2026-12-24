@@ -490,8 +490,8 @@ export interface IKnowledgeChunkRepository extends IRepository<KnowledgeChunk> {
  * renders only published items; the admin route can see and toggle
  * unpublished ones.
  *
- * Categories are fixed at the application level (matching the icon +
- * label lookup in faq-data.ts). The database CHECK constraint enforces
+ * Categories are fixed at the application level (matching the labels in
+ * the dictionaries). The database CHECK constraint enforces
  * this at the data layer too. Adding a new category requires a code
  * change in both places — a deliberate trade-off for simpler admin UX.
  */

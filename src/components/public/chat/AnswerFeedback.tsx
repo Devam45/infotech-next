@@ -65,7 +65,11 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
           : "text-ink-soft hover:bg-sheet hover:text-ink",
       )}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" fill={vote === value ? "currentColor" : "none"} />
+      <Icon
+        className="h-4 w-4"
+        aria-hidden="true"
+        fill={vote === value ? "currentColor" : "none"}
+      />
     </button>
   );
 

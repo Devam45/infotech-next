@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ChatDialog — the AI assistant panel, styled as the shop counter's slip.
+ * ChatDialog — the AI assistant panel.
  *
  * Anchored bottom-right on desktop, full-screen sheet on mobile. Built on
  * the Radix dialog primitive for focus trapping, Escape-to-close and
@@ -42,12 +42,9 @@ import { useChatSession } from "@/hooks/use-chat-session";
 import { useSpeechInput } from "@/hooks/use-speech-input";
 import { whatsappUrl } from "@/lib/shop";
 import { cn } from "@/lib/utils";
+import { HoldButton } from "@/components/public/ui/HoldButton";
 import { ChatMessage, canRateMessage } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
-
-/** Header buttons sit on the gradient, so they are white in both themes. */
-const ICON_BUTTON =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white";
 
 export function ChatDialog() {
   const { isOpen, closeChat } = useChatController();
@@ -68,9 +65,9 @@ export function ChatDialog() {
           data-analytics-surface="chat"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-paper outline-none",
-            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(720px,calc(100vh-3rem))] sm:w-[430px] sm:rounded-[1.75rem] sm:border sm:border-line/70 sm:shadow-lift",
+            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(720px,calc(100vh-3rem))] sm:w-[430px] sm:rounded-lg sm:shadow-lift",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-            "data-[state=open]:slide-in-from-bottom-4 data-[state=closed]:slide-out-to-bottom-4",
+            "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
           )}
         >
           {/* Keyed by session so "new conversation" mounts a fresh chat. */}
@@ -165,50 +162,48 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
 
   return (
     <>
-      {/* Header: the shop and its live hours on the brand gradient. */}
-      <div className="bg-gradient-brand relative isolate shrink-0 overflow-hidden text-white">
-      <div
-        aria-hidden="true"
-        className="absolute -right-10 -top-16 -z-10 h-40 w-40 rounded-full bg-white/20 blur-2xl"
-      />
-      <div className="flex items-center gap-3 px-4 pt-4">
-        <span className="flex h-11 shrink-0 items-center rounded-xl bg-white px-1.5 shadow-soft">
-          <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <DialogPrimitive.Title className="font-display text-lg font-bold leading-tight">
-            {t.chat.title}
-          </DialogPrimitive.Title>
-          <p className="truncate text-[13px] text-white/80">
-            {isBusy ? t.chat.statusBusy : t.chat.statusIdle}
-          </p>
-        </div>
-        {messages.length > 0 && !isBusy && (
+      {/* Header: the shop, its live hours, and the way to start afresh. */}
+      <div className="field-maroon shrink-0">
+        <div className="flex items-center gap-3 px-4 pt-4">
+          <span className="flex h-11 shrink-0 items-center rounded-md bg-white px-1.5">
+            <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <DialogPrimitive.Title className="font-display text-xl leading-tight">
+              {t.chat.title}
+            </DialogPrimitive.Title>
+            <p className="truncate text-[15px] text-white/85">
+              {isBusy ? t.chat.statusBusy : t.chat.statusIdle}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => {
-              if (window.confirm(t.chat.newChatConfirm)) session.reset();
-            }}
-            className={ICON_BUTTON}
-            aria-label={t.chat.newChat}
-            title={t.chat.newChat}
+            onClick={closeChat}
+            className="knob bg-white/15"
+            aria-label={t.common.close}
           >
-            <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
-        )}
-        <button type="button" onClick={closeChat} className={ICON_BUTTON} aria-label={t.common.close}>
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-      <div className="px-4 pb-4 pt-2">
-        <OpenNowBadge className="h-8 bg-white text-[13px]" />
-      </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-4 pt-3">
+          <OpenNowBadge className="h-9 bg-white/15 text-[15px] text-white" />
+          {messages.length > 0 && !isBusy && (
+            <HoldButton
+              onConfirm={session.reset}
+              question={t.chat.newChatConfirm}
+              className="btn min-h-9 rounded-full bg-white/15 px-4 text-[15px]"
+            >
+              <RotateCcw aria-hidden="true" />
+              {t.chat.newChatHold}
+            </HoldButton>
+          )}
+        </div>
       </div>
 
       {/* Messages */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto bg-sheet/50 px-4 py-5"
+        className="flex-1 overflow-y-auto bg-sheet px-4 py-5"
         data-testid="chat-messages"
         role="log"
         aria-live="off"
@@ -252,9 +247,9 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               <button
                 type="button"
                 onClick={() => void regenerate()}
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 font-semibold text-ink hover:bg-sheet"
+                className="btn btn-line min-h-11 px-3 text-[15px]"
               >
-                <RotateCw className="h-4 w-4" aria-hidden="true" /> {t.common.retry}
+                <RotateCw aria-hidden="true" /> {t.common.retry}
               </button>
             </div>
           </m.div>
@@ -262,8 +257,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       </AnimatePresence>
 
       {/* Composer */}
-      <div className="border-t border-line/70 px-3 pb-3 pt-3">
-        <div className="flex items-end gap-1.5 rounded-2xl border border-line bg-paper p-1.5 pl-3 shadow-soft transition-colors focus-within:border-brand">
+      <div className="p-3">
+        <div className="flex items-end gap-1.5 rounded-md bg-sheet p-1.5 pl-3 focus-within:shadow-[inset_0_0_0_3px_rgb(var(--c-ink))]">
           <textarea
             ref={inputRef}
             value={text}
@@ -273,7 +268,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
             rows={1}
             maxLength={2000}
             aria-label={t.chat.inputLabel}
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none"
+            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none [field-sizing:content] placeholder:text-ink-soft focus-visible:outline-none"
           />
           {speech.supported && !isBusy && (
             <button
@@ -283,8 +278,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               aria-label={speech.listening ? t.chat.voice.stop : t.chat.voice.start}
               aria-pressed={speech.listening}
               className={cn(
-                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                speech.listening ? "bg-danger text-paper" : "text-ink-soft hover:bg-sheet hover:text-ink",
+                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors",
+                speech.listening ? "bg-danger text-paper" : "text-ink hover:bg-paper",
               )}
             >
               <Mic className="h-5 w-5" aria-hidden="true" />
@@ -295,7 +290,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               type="button"
               onClick={() => void stop()}
               aria-label={t.chat.stop}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-ink text-paper"
             >
               <Square className="h-4 w-4 fill-current" aria-hidden="true" />
             </button>
@@ -305,7 +300,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               onClick={() => send(text)}
               disabled={!text.trim()}
               aria-label={t.chat.send}
-              className="bg-gradient-brand inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-glow transition-opacity disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand text-brand-ink transition-[opacity,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -339,12 +334,10 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
   const shop = useShop();
   return (
     <div className="flex min-h-full flex-col justify-end">
-      <p className="font-display text-[1.75rem] font-extrabold leading-tight text-ink">
+      <p className="font-display text-[2rem] leading-tight">
         {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
       </p>
-      <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-soft">
-        {interpolate(t.chat.greetingBody, { owner })}
-      </p>
+      <p className="mt-2 max-w-[36ch]">{interpolate(t.chat.greetingBody, { owner })}</p>
       <ul className="mt-6 flex flex-col gap-1.5">
         {t.chat.suggestions.map((s) => (
           <li key={s}>
@@ -352,10 +345,10 @@ function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => v
               type="button"
               onClick={() => onPick(s)}
               data-track="suggestion_clicked"
-              className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-line/70 bg-paper px-4 text-left text-[15px] text-ink shadow-soft transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand"
+              className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-paper px-4 py-2 text-left font-bold transition-transform duration-150 hover:text-aqua active:scale-[0.98]"
             >
               {s}
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-aqua" aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -370,7 +363,7 @@ function ThinkingDots() {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md bg-paper px-4 py-3 shadow-soft"
+      className="flex w-fit items-center gap-1 rounded-lg rounded-bl-none bg-paper px-4 py-3"
     >
       {[0, 0.15, 0.3].map((delay) => (
         <m.span

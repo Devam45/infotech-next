@@ -36,11 +36,11 @@ export async function RelatedProducts({ product }: { product: Product }) {
   const imageUrls = await container.productImageService.primaryImageUrls(related.map((p) => p.id));
 
   return (
-    <section className="mt-28">
-      <h2 className="rise font-display text-[clamp(2rem,1.5rem+2vw,3rem)] font-bold text-ink">
+    <section className="mt-20 lg:mt-28">
+      <h2 className="painted font-display text-[clamp(2.1rem,1.4rem+2.6vw,3.5rem)]">
         {t.product.related}
       </h2>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {related.map((p) => (
           <ProductCard
             key={p.id}

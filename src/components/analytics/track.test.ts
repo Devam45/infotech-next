@@ -40,6 +40,14 @@ describe("track", () => {
     });
   });
 
+  it("keeps a developer's own clicks out of the shop's numbers", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    track("chat_opened", { surface: "fab" });
+    flush();
+    vi.unstubAllEnvs();
+    expect(beacon).not.toHaveBeenCalled();
+  });
+
   it("flushes immediately when the page is hidden", () => {
     track("escalation_clicked", { surface: "chat", properties: { channel: "whatsapp" } });
     window.dispatchEvent(new Event("pagehide"));

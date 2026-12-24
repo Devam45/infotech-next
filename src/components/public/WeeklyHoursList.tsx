@@ -43,15 +43,10 @@ export function WeeklyHoursList({
                   .join(t.hours.separator);
           return (
             <tr key={group.days.join("-")} className="align-top">
-              <th
-                scope="row"
-                className="py-1 pr-5 text-left font-semibold"
-              >
+              <th scope="row" className="py-1 pr-5 text-left font-semibold">
                 {label}
               </th>
-              <td
-                className={cn("py-1 tabular-nums", group.windows.length === 0 && "italic")}
-              >
+              <td className={cn("py-1 tabular-nums", group.windows.length === 0 && "italic")}>
                 {value}
               </td>
             </tr>

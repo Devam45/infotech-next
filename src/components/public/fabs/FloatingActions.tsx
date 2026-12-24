@@ -17,8 +17,8 @@ export function FloatingActions() {
       className={cn(
         "fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-2 md:flex",
         isOpen && "md:hidden",
-        // The home table's first viewport already holds WhatsApp and Ask.
-        "[[data-table-in-view]_&]:md:hidden",
+        // The 3D stories have their own buttons along the bottom.
+        "[[data-story-in-view]_&]:md:hidden",
       )}
     >
       <ChatFab />

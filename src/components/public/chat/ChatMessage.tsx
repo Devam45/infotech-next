@@ -22,7 +22,6 @@ import {
   ClipboardCheck,
   Loader2,
   MessageSquarePlus,
-  Package,
   Search,
   Sparkles,
   TriangleAlert,
@@ -41,6 +40,7 @@ import { formatCalendarDate, interpolate, publicPriceLabel } from "@/i18n/format
 import { useShop } from "@/components/providers/ShopProvider";
 import { cn } from "@/lib/utils";
 import { productTitle } from "@/lib/product-title";
+import { PhotoPlate } from "@/components/public/PhotoPlate";
 import { Markdown } from "./Markdown";
 import { AnswerFeedback } from "./AnswerFeedback";
 
@@ -106,10 +106,10 @@ export function ChatMessage({
             <div
               key={i}
               className={cn(
-                "max-w-[88%] break-words px-4 py-3 text-[15px] leading-relaxed",
+                "max-w-[88%] break-words px-4 py-3 text-base leading-relaxed",
                 isUser
-                  ? "bg-gradient-brand whitespace-pre-wrap rounded-2xl rounded-br-md text-white shadow-soft"
-                  : "rounded-2xl rounded-bl-md border border-line/60 bg-paper text-ink shadow-soft",
+                  ? "whitespace-pre-wrap rounded-lg rounded-br-none bg-brand text-brand-ink"
+                  : "rounded-lg rounded-bl-none bg-paper text-ink",
               )}
             >
               {isUser ? part.text : <Markdown text={part.text} />}
@@ -157,7 +157,8 @@ export function canRateMessage(message: UIMessage, streaming: boolean): boolean 
 
 function ToolView({ part, onAsk }: { part: ToolPart; onAsk: (text: string) => void }) {
   const name = part.type.slice(5) as ToolName;
-  if (part.state !== "output-available") return <ToolActivity name={name} failed={part.state === "output-error"} />;
+  if (part.state !== "output-available")
+    return <ToolActivity name={name} failed={part.state === "output-error"} />;
 
   switch (name) {
     case "search_inventory":
@@ -181,7 +182,7 @@ function ToolActivity({ name, failed }: { name: ToolName; failed: boolean }) {
   const Icon = TOOL_ICONS[name] ?? Search;
   if (failed) return null;
   return (
-    <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-paper px-3 text-[13px] font-medium text-ink-soft shadow-soft">
+    <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-paper px-3 text-[13px] font-medium text-ink-soft">
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       <span className="shimmer-text">
         {interpolate(t.chat.tools[name], { owner: shop.owner_name.split(" ")[0] ?? "" })}
@@ -209,52 +210,42 @@ function ProductResults({
         return (
           <article
             key={p.id}
-            className="flex w-48 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line/60 bg-paper shadow-soft"
+            className="flex w-48 shrink-0 snap-start flex-col overflow-hidden rounded-lg bg-paper"
           >
-            <div className="relative aspect-[4/3] bg-sheet">
+            <div className={cn("relative bg-sheet", p.imageUrl ? "aspect-[4/3]" : "h-28")}>
               {p.imageUrl ? (
                 <Image src={p.imageUrl} alt={title} fill sizes="176px" className="object-cover" />
               ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-1 text-ink-soft">
-                  <Package className="h-8 w-8" aria-hidden="true" />
-                  <span className="text-[13px]">{t.chat.product.noImage}</span>
-                </div>
+                <PhotoPlate
+                  brand={p.brand ?? p.name}
+                  label={t.chat.product.noImage}
+                  className="p-3 [&>span:first-child]:text-2xl [&>span:last-child]:text-[13px]"
+                />
               )}
-              <span
-                className={cn(
-                  "absolute left-0 top-2 px-2 py-0.5 text-[13px] font-semibold",
-                  p.inStock ? "bg-paper text-ok" : "bg-paper text-danger",
-                )}
-              >
-                {p.inStock ? t.common.inStock : t.common.outOfStock}
-              </span>
             </div>
             <div className="flex flex-1 flex-col p-3">
-              {p.brand && (
-                <p className="text-[13px] font-semibold text-ink-soft">
-                  {p.brand}
-                </p>
-              )}
-              <h4 className="line-clamp-2 font-display text-base font-bold leading-tight text-ink">
-                {p.name}
-              </h4>
-              <p className="tabular mt-1 font-display text-[17px] font-bold text-ink">
+              {p.brand && <p className="text-[13px] font-semibold text-ink-soft">{p.brand}</p>}
+              <h4 className="line-clamp-2 font-display text-lg leading-tight text-ink">{p.name}</h4>
+              <p className="tabular mt-1 text-[17px] font-bold text-ink">
                 {publicPriceLabel(p.priceMin, p.priceMax, locale, {
                   onRequest: t.common.priceOnRequest,
                   approx: t.common.approxPrice,
                 })}
               </p>
-              <div className="mt-auto flex gap-1.5 pt-2">
+              <p className={cn("text-[15px] font-bold", p.inStock ? "text-ok" : "text-danger")}>
+                {p.inStock ? t.common.inStock : t.common.outOfStock}
+              </p>
+              <div className="mt-auto flex flex-col gap-2 pt-3">
                 <Link
                   href={p.url}
-                  className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-ink px-2 text-sm font-semibold text-paper transition-colors hover:bg-ink/85"
+                  className="flex min-h-11 items-center justify-center rounded-md bg-brand px-2 text-center text-[15px] font-bold text-brand-ink"
                 >
                   {t.chat.product.view}
                 </Link>
                 <button
                   type="button"
                   onClick={() => onAsk(interpolate(t.chat.askAboutProduct, { product: title }))}
-                  className="inline-flex h-11 items-center rounded-xl bg-brand/10 px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-brand-ink"
+                  className="min-h-11 rounded-md px-2 text-[15px] font-bold shadow-[inset_0_0_0_2px_currentColor]"
                   aria-label={`${t.chat.product.ask}: ${title}`}
                 >
                   {t.chat.product.ask}
@@ -283,10 +274,16 @@ function KnowledgeSources({ result }: { result: QueryKnowledgeResult }) {
         {t.chat.tools.sources}
       </span>
       {[...docs].slice(0, 3).map(([title, passage]) => (
-        <details key={title} className="group rounded-2xl bg-paper text-[13px] text-ink-soft open:w-full">
+        <details
+          key={title}
+          className="group rounded-lg bg-paper text-[13px] text-ink-soft open:w-full"
+        >
           <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 rounded-full px-3 hover:text-ink [&::-webkit-details-marker]:hidden">
             {title}
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown
+              className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
           <div className="max-h-48 overflow-y-auto px-3 pb-3 leading-relaxed">
             <Markdown text={passage} />
@@ -310,7 +307,10 @@ function CaptureCard({
 
   if (!result?.success) {
     return (
-      <div role="alert" className="flex max-w-[88%] items-center gap-2 rounded-2xl bg-paper px-4 py-3 text-[15px] text-danger">
+      <div
+        role="alert"
+        className="flex max-w-[88%] items-center gap-2 rounded-lg bg-paper px-4 py-3 text-[15px] text-danger"
+      >
         <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
         {t.chat.capture.failed}
       </div>
@@ -330,15 +330,15 @@ function CaptureCard({
     <m.div
       initial={{ y: 8, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="w-full max-w-[88%] overflow-hidden rounded-2xl border border-line/60 bg-paper shadow-soft"
+      className="w-full max-w-[88%] overflow-hidden rounded-lg bg-paper"
     >
-      <div aria-hidden="true" className="bg-gradient-brand h-1.5" />
+      <div aria-hidden="true" className="h-2 bg-warm" />
       <div className="px-5 pb-4 pt-4">
-        <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+        <p className="flex items-center gap-2 font-display text-xl text-ink">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-ok" aria-hidden="true" />
           {title}
         </p>
-        <p className="tabular mt-2 font-display text-[1.75rem] font-extrabold leading-none text-ink">
+        <p className="tabular mt-2 font-display text-[1.75rem] leading-none text-ink">
           {interpolate(t.chat.capture.reference, { ref: result.reference })}
         </p>
       </div>

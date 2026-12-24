@@ -1,6 +1,6 @@
 /**
- * Customer reviews as a demo loop on one of the table's laptops, best
- * rated and newest first. Real reviews only (owner-approved).
+ * Customer reviews on a leaf-green wall, best rated and newest first. Real
+ * reviews only (owner-approved).
  */
 
 import { container } from "@/infrastructure/container";
@@ -8,7 +8,7 @@ import { getShopSettings } from "@/infrastructure/shop-settings";
 import { getI18n } from "@/i18n/server";
 import { LOCALE_META } from "@/i18n/config";
 import { interpolate } from "@/i18n/format";
-import { ReviewScreen } from "@/components/public/table/ReviewScreen";
+import { ReviewBoard } from "./ReviewBoard";
 import type { Review } from "@/ports/types";
 
 const SHOWN = 4;
@@ -32,27 +32,25 @@ export async function HomeReviews() {
   });
 
   return (
-    <section className="wall-coral overflow-hidden">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:px-8 lg:py-32">
-        <div className="rise">
-          <h2 className="font-display text-[clamp(2.25rem,1.6rem+2.6vw,3.75rem)] font-extrabold text-ink">
+    <section className="field-leaf overflow-hidden px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
+        <div>
+          <h2 className="font-display text-[clamp(2.25rem,1.4rem+2.8vw,3.75rem)]">
             {t.reviews.title}
           </h2>
-          <p className="mt-5 max-w-sm text-lg text-ink-soft">
+          <p className="mt-4 max-w-sm text-lg">
             {interpolate(t.reviews.subtitle, { locality: shop.address_locality })}
           </p>
         </div>
-        <div className="rise">
-          <ReviewScreen
-            reviews={reviews.map((r) => ({
-              id: r.id,
-              name: r.customer_name,
-              rating: r.rating,
-              comment: r.comment,
-              date: month.format(new Date(r.created_at)),
-            }))}
-          />
-        </div>
+        <ReviewBoard
+          reviews={reviews.map((r) => ({
+            id: r.id,
+            name: r.customer_name,
+            rating: r.rating,
+            comment: r.comment,
+            date: month.format(new Date(r.created_at)),
+          }))}
+        />
       </div>
     </section>
   );

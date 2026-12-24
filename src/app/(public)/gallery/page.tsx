@@ -6,6 +6,7 @@ import { interpolate } from "@/i18n/format";
 import type { DeviceType, GalleryItem } from "@/ports/types";
 import { GalleryFilters, type GalleryCounts } from "./GalleryFilters";
 import { GalleryItemCard } from "./GalleryItemCard";
+import { PageHead } from "@/components/public/PageHead";
 import { EmptyState } from "./EmptyState";
 
 export async function generateMetadata() {
@@ -66,34 +67,23 @@ export default async function GalleryPage(props: PageProps) {
   );
 
   return (
-    <div className="wall-sunset">
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-        <div className="flex items-center justify-between gap-10">
-          <div className="enter max-w-3xl">
-            <h1 className="font-display text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] font-extrabold text-ink">
-              {t.gallery.title}
-            </h1>
-            {/* "Drag the slider…" only makes sense once there is something to drag. */}
-            {counts.all > 0 && (
-              <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t.gallery.subtitle}</p>
-            )}
-          </div>
-        </div>
-
-        {counts.all > 0 && (
-          <div className="mt-10">
-            <GalleryFilters counts={counts} active={device ?? "all"} />
-          </div>
-        )}
-
+    <>
+      <PageHead
+        field="leaf"
+        title={t.gallery.title}
+        // "Drag the slider…" only makes sense once there is something to drag.
+        intro={counts.all > 0 ? t.gallery.subtitle : undefined}
+      />
+      <div className="mx-auto max-w-[84rem] px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
+        {counts.all > 0 && <GalleryFilters counts={counts} active={device ?? "all"} />}
         {sorted.length > 0 ? (
           <>
-            <p className="mt-8 text-center text-[15px] text-ink-soft">
+            <p className="mt-6 text-lg">
               {sorted.length === 1
                 ? t.gallery.countOne
                 : interpolate(t.gallery.countMany, { count: sorted.length })}
             </p>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+            <div className="mt-5 grid gap-8 lg:grid-cols-2">
               {sorted.map((item) => (
                 <GalleryItemCard
                   key={item.id}
@@ -108,6 +98,6 @@ export default async function GalleryPage(props: PageProps) {
           <EmptyState isFiltered={device !== null} />
         )}
       </div>
-    </div>
+    </>
   );
 }

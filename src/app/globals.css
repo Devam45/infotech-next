@@ -3,46 +3,42 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN TOKENS — "The Demo Table"
-   The site is a computer shop's display table: aluminium laptops on
-   white laminate, each screen a vivid two-hue demo wallpaper. Walls take
-   the light of the screens: pale tints by day (light), deep coloured
-   glow after hours (dark) — never plain white, never navy.
+   DESIGN TOKENS — "The Signboard"
+   The shop's own painted board: enamel white, oil-paint blue and
+   maroon, marigold and mango leaf. Day is the lane in daylight, night
+   (.dark) the same board under its lamp. Flat fields, no gradients.
    Values are "r g b" triplets so Tailwind can add alpha.
    ============================================================ */
 
 @layer base {
   :root {
-    --c-bg: 244 242 248; /* showroom floor */
-    --c-paper: 255 255 255; /* laminate, card stock */
-    --c-sheet: 236 233 243;
-    --c-ink: 22 19 31;
-    --c-ink-soft: 78 72 96; /* 7.6:1 on white */
-    --c-line: 218 213 230;
-    --c-accent: 36 87 230; /* ISS blue, white text 5.4:1 */
+    --c-bg: 233 243 250; /* pale lane sky */
+    --c-paper: 255 255 255; /* enamel */
+    --c-sheet: 214 232 244;
+    --c-ink: 58 10 28; /* maroon-black, 13:1 on the sky */
+    --c-ink-soft: 97 56 72;
+    --c-line: 178 206 224;
+    --c-accent: 110 21 54; /* sign maroon */
     --c-accent-ink: 255 255 255;
-    --c-accent-2: 0 140 175;
-    --c-accent-3: 123 47 247;
-    --c-warm: 245 158 11;
-    --c-ok: 21 128 61;
-    --c-danger: 200 30 60;
+    --c-accent-2: 7 90 144; /* sign blue as text: 6.9:1 on white */
+    --c-accent-3: 10 111 174;
+    --c-warm: 247 166 0; /* marigold */
+    --c-ok: 47 107 42; /* mango leaf */
+    --c-danger: 188 42 18;
     --c-wa: 15 122 110; /* WhatsApp green, white text 5.2:1 */
 
-    /* The four demo screens: each a hue pair, and the wall tint it casts. */
-    --scr-coral-a: #ff4d6d;
-    --scr-coral-b: #ffb703;
-    --scr-violet-a: #7b2ff7;
-    --scr-violet-b: #00c2ff;
-    --scr-mint-a: #00a676;
-    --scr-mint-b: #c6f432;
-    --scr-sunset-a: #ff7a00;
-    --scr-sunset-b: #ff2e93;
-    --wall-coral: 255 228 224;
-    --wall-violet: 236 228 255;
-    --wall-mint: 218 246 233;
-    --wall-sunset: 255 236 214;
+    /* Fields: whole walls of one colour. White text on all but marigold. */
+    --f-sky: 10 111 174;
+    --f-maroon: 67 11 32;
+    --f-mari: 247 166 0;
+    --f-leaf: 47 107 42;
 
-    --shadow-color: 40 20 70;
+    /* Painted lettering: the letters and their block shadow. */
+    --letter: 110 21 54;
+    --letter-shade: 140 196 228;
+    --board-frame: 10 111 174;
+
+    --shadow-color: 43 6 20;
 
     --bg-base: var(--c-bg);
     --bg-surface: var(--c-paper);
@@ -67,15 +63,15 @@
     --destructive: var(--c-danger);
     --destructive-foreground: 255 255 255;
     --border: var(--c-line);
-    --input: 200 194 216;
+    --input: 142 178 201;
     --ring: var(--c-accent);
-    --radius: 0.875rem;
+    --radius: 0.5rem;
 
-    --chart-1: var(--c-accent);
-    --chart-2: var(--c-accent-2);
-    --chart-3: var(--c-accent-3);
-    --chart-4: 22 163 74;
-    --chart-5: var(--c-warm);
+    --chart-1: var(--c-accent-3);
+    --chart-2: var(--c-accent);
+    --chart-3: var(--c-warm);
+    --chart-4: var(--c-ok);
+    --chart-5: 143 45 37;
 
     --sidebar: var(--c-paper);
     --sidebar-foreground: var(--c-ink);
@@ -85,31 +81,44 @@
     --sidebar-accent-foreground: var(--c-ink);
     --sidebar-border: var(--c-line);
     --sidebar-ring: var(--c-accent);
+
+    --out: cubic-bezier(0.23, 1, 0.32, 1);
+    --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+    /* Header height; sticky things sit right under it. */
+    --head: 4rem;
   }
 
-  /* After hours: the shop lights are off, the screens light the room. */
+  /* Night in the lane: the board under its lamp. */
   .dark {
-    --c-bg: 14 12 20;
-    --c-paper: 28 24 38;
-    --c-sheet: 38 33 52;
-    --c-ink: 245 243 251;
-    --c-ink-soft: 184 177 204;
-    --c-line: 62 55 82;
-    --c-accent: 130 166 255;
-    --c-accent-ink: 14 12 20;
-    --c-accent-2: 64 210 240;
-    --c-accent-3: 178 140 255;
-    --c-warm: 251 191 36;
-    --c-ok: 74 222 128;
-    --c-danger: 255 120 140;
-    --wall-coral: 52 14 26;
-    --wall-violet: 32 18 66;
-    --wall-mint: 8 42 32;
-    --wall-sunset: 54 28 8;
+    --c-bg: 27 7 17;
+    --c-paper: 47 13 27;
+    --c-sheet: 66 24 42;
+    --c-ink: 253 243 236;
+    --c-ink-soft: 224 194 203;
+    --c-line: 98 50 68;
+    --c-accent: 247 171 20; /* lit marigold, dark text 9:1 */
+    --c-accent-ink: 43 6 20;
+    --c-accent-2: 140 205 245;
+    --c-accent-3: 92 172 224;
+    --c-warm: 247 171 20;
+    --c-ok: 142 208 128;
+    --c-danger: 255 142 116;
+
+    --f-sky: 6 63 102;
+    --f-maroon: 43 6 20;
+    --f-mari: 217 142 0;
+    --f-leaf: 30 74 28;
+
+    --letter: 255 200 92;
+    --letter-shade: 9 74 118;
+    --board-frame: 16 88 138;
+
     --shadow-color: 0 0 0;
 
-    --input: 74 66 98;
-    --destructive-foreground: 14 12 20;
+    --input: 128 76 96;
+    --destructive-foreground: 43 6 20;
   }
 }
 
@@ -121,36 +130,44 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--head) + 1rem);
   }
 
   body {
     @apply bg-background text-foreground;
-    line-height: 1.55;
+    line-height: 1.6;
     font-feature-settings: "kern" 1;
+  }
+
+  /* The admin is a work tool: its headings stay in the text face. */
+  body:has(.admin-app) {
+    --font-display: var(--font-sans);
   }
 
   h1,
   h2,
   h3,
   .font-display {
-    letter-spacing: -0.03em;
-    line-height: 1.07;
+    line-height: 1.08;
     text-wrap: balance;
+  }
+  /* The sign face has one weight; a browser-made bold would smear it. */
+  .font-display {
+    font-synthesis-weight: none;
   }
 
   p {
     text-wrap: pretty;
   }
 
-  /* Hindi/Marathi read better with more line height and no condensing. */
+  /* Matras need room above and below the line. */
   :lang(hi),
   :lang(mr) {
     line-height: 1.7;
   }
   :lang(hi) :is(h1, h2, h3, .font-display),
   :lang(mr) :is(h1, h2, h3, .font-display) {
-    line-height: 1.3;
-    letter-spacing: 0;
+    line-height: 1.28;
   }
 
   /* Browser surfaces carry the palette too. */
@@ -163,7 +180,7 @@
     caret-color: rgb(var(--c-accent));
   }
   * {
-    scrollbar-color: rgb(var(--c-ink) / 0.35) transparent;
+    scrollbar-color: rgb(var(--c-ink) / 0.4) transparent;
     scrollbar-width: thin;
   }
   .tabular,
@@ -187,369 +204,276 @@
 }
 
 /* ============================================================
-   SHOP MATERIALS — walls, screens, aluminium, card-stock tags
+   SHOP MATERIALS — boards, lettering, buttons
    ============================================================ */
 
 @layer components {
-  /* Card stock: the spec tags, product cards and notes on the table. */
+  /* Plain enamel: cards and panels. */
   .surface {
     background: rgb(var(--c-paper));
-    border: 1px solid rgb(var(--c-line) / 0.6);
-    border-radius: 1.25rem;
-    box-shadow:
-      0 2px 4px rgb(var(--shadow-color) / 0.06),
-      0 18px 40px -18px rgb(var(--shadow-color) / 0.28);
+    border-radius: 0.5rem;
+    box-shadow: 0 18px 30px -20px rgb(var(--shadow-color) / 0.45);
   }
 
-  /* The header and docks: the shop's glass front, frosted. */
+  /* A flat pane over content: docks and the admin's bars. */
   .glass {
-    background: rgb(var(--c-paper) / 0.78);
-    border: 1px solid rgb(var(--c-paper) / 0.6);
-    -webkit-backdrop-filter: saturate(170%) blur(18px);
-    backdrop-filter: saturate(170%) blur(18px);
+    background: rgb(var(--c-paper));
+    border: 1px solid rgb(var(--c-line) / 0.8);
   }
-  .dark .glass {
-    background: rgb(var(--c-paper) / 0.7);
-    border-color: rgb(var(--c-line) / 0.8);
+
+  /* A painted board: blue frame, enamel, and a maroon line inside. */
+  .board {
+    --focus: rgb(var(--c-ink));
+    background: rgb(var(--c-paper));
+    color: rgb(var(--c-ink));
+    border: 0.75rem solid rgb(var(--board-frame));
+    border-radius: 0.25rem;
+    box-shadow:
+      0 30px 44px -20px rgb(var(--shadow-color) / 0.6),
+      inset 0 0 0 4px rgb(var(--c-paper)),
+      inset 0 0 0 7px rgb(var(--letter));
   }
-  /* Phones: a backdrop blur is redrawn on every scroll frame, which makes
-     mid-range phones stutter; an almost solid pane reads the same. */
-  @media (max-width: 1023px) {
-    .glass {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      background: rgb(var(--c-paper) / 0.96);
+  @media (max-width: 767px) {
+    .board {
+      border-width: 0.5rem;
+      box-shadow:
+        0 20px 30px -18px rgb(var(--shadow-color) / 0.55),
+        inset 0 0 0 3px rgb(var(--c-paper)),
+        inset 0 0 0 5px rgb(var(--letter));
     }
   }
 
-  /* Walls: each section is painted with the light of one demo screen. */
-  .wall-coral {
-    background: rgb(var(--wall-coral));
-    --glow-a: var(--scr-coral-a);
-    --glow-b: var(--scr-coral-b);
+  /* Sign lettering: maroon paint with a sky-blue block shadow. */
+  .painted {
+    color: rgb(var(--letter));
+    --d: rgb(var(--letter-shade));
+    text-shadow:
+      1px 1px 0 var(--d),
+      2px 2px 0 var(--d),
+      3px 3px 0 var(--d);
   }
-  .wall-violet {
-    background: rgb(var(--wall-violet));
-    --glow-a: var(--scr-violet-a);
-    --glow-b: var(--scr-violet-b);
-  }
-  .wall-mint {
-    background: rgb(var(--wall-mint));
-    --glow-a: var(--scr-mint-a);
-    --glow-b: var(--scr-mint-b);
-  }
-  .wall-sunset {
-    background: rgb(var(--wall-sunset));
-    --glow-a: var(--scr-sunset-a);
-    --glow-b: var(--scr-sunset-b);
-  }
-  .wall-coral,
-  .wall-violet,
-  .wall-mint,
-  .wall-sunset {
-    transition: background-color 700ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* Screen light spilling onto a wall: two pools of the screen's hues. */
-  .aurora {
-    background-image:
-      radial-gradient(
-        42rem 26rem at 18% 0%,
-        color-mix(in srgb, var(--glow-a, #7b2ff7) 22%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        40rem 26rem at 88% 20%,
-        color-mix(in srgb, var(--glow-b, #00c2ff) 20%, transparent),
-        transparent 70%
-      );
-  }
-
-  /* A demo wallpaper: the two hues of one screen with soft light blooms. */
-  .wallpaper {
-    background:
-      radial-gradient(60% 80% at 80% 10%, rgb(255 255 255 / 0.35), transparent 60%),
-      radial-gradient(
-        70% 90% at 0% 100%,
-        color-mix(in srgb, var(--hue-b) 80%, white),
-        transparent 60%
-      ),
-      linear-gradient(135deg, var(--hue-a), var(--hue-b));
-  }
-
-  /* A fill that carries white text in both themes (chat bubbles, docks). */
-  .bg-gradient-brand {
-    background: linear-gradient(125deg, #2457e6 0%, #7b2ff7 70%, #c01f73 120%);
-  }
-
-  /* ---- The demo laptop, in CSS 3D ---------------------------------- */
-  /* Every unit on the table is open and switched on. The one in focus is
-     at full brightness with its light on the table; the rest show the
-     same wallpaper dimmed, like a demo unit idling. */
-  .laptop {
-    --lean: 14deg;
-    position: relative;
-    transform-style: preserve-3d;
-    aspect-ratio: 16 / 11;
-    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .laptop[data-awake="true"] {
-    --lean: 6deg;
-  }
-
-  /* Lid: black glass bezel inside a thin brushed-aluminium rim, a camera
-     dot at the top, a hinge bar at the bottom. */
-  .laptop-lid {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 72%;
-    transform-origin: 50% 100%;
-    transform: rotateX(var(--lean));
-    transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1);
-    border-radius: 14px 14px 5px 5px;
-    padding: 2.6% 2.6% 4%;
-    background: #0b0b11;
-    box-shadow:
-      0 0 0 3px #c7ccd6,
-      0 0 0 4px #9aa1ae,
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 22px 40px -24px rgb(var(--shadow-color) / 0.55);
-  }
-  .laptop-lid::before {
-    content: "";
-    position: absolute;
-    top: 1.1%;
-    left: 50%;
-    width: 0.4rem;
-    height: 0.4rem;
-    margin-left: -0.2rem;
-    border-radius: 999px;
-    background: radial-gradient(circle at 35% 35%, #4b5a78, #10131c 70%);
-  }
-  .laptop-lid::after {
-    content: "";
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: -3px;
-    height: 7px;
-    border-radius: 0 0 6px 6px;
-    background: linear-gradient(#6b7280, #9ca3af 45%, #4b5563);
-  }
-  .laptop-screen {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 4px;
-    background: #07070b;
-    container-type: inline-size;
-  }
-  /* A small screen (four units in a row) has room for the title only. */
-  @container (max-width: 16rem) {
-    .laptop-screen .screen-note {
-      display: none;
-    }
-  }
-  /* The glass: a soft diagonal reflection over whatever is on screen. */
-  .laptop-screen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      118deg,
-      rgb(255 255 255 / 0.2) 0 16%,
-      rgb(255 255 255 / 0.05) 16% 30%,
-      transparent 30%
-    );
-  }
-  .laptop-screen > .screen-on {
-    position: absolute;
-    inset: 0;
-    filter: brightness(0.8);
-    transition: filter 900ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .laptop[data-awake="true"] .screen-on {
-    filter: none;
-  }
-
-  /* Deck: brushed aluminium, a dark keyboard well, a trackpad, and a
-     front edge with the power light. */
-  .laptop-deck {
-    position: absolute;
-    left: -6%;
-    right: -6%;
-    top: 72%;
-    height: 40%;
-    transform-origin: 50% 0;
-    transform: rotateX(60deg);
-    border-radius: 4px 4px 18px 18px;
-    background:
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, rgb(0 0 0 / 0.03) 1px 3px),
-      linear-gradient(#d7dbe3, #b4bac6);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 3px 0 #8f96a3,
-      0 4px 0 #6b7280;
-  }
-  .laptop-keys {
-    position: absolute;
-    left: 9%;
-    right: 9%;
-    top: 9%;
-    height: 50%;
-    border-radius: 4px;
-    background: repeating-linear-gradient(90deg, #1f232c 0 6.4%, transparent 6.4% 7.4%), #8c93a0;
-    -webkit-mask: repeating-linear-gradient(180deg, #000 0 18%, transparent 18% 25%);
-    mask: repeating-linear-gradient(180deg, #000 0 18%, transparent 18% 25%);
-  }
-  .laptop-pad {
-    position: absolute;
-    left: 36%;
-    right: 36%;
-    bottom: 10%;
-    height: 26%;
-    border-radius: 5px;
-    background: linear-gradient(#c9ced8, #bcc2cd);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  }
-  /* A dealer sticker on the palm rest. */
-  .laptop-sticker {
-    position: absolute;
-    left: 13%;
-    bottom: 12%;
-    padding: 0.15em 0.5em;
-    border-radius: 3px;
-    font:
-      700 clamp(0.5rem, 0.7vw, 0.7rem) / 1.2 var(--font-display),
-      sans-serif;
+  /* The same letters in white on a wall of colour. */
+  .painted-light {
     color: #fff;
-    background: linear-gradient(135deg, #1d4ed8, #0b2a8a);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
-  }
-  .laptop-led {
-    position: absolute;
-    right: 6%;
-    bottom: 3%;
-    width: 0.4rem;
-    height: 0.15rem;
-    border-radius: 999px;
-    background: #4b5563;
-    transition:
-      background-color 400ms ease,
-      box-shadow 400ms ease;
-  }
-  .laptop[data-awake="true"] .laptop-led {
-    background: #22c55e;
-    box-shadow: 0 0 6px #22c55e;
+    --d: rgb(var(--f-maroon));
+    text-shadow:
+      1px 1px 0 var(--d),
+      2px 2px 0 var(--d),
+      3px 3px 0 var(--d);
   }
 
-  /* The screen's light on the laminate: dim for idling units, full for
-     the one in focus. */
-  .laptop-spill {
-    position: absolute;
-    left: 2%;
-    right: 2%;
-    top: 80%;
-    height: 44%;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--hue-a) 60%, transparent),
-      transparent
-    );
-    opacity: 0.25;
-    transition: opacity 900ms ease;
+  /* Walls of one colour, with the text colour that reads on them. */
+  .field-sky,
+  .field-maroon,
+  .field-leaf {
+    color: #fff;
+    --focus: #fff;
+  }
+  .field-sky {
+    background: rgb(var(--f-sky));
+  }
+  .field-maroon {
+    background: rgb(var(--f-maroon));
+  }
+  .field-leaf {
+    background: rgb(var(--f-leaf));
+  }
+  .field-mari {
+    background: rgb(var(--f-mari));
+    color: #3a0a1c;
+    --focus: #3a0a1c;
+  }
+
+  /* Marigolds and mango leaves strung along the top edge. */
+  .toran {
+    height: 8.25rem;
+    background: url("/toran.svg") repeat-x center top / 26rem auto;
     pointer-events: none;
   }
-  .laptop[data-awake="true"] .laptop-spill {
-    opacity: 0.85;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0.35rem 1.4rem;
+    border-radius: 0.375rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    text-align: center;
+    transition: transform 160ms var(--out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn > svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .btn-main {
+    background: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-ink));
+  }
+  .btn-wa {
+    background: rgb(var(--c-wa));
+    color: #fff;
+  }
+  .btn-paper {
+    background: #fff;
+    color: #3a0a1c;
+  }
+  .btn-deep {
+    background: #3a0a1c;
+    color: #fff;
+  }
+  .btn-line {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-main:hover,
+    .btn-wa:hover,
+    .btn-deep:hover {
+      filter: brightness(1.14);
+    }
+    .btn-paper:hover {
+      background: #e4f0f8;
+    }
+    .btn-line:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
   }
 
-  /* The white laminate table: top surface, a glossy line where light
-     catches its edge, and a visible front edge with thickness. After
-     hours the same white laminate reads dim, lit only by the screens. */
-  .table-top {
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 30%),
-      linear-gradient(180deg, #ffffff, #ebe8f1);
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255),
-      0 -1px 0 rgb(0 0 0 / 0.06);
-  }
-  .table-top::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 14px;
-    background: linear-gradient(#d9d5e1, #b9b4c4);
-    box-shadow: 0 10px 30px -10px rgb(var(--shadow-color) / 0.5);
-  }
-  .dark .table-top {
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 30%),
-      linear-gradient(180deg, #8d879a, #5d5769);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35);
-  }
-  .dark .table-top::after {
-    background: linear-gradient(#4a4555, #34303d);
-  }
-
-  /* Card-stock spec tag, hung from its punched hole. */
-  .spec-tag {
-    transform-origin: 1.6rem 0.9rem;
-    background-image: radial-gradient(rgb(0 0 0 / 0.025) 1px, transparent 1.2px);
-    background-size: 3px 3px;
-  }
-  .dark .spec-tag {
-    --c-paper: 176 169 188;
-    --c-line: 140 132 156;
-    --c-bg: 120 112 136;
-    --c-ink: 22 19 31;
-    --c-ink-soft: 52 46 66;
-    --c-accent: 22 48 150;
-    --c-accent-ink: 255 255 255;
-    --c-ok: 6 70 30;
-    --c-danger: 120 10 30;
-  }
-  .spec-tag::before {
-    content: "";
-    position: absolute;
-    top: 0.55rem;
-    left: 1.25rem;
-    width: 0.7rem;
-    height: 0.7rem;
+  /* Round icon buttons and small controls. */
+  .knob {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 999px;
-    background: rgb(var(--c-bg));
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: transform 160ms var(--out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .knob:active {
+    transform: scale(0.94);
+  }
+  .knob:disabled {
+    opacity: 0.4;
   }
 
-  /* The shop's pegboard wall: hardboard with a grid of punched holes. By
-     day warm board; after hours the same board, dim under screen light. */
-  .pegboard {
-    background:
-      radial-gradient(circle, rgb(70 45 20 / 0.5) 0 2.5px, transparent 3px) 0 0 / 28px 28px,
-      linear-gradient(160deg, #dcbf96, #c09a6b);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 24px 50px -24px rgb(var(--shadow-color) / 0.55);
+  /* A text link that is easy to hit. */
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
   }
-  .dark .pegboard {
-    background:
-      radial-gradient(circle, rgb(0 0 0 / 0.55) 0 2.5px, transparent 3px) 0 0 / 28px 28px,
-      linear-gradient(160deg, #5c4632, #3b2c1f);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+  /* A second copy of the tabs, painted and clipped to the chosen one. */
+  .glide-top {
+    transition: clip-path 340ms var(--in-out);
   }
-  /* A chrome peg through a hanging tag's punched hole (see .spec-tag::before). */
-  .peg {
-    position: absolute;
-    top: 0.5rem;
-    left: 1.2rem;
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #ffffff, #a1a1aa 55%, #52525b);
-    box-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+
+  /* Text whose paint is held back while the next list is fetched. */
+  .handoff [data-t] {
+    border-radius: 0.25rem;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition:
+      color 320ms ease calc(var(--i, 0) * 40ms),
+      background-color 320ms ease calc(var(--i, 0) * 40ms);
+  }
+  .handoff[data-busy="true"] [data-t] {
+    color: transparent !important;
+    text-shadow: none;
+    background-color: color-mix(in srgb, currentColor 0%, rgb(var(--c-ink) / 0.16));
+    transition: none;
+  }
+
+  /* Hold to confirm: the fill runs while pressed and snaps back. */
+  .hold-fill {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 200ms var(--out);
+  }
+  [data-holding="true"] > .hold-fill {
+    clip-path: inset(0);
+    transition: clip-path 1.1s linear;
+  }
+
+  /* A button that becomes its own progress bar. */
+  .go-plate {
+    clip-path: inset(0 round 0.375rem);
+    transition:
+      clip-path 300ms var(--in-out),
+      opacity 200ms ease;
+  }
+  .go-fill {
+    clip-path: inset(calc(50% - 5px) 100% calc(50% - 5px) 0 round 99px);
+    opacity: 0;
+  }
+  .go-text {
+    transition:
+      opacity 150ms ease,
+      transform 220ms var(--out);
+  }
+  .go[data-busy="true"] .go-plate {
+    clip-path: inset(calc(50% - 5px) 0 calc(50% - 5px) 0 round 99px);
+    opacity: 0.32;
+  }
+  .go[data-busy="true"] .go-fill {
+    clip-path: inset(calc(50% - 5px) 8% calc(50% - 5px) 0 round 99px);
+    opacity: 1;
+    transition:
+      clip-path 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) 200ms,
+      opacity 100ms ease 180ms;
+  }
+  .go[data-busy="true"] .go-text {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  /* Menus grow out of the button that opened them. */
+  .menu {
+    opacity: 0;
+    transform: scale(0.92);
+    visibility: hidden;
+    transition:
+      opacity 130ms ease,
+      transform 160ms var(--out),
+      visibility 0s 160ms;
+  }
+  .menu[data-open="true"] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 130ms ease,
+      transform 230ms var(--pop),
+      visibility 0s;
+  }
+
+  /* The search field, uncovered from its icon. */
+  .find-field {
+    clip-path: inset(0 0 0 calc(100% - 2.75rem) round 999px);
+    visibility: hidden;
+    transition:
+      clip-path 300ms var(--out),
+      visibility 0s 300ms;
+  }
+  .find-field[data-open="true"] {
+    clip-path: inset(0 round 999px);
+    visibility: visible;
+    transition:
+      clip-path 300ms var(--out),
+      visibility 0s;
   }
 }
 
@@ -565,46 +489,59 @@
     transform: translateY(var(--rise, 22px));
   }
 }
-
-/* A dealer tag swinging once on its peg. */
-@keyframes tag-swing {
-  0% {
-    transform: rotate(0deg);
+/* A board on its chains, let go. */
+@keyframes hang {
+  from {
+    transform: rotateX(-16deg);
   }
-  25% {
-    transform: rotate(7deg);
+  45% {
+    transform: rotateX(7deg);
   }
-  55% {
-    transform: rotate(-4.5deg);
+  75% {
+    transform: rotateX(-2.5deg);
   }
-  78% {
-    transform: rotate(2deg);
+}
+/* Letters painted on from left to right. */
+@keyframes brush {
+  from {
+    clip-path: inset(-10% 100% -20% 0);
   }
-  100% {
-    transform: rotate(0deg);
+  to {
+    clip-path: inset(-10% -2% -20% 0);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A dealer tag swings on its peg when pointed at or focused. */
-  .peg-tag:hover,
-  .peg-tag:focus-visible {
-    animation: tag-swing 1.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
-  }
-
   /* Page-load entrance; stagger with style="--d: 120ms". */
   .enter {
-    animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rise 600ms var(--out) both;
     animation-delay: var(--d, 0ms);
   }
+  .hang-in {
+    transform-origin: 50% -7rem;
+    animation: hang 900ms cubic-bezier(0.35, 0.1, 0.3, 1) both;
+  }
 
-  /* Scroll entrance via the native scroll timeline; where unsupported
+  /* Scroll entrances via the native scroll timeline; where unsupported
      the content is simply there. */
   @supports (animation-timeline: view()) {
     .rise {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 22%;
+    }
+    .brushed {
+      animation: brush linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 32%;
     }
   }
 }
@@ -632,9 +569,9 @@
   @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink focus:outline-none;
 }
 
-/* One visible focus ring everywhere: the accent, offset from the edge. */
+/* One visible focus ring everywhere, in the colour that reads on the wall behind. */
 :focus-visible {
-  outline: 2px solid rgb(var(--c-accent));
+  outline: 3px solid var(--focus, rgb(var(--c-ink)));
   outline-offset: 3px;
 }
 [data-radix-collection-item]:focus-visible,
@@ -655,5 +592,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  /* Holding must still take time: it is the confirmation, not decoration. */
+  [data-holding="true"] > .hold-fill {
+    transition: clip-path 1.1s linear !important;
   }
 }

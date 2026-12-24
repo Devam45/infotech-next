@@ -1,34 +1,15 @@
-import { Skeleton } from "@/components/ui/skeleton";
-
-/**
- * Skeleton fallback for <HomeFeaturedProducts />.
- * Matches the section's visual footprint so layout doesn't shift when
- * the real products stream in.
- */
+/** The board with its lines still unpainted, the same size as the real one. */
 export function HomeFeaturedProductsSkeleton() {
   return (
-    <section className="relative py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section header */}
-        <div className="mb-10 flex items-end justify-between">
-          <div className="space-y-2">
-            <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-8 w-56 sm:h-9 sm:w-72" />
-          </div>
-          <Skeleton className="hidden h-5 w-24 sm:block" />
-        </div>
-
-        {/* 4-card grid */}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex flex-col overflow-hidden rounded-3xl bg-paper">
-              <Skeleton className="aspect-[4/3] w-full rounded-none" />
-              <div className="flex flex-col gap-2 p-4">
-                <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="mt-2 h-5 w-24" />
-              </div>
+    <section aria-busy="true" className="field-sky px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl">
+        <div className="h-14 w-4/5 max-w-2xl rounded bg-white/25 lg:h-20" />
+        <div className="mt-4 h-6 w-3/5 max-w-lg rounded bg-white/20" />
+        <div className="surface mt-10 divide-y-4 divide-sheet px-5 sm:px-9 sm:py-3 lg:w-2/3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-3 py-7">
+              <div className="h-8 w-3/5 rounded bg-sheet" />
+              <div className="h-4 w-2/5 rounded bg-sheet" />
             </div>
           ))}
         </div>

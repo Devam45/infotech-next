@@ -1,6 +1,7 @@
 import { OptionalSection } from "@/components/OptionalSection";
-import { HomeHero, type HeroStock } from "./HomeHero";
-import type { TableStock } from "@/components/public/table/DemoTable";
+import { ShopWalk } from "@/components/public/walk/ShopWalk";
+import { walkStops, type ShelfProduct } from "@/components/public/walk/walk-stops";
+import { toProductCardData } from "@/components/public/product-card-data";
 import type { Product } from "@/ports/types";
 import { HomeAsk } from "./HomeAsk";
 import { HomePartners } from "./HomePartners";
@@ -11,7 +12,7 @@ import { HomeCTA } from "./HomeCTA";
 import { HomeFeaturedProductsSkeleton } from "./HomeFeaturedProductsSkeleton";
 import { HomeReviewsSkeleton } from "./HomeReviewsSkeleton";
 import { container } from "@/infrastructure/container";
-import { publicPrices } from "@/infrastructure/public-prices";
+import { getShopSettings } from "@/infrastructure/shop-settings";
 import { pageMetadata } from "@/infrastructure/seo";
 import { getI18n } from "@/i18n/server";
 import { logger } from "@/lib/logger";
@@ -27,90 +28,69 @@ export async function generateMetadata() {
 
 export const dynamic = "force-dynamic";
 
-const EMPTY = { count: 0, min: null, max: null };
-
-/** How many are in stock and their overall price range, as a spec tag shows it. */
-function summarize(all: Product[]): TableStock {
-  // While prices are on request the tags show the count only.
-  const products = all.map(publicPrices);
-  const mins = products.map((p) => p.price_min).filter((v): v is number => v != null);
-  const maxs = products
-    .map((p) => p.price_max ?? p.price_min)
-    .filter((v): v is number => v != null);
-  return {
-    count: products.length,
-    min: mins.length ? Math.min(...mins) : null,
-    max: maxs.length ? Math.max(...maxs) : null,
-  };
-}
+/** Only these categories stand in the 3D shop, so only their photos are looked up. */
+const WALK_SLUGS = new Set(["laptops", "desktops", "printers", "cctv", "cameras", "nvr-dvr"]);
 
 /**
- * What's on the demo table's tags: how many of each category are in stock
- * and their overall price range. A failed lookup leaves the tags asking
- * the visitor to check with Rahul rather than breaking the page.
+ * Everything in stock with its category, featured first. A failed read
+ * leaves the shop open with its repairs and services instead of breaking
+ * the page.
  */
-async function getTableStock(): Promise<HeroStock> {
-  const slugs = ["laptops", "cctv", "printers"] as const;
+async function getShelf(): Promise<Array<{ slug: string; product: Product }>> {
   try {
-    const entries = await Promise.all(
-      slugs.map(async (slug) => {
-        const category = await container.categoryRepository.findBySlug(slug);
-        if (!category) return [slug, EMPTY] as const;
-        const products = await container.productRepository.find({
-          category_id: category.id,
-          is_active: true,
-          in_stock: true,
-        });
-        return [slug, summarize(products)] as const;
-      }),
-    );
-    return Object.fromEntries(entries) as HeroStock;
+    // shortcut: one read of up to 1000 in-stock products; switch to a read per
+    // category and a count per brand if the shop ever stocks more than that.
+    const [categories, products] = await Promise.all([
+      container.categoryRepository.findAllActive(),
+      container.productRepository.find({ is_active: true, in_stock: true, limit: 1000 }),
+    ]);
+    const slugs = new Map(categories.map((c) => [c.id, c.slug]));
+    return products
+      .map((product) => ({ slug: slugs.get(product.category_id ?? "") ?? "", product }))
+      .sort((a, b) => Number(b.product.is_featured) - Number(a.product.is_featured));
   } catch (err) {
-    logger.warn("demo table stock unavailable", {
+    logger.warn("shop shelf unavailable", {
       err: err instanceof Error ? err.message : String(err),
     });
-    return { laptops: EMPTY, cctv: EMPTY, printers: EMPTY };
+    return [];
   }
 }
 
-/**
- * In-stock count and price range per brand (keyed lower-case), for the
- * dealer tags. A failed lookup leaves every tag asking the visitor to check.
- */
-async function getBrandStock(): Promise<Record<string, TableStock>> {
+async function primaryImages(ids: string[]): Promise<Record<string, string>> {
   try {
-    // shortcut: one read of up to 1000 in-stock products; switch to count() and a
-    // min/max query per brand if the shop ever stocks more than that.
-    const products = await container.productRepository.find({
-      is_active: true,
-      in_stock: true,
-      limit: 1000,
-    });
-    const byBrand = new Map<string, Product[]>();
-    for (const p of products) {
-      const key = p.brand?.trim().toLowerCase();
-      if (key) byBrand.set(key, [...(byBrand.get(key) ?? []), p]);
-    }
-    return Object.fromEntries([...byBrand].map(([brand, list]) => [brand, summarize(list)]));
-  } catch (err) {
-    logger.warn("brand stock unavailable", {
-      err: err instanceof Error ? err.message : String(err),
-    });
+    return await container.productImageService.primaryImageUrls(ids);
+  } catch {
     return {};
   }
 }
 
 export default async function HomePage() {
-  const [stock, brandStock] = await Promise.all([getTableStock(), getBrandStock()]);
+  const [shelf, shop, { t }] = await Promise.all([getShelf(), getShopSettings(), getI18n()]);
+  const images = await primaryImages(
+    shelf
+      .filter(({ slug }) => WALK_SLUGS.has(slug))
+      .slice(0, 40)
+      .map(({ product }) => product.id),
+  );
+  const forWalk: ShelfProduct[] = shelf.map(({ slug, product }) => ({
+    slug,
+    product: toProductCardData(product, images[product.id] ?? null),
+  }));
+  const perBrand: Record<string, number> = {};
+  for (const { product } of shelf) {
+    const key = product.brand?.trim().toLowerCase();
+    if (key) perBrand[key] = (perBrand[key] ?? 0) + 1;
+  }
+
   return (
     <>
-      <HomeHero stock={stock} />
+      <ShopWalk stops={walkStops(forWalk, t, { locality: shop.address_locality })} />
       {/* DB-backed sections stream independently; a failure hides only that section. */}
       <OptionalSection name="featured products" loading={<HomeFeaturedProductsSkeleton />}>
         <HomeFeaturedProducts />
       </OptionalSection>
       <HomeAsk />
-      <HomePartners stock={brandStock} />
+      <HomePartners stock={perBrand} />
       <OptionalSection name="reviews" loading={<HomeReviewsSkeleton />}>
         <HomeReviews />
       </OptionalSection>

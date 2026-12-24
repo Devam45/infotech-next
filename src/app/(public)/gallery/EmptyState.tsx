@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Camera, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { useChatController } from "@/components/public/chat/ChatProvider";
 
@@ -10,42 +11,54 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
   const { openChat } = useChatController();
 
   return (
-    <div className="mx-auto mt-12 max-w-md text-center">
-      <div className="mx-auto inline-flex h-24 w-24 items-center justify-center rounded-full bg-brand/10">
-        <Camera className="h-10 w-10 text-brand" aria-hidden="true" />
-      </div>
-      <h2 className="mt-6 font-display text-2xl font-bold tracking-tight text-ink">
-        {isFiltered ? t.gallery.emptyFilteredTitle : t.gallery.emptyTitle}
-      </h2>
-      <p className="mt-3 text-base leading-relaxed text-ink-soft">
-        {isFiltered ? t.gallery.emptyFilteredBody : t.gallery.emptyBody}
-      </p>
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        {isFiltered ? (
-          <Link
-            href="/gallery"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-transform"
-          >
-            {t.gallery.seeAll}
+    <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className="painted font-display text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]">
+          {isFiltered ? t.gallery.emptyFilteredTitle : t.gallery.emptyTitle}
+        </h2>
+        <p className="mt-4 max-w-[52ch] text-lg">
+          {isFiltered ? t.gallery.emptyFilteredBody : t.gallery.emptyBody}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          {isFiltered && (
+            <Link href="/gallery" className="btn btn-main">
+              {t.gallery.seeAll}
+            </Link>
+          )}
+          <Link href="/repairs" className={isFiltered ? "btn btn-line" : "btn btn-main"}>
+            {t.story.howItWorks}
+            <ArrowRight aria-hidden="true" />
           </Link>
-        ) : (
           <button
             type="button"
             onClick={() => openChat(t.gallery.askRepairPrompt)}
-            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink"
+            className="btn btn-line"
           >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <Sparkles aria-hidden="true" />
             {t.gallery.askRepair}
           </button>
-        )}
-        <Link
-          href="/contact"
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-paper"
-        >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          {t.gallery.askUs}
-        </Link>
+        </div>
       </div>
+      {/* The machines you can watch being opened up instead, on the repair pages. */}
+      <ul className="grid grid-cols-2 gap-3">
+        {(["laptop", "desktop", "printer", "cctv"] as const).map((device) => (
+          <li key={device}>
+            <Link
+              href={`/repairs/${device}`}
+              className="field-maroon group block overflow-hidden rounded p-3 text-center font-display text-xl"
+            >
+              <Image
+                src={`/walk/${device}.webp`}
+                alt=""
+                width={390}
+                height={320}
+                className="w-full transition-transform duration-300 ease-out group-hover:scale-105"
+              />
+              {t.gallery.device[device]}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

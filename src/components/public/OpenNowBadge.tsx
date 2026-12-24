@@ -2,7 +2,7 @@
 
 /**
  * Live open/closed status computed from the shop's real split hours in its
- * time zone, as a tinted pill with a pulsing dot while open. Ticks every minute.
+ * time zone, as a pill with a pulsing dot while open. Ticks every minute.
  */
 
 import { useEffect, useState } from "react";
@@ -16,12 +16,12 @@ import { cn } from "@/lib/utils";
 const CLOSING_SOON_MINUTES = 30;
 
 const TONES = {
-  open: { dot: "bg-ok", text: "text-ok bg-ok/10" },
+  open: { dot: "bg-ok", text: "text-ink" },
   closing: {
-    dot: "bg-[#a15c07] dark:bg-[#f2b25c]",
-    text: "text-[#8a4f06] bg-warm/15 dark:text-[#f2b25c]",
+    dot: "bg-warm",
+    text: "text-ink",
   },
-  closed: { dot: "bg-danger", text: "text-danger bg-danger/10" },
+  closed: { dot: "bg-danger", text: "text-ink" },
 };
 
 export function OpenNowBadge({ className }: { className?: string }) {
@@ -38,7 +38,7 @@ export function OpenNowBadge({ className }: { className?: string }) {
   }, [shop.weekly_hours, shop.time_zone]);
 
   const base =
-    "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full bg-paper px-3.5 text-sm font-semibold";
+    "inline-flex h-9 items-center gap-2.5 whitespace-nowrap rounded-full bg-paper px-3.5 text-[15px] font-bold";
 
   if (!status) {
     return <span className={cn(base, "text-ink-soft", className)}>{t.hours.checking}</span>;

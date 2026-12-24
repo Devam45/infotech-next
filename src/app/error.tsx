@@ -7,7 +7,6 @@
  */
 
 import { useEffect } from "react";
-import { m } from "framer-motion";
 import { MessageCircle, RefreshCw } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
@@ -28,42 +27,33 @@ export default function RouteError({ error, reset }: Props) {
   }, [error]);
 
   return (
-    <div className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-16 text-center">
-      <m.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="flex max-w-md flex-col items-center"
-      >
-        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+    <div className="field-maroon grid min-h-[calc(100svh-var(--head))] place-items-center px-4 py-16">
+      <div className="board enter max-w-2xl p-7 sm:p-12">
+        <h1 className="painted font-display text-[clamp(2.2rem,1.4rem+3vw,3.75rem)]">
           {t.errors.errorTitle}
         </h1>
-        <p className="mt-4 text-base text-ink-soft">{t.errors.errorBody}</p>
-        <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-2 bg-brand px-6 py-3 text-sm font-semibold text-brand-ink transition-transform"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <p className="mt-5 text-lg">{t.errors.errorBody}</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <button type="button" onClick={reset} className="btn btn-main">
+            <RefreshCw aria-hidden="true" />
             {t.errors.tryAgain}
           </button>
           <a
             href={whatsappUrl(shop.phone_mobile, t.wa.error)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-paper px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-line hover:text-ok"
+            className="btn btn-wa"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <MessageCircle aria-hidden="true" />
             {t.common.whatsappUs}
           </a>
         </div>
         {error.digest && (
-          <p className="mt-8 text-[13px] text-ink-soft">
+          <p className="mt-7 text-[15px] text-ink-soft">
             {interpolate(t.errors.errorRef, { ref: error.digest })}
           </p>
         )}
-      </m.div>
+      </div>
     </div>
   );
 }

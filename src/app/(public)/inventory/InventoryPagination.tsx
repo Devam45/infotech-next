@@ -59,16 +59,13 @@ export async function InventoryPagination({ currentPage, totalPages, baseQuery }
     >
       {/* Previous */}
       {hasPrev ? (
-        <Link
-          href={buildHref(baseQuery, currentPage - 1)}
-          className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <Link href={buildHref(baseQuery, currentPage - 1)} className="btn btn-line">
+          <ChevronLeft aria-hidden="true" />
           {t.common.previous}
         </Link>
       ) : (
-        <span className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink-soft">
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <span aria-hidden="true" className="btn btn-line opacity-40">
+          <ChevronLeft aria-hidden="true" />
           {t.common.previous}
         </span>
       )}
@@ -77,22 +74,18 @@ export async function InventoryPagination({ currentPage, totalPages, baseQuery }
       <div className="hidden items-center gap-1.5 sm:flex">
         {items.map((item, idx) =>
           item === "..." ? (
-            <span key={`ellipsis-${idx}`} className="px-2 text-sm text-ink-soft">
+            <span key={`ellipsis-${idx}`} className="px-2 text-base">
               …
             </span>
           ) : item === currentPage ? (
-            <span
-              key={item}
-              aria-current="page"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-ink"
-            >
+            <span key={item} aria-current="page" className="knob bg-brand font-bold text-brand-ink">
               {item}
             </span>
           ) : (
             <Link
               key={item}
               href={buildHref(baseQuery, item)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-paper text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
+              className="knob bg-paper font-bold hover:bg-sheet"
             >
               {item}
             </Link>
@@ -101,23 +94,20 @@ export async function InventoryPagination({ currentPage, totalPages, baseQuery }
       </div>
 
       {/* Mobile: just show "Page X of Y" */}
-      <span className="text-sm text-ink-soft sm:hidden">
+      <span className="text-base sm:hidden">
         {interpolate(t.common.pageOf, { page: currentPage, total: totalPages })}
       </span>
 
       {/* Next */}
       {hasNext ? (
-        <Link
-          href={buildHref(baseQuery, currentPage + 1)}
-          className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:text-brand"
-        >
+        <Link href={buildHref(baseQuery, currentPage + 1)} className="btn btn-line">
           {t.common.next}
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          <ChevronRight aria-hidden="true" />
         </Link>
       ) : (
-        <span className="inline-flex h-10 items-center gap-1 rounded-full border border-line/70 bg-paper px-4 text-sm font-medium text-ink-soft">
+        <span aria-hidden="true" className="btn btn-line opacity-40">
           {t.common.next}
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          <ChevronRight aria-hidden="true" />
         </span>
       )}
     </nav>

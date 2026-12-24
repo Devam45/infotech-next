@@ -1,28 +1,30 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+/**
+ * Search, categories and brands over the list they change. While the next
+ * list is on its way the search button becomes its own progress bar and the
+ * old list's letters fade to blank paint, then the new ones appear in place.
+ */
+
+import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Search, X } from "lucide-react";
+import { PillTabs } from "@/components/public/ui/PillTabs";
+import { ProgressButton } from "@/components/public/ui/ProgressButton";
 import { useI18n } from "@/i18n/client";
 
 interface Props {
   categories: Array<{ slug: string; label: string }>;
   brands: string[];
+  /** The title above the search. */
+  head: ReactNode;
+  /** The list. */
+  children: ReactNode;
 }
 
 const ALL_VALUE = "__all__";
 
-const selectClass =
-  "h-11 w-auto min-w-[160px] rounded-full border border-line/70 bg-paper px-4 text-[15px] shadow-soft";
-
-export function InventoryFilters({ categories, brands }: Props) {
+export function InventoryFilters({ categories, brands, head, children }: Props) {
   const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -43,7 +45,7 @@ export function InventoryFilters({ categories, brands }: Props) {
       else params.set(key, value);
     }
     const qs = params.toString();
-    startTransition(() => router.push(qs ? `/inventory?${qs}` : "/inventory"));
+    startTransition(() => router.push(qs ? `/inventory?${qs}` : "/inventory", { scroll: false }));
   }
 
   // Semantic search runs an embedding per query, so search on submit rather
@@ -61,106 +63,92 @@ export function InventoryFilters({ categories, brands }: Props) {
     currentBrand !== ALL_VALUE;
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={onSubmit} role="search" className="group relative">
-        <label htmlFor="inventory-search" className="sr-only">
-          {t.inventory.searchLabel}
-        </label>
-        <div className="flex items-center rounded-2xl border border-line/70 bg-paper shadow-soft transition-colors focus-within:border-brand">
-          <Search
-            className="pointer-events-none ml-4 h-5 w-5 shrink-0 text-ink-soft"
-            aria-hidden="true"
+    <>
+      <header className="field-sky px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
+        <div className="mx-auto max-w-7xl">
+          {head}
+          <form onSubmit={onSubmit} role="search" className="mt-8 max-w-3xl">
+            <label htmlFor="inventory-search" className="sr-only">
+              {t.inventory.searchLabel}
+            </label>
+            <div className="flex items-center rounded-md bg-white p-1.5 text-[#2b0614] shadow-lift focus-within:shadow-[0_0_0_4px_#f7a600]">
+              <input
+                id="inventory-search"
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={t.inventory.searchPlaceholder}
+                maxLength={200}
+                className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-[#2b0614]/70 focus-visible:outline-none sm:px-4 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    if (currentQ) updateParams({ q: null, page: null });
+                  }}
+                  className="knob"
+                  aria-label={t.inventory.clearSearch}
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+              <ProgressButton
+                pending={pending}
+                busyLabel={t.common.loading}
+                className="min-h-12 px-4 sm:px-6"
+              >
+                <Search aria-hidden="true" />
+                <span className="max-sm:sr-only">{t.common.search}</span>
+              </ProgressButton>
+            </div>
+            <p className="mt-3">{t.inventory.semanticHint}</p>
+          </form>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[84rem] px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          {showCategories && (
+            <PillTabs
+              label={t.inventory.category}
+              items={[
+                { key: ALL_VALUE, label: t.inventory.allCategories },
+                ...categories.map((c) => ({ key: c.slug, label: c.label })),
+              ]}
+              value={currentCategory}
+              onChange={(v) => updateParams({ category: v, page: null })}
+              className="min-w-0 max-w-full"
+            />
+          )}
+          <PillTabs
+            label={t.inventory.brand}
+            items={[
+              { key: ALL_VALUE, label: t.inventory.allBrands },
+              ...brands.map((b) => ({ key: b, label: b })),
+            ]}
+            value={currentBrand}
+            onChange={(v) => updateParams({ brand: v, page: null })}
+            className="min-w-0 max-w-full"
           />
-          <input
-            id="inventory-search"
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={t.inventory.searchPlaceholder}
-            maxLength={200}
-            className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {searchInput && (
+          {hasActiveFilters && (
             <button
               type="button"
               onClick={() => {
                 setSearchInput("");
-                if (currentQ) updateParams({ q: null, page: null });
+                startTransition(() => router.push("/inventory", { scroll: false }));
               }}
-              className="inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:text-ink"
-              aria-label={t.inventory.clearSearch}
+              className="link"
             >
-              <X className="h-4 w-4" />
+              {t.inventory.clearAll}
             </button>
           )}
-          <button
-            type="submit"
-            aria-label={t.common.search}
-            className="m-1.5 inline-flex h-11 items-center gap-1.5 rounded-xl bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-ink/85"
-          >
-            {pending ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Search className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">{t.common.search}</span>
-          </button>
         </div>
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-soft">
-          <Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
-          {t.inventory.semanticHint}
-        </p>
-      </form>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1.5 text-[15px] font-medium text-ink-soft">
-          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          {t.inventory.filter}
+        <div className="handoff" data-busy={pending} aria-busy={pending}>
+          {children}
         </div>
-        {showCategories && (
-          <Select
-            value={currentCategory}
-            onValueChange={(v) => updateParams({ category: v, page: null })}
-          >
-            <SelectTrigger className={selectClass} aria-label={t.inventory.category}>
-              <SelectValue placeholder={t.inventory.category} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_VALUE}>{t.inventory.allCategories}</SelectItem>
-              {categories.map((cat) => (
-                <SelectItem key={cat.slug} value={cat.slug}>
-                  {cat.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        <Select value={currentBrand} onValueChange={(v) => updateParams({ brand: v, page: null })}>
-          <SelectTrigger className={selectClass} aria-label={t.inventory.brand}>
-            <SelectValue placeholder={t.inventory.brand} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_VALUE}>{t.inventory.allBrands}</SelectItem>
-            {brands.map((b) => (
-              <SelectItem key={b} value={b}>
-                {b}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchInput("");
-              startTransition(() => router.push("/inventory"));
-            }}
-            className="h-11 px-3 text-[15px] font-semibold text-ink underline decoration-2 underline-offset-4 transition-colors hover:text-brand"
-          >
-            {t.inventory.clearAll}
-          </button>
-        )}
       </div>
-    </div>
+    </>
   );
 }

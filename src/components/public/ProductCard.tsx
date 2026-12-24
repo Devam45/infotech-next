@@ -1,13 +1,9 @@
 "use client";
 
 /**
- * A product card: the picture in a rounded frame with its label chip, the
- * name, the key specs as one readable line, then price, stock and "Ask AI".
- * The whole card links to the product and lifts on hover; the Ask button
- * sits above that link.
- *
- * Without a photo the frame shows a PhotoPlate (the brand on a demo-screen
- * wallpaper, "Photo on request") — never a stand-in image.
+ * A product card: photo, name, the key specs as one line, then condition,
+ * stock, price and "Ask AI". The whole card links to the product; the Ask
+ * button sits above that link.
  */
 
 import Image from "next/image";
@@ -24,38 +20,31 @@ import { PhotoPlate } from "@/components/public/PhotoPlate";
 export function ProductCard({
   product,
   priority = false,
-  stretch = false,
   className,
 }: {
   product: ProductCardData;
   priority?: boolean;
-  /** Let the picture take the card's spare height (e.g. beside the hero). */
-  stretch?: boolean;
   className?: string;
 }) {
   const { t, locale } = useI18n();
   const { openChat } = useChatController();
   const title = productTitle(product.brand, product.name);
   const brand = product.brand ?? product.name.split(" ")[0] ?? product.name;
-  const label = product.isFeatured
-    ? t.common.featured
-    : product.condition === "refurbished"
-      ? t.inventory.refurbished
-      : null;
 
   return (
     <article
-      className={cn(
-        "surface group relative flex h-full flex-col rounded-3xl p-2 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift",
-        className,
-      )}
+      className={cn("surface group relative flex h-full flex-col overflow-hidden", className)}
     >
-      <Link href={`/inventory/${product.id}`} className="absolute inset-0 z-10" aria-label={title} />
+      <Link
+        href={`/inventory/${product.id}`}
+        className="absolute inset-0 z-10 rounded-[inherit]"
+        aria-label={title}
+      />
 
       <div
         className={cn(
-          "relative overflow-hidden rounded-2xl bg-sheet",
-          stretch ? "aspect-[4/3] flex-1 lg:aspect-auto lg:min-h-[16rem]" : "aspect-[4/3]",
+          "relative overflow-hidden bg-sheet sm:aspect-[4/3]",
+          product.imageUrl ? "aspect-[4/3]" : "aspect-[5/2]",
         )}
       >
         {product.imageUrl ? (
@@ -65,59 +54,49 @@ export function ProductCard({
             fill
             priority={priority}
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
           <PhotoPlate brand={brand} label={t.common.photoOnRequest} />
         )}
-        {label && (
-          <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[13px] font-semibold text-ink">
-            {label}
-          </span>
-        )}
       </div>
 
-      <div className={cn("flex flex-col px-3 pb-3 pt-4", !stretch && "flex-1")}>
-        <h3 className="mt-0.5 line-clamp-2 font-display text-xl font-bold text-ink transition-colors group-hover:text-brand">
-          {product.name}
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-2xl decoration-[3px] underline-offset-[6px] group-hover:underline">
+          <span data-t>{product.name}</span>
         </h3>
         {product.keySpecs.length > 0 && (
-          <p className="mt-2 line-clamp-2 text-[15px] leading-snug text-ink-soft">
-            {product.keySpecs.map(([, v]) => v).join(" · ")}
+          <p className="mt-2 line-clamp-2 leading-snug text-ink-soft">
+            <span data-t>{product.keySpecs.map(([, v]) => v).join(", ")}</span>
           </p>
         )}
-      </div>
-
-      <div className="mx-1 flex items-center justify-between gap-3 border-t border-line/70 px-2 pb-2 pt-3">
-        <div className="min-w-0">
-          <p className="tabular font-display text-lg font-extrabold leading-tight text-ink">
-            {publicPriceLabel(product.priceMin, product.priceMax, locale, {
-              onRequest: t.common.priceOnRequest,
-              approx: t.common.approxPrice,
-            })}
-          </p>
-          <p
-            className={cn(
-              "flex items-center gap-1.5 text-[13px] font-medium",
-              product.inStock ? "text-ok" : "text-danger",
-            )}
+        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+          <div className="min-w-0 leading-snug">
+            <p className="tabular font-bold">
+              <span data-t>
+                {publicPriceLabel(product.priceMin, product.priceMax, locale, {
+                  onRequest: t.common.priceOnRequest,
+                  approx: t.common.approxPrice,
+                })}
+              </span>
+            </p>
+            <p className="text-[15px]">
+              {t.product.condition[product.condition]},{" "}
+              <span className={cn("font-bold", product.inStock ? "text-ok" : "text-danger")}>
+                {product.inStock ? t.common.inStock : t.common.outOfStock}
+              </span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openChat(interpolate(t.chat.askAboutProduct, { product: title }))}
+            className="btn btn-line relative z-20 min-h-11 shrink-0 px-4 text-[15px]"
+            aria-label={`${t.common.askAi}: ${title}`}
           >
-            <span
-              aria-hidden="true"
-              className={cn("h-1.5 w-1.5 rounded-full", product.inStock ? "bg-ok" : "bg-danger")}
-            />
-            {product.inStock ? t.common.inStock : t.common.outOfStock}
-          </p>
+            <Sparkles aria-hidden="true" />
+            {t.common.askAi}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => openChat(interpolate(t.chat.askAboutProduct, { product: title }))}
-          className="relative z-20 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand/10 px-3.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-brand-ink"
-          aria-label={`${t.common.askAi}: ${title}`}
-        >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          {t.common.askAi}
-        </button>
       </div>
     </article>
   );

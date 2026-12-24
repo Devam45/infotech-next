@@ -16,9 +16,9 @@ export function ChatFab() {
       onClick={() => openChat(undefined, { surface: "fab" })}
       aria-label={t.fab.chat}
       aria-expanded={isOpen}
-      className="bg-gradient-brand inline-flex h-12 items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white shadow-glow transition-[background-color,transform] duration-150 hover:bg-brand/90 active:translate-y-px"
+      className="btn min-h-12 bg-warm text-[#3a0a1c] shadow-lift"
     >
-      <Sparkles className="h-5 w-5" aria-hidden="true" />
+      <Sparkles aria-hidden="true" />
       {t.common.askAi}
     </button>
   );

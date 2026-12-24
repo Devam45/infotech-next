@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Phone menu: a tall paper sheet with today's status, the language choice
- * and the pages in large type. Focus moves to the close button on open,
+ * Phone menu: a maroon sheet with today's status, the pages in sign
+ * lettering, language, night colours and the phone number. Focus moves to the close button on open,
  * Escape and the backdrop close it, and page scroll is locked meanwhile.
  */
 
@@ -10,17 +10,22 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { useShop } from "@/components/providers/ShopProvider";
+import { formatIndianPhoneForDisplay } from "@/lib/phone-utils";
+import { telUrl } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 import { PUBLIC_NAV, isActivePath } from "./nav-items-public";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { OpenNowBadge } from "./OpenNowBadge";
+import { ThemeToggle } from "./ThemeToggle";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function MobileNav() {
   const { t } = useI18n();
+  const shop = useShop();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +62,7 @@ export function MobileNav() {
         aria-label={t.nav.openMenu}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-paper/70 text-ink transition-colors hover:bg-sheet lg:hidden"
+        className="knob bg-white/15 lg:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -72,7 +77,7 @@ export function MobileNav() {
               transition={{ duration: 0.2 }}
               onClick={() => setOpen(false)}
               aria-hidden="true"
-              className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-black/60"
             />
 
             <m.aside
@@ -83,23 +88,23 @@ export function MobileNav() {
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="fixed bottom-0 right-0 top-0 z-50 flex w-[88%] max-w-sm flex-col rounded-l-3xl bg-paper shadow-lift"
+              transition={{ duration: 0.28, ease: EASE }}
+              className="field-maroon fixed bottom-0 right-0 top-0 z-50 flex w-[88%] max-w-sm flex-col shadow-lift"
             >
               <div className="flex h-16 items-center justify-between px-5">
-                <OpenNowBadge className="bg-sheet" />
+                <OpenNowBadge />
                 <button
                   ref={closeRef}
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={t.nav.closeMenu}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-sheet"
+                  className="knob bg-white/15"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <nav aria-label={t.nav.mobile} className="flex-1 overflow-y-auto px-5 pt-4">
+              <nav aria-label={t.nav.mobile} className="flex-1 overflow-y-auto px-5 pt-2">
                 {PUBLIC_NAV.map((item) => {
                   const active = isActivePath(pathname, item.href);
                   return (
@@ -109,8 +114,8 @@ export function MobileNav() {
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "my-0.5 flex min-h-14 items-center rounded-2xl px-4 font-display text-2xl font-bold transition-colors",
-                        active ? "bg-brand/10 text-brand" : "text-ink hover:bg-sheet",
+                        "my-0.5 flex min-h-12 items-center rounded-md px-4 font-display text-[1.75rem] transition-colors",
+                        active ? "bg-warm text-[#3a0a1c]" : "hover:bg-white/15",
                       )}
                     >
                       {t.nav[item.key]}
@@ -119,9 +124,19 @@ export function MobileNav() {
                 })}
               </nav>
 
-              <div className="m-3 rounded-2xl bg-sheet px-5 py-5">
-                <p className="mb-2 text-sm text-ink-soft">{t.language.change}</p>
-                <LanguageSwitcher className="bg-paper" />
+              <div className="space-y-4 px-5 pb-6 pt-4">
+                <div className="flex items-center justify-between gap-4 pl-4">
+                  <span className="font-bold">{t.language.label}</span>
+                  <LanguageSwitcher />
+                </div>
+                <div className="flex items-center justify-between gap-4 pl-4">
+                  <span className="font-bold">{t.theme.night}</span>
+                  <ThemeToggle />
+                </div>
+                <a href={telUrl(shop.phone_mobile)} className="btn btn-paper w-full">
+                  <Phone aria-hidden="true" />
+                  <span className="tabular">{formatIndianPhoneForDisplay(shop.phone_mobile)}</span>
+                </a>
               </div>
             </m.aside>
           </>

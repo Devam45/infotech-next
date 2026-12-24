@@ -13,20 +13,18 @@ Audience: Dombivli East families, students and small businesses, mostly on phone
 
 Constraints: real stock, real prices as ranges confirmed by Rahul, no invented proof; trilingual; the owner wants strong colour in both themes and memorable motion; it must read as a computer shop at first glance (user rule, 2026-10-23).
 
-Memorable moment: walking along a table of switched-on demo laptops that wake as you reach them.
+Memorable moment: the gate slides open and the visitor walks into the real shop, where each shelf opens real stock.
 
-Unresolved: a photo of Rahul (the owner panel shows the counter until then); per-category price ranges beyond laptops.
+Unresolved: a photo of Rahul for the owner section; per-category price ranges beyond laptops.
 
 ## Direction contract
 
-THESIS: The website is the shop's demo table: a row of open, switched-on laptops, each screen one section of the shop. It refuses the centred headline over a device mock and a row of equal cards.
+THESIS: The website is the shop's painted signboard, with the shop itself behind it. It refuses the centred headline over a device mock and a row of equal cards.
 
-OWN-WORLD: Brushed-aluminium laptops (black glass screens, hinge, keyboard well, dealer sticker, power light) on a white laminate display table with a visible front edge (after hours the same laminate reads dim, lit only by the screens), each screen a vivid two-hue demo wallpaper (coral→amber, violet→cyan, emerald→lime, orange→pink). The wall behind takes the focused screen's light: pale tints by day (light), deep coloured glow after hours (dark), never plain white or navy. Card-stock spec tags hang from coiled security cables, figures in tabular numerals, each unit numbered "Display 01…". Display face Bricolage Grotesque, body Hind.
+OWN-WORLD: White enamel, oil-paint blue and maroon, marigold and mango leaf, in flat walls of one colour. Rozha One lettering with a painted block shadow, Martel Sans text. Night is the same board under its lamp.
 
-STORY: The visitor recognises a computer shop instantly, walks the table to see laptops, repairs, CCTV and printers, sees real stock on display with real price ranges, asks the assistant on the counter laptop, then WhatsApps Rahul.
+STORY: The visitor sees the shop from the lane, comes in, walks past laptops, the repair bench, printers and CCTV, opens real stock at each stop, then calls, WhatsApps or asks the assistant.
 
-FIRST VIEWPORT: Shop headline top-left at display scale with the WhatsApp pill and Ask field beside it; the lower half is the table, four laptops in a gentle arc at near life size, the focused one awake with its tag swinging; scrolling walks the table.
+FIRST VIEWPORT: The shop front in 3D with the headline on a painted board, "Come in", WhatsApp and Ask AI. Beside the picture on wide screens, below it on phones.
 
-FORM: candidate 7 of 7 (re-roll round 1, user rule: computer shop), the showroom demo table. seed:5766209e7b838271
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FORM: The Signboard, with the repair pages taking a machine apart step by step. Every step has Back, Next, tabs and the machine switch.

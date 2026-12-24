@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Bricolage_Grotesque, Hind } from "next/font/google";
+import { Martel_Sans, Rozha_One } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -15,19 +15,19 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// Bricolage Grotesque for display (shop-sign character, Latin) and Hind for
-// text, which covers Latin and Devanagari in one family, so English, Hindi
-// and Marathi share a body voice. Devanagari headings fall through to Hind.
-// `subsets` only picks what is preloaded; latin-ext and Devanagari still load
-// on demand (unicode-range) on pages that use them.
-const display = Bricolage_Grotesque({
+// Rozha One is the sign painter's face for headings, Martel Sans the text.
+// Both are drawn for Latin and Devanagari together, so English, Hindi and
+// Marathi look like one shop. `subsets` only picks what is preloaded; the
+// Devanagari files still load on demand (unicode-range) where they are used.
+const display = Rozha_One({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
-const sans = Hind({
+const sans = Martel_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -82,8 +82,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f2f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0c14" },
+    { media: "(prefers-color-scheme: light)", color: "#430b20" },
+    { media: "(prefers-color-scheme: dark)", color: "#2b0614" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -96,7 +96,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang={LOCALE_META[locale].tag} suppressHydrationWarning>
+    <html lang={LOCALE_META[locale].tag} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Product images are served from Supabase storage: open the
             connection early to improve LCP on inventory pages. */}

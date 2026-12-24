@@ -1,352 +1,210 @@
 ---
 name: Infotech Systems and Solutions
-description: A neighbourhood computer shop's demo table — switched-on laptops on white laminate, walls lit by their screens.
+description: The Signboard — a Dombivli lane shop's own painted board, with the shop itself in 3D behind the gate.
 colors:
-  iss-blue: "#2457e6"
-  iss-blue-night: "#82a6ff"
-  aqua: "#008caf"
-  iris: "#7b2ff7"
-  warm-amber: "#f59e0b"
+  lane-sky: "#e9f3fa"
+  lane-sky-night: "#1b0711"
+  enamel: "#ffffff"
+  enamel-night: "#2f0d1b"
+  sheet: "#d6e8f4"
+  sheet-night: "#42182a"
+  ink: "#3a0a1c"
+  ink-night: "#fdf3ec"
+  ink-soft: "#613848"
+  ink-soft-night: "#e0c2cb"
+  line: "#b2cee0"
+  line-night: "#623244"
+  sign-maroon: "#6e1536"
+  sign-blue: "#0a6fae"
+  sign-blue-text: "#075a90"
+  sky-text-night: "#8ccdf5"
+  marigold: "#f7a600"
+  marigold-night: "#f7ab14"
+  mango-leaf: "#2f6b2a"
+  mango-leaf-night: "#8ed080"
+  alarm-red: "#bc2a12"
+  alarm-red-night: "#ff8e74"
   whatsapp-green: "#0f7a6e"
-  stock-green: "#15803d"
-  alarm-red: "#c81e3c"
-  screen-coral-a: "#ff4d6d"
-  screen-coral-b: "#ffb703"
-  screen-violet-a: "#7b2ff7"
-  screen-violet-b: "#00c2ff"
-  screen-mint-a: "#00a676"
-  screen-mint-b: "#c6f432"
-  screen-sunset-a: "#ff7a00"
-  screen-sunset-b: "#ff2e93"
-  wall-coral: "#ffe4e0"
-  wall-violet: "#ece4ff"
-  wall-mint: "#daf6e9"
-  wall-sunset: "#ffecd6"
-  wall-coral-night: "#340e1a"
-  wall-violet-night: "#201242"
-  wall-mint-night: "#082a20"
-  wall-sunset-night: "#361c08"
-  showroom-floor: "#f4f2f8"
-  showroom-floor-night: "#0e0c14"
-  card-stock: "#ffffff"
-  card-stock-night: "#1c1826"
-  sheet: "#ece9f3"
-  sheet-night: "#262134"
-  ink: "#16131f"
-  ink-night: "#f5f3fb"
-  ink-soft: "#4e4860"
-  ink-soft-night: "#b8b1cc"
-  hairline: "#dad5e6"
-  hairline-night: "#3e3752"
-  field-stroke: "#c8c2d8"
-  bezel-black: "#0b0b11"
-  aluminium: "#c7ccd6"
+  wall-maroon: "#430b20"
+  wall-maroon-night: "#2b0614"
+  wall-sky-night: "#063f66"
+  letter-shade: "#8cc4e4"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Hind, system-ui, sans-serif"
-    fontSize: "clamp(2.3rem, 0.9rem + 3.6vw, 4.25rem)"
-    fontWeight: 800
-    lineHeight: 0.98
-    letterSpacing: "-0.03em"
+    fontFamily: "Rozha One, Martel Sans, system-ui, sans-serif"
+    fontSize: "clamp(2.4rem, 1.4rem + 4vw, 5rem)"
+    fontWeight: 400
+    lineHeight: 1.08
   headline:
-    fontFamily: "Bricolage Grotesque, Hind, system-ui, sans-serif"
+    fontFamily: "Rozha One, Martel Sans, system-ui, sans-serif"
     fontSize: "clamp(2.25rem, 1.4rem + 3vw, 4rem)"
-    fontWeight: 800
-    lineHeight: 1.07
-    letterSpacing: "-0.03em"
-  title:
-    fontFamily: "Bricolage Grotesque, Hind, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.03em"
-  price:
-    fontFamily: "Bricolage Grotesque, Hind, system-ui, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 800
-    lineHeight: 1.25
-    fontFeature: '"tnum" 1'
-  body-lead:
-    fontFamily: "Hind, system-ui, sans-serif"
-    fontSize: "1.125rem"
     fontWeight: 400
-    lineHeight: 1.625
+    lineHeight: 1.08
   body:
-    fontFamily: "Hind, system-ui, sans-serif"
-    fontSize: "15px"
+    fontFamily: "Martel Sans, system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.6
   label:
-    fontFamily: "Hind, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-    lineHeight: 1.4
+    fontFamily: "Martel Sans, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 700
+    lineHeight: 1.25
 rounded:
-  screen: "4px"
-  sm: "10px"
-  xl: "12px"
-  lg: "14px"
-  2xl: "16px"
-  surface: "20px"
-  3xl: "24px"
-  4xl: "32px"
+  board: "4px"
+  button: "6px"
+  surface: "8px"
   pill: "9999px"
 spacing:
   gutter-sm: "16px"
   gutter-md: "24px"
   gutter-lg: "32px"
-  section: "96px"
-  section-lg: "128px"
   touch: "44px"
-  header: "56px"
+  button: "52px"
+  header: "64px"
+  page: "84rem"
 components:
-  button-primary:
-    backgroundColor: "{colors.iss-blue}"
-    textColor: "{colors.card-stock}"
-    typography: "{typography.body}"
-    rounded: "{rounded.xl}"
-    padding: "0 20px"
-    height: "44px"
-  button-ink:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.card-stock}"
-    rounded: "{rounded.xl}"
-    padding: "0 20px"
-    height: "44px"
+  button-main:
+    backgroundColor: "{colors.sign-maroon}"
+    textColor: "{colors.enamel}"
+    typography: "{typography.label}"
+    rounded: "{rounded.button}"
+    padding: "5.6px 22.4px"
+    height: "52px"
   button-whatsapp:
     backgroundColor: "{colors.whatsapp-green}"
-    textColor: "{colors.card-stock}"
-    rounded: "{rounded.pill}"
-    padding: "0 24px"
-    height: "48px"
-  button-outline:
-    backgroundColor: "{colors.card-stock}"
+    textColor: "{colors.enamel}"
+    typography: "{typography.label}"
+    rounded: "{rounded.button}"
+    height: "52px"
+  button-paper:
+    backgroundColor: "{colors.enamel}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.xl}"
-    padding: "0 20px"
-    height: "44px"
-  button-ask-ai:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.iss-blue}"
-    rounded: "{rounded.xl}"
-    padding: "0 14px"
-    height: "44px"
-  ask-field:
-    backgroundColor: "{colors.card-stock}"
+    typography: "{typography.label}"
+    rounded: "{rounded.button}"
+    height: "52px"
+  surface:
+    backgroundColor: "{colors.enamel}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.2xl}"
-    padding: "0 20px"
-    height: "56px"
-  spec-tag:
-    backgroundColor: "{colors.card-stock}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.xl}"
-    padding: "24px 16px 12px"
-  product-card:
-    backgroundColor: "{colors.card-stock}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.3xl}"
-    padding: "8px"
-  example-chip:
-    backgroundColor: "{colors.card-stock}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "0 16px"
-    height: "44px"
-  nav-link:
-    textColor: "{colors.ink-soft}"
-    typography: "{typography.body}"
-    padding: "0 16px"
-    height: "44px"
-  nav-link-active:
-    textColor: "{colors.ink}"
+    rounded: "{rounded.surface}"
 ---
 
-# Design System: Infotech Systems and Solutions
+# Design System: The Signboard
 
 ## Overview
 
-**Creative North Star: "The Demo Table"**
+The site is the shop's own painted board: white enamel, oil-paint blue and maroon, marigold and mango
+leaf. Behind the board is the shop, built in 3D: the visitor stands in the lane, the gate slides open,
+and every shelf stop opens real stock. The repair pages take one machine apart, step by step.
 
-The public site is the shop's display table seen from the customer's side of the counter. Brushed-aluminium laptops stand open and switched on along a white laminate table with a visible front edge; every screen shows a vivid two-hue demo wallpaper, and the wall behind takes the light of whichever screen is in focus. Product facts hang off the units on card-stock spec tags tied to coiled security cables. The world is built in CSS and SVG, not photographs or renders: the laptops, the table, the dealer stickers and the cables are drawn materials, and every word on a screen or tag is live text.
-
-Density is low on the public side: one idea per wall, generous section padding, a single large display headline per section, and real stock with real price ranges in tabular figures. Colour is strong in both themes. By day the walls are pale screen tints; after hours (dark theme) the shop lights are off and the same walls glow deep with screen colour. The laminate stays white by day and reads dim and lit-from-the-screens at night.
-
-The owner admin (`src/app/(admin)`) is an Operate surface. It inherits only the token layer (shadcn variables mapped onto the same palette, radius and focus ring) and was not redesigned into this world; do not bring laptops, walls or tags into it.
-
-**Key Characteristics:**
-
-- Four screen hue pairs (coral, violet, mint, sunset), each paired with a wall tint for both themes.
-- CSS 3D demo laptops: dimmed when idle, full brightness with light spilling onto table and wall when awake.
-- Card-stock spec tags with a punched hole, a unit number, and tabular figures.
-- Bricolage Grotesque at extra-bold for display, Hind for every language's body text.
-- Violet-black tinted shadows; white laminate; ISS blue for actions and focus.
-- Motion is movement only, never opacity; reduced motion gets a static, swipeable table.
+Day (`:root`) is the lane in daylight. Night (`.dark`) is the same board under its lamp. The tokens
+live in `src/app/globals.css`; `tailwind.config.ts` gives them names. Never write a hex value in a
+component when a token exists. The fixed exceptions sit on paint that does not change at night:
+`#3a0a1c` on marigold or white, and the sign colours in `PhotoPlate`.
 
 ## Colors
 
-A cool lilac-grey showroom ground and white card stock, carried by one action blue and lit section by section with four saturated screen pairs.
+- **Grounds:** `stone` (lane sky), `paper` (enamel), `sheet` (a quieter panel).
+- **Text:** `ink`, `ink-soft`. Running text is `ink`; `ink-soft` is for secondary notes.
+- **Action:** `brand` with `brand-ink`. Maroon by day, lit marigold by night.
+- **Marigold (`warm`)** marks the chosen thing: the tab, the step, the page you are on.
+- **Links on paper:** `aqua` (sign blue as text).
+- **State:** `ok`, `danger`. Always with a word, never colour alone.
+- **WhatsApp:** `wa`, only for WhatsApp.
+- **Walls:** `.field-sky`, `.field-maroon`, `.field-leaf` (white text), `.field-mari` (maroon text).
+  A wall is one flat colour, edge to edge. Two walls of the same colour never touch.
 
-### Primary
-
-- **ISS Blue** (`iss-blue`; night `iss-blue-night`): buttons, links, the focus ring, text selection, the caret, the "Ask AI" tint. White text on it passes AA. In dark theme it lightens and takes dark ink text.
-
-### Secondary
-
-- **Aqua** (`aqua`) and **Iris** (`iris`): chart companions and the iris stop of the assistant gradient. Supporting roles only, never a second action colour.
-- **The Assistant Gradient** (blue `#2457e6` → iris `#7b2ff7` → magenta `#c01f73`, 125deg): the one fill reserved for the AI assistant — chat header, user bubbles, send button, chat FAB, the mobile dock's Ask item. It carries white text in both themes.
-
-### Tertiary: the screens
-
-- **Coral → Amber**, **Violet → Cyan**, **Emerald → Lime**, **Orange → Pink** (`screen-*-a` / `screen-*-b`): demo wallpapers on laptop screens, and the light spill on table and wall. These are light sources, not UI colours: they appear on screens and as blurred glow, never as button or text fills.
-- **Wall tints** (`wall-*`, `wall-*-night`): section grounds. Each wall carries its screen's pair as glow variables so anything on it can borrow that light.
-
-### Neutral
-
-- **Showroom Floor** (`showroom-floor`): page ground and the footer.
-- **Card Stock** (`card-stock`): cards, tags, fields, the header glass base.
-- **Sheet** (`sheet`): image wells, hover fills, muted chips.
-- **Ink** and **Ink Soft** (`ink`, `ink-soft`): headings and body; ink-soft is the secondary text (7.6:1 on white).
-- **Hairline** (`hairline`) and **Field Stroke** (`field-stroke`): dividers at 60–70% alpha; input borders.
-- **Bezel Black** and **Aluminium** (`bezel-black`, `aluminium`): laptop materials only.
-- **Status:** `stock-green` for in stock and "open now", `alarm-red` for out of stock and destructive actions, `warm-amber` for chart and rating warmth, `whatsapp-green` exclusively for WhatsApp actions.
-
-### Named Rules
-
-**The Screen-Light Rule.** A public section's ground is either one of the four wall tints or the showroom floor. Never pure white, never navy. Saturated colour arrives as light from a screen, not as painted panels.
-
-**The Four Screens Rule.** There are four hue pairs. A new section or page laptop takes one of them; it does not invent a fifth. Adjacent walls use different pairs.
-
-**The One Blue Rule.** ISS blue is the only action colour. WhatsApp green appears only on WhatsApp actions; the assistant gradient only on assistant entry points.
+Contrast is at least 4.5:1 for text and 3:1 for large text, in both themes.
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (falls back to Hind, then system-ui)
-**Body Font:** Hind (Latin and Devanagari in one family)
-
-**Character:** A shop-sign grotesque, set extra-bold and tightly tracked, over a plain, warm text face that renders English, Hindi and Marathi with one voice.
-
-### Hierarchy
-
-- **Display** (800, clamp 2.3–4.25rem, 0.98): the home headline only, top-left of the first viewport.
-- **Headline** (800, clamp ~2.1–4.5rem, 1.07, -0.03em): one per section, left-aligned beside its laptop or object, centred only in the closing call.
-- **Title** (700, 18–20px): product names, tag titles, screen titles.
-- **Price** (display 800, 18px, tabular): price ranges on cards and tags.
-- **Body lead** (400, 18–20px, relaxed 1.625): section subtitles, max ~60ch.
-- **Body** (400, 15px, 1.55): UI text, card specs, nav.
-- **Label** (500–600, 13px): unit numbers, stock state, hints, photo-on-request notes. Sentence case.
-
-### Named Rules
-
-**The Tabular Tag Rule.** Every figure a customer compares — prices, stock counts, unit numbers, hours — is set in tabular numerals.
-
-**The Devanagari Rule.** Under `lang="hi"` or `lang="mr"` body line height rises to 1.7, headings to 1.3, and heading tracking returns to 0. Never condense Devanagari.
+- **Rozha One** for headings, through `.font-display`. It has one weight: never add bold to it.
+- **Martel Sans** for everything else, 400 and 700. Both faces were drawn for Devanagari and Latin,
+  so Hindi and Marathi look as designed as English.
+- `.painted` gives a heading its block shadow on paper, `.painted-light` on a wall. Headings only.
+- Nothing smaller than 13px; running text 17px. Figures use `.tabular`.
+- Hindi and Marathi get more line height from `:lang()`. Never fix the height of a box with text.
 
 ## Layout
 
-Content sits in a 1280px column (`max-w-7xl`) with 16 / 24 / 32px gutters at mobile / sm / lg. Sections are full-bleed walls with 96px vertical padding, 128px from lg. The usual section is a two-column split at lg (text column against a larger object column, ratios around 1 : 1.3), stacking on phones. The header is 56px, sticky, glass.
-
-The home table is the one structural exception. At lg and up the four laptops stand in one row and the page scrolls normally (a pinned scroll-walk was removed in Dec 2026: visitors felt the page stick); pointing at a unit wakes it. On phones the same units form a horizontal snap row; the centred unit is awake. Product rows reuse the same laminate under a snap row that becomes a four-column grid at lg.
-
-Inner pages do not repeat the laptop. Contact shows the shop's visiting card and About a founding-year stamp beside the title (lg only, decorative, from settings); Gallery and FAQ lead with their own content. The home "ask" section shows the chat window itself, and the brands section is the pegboard wall (see Spec Tag). Real shop photographs (`src/lib/photos.ts`) sit in fixed places: the counter in the home owner panel, the shelves on About, the signboard and the lane board on Contact.
-
-Touch targets are at least 44px everywhere; the mobile dock sits above the safe-area inset and slides away while the home table is on screen.
+- Content is at most `84rem` wide, with gutters of 16, 24 and 32px.
+- **`wide:` / `narrow:`** (`src/lib/wide.ts`) decide where a 3D picture goes: beside the text when there
+  is room, above it on phones and upright tablets. Use these for the picture pages, not `lg:`.
+- Sticky things sit under the header at `var(--head)`.
+- On phones the bottom belongs to one bar: Call, WhatsApp and Ask AI, or the story bar while a
+  story is on screen. Never both.
+- Phones first, from 360px. Nothing scrolls sideways except a tab row or a card row.
 
 ## Elevation & Depth
 
-Depth is physical: objects sit on a table and cast tinted shadow, screens cast coloured light. Shadows use a violet-black shadow colour (`40 20 70` by day, pure black at night), never neutral grey. Surfaces rest with a soft shadow and lift on hover.
-
-### Shadow Vocabulary
-
-- **Soft** (`0 1px 2px rgb(var(--shadow-color)/.05), 0 12px 32px -12px rgb(var(--shadow-color)/.18)`): chips, fields, pills, the generic card.
-- **Card stock** (`0 2px 4px rgb(var(--shadow-color)/.06), 0 18px 40px -18px rgb(var(--shadow-color)/.28)`): product cards, tags, the owner panel.
-- **Lift** (`0 2px 4px rgb(var(--shadow-color)/.06), 0 28px 56px -18px rgb(var(--shadow-color)/.30)`): hover state of cards, the mobile dock, the palm-rest panel.
-- **Glow** (`0 10px 30px -8px rgb(var(--c-accent)/.55)`): primary blue and assistant-gradient actions only.
-- **Screen spill**: an 18px-blurred radial of the screen's first hue under each laptop (25% idle, 85% awake) and a larger blurred pool on the wall behind the focused unit.
-
-### Named Rules
-
-**The Lit-By-Screens Rule.** Coloured light comes from a screen and lands on the table or wall below and behind it. Nothing else glows except blue actions.
-
-**The Glass Front Rule.** Frosted glass (78% card stock, saturate 170%, blur 18px) belongs to the shop's front only: header, mobile dock, and small chips laid over images. Below lg the glass is an almost solid pane (96% card stock, no backdrop blur): the blur was redrawn on every scroll frame and made mid-range phones stutter.
-
-## Shapes
-
-Soft, physical corners. Radii form a ladder: screen glass 4px; buttons, tags and the Ask AI button 12px; fields and the generic card 16px; card stock surfaces 20px; product cards 24px; large panels (owner, palm rest) 32px; WhatsApp actions, chips and status badges fully round. The laptop lid is 14px at the top and 5px at the hinge; the deck is 18px at its front corners.
-
-Recurring silhouettes: the open laptop (lid at 6–14deg lean, deck at 60deg), the spec tag below its laptop, the white laminate with a 14px front edge, and dealer stickers slightly tilted on aluminium.
+Shadows are soft and tinted maroon, and only under things that hang: `.surface`, `.board`, open
+menus. No glow, no blur, no gradient. Depth comes from the 3D picture and from painted lettering.
 
 ## Components
 
 ### Buttons
 
-Rounded, confident, 44px tall; they lift 2px on hover and press in on active (scale 0.98).
+`.btn` with `.btn-main`, `.btn-wa`, `.btn-paper`, `.btn-deep` or `.btn-line`; `.knob` for round icon
+buttons; `.link` for a text link with a 44px target. They press to 0.97. One main action per screen.
 
-- **Shape:** gently rounded (12px); WhatsApp and closing-call pills fully round.
-- **Primary:** ISS blue, white text, 15px semibold, 20px side padding, blue glow.
-- **Ink:** ink fill with card-stock text, soft shadow; used for Ask submit and secondary strong actions.
-- **WhatsApp:** WhatsApp green pill, 48px, white text with the message icon.
-- **Outline:** card stock with field stroke; hover tints the border blue and fills sheet.
-- **Ask AI:** blue at 10% over the card, blue text, sparkles icon; fills solid blue on hover.
-- **Focus:** the global ring — 2px ISS blue outline, 3px offset — on every control.
+### Controls (`src/components/public/ui/`)
 
-### Chips
+- `PillTabs`: the marigold paint glides to the chosen tab. For filters, languages and steps.
+- `SquashSwitch`: day and night.
+- `HoldButton`: hold to confirm. For what cannot be undone. A keyboard can hold it too, and screen
+  readers get a normal question instead.
+- `ProgressButton`: the button becomes its own progress bar.
+- `Magnetic`: leans towards the mouse. Only on the one main button of a page.
+- `HeaderSearch`: opens out of its own icon. `CallMenu`: grows from the button that opened it.
+- `.handoff`: while a new list loads, the old text turns to blocks and back, so nothing jumps.
 
-- **Example questions:** card-stock pills, 44px, soft shadow; hover inverts to ink with card-stock text.
-- **Labels over images:** glass pills, 13px semibold ink ("Featured", "Refurbished").
-- **Stock state:** 13px medium text with a 6px dot in stock-green or alarm-red.
+### Boards and cards
 
-### Cards / Containers
+- `.board`: blue frame with a maroon line inside. The first thing on a page, or a closing notice.
+- `.surface`: a plain card. No card inside a card.
+- `PageHead`: the wall at the top of an inner page.
+- `ProductCard`; `PhotoPlate` when there is no photo: the brand painted as a dealer sign, with
+  "Photo on request". Never a stand-in picture.
+- `.toran`: marigolds and mango leaves along a top edge. At most once per page.
 
-- **Corner Style:** 24px for product cards (8px inset frame, 16px image well); 16px for the generic card primitive.
-- **Background:** card stock; image wells in sheet.
-- **Shadow Strategy:** card stock at rest, lift on hover with a 4px rise (see Elevation).
-- **Border:** 1px hairline at 60–70% alpha; a hairline divider above the price row.
-- **Missing photo:** the well becomes a typographic plate (`PhotoPlate`) — the brand set huge in white display 800 on a demo-screen wallpaper, the same hue for the same brand, with "Photo on request". Cards and the product page use the same plate (Dec 2026; the 25%-blue version was hard to read). Never a stand-in image.
+### Stories: the shop walk and the open machine
 
-### Inputs / Fields
+- Every step has Back, Next and tabs to jump to any step. The browser's Back button works.
+- The machine switch (laptop, desktop, printer, CCTV) stays in reach at every repair step.
+- What looks clickable in 3D is clickable, and also has a normal button with the same result.
+- An item opens on its own board with its photo, facts, price wording and actions. "1 of 5" moves
+  through the shelf. Escape or Close goes back to the shelf.
+- All stock comes from the database. The 3D shelves never invent a product.
 
-- **Style:** card stock, 1px hairline, 16px radius, 56px tall in the hero, soft shadow, placeholder in ink-soft.
-- **Focus:** border turns ISS blue; the caret is blue.
-- **On a screen:** the Ask field shown inside a laptop screen is a white 16px-radius bar with an ink send button, fixed light in both themes because it is screen content.
+## 3D (`src/components/public/shop3d/`)
 
-### Navigation
+- Everything is modelled in code with three.js. No downloaded models or textures.
+- The page works without it: a still from `public/walk/` shows first, and stays when WebGL is missing.
+  On data saver or 2G the visitor is asked first (`use-3d.ts`).
+- Load late, build in slices (`breathe()`), prepare shaders before the first frame, and sleep when the
+  canvas is off screen. The picture size drops by itself on slow phones.
+- One light with one shadow. Repeated parts are merged or instanced.
+- Reduced motion: the camera cuts to the next stop instead of travelling.
+- The room is this shop: the sign, the gate, the counter, the flame mouse mat. No idols, no people.
 
-- **Header:** glass, 56px; logo on a white plate, shop name in display semibold 18px; links 15px ink-soft, active link semibold ink with `aria-current`; a hairline appears under the header once scrolled.
-- **Mobile:** a glass dock (16px radius, lift) pinned to the bottom with Call, WhatsApp and Ask; it slides out while the home table is in view.
+## Motion
 
-### Demo Laptop (signature)
-
-CSS 3D laptop: black glass lid in an aluminium rim with camera dot and hinge bar; brushed-aluminium deck with a keyboard well, trackpad, a dealer sticker and a power LED. The screen is a two-hue wallpaper with a diagonal glass reflection and real HTML content. Idle units sit at 80% brightness with a 14deg lean; the awake unit straightens to 6deg (900ms springy ease), goes to full brightness, its LED turns green, and its light spills onto the table. Nothing loops: the wallpaper stays still (a looping drift repainted every frame). Screen text is sized to the screen (`cqw`), and below 16rem of screen width only the title shows.
-
-### Spec Tag (signature)
-
-Card-stock tag, 12px radius, set just below its laptop on the table (the security cables were removed in Dec 2026: on phones they read as a wire hanging off the next laptop). Contents: unit number top-right (13px tabular, ink-soft), title in display 700, stock count and price range in tabular figures, and a blue "open" link. On the brands pegboard (`.pegboard`, hardboard with punched holes) each authorized brand hangs as a tag on a chrome peg (`.peg`) with its live stock and price range, links to the inventory filtered by brand, and swings when hovered or focused. After hours it stays light card stock (re-scoped darker ink tokens) so it reads as paper under screen light.
-
-### Counter and Table
-
-White laminate with a glossy top highlight and a 14px front edge casting a tinted shadow; dim grey laminate after hours. `OnCounter` places a single laptop on a stretch of it.
+- Only `transform`, `opacity` and `clip-path`. Controls take 160 to 340ms; `--out` to enter, `--in-out`
+  to move, `--pop` for the switch.
+- `.enter` and `.hang-in` run on load, `.rise` and `.brushed` on scroll. Content is visible without them.
+- Hover effects only for a real mouse. Everything has a still version for reduced motion.
 
 ## Do's and Don'ts
 
-### Do:
+### Do
 
-- **Do** paint each public section with one wall tint and let its object (laptop, palm rest, card) borrow that wall's screen pair.
-- **Do** put live text on screens and tags; every unit on the table is a real link.
-- **Do** show real stock and price ranges in tabular figures on card stock.
-- **Do** keep entrances to transform only (`rise` 22px, `enter` 700ms, cubic-bezier(0.16, 1, 0.3, 1)) so text is readable on every frame.
-- **Do** give every reduced-motion or no-script visitor the static swipe row with the centred unit awake.
-- **Do** use the typographic plate when a product has no photo. Shop photographs in `public/photos` are real ones, edited only for crop, level and light.
-- **Do** keep 44px minimum touch targets and the single blue focus ring.
+- Say it in one plain sentence, in all three languages.
+- Show the way back on every screen.
+- Look at each change at 360px, on a tablet and on a wide screen, by day and by night.
 
-### Don't:
+### Don't
 
-- **Don't** use pure white or navy as a section ground (The Screen-Light Rule).
-- **Don't** use screen hues as button, text or border fills; they are light, not paint.
-- **Don't** use grey shadows; use the violet-black shadow colour.
-- **Don't** fade text in with opacity on entrance.
-- **Don't** generate photographs or renders of the shop, Rahul, the counter or products; the world is drawn in CSS and SVG.
-- **Don't** set small uppercase tracked labels above headlines; the unit number on the tag is the only small label beside a title.
-- **Don't** condense or negatively track Devanagari.
-- **Don't** carry laptops, walls or tags into the owner admin; it uses the tokens only.
+- No gradients, glass, glow, thin grids, small capital labels above headings, or 01/02/03 numbering.
+- No rows of identical icon cards, and no emoji as icons.
+- No invented reviews, numbers, prices or photos.
+- No motion that a customer has to wait for.

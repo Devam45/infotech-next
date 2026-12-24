@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { WIDE } from "./src/lib/wide";
 
 const config: Config = {
   darkMode: ["class"],
@@ -65,9 +66,9 @@ const config: Config = {
           border: "rgb(var(--sidebar-border) / <alpha-value>)",
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
-        // "Demo Table" palette (globals.css, DESIGN.md): showroom floor,
-        // card stock, ink, ISS blue with aqua and iris companions. All are
-        // theme-aware tokens, so light/dark swap together.
+        // "The Signboard" palette (globals.css, DESIGN.md): lane sky, enamel,
+        // maroon ink, sign blue, marigold, leaf. Theme-aware tokens, so day
+        // and night swap together.
         stone: "rgb(var(--c-bg) / <alpha-value>)",
         paper: "rgb(var(--c-paper) / <alpha-value>)",
         sheet: "rgb(var(--c-sheet) / <alpha-value>)",
@@ -96,9 +97,9 @@ const config: Config = {
         },
       },
       boxShadow: {
-        soft: "0 1px 2px rgb(var(--shadow-color) / 0.05), 0 12px 32px -12px rgb(var(--shadow-color) / 0.18)",
-        lift: "0 2px 4px rgb(var(--shadow-color) / 0.06), 0 28px 56px -18px rgb(var(--shadow-color) / 0.30)",
-        glow: "0 10px 30px -8px rgb(var(--c-accent) / 0.55)",
+        soft: "0 10px 22px -14px rgb(var(--shadow-color) / 0.35)",
+        lift: "0 24px 44px -18px rgb(var(--shadow-color) / 0.45)",
+        glow: "none",
       },
       borderRadius: {
         "4xl": "2rem",
@@ -106,6 +107,7 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      transitionTimingFunction: { pop: "var(--pop)" },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
@@ -139,7 +141,13 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    ({ addVariant }: { addVariant: (name: string, rule: string) => void }) => {
+      addVariant("narrow", `@media not all and ${WIDE}`);
+      addVariant("wide", `@media ${WIDE}`);
+    },
+  ],
 };
 
 export default config;

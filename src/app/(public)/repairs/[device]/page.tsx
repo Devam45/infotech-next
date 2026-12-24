@@ -5,13 +5,7 @@ import { DeviceTypeSchema } from "@/core/domain/Ticket";
 import { SITE_URL, pageMetadata } from "@/infrastructure/seo";
 import { localePath } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import {
-  RepairClose,
-  RepairHero,
-  RepairSteps,
-  SECTION_TITLE,
-  repairTexts,
-} from "../RepairSections";
+import { RepairClose, RepairSteps, SECTION_TITLE, repairTexts } from "../RepairSections";
 
 export const dynamic = "force-dynamic";
 
@@ -63,60 +57,39 @@ export default async function DeviceRepairPage(props: PageProps) {
   };
 
   return (
-    <div className="wall-sunset">
+    <>
       <JsonLd data={jsonLd} />
-      <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-16">
-        <RepairHero title={d.title} intro={d.intro} whatsapp={d.whatsapp} />
-      </section>
-
-      <section className="rise mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <h2 className={SECTION_TITLE}>{r.jobsTitle}</h2>
-        <dl className="mt-6 grid gap-x-12 sm:grid-cols-2">
-          {d.jobs.map((job) => (
-            <div key={job.title} className="border-t border-ink/15 py-5">
-              <dt className="text-xl font-semibold text-ink">{job.title}</dt>
-              <dd className="mt-1 leading-relaxed text-ink-soft">{job.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="rise mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-paper p-6 shadow-soft sm:p-10">
+      <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl">
           <h2 className={SECTION_TITLE}>{r.timesTitle}</h2>
-          <dl className="mt-6 grid gap-8 lg:grid-cols-3">
+          <dl className="mt-10 grid gap-5 lg:grid-cols-3">
             {d.times.map((time) => (
-              <div key={time.title}>
-                <dt className="text-xl font-semibold text-ink">{time.title}</dt>
-                <dd className="mt-1 leading-relaxed text-ink-soft">{time.body}</dd>
+              <div key={time.title} className="surface p-6 sm:p-8">
+                <dt className="font-display text-2xl text-brand sm:text-3xl">{time.title}</dt>
+                <dd className="mt-3 text-lg">{time.body}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-8 max-w-3xl leading-relaxed text-ink">{d.note}</p>
+          <p className="mt-8 max-w-3xl text-lg">{d.note}</p>
         </div>
       </section>
 
       <RepairSteps />
 
-      <nav aria-label={r.other} className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <h2 className={SECTION_TITLE}>{r.other}</h2>
-        <ul className="mt-5 flex flex-wrap gap-3">
+      <nav aria-label={r.other} className="px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3">
+          <h2 className="mr-4 font-display text-3xl">{r.other}</h2>
           {DeviceTypeSchema.options
             .filter((other) => other !== device)
             .map((other) => (
-              <li key={other}>
-                <Link
-                  href={`/repairs/${other}`}
-                  className="inline-flex min-h-11 items-center rounded-full bg-paper px-5 text-[15px] font-medium text-ink shadow-soft transition-colors hover:text-brand"
-                >
-                  {r.devices[other].name}
-                </Link>
-              </li>
+              <Link key={other} href={`/repairs/${other}`} className="btn btn-line">
+                {r.devices[other].name}
+              </Link>
             ))}
-        </ul>
+        </div>
       </nav>
 
       <RepairClose whatsapp={d.whatsapp} />
-    </div>
+    </>
   );
 }
