@@ -69,10 +69,14 @@ Several products sold out? Tick them → **Mark out of stock**.
 ### Add a new product
 
 1. **Products → Add product**.
-2. Fill in name, brand, category, **price range** (lowest–highest), **Quantity in stock**,
+2. Quick way: under **Fill in from photos**, tap **Add photo** for the product and again for its
+   label or box, then **Fill in the form**. The AI types in what it can read. **Check every field**;
+   it never fills in price or stock. Only photos ticked **Show on website** become public: leave a
+   label with a serial number unticked.
+3. Fill in or correct name, brand, category, **price range** (lowest–highest), **Quantity in stock**,
    specifications (RAM, storage, screen…) and a short description.
    Customers only ever see the range; you confirm the final price.
-3. **Save**, then **Add photos** (they are shrunk automatically before upload).
+4. **Save**, then **Add photos** for any more pictures (they are shrunk automatically before upload).
 
 - **Visible on website** off: hides the product without deleting it.
 - **Featured** on: shows it on the home page.

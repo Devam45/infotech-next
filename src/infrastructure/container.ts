@@ -76,6 +76,8 @@ import { SupabaseRepairRecordRepository } from "@/adapters/repository/supabase/S
 import { TavilyWebSearch } from "@/adapters/search/tavily/TavilyWebSearch";
 import { YouTubeVideoSearch } from "@/adapters/search/youtube/YouTubeVideoSearch";
 import type { IInjectionGuard } from "@/ports/IInjectionGuard";
+import type { IProductPhotoReader } from "@/ports/IProductPhotoReader";
+import { LlmProductPhotoReader } from "@/adapters/product-photo/LlmProductPhotoReader";
 import type { IRepairRecordRepository, IWorkshopJobRepository } from "@/ports/IWorkshop";
 import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
 import type { ILanguageDetector } from "@/ports/ILanguageDetector";
@@ -235,6 +237,9 @@ export interface Container {
   /** Per account across all IPs (botnet guessing). */
   accountLoginRateLimiter: IRateLimiter;
   eventsRateLimiter: IRateLimiter;
+  mcpRateLimiter: IRateLimiter;
+  /** Drafts a listing from product photos; null when PRODUCT_PHOTO_MODEL is empty. */
+  productPhotoReader: IProductPhotoReader | null;
 }
 
 const HOUR_MS = 60 * 60_000;
@@ -341,6 +346,9 @@ function createChatModels() {
   const [safeguard] = env.SAFEGUARD_MODEL
     ? chain([parseModelSpec(env.SAFEGUARD_MODEL, "groq")])
     : [];
+  const [photo] = env.PRODUCT_PHOTO_MODEL
+    ? chain([parseModelSpec(env.PRODUCT_PHOTO_MODEL, "groq")])
+    : [];
   // Workshop (ADR-016 item 4): one setting reads and drafts, its first model also the chat's; another writes.
   const workshopChain = chain(parseModelList(env.WORKSHOP_MODELS, "groq"));
   const workshopWriterChain = chain(parseModelList(env.WORKSHOP_WRITER_MODELS, "google"));
@@ -354,6 +362,7 @@ function createChatModels() {
     judge: wrap(dedupe(judgeChain)),
     guard: guard ?? null,
     safeguard: safeguard ?? null,
+    photo: photo ?? null,
     workshop: workshopChain.length > 0 ? wrap(workshopChain) : null,
     workshopWriter: workshopWriterChain.length > 0 ? wrap(workshopWriterChain) : null,
     workshopVideo: workshopVideo ?? null,
@@ -622,6 +631,13 @@ function buildContainer(): Container {
     chatIpHourlyLimiter: rateLimiter("chat-ip-hour", env.CHAT_IP_HOURLY_MAX, HOUR_MS),
     loginRateLimiter: rateLimiter("login", env.LOGIN_MAX_ATTEMPTS, env.LOGIN_WINDOW_MS),
     accountLoginRateLimiter: rateLimiter("login-account", env.LOGIN_ACCOUNT_HOURLY_MAX, HOUR_MS),
+    productPhotoReader: models.photo ? new LlmProductPhotoReader(models.photo) : null,
+    // shortcut: per instance, like the analytics beacons below; the MCP tools only
+    // read cached public data. Move to rateLimiter() if someone hammers it.
+    mcpRateLimiter: new InMemoryRateLimiter({
+      maxRequests: env.MCP_RATE_LIMIT_PER_MIN,
+      windowMs: 60_000,
+    }),
     // shortcut: analytics beacons stay per instance to keep them off the
     // free Redis command budget; move to rateLimiter() if beacon spam shows up.
     eventsRateLimiter: new InMemoryRateLimiter({

@@ -35,14 +35,16 @@ Model calls per turn: language detection, Prompt Guard, the agent (1 call, plus 
 
 ## Ceilings
 
-Groq limits as listed on console.groq.com/docs/rate-limits (read 2026-10-29; the page labels them the plan's base limits — check the organisation's own limits page in the Groq console):
+Groq free-plan limits as listed on console.groq.com/docs/rate-limits (read 2026-12-24; since the October reading, requests a minute fell to 10 and a limit of 100 requests a day per model appeared, which the API's own headers confirm):
 
-| Model (role)                                            | Requests/min | Tokens/min | Tokens/day |
-| ------------------------------------------------------- | ------------ | ---------- | ---------- |
-| `openai/gpt-oss-120b` (agent, primary)                  | 30           | 8K         | 200K       |
-| `openai/gpt-oss-safeguard-20b` (answer screening)       | 3            | 2K         | 200K       |
-| `meta-llama/llama-prompt-guard-2-86m` (input screening) | 30           | 15K        | 500K       |
-| `qwen/qwen3.8-27b` (language and small classifications) | 30           | 8K         | 200K       |
+| Model (role)                                                                   | Requests/min | Requests/day | Tokens/min | Tokens/day |
+| ------------------------------------------------------------------------------ | ------------ | ------------ | ---------- | ---------- |
+| `openai/gpt-oss-120b` (agent, primary)                                         | 10           | 100          | 8K         | 200K       |
+| `openai/gpt-oss-safeguard-20b` (answer screening)                              | 3            | 100          | 2K         | 200K       |
+| `meta-llama/llama-prompt-guard-2-86m` (input screening)                        | 10           | 100          | 15K        | 500K       |
+| `qwen/qwen3.8-27b` (language, small classifications, AI judge, product photos) | 10           | 100          | 8K         | 200K       |
+
+A product photo costs about 2K of Qwen's tokens and one request: about two photos a minute.
 
 What that means at ~5K input tokens per turn (each step resends the prompt and tools):
 

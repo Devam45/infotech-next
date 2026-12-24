@@ -1196,6 +1196,22 @@ export const en = {
         price_order: "“Price from” must be less than or equal to “Price up to”.",
       } as Record<string, string>,
     },
+    photoFill: {
+      title: "Fill in from photos",
+      hint: "Add a photo of the product and one of its label or box. The AI reads them and fills in the form; you check it, then add price and stock. Labels can show a serial number, so only the first photo goes on the website unless you tick the other.",
+      add: "Add photo",
+      fill: "Fill in the form",
+      reading: "Working…",
+      onSite: "Show on website",
+      photoAlt: "Photo {n}",
+      removePhoto: "Remove photo {n}",
+      done: "Filled in from the photos. Check every field, then add price and stock.",
+      noProduct: "I couldn't see a product in these photos. Try a closer, brighter one.",
+      badImage: "That file can't be used. Use a JPEG, PNG or WebP photo.",
+      unavailable:
+        "The AI can't read photos right now. Try again in a minute, or fill in the form yourself.",
+      uploadFailed: "The product is saved, but its photos weren't uploaded. Add them again below.",
+    },
     images: {
       title: "Photos",
       add: "Add photos",

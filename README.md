@@ -21,12 +21,14 @@
 - **Ask the shop's assistant**: "a laptop for college under ₹50k" searches the live inventory semantically; "my printer shows offline" is answered from the shop's own guides (RAG), with sources shown.
 - **Leave a request in the chat**: buying interest becomes a lead and a repair becomes a ticket, each with a reference code and the consent notice; the owner is emailed at once.
 - **Browse the shop**: inventory with price ranges (prices are confirmed in person), repair gallery, reviews, FAQs, live opening hours; WhatsApp and call are one tap away everywhere.
+- **Ask from your own AI app**: AI apps that support MCP can look up stock, shop hours and FAQs through the public, read-only MCP server at `/api/mcp` ([ADR-017](./docs/04-adr/ADR-017-public-mcp-server.md)).
 - **Three languages, first-class**: the whole UI, plus AI translation of the owner's content and replies in the customer's language.
 
 **For the owner (admin, phone-first, installable on the home screen)**
 
 - **Inbox** of leads and repair tickets with statuses, **chat transcripts**, **insights** (conversion, languages, model health, answer ratings).
 - **Products, gallery, reviews, FAQs and shop settings**: phone, address, hours, brands; nothing about the shop is hardcoded.
+- **Photo to listing**: a photo of the product and its label fills in the new-product form; the owner checks it and adds price and stock.
 - **Copilot**: the owner asks in plain words; the AI proposes changes that only apply after approval, with an audit log.
 - **AI assistant on/off switch**: pausing it routes customers to WhatsApp or a call, with no model calls.
 - **Privacy requests**: find, export or delete a customer's data (India's DPDP Act 2023).

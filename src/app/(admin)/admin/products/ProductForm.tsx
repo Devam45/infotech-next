@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, startTransition } from "react";
+import { useActionState, startTransition, useState } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFormStatus } from "react-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { ProductFormSchema, type ProductFormValues } from "@/core/services/product-schema";
 import { saveProductAction, type SaveProductState } from "./actions";
+import { PhotoFill, type PhotoDraft } from "./PhotoFill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,10 +93,25 @@ export function ProductForm({ categories, product, back }: Props) {
   });
   useUnsavedChangesWarning(form.formState.isDirty, t.admin.common.unsavedChanges);
 
-  const { fields, append, remove } = useFieldArray({
+  const [sitePhotos, setSitePhotos] = useState<File[]>([]);
+
+  const { fields, append, remove, replace } = useFieldArray({
     control: form.control,
     name: "specs",
   });
+
+  /** Fills only what is still empty: whatever the owner typed stays. */
+  function applyDraft(draft: PhotoDraft) {
+    const now = form.getValues();
+    for (const field of ["name", "brand", "model", "category_id", "description"] as const) {
+      const value = draft[field];
+      if (value && !now[field])
+        form.setValue(field, value, { shouldDirty: true, shouldValidate: true });
+    }
+    const typed = now.specs.filter((s) => s.key.trim() || s.value.trim());
+    const has = new Set(typed.map((s) => s.key.trim().toLowerCase()));
+    replace([...typed, ...draft.specs.filter((s) => !has.has(s.key.toLowerCase()))]);
+  }
 
   // Bridge: react-hook-form handles validation client-side, then we submit a
   // single FormData with the validated JSON payload to the server action.
@@ -104,6 +120,7 @@ export function ProductForm({ categories, product, back }: Props) {
     fd.set("payload", JSON.stringify(values));
     if (product) fd.set("id", product.id);
     if (back) fd.set("back", back);
+    for (const photo of sitePhotos) fd.append("photo", photo);
     // Call the server action directly. useActionState's wrapper handles errors.
     startTransition(() => formAction(fd));
   }
@@ -126,6 +143,8 @@ export function ProductForm({ categories, product, back }: Props) {
           {serverState.error}
         </div>
       )}
+
+      {!product && <PhotoFill onDraft={applyDraft} onSitePhotos={setSitePhotos} />}
 
       {/* Name */}
       <div className="space-y-1">

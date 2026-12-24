@@ -60,6 +60,8 @@ const nextConfig = {
 
   // ── Experimental ──────────────────────────────────────────────────────────
   experimental: {
+    // Saving a new product can carry two photos of up to 0.5 MB (default: 1 MB).
+    serverActions: { bodySizeLimit: "2mb" },
     staleTimes: {
       dynamic: 0,
       static: 180,

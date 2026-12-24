@@ -111,6 +111,10 @@ const serverSchema = z.object({
   // writer's. No fallback, not onto the writer and not onto the live chat's models:
   // when it's spent or refusing, a case is inconclusive and the run re-runs later.
   WORKSHOP_JUDGE_MODELS: z.string().default("google:gemini-3-flash-preview"),
+  // Reads product photos into a draft listing for the owner ("provider:model",
+  // must accept images; empty turns it off). No backup model: the owner can
+  // always fill the form by hand.
+  PRODUCT_PHOTO_MODEL: z.string().default("groq:qwen/qwen3.8-27b"),
   // Prompt-injection guard for customer messages ("provider:model"; empty
   // turns it off). Scores at or above the threshold restrict that turn.
   PROMPT_GUARD_MODEL: z.string().default("groq:meta-llama/llama-prompt-guard-2-86m"),
@@ -192,6 +196,8 @@ const serverSchema = z.object({
 
   // Analytics beacons (/api/events): requests per IP per minute.
   EVENTS_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(60),
+  // Public MCP server (/api/mcp): requests per IP per minute.
+  MCP_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(60),
 
   // Upstash Redis (REST): when both are set, chat and login limits are
   // shared across all serverless instances instead of per instance.
@@ -280,10 +286,12 @@ function buildEnv() {
         LOGIN_MAX_ATTEMPTS: process.env.LOGIN_MAX_ATTEMPTS || undefined,
         LOGIN_WINDOW_MS: process.env.LOGIN_WINDOW_MS || undefined,
         LOGIN_ACCOUNT_HOURLY_MAX: process.env.LOGIN_ACCOUNT_HOURLY_MAX || undefined,
+        MCP_RATE_LIMIT_PER_MIN: process.env.MCP_RATE_LIMIT_PER_MIN || undefined,
         EVENTS_RATE_LIMIT_PER_MIN: process.env.EVENTS_RATE_LIMIT_PER_MIN || undefined,
         UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL || undefined,
         UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN || undefined,
         // Not `|| undefined`: an empty value switches the model off.
+        PRODUCT_PHOTO_MODEL: process.env.PRODUCT_PHOTO_MODEL,
         PROMPT_GUARD_MODEL: process.env.PROMPT_GUARD_MODEL,
         PROMPT_GUARD_THRESHOLD: process.env.PROMPT_GUARD_THRESHOLD || undefined,
         SAFEGUARD_MODEL: process.env.SAFEGUARD_MODEL,
