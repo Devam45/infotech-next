@@ -88,7 +88,4 @@ Second number: +91 93219 26241
 Email: rjdixit@yahoo.com
 
 **Hours:**
-Monday: 10:00 AM – 1:00 PM (half day)
-Tuesday to Sunday: 10:00 AM – 1:30 PM and 2:00 PM – 9:00 PM
-
-We close for a short lunch break from 1:30 PM to 2 PM, Tuesday to Sunday.
+Monday to Sunday: 10:00 AM – 8:00 PM, with no lunch break.

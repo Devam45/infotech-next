@@ -67,5 +67,4 @@ Monitors, keyboards, mice, headsets, webcams, UPS, networking equipment, pen dri
 **दूसरा नंबर:** +91 93219 26241
 
 **Timing:**
-सोमवार: सुबह 10 बजे से 1 बजे तक (half day)
-मंगल से रविवार: सुबह 10 बजे से दोपहर 1:30 बजे तक, और दोपहर 2 बजे से रात 9 बजे तक
+सोमवार से रविवार: सुबह 10 बजे से रात 8 बजे तक, बिना lunch break के
