@@ -37,3 +37,7 @@ The shop's customer base in Kalyan, Maharashtra is bilingual in English and Hind
 
 - Marathi-only-speaking customers (rare in Kalyan, but exist) underserved at launch
 - Two languages still doubles testing
+
+## Update, December 2026: an address per language
+
+Hindi and Marathi pages now have their own addresses (`/hi/…`, `/mr/…`), so search engines can list them; before, the language lived only in a cookie, which search engines don't send. English keeps the plain addresses, and links inside the site stay plain: the cookie keeps the visitor's language. The middleware shows the same page for all three addresses, every page names its other languages (`hreflang`) and the sitemap lists them. Admin, login and API addresses have no language version.

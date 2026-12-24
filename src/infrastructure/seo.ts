@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import { env } from "@/infrastructure/env";
 import { getShopSettings } from "@/infrastructure/shop-settings";
 import { getI18n } from "@/i18n/server";
-import { LOCALE_META } from "@/i18n/config";
+import { LOCALES, LOCALE_META, localePath } from "@/i18n/config";
 import { interpolate } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ShopSettings, Weekday } from "@/ports/types";
@@ -37,6 +37,14 @@ export function siteDescription(t: Dictionary, s: ShopSettings): string {
   return interpolate(t.meta.siteDescription, seoVars(s));
 }
 
+/** The page's address in every language, for search engines (hreflang). */
+export function languageAlternates(path: string): Record<string, string> {
+  return {
+    ...Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}${localePath(l, path)}`])),
+    "x-default": `${SITE_URL}${path}`,
+  };
+}
+
 interface PageMetadataOptions {
   /** Title template from the dictionary; `{vars}` are filled from settings. */
   title: string;
@@ -55,7 +63,7 @@ export async function pageMetadata(opts: PageMetadataOptions): Promise<Metadata>
   const title = interpolate(opts.title, vars);
   const description = interpolate(opts.description, vars);
   const fullTitle = `${title} — ${settings.short_name}`;
-  const url = `${SITE_URL}${opts.path}`;
+  const url = `${SITE_URL}${localePath(locale, opts.path)}`;
   const image = opts.image ?? OG_IMAGE_URL;
 
   return {
@@ -63,7 +71,7 @@ export async function pageMetadata(opts: PageMetadataOptions): Promise<Metadata>
     title: { absolute: fullTitle },
     description,
     metadataBase: new URL(SITE_URL),
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languageAlternates(opts.path) },
     openGraph: {
       title: fullTitle,
       description,

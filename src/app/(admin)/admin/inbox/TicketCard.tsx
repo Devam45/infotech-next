@@ -1,6 +1,9 @@
 "use client";
 
+import { Star } from "lucide-react";
 import type { Conversation, Ticket, TicketStatus } from "@/ports/types";
+import { useShop } from "@/components/providers/ShopProvider";
+import { whatsappUrl } from "@/lib/shop";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
@@ -26,11 +29,15 @@ const ORDER: TicketStatus[] = ["new", "in_progress", "completed", "cancelled"];
 export function TicketCard({
   ticket,
   conversation,
+  reviewUrl,
 }: {
   ticket: Ticket;
   conversation: Conversation | null;
+  /** The shop's "leave a review" link on Google; no review button without it. */
+  reviewUrl?: string;
 }) {
   const { t } = useI18n();
+  const shop = useShop();
   const ib = t.admin.inbox;
   const device = ib.devices[ticket.device_type];
   const statuses: StatusOption<TicketStatus>[] = ORDER.map((s) => ({
@@ -78,6 +85,25 @@ export function TicketCard({
       <p className="text-muted-foreground">{ticket.problem_description}</p>
       {ticket.preferred_time && (
         <p className="text-[13px] text-muted-foreground">⏰ {ticket.preferred_time}</p>
+      )}
+      {reviewUrl && ticket.status === "completed" && (
+        <a
+          href={whatsappUrl(
+            ticket.customer_phone,
+            interpolate(ib.reviewWhatsapp, {
+              name: ticket.customer_name,
+              shop: shop.shop_name,
+              device,
+              url: reviewUrl,
+            }),
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-amber-50 px-3.5 font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300"
+        >
+          <Star className="h-4 w-4" aria-hidden="true" />
+          {ib.askReview}
+        </a>
       )}
     </InboxCard>
   );

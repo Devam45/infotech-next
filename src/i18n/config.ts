@@ -1,9 +1,10 @@
 /**
  * Locale configuration — pure, importable from server and client code.
  *
- * The site language is chosen by the visitor (header switcher) and stored
- * in a cookie; first visits fall back to the browser's Accept-Language.
- * URLs stay the same across languages.
+ * Public pages have an address per language: /faq, /hi/faq, /mr/faq. The
+ * middleware shows the same page for all three and stores the language in a
+ * cookie. Addresses without a language follow that cookie, then the browser's
+ * Accept-Language (search engines send none and get English).
  */
 
 export const LOCALES = ["en", "hi", "mr"] as const;
@@ -11,6 +12,13 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "iss_locale";
+export const LOCALE_COOKIE_OPTIONS = {
+  path: "/",
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: "lax",
+} as const;
+/** Request header the middleware sets on /hi and /mr addresses. */
+export const LOCALE_HEADER = "x-locale";
 
 export interface LocaleMeta {
   /** Name of the language in that language, for the switcher. */
@@ -29,6 +37,19 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
+}
+
+/** "/hi/faq" → hi and "/faq". English has no prefix: any other address → null and itself. */
+export function splitLocalePath(pathname: string): { locale: Locale | null; path: string } {
+  const [, first, ...rest] = pathname.split("/");
+  if (!isLocale(first) || first === DEFAULT_LOCALE) return { locale: null, path: pathname };
+  return { locale: first, path: `/${rest.join("/")}` };
+}
+
+/** The address of a page in one language, e.g. "/faq" → "/hi/faq". */
+export function localePath(locale: Locale, path: string): string {
+  if (locale === DEFAULT_LOCALE) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }
 
 /**

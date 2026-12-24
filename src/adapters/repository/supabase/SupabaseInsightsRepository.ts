@@ -4,12 +4,19 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { IInsightsRepository, InsightTurn, InsightsRows } from "@/ports/IInsightsRepository";
+import type {
+  IInsightsRepository,
+  InsightPageView,
+  InsightTurn,
+  InsightsRows,
+} from "@/ports/IInsightsRepository";
 import { getSupabaseAdminClient } from "./client";
 import { translateSupabaseError } from "./errors";
 
 const MAX_ROWS = 20_000;
 const IN_BATCH = 200;
+/** Supabase returns at most this many rows per request, whatever the limit asked for. */
+const API_PAGE = 1000;
 
 function chunks<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -24,6 +31,27 @@ export class SupabaseInsightsRepository implements IInsightsRepository {
     this.db = client ?? getSupabaseAdminClient();
   }
 
+  // shortcut: reads up to MAX_ROWS page views, 1,000 at a time; count them in
+  // the database (an SQL function) once a period has more than that.
+  private async pageViews(fromIso: string): Promise<InsightPageView[]> {
+    const views: InsightPageView[] = [];
+    for (let start = 0; start < MAX_ROWS; start += API_PAGE) {
+      const { data, error } = await this.db
+        .from("analytics_events")
+        .select("session_id, path:properties->>path, source:properties->>source")
+        .eq("name", "page_viewed")
+        .not("properties->>path", "is", null)
+        .gte("created_at", fromIso)
+        .order("created_at")
+        .order("id")
+        .range(start, start + API_PAGE - 1);
+      if (error) translateSupabaseError(error, "load insights page views");
+      views.push(...((data ?? []) as InsightPageView[]));
+      if ((data ?? []).length < API_PAGE) break;
+    }
+    return views;
+  }
+
   async load(fromIso: string): Promise<InsightsRows> {
     const turnsQuery = this.db
       .from("chat_turns")
@@ -35,9 +63,8 @@ export class SupabaseInsightsRepository implements IInsightsRepository {
       .limit(MAX_ROWS);
     const escalationsQuery = this.db
       .from("analytics_events")
-      .select("session_id")
+      .select("session_id, surface")
       .eq("name", "escalation_clicked")
-      .eq("surface", "chat")
       .gte("created_at", fromIso)
       .limit(MAX_ROWS);
     const searchesQuery = this.db
@@ -68,15 +95,17 @@ export class SupabaseInsightsRepository implements IInsightsRepository {
       .gte("created_at", fromIso)
       .limit(MAX_ROWS);
 
-    const [turns, escalations, searches, leads, tickets, feedback, quality] = await Promise.all([
-      turnsQuery,
-      escalationsQuery,
-      searchesQuery,
-      leadsQuery,
-      ticketsQuery,
-      feedbackQuery,
-      qualityQuery,
-    ]);
+    const [turns, escalations, searches, leads, tickets, feedback, quality, pageViews] =
+      await Promise.all([
+        turnsQuery,
+        escalationsQuery,
+        searchesQuery,
+        leadsQuery,
+        ticketsQuery,
+        feedbackQuery,
+        qualityQuery,
+        this.pageViews(fromIso),
+      ]);
     for (const [label, r] of [
       ["turns", turns],
       ["escalations", escalations],
@@ -133,7 +162,13 @@ export class SupabaseInsightsRepository implements IInsightsRepository {
     return {
       turns: turnRows,
       conversations: conversations as InsightsRows["conversations"],
-      escalatedSessions: new Set((escalations.data ?? []).map((e) => e.session_id as string)),
+      escalatedSessions: new Set(
+        (escalations.data ?? [])
+          .filter((e) => e.surface === "chat")
+          .map((e) => e.session_id as string),
+      ),
+      contactedSessions: new Set((escalations.data ?? []).map((e) => e.session_id as string)),
+      pageViews,
       leads: leadRows.map((l) => ({ ...l, first_contacted_at: contacted.get(l.id) ?? null })),
       ticketConversationIds: new Set((tickets.data ?? []).map((t) => t.conversation_id as string)),
       feedback: (feedback.data ?? []) as InsightsRows["feedback"],

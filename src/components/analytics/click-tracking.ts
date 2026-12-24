@@ -18,6 +18,7 @@ import {
   type AnalyticsEventName,
   type AnalyticsSurface,
 } from "@/core/domain/analytics-events";
+import { splitLocalePath } from "@/i18n/config";
 
 export interface ClickEvent {
   name: AnalyticsEventName;
@@ -33,11 +34,12 @@ export function isTrackedPath(pathname: string): boolean {
 
 /** Surface for events that don't come from a marked region. */
 export function pageSurface(pathname: string): AnalyticsSurface {
-  if (pathname === "/") return "home";
-  if (pathname.startsWith("/inventory/")) return "product";
-  if (pathname.startsWith("/inventory")) return "inventory";
-  for (const s of ["contact", "faq", "about", "gallery"] as const) {
-    if (pathname.startsWith(`/${s}`)) return s;
+  const { path } = splitLocalePath(pathname);
+  if (path === "/") return "home";
+  if (path.startsWith("/inventory/")) return "product";
+  if (path.startsWith("/inventory")) return "inventory";
+  for (const s of ["repairs", "contact", "faq", "about", "gallery"] as const) {
+    if (path.startsWith(`/${s}`)) return s;
   }
   return "other";
 }

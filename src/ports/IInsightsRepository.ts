@@ -55,11 +55,21 @@ export interface InsightSearch {
   result_count: number;
 }
 
+export interface InsightPageView {
+  session_id: string;
+  path: string;
+  /** Host name of the other site the visit came from; only on its first page. */
+  source: string | null;
+}
+
 export interface InsightsRows {
   turns: InsightTurn[];
   conversations: InsightConversation[];
   /** Sessions with an escalation_clicked event from the chat surface. */
   escalatedSessions: Set<string>;
+  /** Sessions that tapped WhatsApp or call anywhere on the site. */
+  contactedSessions: Set<string>;
+  pageViews: InsightPageView[];
   leads: InsightLead[];
   ticketConversationIds: Set<string>;
   feedback: InsightFeedback[];

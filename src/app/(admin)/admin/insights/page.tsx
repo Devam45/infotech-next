@@ -60,6 +60,16 @@ export default async function InsightsPage(props: PageProps) {
     logger.warn("insights unavailable", { err: err instanceof Error ? err.message : String(err) });
   }
 
+  // Product pages are listed by name, not by id.
+  const productNames = new Map(
+    (data?.visitors.pages.length
+      ? await container.productRepository.find({}).catch(() => [])
+      : []
+    ).map((p) => [p.id, p.name]),
+  );
+  const pageLabel = (path: string) =>
+    productNames.get(/\/inventory\/([^/]+)$/.exec(path)?.[1] ?? "") ?? path;
+
   // Kept separately: when Insights fails to load, this is what explains why.
   const problems = await container.errorLog.summarize(from).catch(() => null);
 
@@ -98,6 +108,43 @@ export default async function InsightsPage(props: PageProps) {
           </a>
         </div>
       </div>
+
+      {data && (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Kpi
+              label={i.kpis.visits}
+              value={String(data.visitors.visits)}
+              detail={interpolate(i.kpis.pageViews, { count: data.visitors.pageViews })}
+            />
+            <Kpi
+              label={i.kpis.visitContact}
+              value={pct(data.visitors.contacted)}
+              detail={of(data.visitors.contacted)}
+            />
+          </div>
+          {data.visitors.visits > 0 && (
+            <div className="grid gap-3 lg:grid-cols-2">
+              <Section title={i.sections.pages}>
+                <BarList
+                  rows={data.visitors.pages.map((p) => ({
+                    label: pageLabel(p.path),
+                    count: p.count,
+                  }))}
+                />
+              </Section>
+              <Section title={i.sections.sources}>
+                <BarList
+                  rows={data.visitors.sources.map((s) => ({
+                    label: s.source ?? i.directSource,
+                    count: s.count,
+                  }))}
+                />
+              </Section>
+            </div>
+          )}
+        </>
+      )}
 
       {!data ? (
         <div className="rounded-md border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">

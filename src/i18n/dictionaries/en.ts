@@ -95,6 +95,7 @@ export const en = {
   nav: {
     home: "Home",
     inventory: "Inventory",
+    repairs: "Repairs",
     gallery: "Gallery",
     about: "About",
     contact: "Contact",
@@ -522,6 +523,176 @@ export const en = {
     allContact: "See all contact options",
   },
 
+  repairs: {
+    meta: {
+      title: "Laptop, Desktop, Printer & CCTV Repairs in {locality}",
+      description:
+        "{shortName} repairs laptops, desktops, printers and CCTV systems in {locality}. You know the fault, the cost and the time before any work starts.",
+    },
+    title: "Repairs at our {locality} shop.",
+    subtitle:
+      "Bring your device in, or describe the problem on WhatsApp first. You hear what's wrong, what it costs and how long it takes before we start.",
+    other: "Other repairs",
+    jobsTitle: "What we fix",
+    timesTitle: "How long it takes",
+    stepsTitle: "How a repair works",
+    steps: [
+      {
+        title: "Tell us the problem",
+        body: "Describe it on WhatsApp, or bring the device and its charger to the shop. You don't need the original box.",
+      },
+      {
+        title: "{owner} checks it",
+        body: "Simple faults often take a few minutes to find. Difficult ones can take a day or two. The check is free in most cases, and we tell you first if it isn't.",
+      },
+      {
+        title: "You decide",
+        body: "We tell you the fault, the cost and the time. If something else turns up during the repair, we call you before doing more.",
+      },
+      {
+        title: "We repair it and call you",
+        body: "You pay when you collect. If the same fault comes back within a reasonable time, we look at it again without charging twice.",
+      },
+    ],
+    finalTitle: "Not sure what's wrong?",
+    finalBody:
+      "Describe it on WhatsApp. We can often tell from that whether we can fix it and roughly what it will cost.",
+    devices: {
+      laptop: {
+        name: "Laptop repair",
+        title: "Laptop repair in {locality}",
+        description:
+          "Laptop repair in {locality}: cracked screens, batteries, keyboards, charging ports, overheating, SSD and RAM upgrades, Windows and data recovery.",
+        intro:
+          "From a cracked screen to a laptop that won't charge, we repair the brands we sell and many others.",
+        jobs: [
+          {
+            title: "Screen",
+            body: "Cracked screens, backlight failure and faulty display cables.",
+          },
+          {
+            title: "Battery and charging",
+            body: "New batteries, and repairs to loose or dead charging ports.",
+          },
+          {
+            title: "Keyboard and hinges",
+            body: "Dead or sticking keys, full keyboard replacement and broken hinges.",
+          },
+          {
+            title: "Overheating",
+            body: "Fan cleaning and new thermal paste when the laptop runs hot or loud.",
+          },
+          {
+            title: "SSD and RAM upgrades",
+            body: "More memory, or an SSD in place of a slow hard disk.",
+          },
+          {
+            title: "Windows and data",
+            body: "Windows installation, virus removal, and data recovery from failing drives.",
+          },
+        ],
+        times: [
+          {
+            title: "Often the same day",
+            body: "Screens for common models when we have the part, keyboards, RAM and SSD upgrades, Windows and virus removal.",
+          },
+          {
+            title: "1 to 3 days",
+            body: "Charging ports, hinges, data recovery, and parts we need to find.",
+          },
+          { title: "3 to 7 days", body: "Parts that must be ordered, and motherboard work." },
+        ],
+        note: "Still under warranty? The brand's service centre does that repair, and we help you with the claim. We don't repair MacBooks, phones or tablets.",
+        whatsapp: "Hi! My laptop needs a repair. The problem is: ",
+      },
+      desktop: {
+        name: "Desktop PC repair",
+        title: "Desktop PC repair in {locality}",
+        description:
+          "Desktop PC repair and upgrades in {locality}: power supply, motherboard, graphics card, RAM, SSD, Windows, virus removal and data recovery.",
+        intro:
+          "A PC that won't start, keeps restarting or has become slow: we find the faulty part and replace it.",
+        jobs: [
+          {
+            title: "Won't start or keeps restarting",
+            body: "Power supply, RAM, motherboard and graphics card replacement.",
+          },
+          { title: "Slow PC", body: "More RAM, or an SSD in place of a hard disk." },
+          { title: "Cleaning", body: "Dust removal and general maintenance." },
+          {
+            title: "Windows and viruses",
+            body: "Windows installation, virus removal and clean-up.",
+          },
+          { title: "Lost files", body: "Data recovery from failing drives." },
+          {
+            title: "Custom PCs",
+            body: "New PCs put together for gaming, video editing or office billing.",
+          },
+        ],
+        times: [
+          { title: "Often the same day", body: "RAM and SSD upgrades, Windows and virus removal." },
+          { title: "1 to 3 days", body: "Data recovery, and parts we need to find." },
+          { title: "3 to 7 days", body: "Parts that must be ordered, and motherboard work." },
+        ],
+        note: "Still under warranty? The brand's service centre does that repair, and we help you with the claim. We don't repair iMacs.",
+        whatsapp: "Hi! My desktop PC needs a repair. The problem is: ",
+      },
+      printer: {
+        name: "Printer repair",
+        title: "Printer repair in {locality}",
+        description:
+          "Printer repair in {locality}: paper jams, faded or streaky prints, ink and toner problems, connection and driver trouble. Often done the same day.",
+        intro:
+          "Paper jams, streaky prints, or a printer your computer can't find: bring it in and we find out why.",
+        jobs: [
+          { title: "Paper jams", body: "Clearing jams and replacing worn rollers." },
+          { title: "Faded or streaky prints", body: "Print head cleaning and replacement." },
+          {
+            title: "Ink and toner",
+            body: "Cartridge and toner problems, and new cartridges, genuine or compatible.",
+          },
+          { title: "Not connecting", body: "Connection and driver problems." },
+          { title: "Servicing", body: "General cleaning and servicing." },
+        ],
+        times: [
+          { title: "Often the same day", body: "Most printer problems." },
+          { title: "1 to 3 days", body: "Parts we need to find." },
+          { title: "3 to 7 days", body: "Parts that must be ordered." },
+        ],
+        note: "We also sell HP, Canon, Epson and Brother printers for homes and offices.",
+        whatsapp: "Hi! My printer needs a repair. The problem is: ",
+      },
+      cctv: {
+        name: "CCTV installation and repair",
+        title: "CCTV installation and repair in {locality}",
+        description:
+          "CCTV installation and repair in and around {locality}: new cameras, DVR and NVR set-up, cable and power faults, and viewing from your phone.",
+        intro:
+          "We supply, install and repair CCTV for homes and small businesses in and around {locality}.",
+        jobs: [
+          {
+            title: "New cameras",
+            body: "Supply and installation, and moving cameras to a better spot.",
+          },
+          { title: "Recorder problems", body: "DVR and NVR set-up and fault finding." },
+          { title: "No picture", body: "Cable and power faults." },
+          {
+            title: "Viewing from your phone",
+            body: "Set-up so you can see your cameras when you're away.",
+          },
+        ],
+        times: [
+          {
+            title: "Work at your place",
+            body: "We agree the day and time with you before we come.",
+          },
+        ],
+        note: "We also supply and set up network equipment for homes and small offices.",
+        whatsapp: "Hi! I need help with CCTV. What I need is: ",
+      },
+    },
+  },
+
   gallery: {
     eyebrow: "Our work",
     title: "Before & after.",
@@ -620,7 +791,7 @@ export const en = {
     intro:
       "We're a small family-run shop, not a data company. This page explains what we collect when you interact with us, why, who processes it, and how to have it changed or deleted.",
     lastUpdated: "Last updated: {date}",
-    updatedDate: "September 2026",
+    updatedDate: "December 2026",
     englishPrevails: "",
     sections: [
       {
@@ -629,7 +800,7 @@ export const en = {
       },
       {
         title: "2. What we collect",
-        body: "- **When you message us** (WhatsApp, email, phone): your name, contact details and your message, including any photos of a device.\n- **When you use the AI assistant**: the messages you type or dictate, the assistant's replies, the language you use, and — only if you choose to share them — your name, phone number and what you need. Voice input is converted to text by your browser; we never receive audio.\n- **When you become a customer**: your name, contact details, the items or services involved and a GST billing name if requested. Card details are handled by your bank or payment app, never stored by us.\n- **When you browse the site**: standard hosting logs (IP address, browser, pages visited) kept by our hosting provider for security.\n- **How the assistant and site are used**: anonymous usage events linked to a random ID, not to your name — for example opening the chat, tapping WhatsApp or call, catalogue searches (including the words searched), thumbs-up / thumbs-down ratings of answers, and technical details of each reply (which AI model answered, how long it took, its length). We don't store your IP address with any of these.",
+        body: "- **When you message us** (WhatsApp, email, phone): your name, contact details and your message, including any photos of a device.\n- **When you use the AI assistant**: the messages you type or dictate, the assistant's replies, the language you use, and — only if you choose to share them — your name, phone number and what you need. Voice input is converted to text by your browser; we never receive audio.\n- **When you become a customer**: your name, contact details, the items or services involved and a GST billing name if requested. Card details are handled by your bank or payment app, never stored by us.\n- **When you browse the site**: standard hosting logs (IP address, browser, pages visited) kept by our hosting provider for security.\n- **How the assistant and site are used**: anonymous usage events linked to a random ID, not to your name — for example the pages you open and the name of the website that sent you here (never what you searched for there), opening the chat, tapping WhatsApp or call, catalogue searches (including the words searched), thumbs-up / thumbs-down ratings of answers, and technical details of each reply (which AI model answered, how long it took, its length). We don't store your IP address with any of these.",
       },
       {
         title: "3. Why we collect it",
@@ -649,7 +820,7 @@ export const en = {
       },
       {
         title: "7. Cookies and local storage",
-        body: "We use only what the site needs: your language choice and light/dark theme preference, and — if you use the assistant — a random chat ID (which also groups the anonymous usage events described above), your answer ratings and a copy of your current chat, kept only in this browser tab so it survives a refresh. It is cleared when you close the tab, after 30 minutes without a message, or whenever you choose “New conversation”.\n\nWe do not use advertising trackers, Google Analytics or Facebook Pixel.",
+        body: "We use only what the site needs: your language choice and light/dark theme preference, a random ID for this browser tab (which groups the anonymous usage events described above), and — if you use the assistant — your answer ratings and a copy of your current chat, kept only in this browser tab so it survives a refresh. It is cleared when you close the tab, after 30 minutes without a message, or whenever you choose “New conversation”.\n\nWe do not use advertising trackers, Google Analytics or Facebook Pixel.",
       },
       {
         title: "8. Your rights",
@@ -755,6 +926,7 @@ export const en = {
       },
     },
     insights: {
+      directSource: "Direct or unknown",
       unavailable: "Insights need database migrations 0005 and 0006 (see the setup guide).",
       tableView: "Show as table",
       day: "Day",
@@ -775,6 +947,9 @@ export const en = {
       problemError: "Error",
       problemWarning: "Warning",
       kpis: {
+        visits: "Visits",
+        pageViews: "{count} pages opened",
+        visitContact: "Tapped WhatsApp or call",
         chats: "Chats handled",
         turns: "Messages answered",
         answerRate: "Answer success",
@@ -793,6 +968,8 @@ export const en = {
         zeroResults: "Searches with no result",
       },
       sections: {
+        pages: "Most opened pages",
+        sources: "Where visits come from",
         daily: "Messages per day",
         models: "Which model answered",
         languages: "Languages",
@@ -1057,6 +1234,9 @@ export const en = {
       ticketNotesPlaceholder: "Private notes about this repair",
       requirements: "Details",
       ticketWhatsapp: "Hi {name}, about your {device} repair —",
+      askReview: "Ask for a Google review",
+      reviewWhatsapp:
+        "Hi {name}, this is {shop}. Thank you for trusting us with your {device}. If you have a minute, a Google review helps other people find the shop: {url}",
       open: "Open",
       closed: "Closed",
       searchLabel: "Search by name or phone",

@@ -31,6 +31,8 @@ function input(over: Partial<InsightsInput> = {}): InsightsInput {
     turns: [],
     conversations: [],
     escalatedSessions: new Set(),
+    contactedSessions: new Set(),
+    pageViews: [],
     leads: [],
     ticketConversationIds: new Set(),
     feedback: [],
@@ -226,5 +228,40 @@ describe("computeInsights (kpi-definitions.md)", () => {
     expect(empty.answerSuccess.rate).toBeNull();
     expect(empty.firstTokenP50).toBeNull();
     expect(empty.modes).toEqual([]);
+  });
+});
+
+describe("visitors", () => {
+  const { visitors } = computeInsights(
+    input({
+      pageViews: [
+        { session_id: "s1", path: "/", source: "google.com" },
+        { session_id: "s1", path: "/faq", source: null },
+        { session_id: "s2", path: "/", source: "google.com" },
+        { session_id: "s3", path: "/", source: null },
+      ],
+      // s9 tapped WhatsApp but its page views are outside the window.
+      contactedSessions: new Set(["s1", "s9"]),
+    }),
+  );
+
+  it("counts one visit per session, however many pages it opened", () => {
+    expect(visitors.visits).toBe(3);
+    expect(visitors.pageViews).toBe(4);
+  });
+
+  it("contact rate: visits that tapped WhatsApp or call", () => {
+    expect(visitors.contacted).toEqual({ count: 1, total: 3, rate: 1 / 3 });
+  });
+
+  it("ranks pages by views and sources by visits", () => {
+    expect(visitors.pages).toEqual([
+      { path: "/", count: 3 },
+      { path: "/faq", count: 1 },
+    ]);
+    expect(visitors.sources).toEqual([
+      { source: "google.com", count: 2 },
+      { source: null, count: 1 },
+    ]);
   });
 });
