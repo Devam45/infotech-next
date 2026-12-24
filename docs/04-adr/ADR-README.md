@@ -20,6 +20,7 @@
 | [ADR-014](./ADR-014-data-protection.md)                 | Data protection in the database (DPDP Act 2023)          | Accepted              |
 | [ADR-015](./ADR-015-ai-governance.md)                   | AI governance: versioned changes, gates, kill switch     | Accepted              |
 | [ADR-016](./ADR-016-workshop-assistant.md)              | Workshop assistant: shop memory, evidence-cited answers  | Accepted              |
+| [ADR-017](./ADR-017-public-mcp-server.md)               | A public, read-only MCP server                           | Accepted              |
 
 ## ADR Template
 

@@ -11,6 +11,8 @@ import { logger } from "@/lib/logger";
 import { ProductFormSchema, type ProductFormValues } from "@/core/services/product-schema";
 import type { ProductInput } from "@/ports/types";
 import { z } from "zod";
+import { readImageUpload } from "@/lib/image-upload";
+import { MAX_PRODUCT_PHOTOS } from "@/ports/IProductPhotoReader";
 import { productListUrl } from "./list-url";
 
 export interface SaveProductState {
@@ -42,6 +44,23 @@ function toProductInput(v: ProductFormValues): ProductInput {
     is_active: v.is_active,
     embedding_text: null, // The service overwrites this implicitly via the vector upsert
   };
+}
+
+/** Adds the photos picked while creating a product, in order: the first becomes the main one. */
+async function addNewProductPhotos(productId: string, formData: FormData): Promise<boolean> {
+  const files = formData.getAll("photo").filter((f) => f instanceof File);
+  try {
+    for (const file of files.slice(0, MAX_PRODUCT_PHOTOS)) {
+      const upload = await readImageUpload(file);
+      if ("error" in upload) throw new Error(upload.error);
+      await container.productImageService.add({ productId, ...upload });
+    }
+    return true;
+  } catch (err) {
+    // The product itself is saved; the edit page asks for the photos again.
+    logger.error("[saveProductAction] photo upload failed", { productId, err });
+    return false;
+  }
 }
 
 export async function saveProductAction(
@@ -77,6 +96,7 @@ export async function saveProductAction(
       before,
       after: input,
     });
+    const photosAdded = id ? true : await addNewProductPhotos(result.product.id, formData);
     revalidatePath("/admin/products");
     revalidatePath("/admin", "layout");
     revalidatePath(`/admin/products/${result.product.id}/edit`);
@@ -90,7 +110,7 @@ export async function saveProductAction(
     redirect(
       id
         ? productListUrl(back, { saved: "1" })
-        : `/admin/products/${result.product.id}/edit?saved=1`,
+        : `/admin/products/${result.product.id}/edit?saved=1${photosAdded ? "" : "&photos=failed"}`,
     );
   } catch (err) {
     // redirect() throws — propagate it. Don't swallow it as an error.

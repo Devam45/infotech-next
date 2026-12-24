@@ -22,12 +22,15 @@ const COLUMNS =
   "id, category_id, name, brand, model, specs, description, price_min, price_max, quantity, condition, is_featured, is_active, embedding_text, created_at, updated_at";
 
 /**
- * Escape Postgres LIKE wildcards (% and _) in user-supplied search input so
- * a query for "50%" doesn't become a wildcard match. Defensive even in
- * admin-only contexts.
+ * PostgREST `or` filter: the name, brand or model contains the words typed, in
+ * order. Only letters, marks (Devanagari vowel signs) and digits pass through,
+ * so filter syntax and wildcards cannot be injected (see customer-search.ts).
  */
-function escapeLike(s: string): string {
-  return s.replace(/[%_]/g, "\\$&");
+function searchFilter(search: string | undefined): string | null {
+  const words = search?.match(/[\p{L}\p{M}\p{N}]+/gu);
+  if (!words) return null;
+  const term = `*${words.join("*")}*`;
+  return `name.ilike.${term},brand.ilike.${term},model.ilike.${term}`;
 }
 
 export class SupabaseProductRepository implements IProductRepository {
@@ -87,10 +90,8 @@ export class SupabaseProductRepository implements IProductRepository {
       query = query.lte("price_max", filter.price_max);
     }
     // INF-048: case-insensitive substring search across name/brand/model
-    if (filter.search && filter.search.trim().length > 0) {
-      const term = escapeLike(filter.search.trim());
-      query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,model.ilike.%${term}%`);
-    }
+    const match = searchFilter(filter.search);
+    if (match) query = query.or(match);
 
     // Default ordering: newest first
     query = query.order("created_at", { ascending: false });
@@ -140,10 +141,8 @@ export class SupabaseProductRepository implements IProductRepository {
     if (filter.price_max !== undefined) {
       query = query.lte("price_max", filter.price_max);
     }
-    if (filter.search && filter.search.trim().length > 0) {
-      const term = escapeLike(filter.search.trim());
-      query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,model.ilike.%${term}%`);
-    }
+    const match = searchFilter(filter.search);
+    if (match) query = query.or(match);
 
     const { count, error } = await query;
     if (error) translateSupabaseError(error, "count products");
