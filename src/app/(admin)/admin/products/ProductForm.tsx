@@ -138,7 +138,7 @@ export function ProductForm({ categories, product, back }: Props) {
       {serverState.error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger"
         >
           {serverState.error}
         </div>
@@ -150,7 +150,7 @@ export function ProductForm({ categories, product, back }: Props) {
       <div className="space-y-1">
         <Label htmlFor="name">{f.name}</Label>
         <Input id="name" {...form.register("name")} />
-        {fieldErr("name") && <p className="text-[13px] text-red-600">{fieldErr("name")}</p>}
+        {fieldErr("name") && <p className="text-[13px] text-danger">{fieldErr("name")}</p>}
       </div>
 
       {/* Brand + Model */}
@@ -188,7 +188,7 @@ export function ProductForm({ categories, product, back }: Props) {
             )}
           />
           {fieldErr("category_id") && (
-            <p className="text-[13px] text-red-600">{fieldErr("category_id")}</p>
+            <p className="text-[13px] text-danger">{fieldErr("category_id")}</p>
           )}
         </div>
         <div className="space-y-1">
@@ -224,7 +224,7 @@ export function ProductForm({ categories, product, back }: Props) {
             })}
           />
           {fieldErr("price_min") && (
-            <p className="text-[13px] text-red-600">{fieldErr("price_min")}</p>
+            <p className="text-[13px] text-danger">{fieldErr("price_min")}</p>
           )}
         </div>
         <div className="space-y-1">

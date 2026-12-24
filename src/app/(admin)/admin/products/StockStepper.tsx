@@ -81,7 +81,7 @@ export function StockStepper({
           aria-live="polite"
           className={cn(
             "min-w-8 text-center font-semibold tabular-nums",
-            value === 0 && "text-red-600",
+            value === 0 && "text-danger",
           )}
         >
           {value}
@@ -96,7 +96,7 @@ export function StockStepper({
         </button>
       </div>
       {failed && (
-        <p role="alert" className="mt-1 text-[13px] text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-1 text-[13px] text-danger">
           {p.stockFailed}
         </p>
       )}

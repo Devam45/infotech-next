@@ -27,8 +27,8 @@ export async function GET() {
       start_url: "/admin",
       scope: "/",
       display: "standalone",
-      background_color: "#12112b",
-      theme_color: "#12112b",
+      background_color: "#0d1526",
+      theme_color: "#0d1526",
       icons: [
         { src: "/admin-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
         { src: "/admin-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

@@ -12,17 +12,14 @@ import { InboxCard, type StatusOption } from "./InboxCard";
 import { updateTicketAction } from "./actions";
 
 const TONES: Record<TicketStatus, string> = {
-  new: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300",
-  in_progress:
-    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
-  completed:
-    "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",
+  new: "border-haze bg-mist text-aqua",
+  in_progress: "border-warm/40 bg-warm/15 text-ink",
+  completed: "border-ok/30 bg-ok/10 text-ok",
   cancelled: "border-border bg-muted text-muted-foreground",
 };
 const URGENCY: Record<Ticket["urgency"], string> = {
-  high: "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300",
-  medium:
-    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
+  high: "border-danger/30 bg-danger/10 text-danger",
+  medium: "border-warm/40 bg-warm/15 text-ink",
   low: "border-border bg-muted text-muted-foreground",
 };
 const ORDER: TicketStatus[] = ["new", "in_progress", "completed", "cancelled"];
@@ -75,7 +72,7 @@ export function TicketCard({
             {interpolate(ib.urgency, { level: ib.urgencyLevels[ticket.urgency] })}
           </span>
           {ticket.is_installation && (
-            <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[13px] font-medium text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300">
+            <span className="rounded-full border border-haze bg-haze px-2 py-0.5 text-[13px] font-medium text-ink">
               {ib.installation}
             </span>
           )}
@@ -103,7 +100,7 @@ export function TicketCard({
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-amber-50 px-3.5 font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300"
+          className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-warm/15 px-3.5 font-semibold text-ink transition-colors hover:bg-warm/25"
         >
           <Star className="h-4 w-4" aria-hidden="true" />
           {ib.askReview}

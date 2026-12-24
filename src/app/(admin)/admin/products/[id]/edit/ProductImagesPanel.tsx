@@ -110,7 +110,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
       {error && (
         <p
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
         >
           {error}
         </p>
@@ -131,7 +131,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt={img.alt_text ?? ""} className="h-full w-full object-cover" />
               {img.is_primary && (
-                <span className="absolute left-1 top-1 rounded bg-blue-600 px-1.5 py-0.5 text-[13px] font-medium text-white">
+                <span className="absolute left-1 top-1 rounded bg-brand px-1.5 py-0.5 text-[13px] font-medium text-brand-ink">
                   {im.primary}
                 </span>
               )}
@@ -139,7 +139,7 @@ export function ProductImagesPanel({ productId, initialImages }: Props) {
                 type="button"
                 onClick={() => handleDelete(img.id)}
                 aria-label={im.remove}
-                className="absolute right-1 top-1 rounded-md bg-white/90 p-1 text-red-700 opacity-0 shadow transition-opacity hover:bg-white group-hover:opacity-100"
+                className="absolute right-1 top-1 rounded-md bg-white/90 p-1 text-danger opacity-0 shadow transition-opacity hover:bg-white group-hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

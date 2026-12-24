@@ -189,12 +189,12 @@ export function InboxCard<S extends string>(props: Props<S>) {
       )}
 
       {state.message && (
-        <p role="status" className="mt-2 text-[13px] text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="mt-2 text-[13px] text-ok">
           {state.message}
         </p>
       )}
       {state.error && (
-        <p role="alert" className="mt-2 text-[13px] text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-2 text-[13px] text-danger">
           {state.error}
         </p>
       )}

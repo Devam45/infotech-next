@@ -7,12 +7,10 @@ import { InboxCard, type StatusOption } from "./InboxCard";
 import { updateLeadAction } from "./actions";
 
 const TONES: Record<LeadStatus, string> = {
-  new: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300",
-  contacted:
-    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
-  qualified:
-    "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300",
-  won: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",
+  new: "border-haze bg-mist text-aqua",
+  contacted: "border-warm/40 bg-warm/15 text-ink",
+  qualified: "border-haze bg-haze text-ink",
+  won: "border-ok/30 bg-ok/10 text-ok",
   lost: "border-border bg-muted text-muted-foreground",
 };
 const ORDER: LeadStatus[] = ["new", "contacted", "qualified", "won", "lost"];

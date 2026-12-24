@@ -73,7 +73,7 @@ export function GalleryGrid({ items }: Props) {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
         >
           {error}
         </div>
@@ -94,7 +94,7 @@ export function GalleryGrid({ items }: Props) {
                   alt={`${item.title} — ${g.before}`}
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-1 top-1 rounded bg-gray-900/80 px-1.5 py-0.5 text-[13px] font-medium text-white">
+                <span className="absolute left-1 top-1 rounded bg-coal/80 px-1.5 py-0.5 text-[13px] font-medium text-white">
                   {g.before}
                 </span>
               </div>
@@ -106,7 +106,7 @@ export function GalleryGrid({ items }: Props) {
                   alt={`${item.title} — ${g.after}`}
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-1 top-1 rounded bg-green-700/90 px-1.5 py-0.5 text-[13px] font-medium text-white">
+                <span className="absolute left-1 top-1 rounded bg-ok px-1.5 py-0.5 text-[13px] font-medium text-white dark:text-coal">
                   {g.after}
                 </span>
               </div>
@@ -144,7 +144,7 @@ export function GalleryGrid({ items }: Props) {
                   disabled={pending === item.id}
                   aria-label={`${c.delete}: ${item.title}`}
                 >
-                  <Trash2 className="h-4 w-4 text-red-600" />
+                  <Trash2 className="h-4 w-4 text-danger" />
                 </Button>
               </div>
             </div>

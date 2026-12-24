@@ -40,7 +40,7 @@ export default async function GalleryAdminPage(props: {
       {searchParams.saved === "1" && (
         <div
           role="status"
-          className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+          className="rounded-md border border-ok/30 bg-ok/10 px-4 py-2.5 text-sm text-ok"
         >
           {g.created}
         </div>

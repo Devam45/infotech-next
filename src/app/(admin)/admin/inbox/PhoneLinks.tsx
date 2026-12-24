@@ -26,10 +26,7 @@ export function PhoneLinks({ phone, greeting }: { phone: string; greeting: strin
     "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold transition-colors";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <a
-        href={telUrl(phone)}
-        className={`${chip} bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/50 dark:text-sky-300`}
-      >
+      <a href={telUrl(phone)} className={`${chip} bg-mist text-aqua hover:bg-haze`}>
         <Phone className="h-4 w-4" aria-hidden="true" />
         {c.call}
       </a>
@@ -37,7 +34,7 @@ export function PhoneLinks({ phone, greeting }: { phone: string; greeting: strin
         href={whatsappUrl(phone, greeting)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${chip} bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300`}
+        className={`${chip} bg-ok/10 text-ok hover:bg-ok/20`}
       >
         <MessageCircle className="h-4 w-4" aria-hidden="true" />
         {c.whatsapp}
