@@ -24,9 +24,12 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import {
   AlertCircle,
   ArrowUp,
-  ArrowUpRight,
+  Cctv,
+  Clock,
+  Laptop,
   MessageCircle,
   Mic,
+  Printer,
   RotateCcw,
   RotateCw,
   Square,
@@ -65,7 +68,7 @@ export function ChatDialog() {
           data-analytics-surface="chat"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-paper outline-none",
-            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(720px,calc(100vh-3rem))] sm:w-[430px] sm:rounded-lg sm:shadow-lift",
+            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(760px,calc(100vh-3rem))] sm:w-[440px] sm:rounded-[2rem] sm:shadow-lift",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
           )}
@@ -136,7 +139,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
   // Keep the newest content in view while streaming.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (el && messages.length > 0) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
 
   // Focus the box only where there's a pointer and keyboard; on touch
@@ -163,9 +166,9 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
   return (
     <>
       {/* Header: the shop, its live hours, and the way to start afresh. */}
-      <div className="field-maroon shrink-0">
-        <div className="flex items-center gap-3 px-4 pt-4">
-          <span className="flex h-11 shrink-0 items-center rounded-md bg-white px-1.5">
+      <div className="field-cobalt shrink-0">
+        <div className="flex items-center gap-3 px-5 pt-5">
+          <span className="flex h-11 shrink-0 items-center rounded-2xl bg-white px-2">
             <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
           </span>
           <div className="min-w-0 flex-1">
@@ -179,14 +182,14 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
           <button
             type="button"
             onClick={closeChat}
-            className="knob bg-white/15"
+            className="knob bg-white text-coal"
             aria-label={t.common.close}
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-2 px-4 pb-4 pt-3">
-          <OpenNowBadge className="h-9 bg-white/15 text-[15px] text-white" />
+        <div className="flex flex-wrap items-center gap-2 px-5 pb-4 pt-3">
+          <OpenNowBadge className="h-9 bg-white text-[15px] text-coal" />
           {messages.length > 0 && !isBusy && (
             <HoldButton
               onConfirm={session.reset}
@@ -203,7 +206,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       {/* Messages */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto bg-sheet px-4 py-5"
+        className="flex-1 overflow-y-auto px-4 pb-5"
         data-testid="chat-messages"
         role="log"
         aria-live="off"
@@ -211,7 +214,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
         {messages.length === 0 ? (
           <Welcome owner={owner} onPick={send} />
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 pt-5">
             {messages.map((m, i) => (
               <ChatMessage
                 key={m.id}
@@ -257,8 +260,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       </AnimatePresence>
 
       {/* Composer */}
-      <div className="p-3">
-        <div className="flex items-end gap-1.5 rounded-md bg-sheet p-1.5 pl-3 focus-within:shadow-[inset_0_0_0_3px_rgb(var(--c-ink))]">
+      <div className="px-4 pb-3 pt-2">
+        <div className="flex items-end gap-1.5 rounded-[1.75rem] bg-sheet p-1.5 pl-4 focus-within:shadow-[inset_0_0_0_2.5px_rgb(var(--c-accent))]">
           <textarea
             ref={inputRef}
             value={text}
@@ -268,7 +271,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
             rows={1}
             maxLength={2000}
             aria-label={t.chat.inputLabel}
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none [field-sizing:content] placeholder:text-ink-soft focus-visible:outline-none"
+            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none [field-sizing:content] placeholder:text-[15px] placeholder:text-ink-soft focus-visible:outline-none"
           />
           {speech.supported && !isBusy && (
             <button
@@ -278,7 +281,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               aria-label={speech.listening ? t.chat.voice.stop : t.chat.voice.start}
               aria-pressed={speech.listening}
               className={cn(
-                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors",
+                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors",
                 speech.listening ? "bg-danger text-paper" : "text-ink hover:bg-paper",
               )}
             >
@@ -290,7 +293,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               type="button"
               onClick={() => void stop()}
               aria-label={t.chat.stop}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-ink text-paper"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper"
             >
               <Square className="h-4 w-4 fill-current" aria-hidden="true" />
             </button>
@@ -300,7 +303,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               onClick={() => send(text)}
               disabled={!text.trim()}
               aria-label={t.chat.send}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand text-brand-ink transition-[opacity,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-ink transition-[opacity,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -329,31 +332,47 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
   );
 }
 
+/** Look of each example question, in the order the dictionaries list them. */
+const TILES = [
+  { Icon: Laptop, paint: "bg-acid" },
+  { Icon: Printer, paint: "bg-bubble" },
+  { Icon: Clock, paint: "bg-[#5fd7ff]" },
+  { Icon: Cctv, paint: "bg-coral" },
+];
+
 function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => void }) {
   const { t } = useI18n();
   const shop = useShop();
   return (
-    <div className="flex min-h-full flex-col justify-end">
-      <p className="font-display text-[2rem] leading-tight">
-        {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
-      </p>
-      <p className="mt-2 max-w-[36ch]">{interpolate(t.chat.greetingBody, { owner })}</p>
-      <ul className="mt-6 flex flex-col gap-1.5">
-        {t.chat.suggestions.map((s) => (
-          <li key={s}>
-            <button
-              type="button"
-              onClick={() => onPick(s)}
-              data-track="suggestion_clicked"
-              className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md bg-paper px-4 py-2 text-left font-bold transition-transform duration-150 hover:text-aqua active:scale-[0.98]"
-            >
-              {s}
-              <ArrowUpRight className="h-5 w-5 shrink-0 text-aqua" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+    <>
+      <div className="field-cobalt -mx-4 rounded-b-[2rem] px-5 pb-7 pt-2">
+        <p className="font-display text-[1.75rem] [@media(min-height:720px)]:text-[2.25rem]">
+          {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
+        </p>
+        <p className="mt-3 leading-snug">{interpolate(t.chat.greetingBody, { owner })}</p>
+      </div>
+      <ul className="mt-4 grid grid-cols-2 gap-2.5">
+        {t.chat.suggestions.map((s, i) => {
+          const { Icon, paint } = TILES[i % TILES.length]!;
+          return (
+            <li key={s} className="rise" style={{ animationDelay: `${i * 45}ms` }}>
+              <button
+                type="button"
+                onClick={() => onPick(s)}
+                data-track="suggestion_clicked"
+                className={cn(
+                  "flex h-full min-h-[6.25rem] w-full flex-col justify-between gap-2 rounded-3xl p-4 text-left font-bold leading-snug text-coal transition-transform duration-200 ease-pop active:scale-[0.97] [@media(hover:hover)]:hover:-translate-y-1",
+                  paint,
+                )}
+              >
+                <Icon className="h-6 w-6" aria-hidden="true" />
+                {s}
+              </button>
+            </li>
+          );
+        })}
       </ul>
-    </div>
+    </>
   );
 }
 
@@ -363,12 +382,12 @@ function ThinkingDots() {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="flex w-fit items-center gap-1 rounded-lg rounded-bl-none bg-paper px-4 py-3"
+      className="flex w-fit items-center gap-1 rounded-3xl rounded-bl-md bg-sheet px-4 py-3.5"
     >
       {[0, 0.15, 0.3].map((delay) => (
         <m.span
           key={delay}
-          className="h-1.5 w-1.5 rounded-full bg-brand"
+          className="h-2 w-2 rounded-full bg-brand"
           animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
           transition={{ duration: 0.9, repeat: Infinity, delay }}
         />

@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Phone menu: a maroon sheet with today's status, the pages in sign
- * lettering, language, night colours and the phone number. Focus moves to the close button on open,
- * Escape and the backdrop close it, and page scroll is locked meanwhile.
+ * Phone menu: a cobalt sheet with today's status, the pages in big letters,
+ * language, night colours and the phone number. Focus moves to the close
+ * button on open, Escape and the backdrop close it, and page scroll is
+ * locked meanwhile.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -62,7 +63,7 @@ export function MobileNav() {
         aria-label={t.nav.openMenu}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
-        className="knob bg-white/15 lg:hidden"
+        className="knob bg-sheet lg:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -89,7 +90,7 @@ export function MobileNav() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.28, ease: EASE }}
-              className="field-maroon fixed bottom-0 right-0 top-0 z-50 flex w-[88%] max-w-sm flex-col shadow-lift"
+              className="field-cobalt fixed bottom-0 right-0 top-0 z-50 flex w-[88%] max-w-sm flex-col shadow-lift"
             >
               <div className="flex h-16 items-center justify-between px-5">
                 <OpenNowBadge />
@@ -114,8 +115,8 @@ export function MobileNav() {
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "my-0.5 flex min-h-12 items-center rounded-md px-4 font-display text-[1.75rem] transition-colors",
-                        active ? "bg-warm text-[#3a0a1c]" : "hover:bg-white/15",
+                        "my-0.5 flex min-h-12 items-center rounded-2xl px-4 font-display text-[1.9rem] transition-colors",
+                        active ? "bg-warm text-coal" : "hover:bg-white/15",
                       )}
                     >
                       {t.nav[item.key]}

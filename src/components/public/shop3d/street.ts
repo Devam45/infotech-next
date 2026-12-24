@@ -1,4 +1,4 @@
-/** The lane outside, after the shop's own photos: wall, painted sign, folding gate, garland, plants. */
+/** The lane outside, after the shop's own photos: wall, sign, folding gate, flags, plants. */
 
 import {
   T,
@@ -24,37 +24,24 @@ import {
   type Vec3,
 } from "./kit";
 
-const BLUE = "#0a6fae";
-const MAROON = "#6e1536";
-const ENAMEL = "#f9fcfe";
+const BLUE = "#2b3cff";
+const RED = "#ff2f3d";
+const INK = "#12112b";
+const WALL = "#ff9edb";
+const BAND = "#2b3cff";
 
-/** Old lime wash: patches, rain streaks and a darker top under the canopy. */
-function limewash(base: string, seed: number) {
+/** Fresh paint: one flat colour, a breath lighter and darker here and there. */
+function fresh(base: string, seed: number) {
   const roll = dice(seed);
   return (c: CanvasRenderingContext2D, w: number, h: number) => {
     c.fillStyle = base;
     c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 240; i++) {
-      c.fillStyle =
-        roll() > 0.5 ? `rgb(255 255 255/${0.05 * roll()})` : `rgb(20 60 60/${0.06 * roll()})`;
+    for (let i = 0; i < 90; i++) {
+      c.fillStyle = `rgb(${roll() > 0.5 ? "255 255 255" : "18 17 43"}/${0.025 * roll()})`;
       c.beginPath();
-      c.ellipse(roll() * w, roll() * h, 0.2 + roll() * 1.3, 0.1 + roll() * 0.7, roll() * 3, 0, 7);
+      c.ellipse(roll() * w, roll() * h, 0.4 + roll() * 1.6, 0.2 + roll() * 0.9, roll() * 3, 0, 7);
       c.fill();
     }
-    for (let i = 0; i < 26; i++) {
-      const x = roll() * w;
-      const long = 0.6 + roll() * 2.4;
-      const fade = c.createLinearGradient(0, 0, 0, long);
-      fade.addColorStop(0, `rgb(30 50 50/${0.1 + roll() * 0.12})`);
-      fade.addColorStop(1, "rgb(30 50 50/0)");
-      c.fillStyle = fade;
-      c.fillRect(x, 0, 0.03 + roll() * 0.14, long);
-    }
-    const shade = c.createLinearGradient(0, h, 0, h - 1.6);
-    shade.addColorStop(0, "rgb(20 40 40/.35)");
-    shade.addColorStop(1, "rgb(20 40 40/0)");
-    c.fillStyle = shade;
-    c.fillRect(0, 0, w, h);
   };
 }
 
@@ -89,7 +76,7 @@ function front() {
   rough.repeat.set(3, 2);
   const wall = (w: number, h: number, x: number, y: number, color: string, seed: number) => {
     const m = matt(0xffffff, {
-      map: picture(w, h, limewash(color, seed), 90),
+      map: picture(w, h, fresh(color, seed), 90),
       bumpMap: rough,
       bumpScale: 1.4,
     });
@@ -97,49 +84,49 @@ function front() {
     b.castShadow = false;
     g.add(b);
   };
-  wall(12, 8.2, -8.9, 5.5, "#4fa89c", 11);
-  wall(12, 8.2, 8.9, 5.5, "#4fa89c", 12);
-  wall(5.8, 4.4, 0, 7.4, "#4fa89c", 13);
-  const band = matt(0xffffff, { map: picture(12, 2, limewash("#8f2d25", 14), 70), bumpMap: rough });
+  wall(12, 8.2, -8.9, 5.5, WALL, 11);
+  wall(12, 8.2, 8.9, 5.5, WALL, 12);
+  wall(5.8, 4.4, 0, 7.4, WALL, 13);
+  const band = matt(0xffffff, { map: picture(12, 2, fresh(BAND, 14), 70), bumpMap: rough });
   for (const x of [-8.9, 8.9]) g.add(box([12, 2, 0.46], band, { r: 0.03, at: [x, 0.4, -0.16] }));
-  const line = matt(0xf2ece0);
+  const line = matt(0xffffff);
   for (const x of [-8.9, 8.9])
     g.add(box([12, 0.07, 0.48], line, { r: 0.01, at: [x, 1.43, -0.16] }));
 
-  // door frame, steps with red oxide tops, concrete canopy
-  const brown = paint(0x5a1c1c, { roughness: 0.38 });
+  // door frame, steps with bright tops, canopy
+  const frame = paint(BLUE, { roughness: 0.3 });
   for (const x of [-1, 1]) {
-    g.add(box([0.32, 5.3, 0.66], brown, { at: [x * 2.85, 2.6, 0] }));
-    g.add(box([0.12, 5.1, 0.74], brown, { at: [x * 3.06, 2.55, 0] }));
+    g.add(box([0.32, 5.3, 0.66], frame, { at: [x * 2.85, 2.6, 0] }));
+    g.add(box([0.12, 5.1, 0.74], frame, { at: [x * 3.06, 2.55, 0] }));
   }
   g.add(
-    box([6, 0.32, 0.66], brown, { at: [0, 5.3, 0] }),
-    box([6.3, 0.12, 0.76], brown, { at: [0, 5.5, 0] }),
+    box([6, 0.32, 0.66], frame, { at: [0, 5.3, 0] }),
+    box([6.3, 0.12, 0.76], frame, { at: [0, 5.5, 0] }),
   );
   const slab = matt(0xffffff, {
-    map: picture(7.6, 1.9, limewash("#d3d0c7", 21), 80),
+    map: picture(7.6, 1.9, fresh("#eceef8", 21), 80),
     bumpMap: rough,
   });
   g.add(box([7.6, 0.34, 1.95], slab, { r: 0.04, at: [0, 5.87, 0.85] }));
-  g.add(box([7.66, 0.1, 0.1], matt(0x9c988d), { r: 0.02, at: [0, 5.72, 1.8] }));
-  const riser = matt(0xb7b1a4, { bumpMap: rough });
-  const oxide = paint(0x9c3a2e, { roughness: 0.5 });
+  g.add(box([7.66, 0.1, 0.1], matt(0xffffff), { r: 0.02, at: [0, 5.72, 1.8] }));
+  const riser = matt(0xe4e6f4, { bumpMap: rough });
+  const tread = paint(0xc9ff3b, { roughness: 0.45 });
   g.add(
     box([7, 0.2, 1.6], riser, { at: [0, -0.18, 0.85] }),
-    box([7, 0.06, 1.62], oxide, { at: [0, -0.06, 0.85] }),
+    box([7, 0.06, 1.62], tread, { at: [0, -0.06, 0.85] }),
   );
   g.add(
     box([6.2, 0.2, 0.8], riser, { at: [0, 0.0, 0.45] }),
-    box([6.2, 0.05, 0.82], oxide, { at: [0, 0.11, 0.45] }),
+    box([6.2, 0.05, 0.82], tread, { at: [0, 0.11, 0.45] }),
   );
   g.add(
     card(1.9, 0.62, (c, w, h) => {
-      c.fillStyle = "#5c4a2f";
+      c.fillStyle = INK;
       c.fillRect(0, 0, w, h);
-      c.strokeStyle = "#8a7148";
+      c.strokeStyle = "#ffffff";
       c.lineWidth = 0.05;
       c.strokeRect(0.07, 0.07, w - 0.14, h - 0.14);
-      c.fillStyle = "#c39b52";
+      c.fillStyle = "#ff9edb";
       for (let i = 0; i < 9; i++) c.fillRect(0.2 + i * 0.17, 0.2, 0.08, 0.22);
     }),
   );
@@ -208,7 +195,7 @@ function front() {
   g.add(unit, contact(2.4, 1.7, [-6.55, 6.35, 0.015], 0.5, "back"));
 
   // a grilled window with wooden shutters
-  const wood = paint(0x74432a, { roughness: 0.6 });
+  const wood = paint(0xffffff, { roughness: 0.4 });
   const pane = group(box([1.9, 2.3, 0.1], paint(0x18313a, { roughness: 0.12 })));
   for (const x of [-1.02, 1.02]) pane.add(box([0.16, 2.6, 0.26], wood, { at: [x, 0, 0.06] }));
   for (const y of [-1.22, 1.22]) pane.add(box([2.2, 0.16, 0.26], wood, { at: [0, y, 0.06] }));
@@ -231,26 +218,26 @@ function lane() {
     30,
     15,
     (c, w, h) => {
-      c.fillStyle = "#a89f8f";
+      c.fillStyle = "#a9adc6";
       c.fillRect(0, 0, w, h);
       for (let y = 0, row = 0; y < h; y += 0.78, row++) {
         for (let x = -1; x < w; x += 1.3) {
           const light = 62 + roll() * 12;
-          c.fillStyle = `hsl(${32 + roll() * 8} ${8 + roll() * 7}% ${light}%)`;
+          c.fillStyle = `hsl(${230 + roll() * 10} ${14 + roll() * 8}% ${light + 8}%)`;
           c.beginPath();
           c.roundRect(x + (row % 2) * 0.65 + 0.03, y + 0.03, 1.24, 0.72, 0.06);
           c.fill();
         }
       }
       for (let i = 0; i < 90; i++) {
-        c.fillStyle = `rgb(70 55 45/${roll() * 0.07})`;
+        c.fillStyle = `rgb(50 50 90/${roll() * 0.07})`;
         c.beginPath();
         c.ellipse(roll() * w, roll() * h, 0.3 + roll() * 2, 0.2 + roll() * 0.7, 0, 0, 7);
         c.fill();
       }
       const near = c.createLinearGradient(0, 0, 0, 2.2);
-      near.addColorStop(0, "rgb(40 25 25/.5)");
-      near.addColorStop(1, "rgb(40 25 25/0)");
+      near.addColorStop(0, "rgb(24 24 60/.45)");
+      near.addColorStop(1, "rgb(24 24 60/0)");
       c.fillStyle = near;
       c.fillRect(0, 0, w, 2.2);
     },
@@ -262,14 +249,14 @@ function lane() {
   return ground;
 }
 
-/** The sign over the door, painted with the shop's own name. */
+/** The sign over the door: the shop's own name in its own red, white and blue. */
 function overDoor([main, sub]: [string, string], fonts: Fonts) {
-  const sign = group(box([9.6, 2.5, 0.2], paint(0x0a6fae), { r: 0.05 }));
+  const sign = group(box([9.6, 2.5, 0.2], paint(BLUE), { r: 0.05 }));
   const face = card(
     9.2,
     2.15,
     (c, w, h) => {
-      c.fillStyle = ENAMEL;
+      c.fillStyle = "#ffffff";
       c.fillRect(0, 0, w, h);
       c.fillStyle = BLUE;
       c.beginPath();
@@ -282,22 +269,15 @@ function overDoor([main, sub]: [string, string], fonts: Fonts) {
       c.lineTo(w - 2.1, h);
       c.quadraticCurveTo(w - 0.5, h - 0.7, w, 0);
       c.fill();
-      c.strokeStyle = MAROON;
-      c.lineWidth = 0.05;
-      c.strokeRect(0.14, 0.14, w - 0.28, h - 0.28);
       c.textAlign = "center";
-      let size = 1.32;
+      let size = 1.42;
       c.font = fonts.display(size);
       size *= Math.min(1, 7.6 / c.measureText(main).width);
       c.font = fonts.display(size);
-      for (let i = 9; i > 0; i--) {
-        c.fillStyle = i > 7 ? "#0a4f7e" : "#8cc4e4";
-        c.fillText(main, w / 2 + i * 0.011, 1.34 + i * 0.011);
-      }
-      c.fillStyle = "#d3202a";
-      c.fillText(main, w / 2, 1.34);
+      c.fillStyle = RED;
+      c.fillText(main, w / 2, 1.3);
       c.font = fonts.display(0.46);
-      c.fillStyle = MAROON;
+      c.fillStyle = INK;
       c.fillText(sub, w / 2, 1.9, w - 1.4);
     },
     170,
@@ -309,7 +289,7 @@ function overDoor([main, sub]: [string, string], fonts: Fonts) {
     sign.add(box([0.07, 0.07, 0.8], metal(0x6d747c), { at: [x, 1.0, -0.42] }));
   }
   const bulbs: T.MeshStandardMaterial[] = [];
-  const cap = metal(0x7d6a3a, { roughness: 0.5 });
+  const cap = metal(0x8a90a8, { roughness: 0.4 });
   for (let i = 0; i < 13; i++) {
     const glow = new T.MeshStandardMaterial({
       color: 0xfff1c4,
@@ -330,32 +310,27 @@ function overDoor([main, sub]: [string, string], fonts: Fonts) {
 
 /** The tall board beside the door; its lines are the real one's. */
 function tallBoard([main, sub]: [string, string], lines: string[], brands: string[], fonts: Fonts) {
-  const g = group(box([1.72, 4.4, 0.12], metal(0x8a5a34, { roughness: 0.6, metalness: 0.4 })));
+  const g = group(box([1.72, 4.4, 0.12], paint(BLUE, { roughness: 0.35 })));
   const face = card(
     1.6,
     4.28,
     (c, w, h) => {
-      c.fillStyle = "#f2f5f4";
+      c.fillStyle = "#ffffff";
       c.fillRect(0, 0, w, h);
-      const edge = c.createLinearGradient(w * 0.55, 0, w, 0.6);
-      edge.addColorStop(0, "rgb(10 111 174/0)");
-      edge.addColorStop(1, "rgb(10 111 174/.95)");
-      c.fillStyle = edge;
-      c.fillRect(0, 0, w, 0.75);
       c.textAlign = "center";
-      c.fillStyle = "#c9222d";
+      c.fillStyle = RED;
       c.font = fonts.display(0.36);
       c.fillText(main, w / 2, 0.47, w - 0.16);
       c.font = fonts.text(0.115);
       c.fillText(sub, w / 2, 0.67, w - 0.2);
-      c.fillStyle = MAROON;
+      c.fillStyle = INK;
       c.font = fonts.display(0.26);
       lines.forEach((line, i) => c.fillText(line, w / 2, 1.06 + i * 0.3, w - 0.18));
       const top = 0.96 + lines.length * 0.3;
       c.fillStyle = BLUE;
       c.fillRect(0.07, top, w - 0.14, 0.05);
       c.fillRect(0.07, h - 0.2, w - 0.14, 0.05);
-      c.fillStyle = "#1c2a38";
+      c.fillStyle = INK;
       const step = Math.min(0.34, (h - 0.35 - top) / Math.max(1, brands.length));
       c.font = fonts.text(step * 0.8);
       brands.forEach((brand, i) =>
@@ -368,7 +343,7 @@ function tallBoard([main, sub]: [string, string], lines: string[], brands: strin
   face.position.z = 0.065;
   g.add(face);
   for (const y of [-1.4, 1.2])
-    g.add(box([0.16, 0.1, 0.3], metal(0x6b4a2b), { at: [0.86, y, -0.1] }));
+    g.add(box([0.16, 0.1, 0.3], metal(0x8a90a8), { at: [0.86, y, -0.1] }));
   g.position.set(4.35, 2.75, 0.24);
   return g;
 }
@@ -449,115 +424,44 @@ function leafShape(w: number, h: number) {
   return g;
 }
 
-/** Marigold: a ball of ruffled petals, flattened a little. */
-function marigold() {
-  const g = new T.IcosahedronGeometry(0.17, 4);
-  const p = g.attributes.position!;
-  const v = new T.Vector3();
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    const around = Math.atan2(v.y, v.x);
-    const down = Math.acos(v.z / v.length());
-    v.multiplyScalar(1 + 0.15 * Math.sin(around * 11 + down * 3) * Math.sin(down * 9));
-    p.setXYZ(i, v.x, v.y, v.z * 0.72);
-  }
-  g.computeVertexNormals();
-  return g;
+/** A round-ended flag, hung by its straight top edge. */
+function flagShape(w: number, h: number) {
+  const s = new T.Shape();
+  s.moveTo(-w / 2, 0);
+  s.lineTo(w / 2, 0);
+  s.lineTo(w / 2, w / 2 - h);
+  s.absarc(0, w / 2 - h, w / 2, 0, -Math.PI, true);
+  s.closePath();
+  return new T.ShapeGeometry(s, 16);
 }
 
-interface Hung {
-  x: number;
-  y: number;
-  z: number;
-  /** How far down its string it hangs: lower things swing wider. */
-  low: number;
-  from: number;
-  size: number;
-  color: number;
-}
-
-/** The garland on the canopy; `sway` moves it in the breeze or a gust. */
-function garland(small: boolean) {
-  const flowers: Hung[] = [];
-  const leaves: Hung[] = [];
-  const colors = [0xffa200, 0xff6a00];
-  const knots = [-2.9, -1.45, 0, 1.45, 2.9];
-  knots.forEach((x, j) => {
-    const long = j % 4 ? 5 : 8;
-    for (let k = 0; k < long; k++) {
-      flowers.push({
-        x,
-        y: 5.92 - k * 0.27,
-        z: 1.9,
-        low: k,
-        from: x,
-        size: 1,
-        color: colors[k % 2]!,
-      });
-    }
-    for (const side of [-0.12, 0.12]) {
-      leaves.push({
-        x: x + side,
-        y: 6.02 - long * 0.27,
-        z: 1.88,
-        low: long,
-        from: x,
-        size: 1.05,
-        color: j % 2 ? 0x3c8a2e : 0x2f6b2a,
-      });
-    }
-    if (j === knots.length - 1) return;
-    for (let k = 1; k < 8; k++) {
-      const u = k / 8;
-      const X = x + u * 1.45;
-      const Y = 5.92 - Math.sin(u * Math.PI) * 0.46;
-      flowers.push({
-        x: X,
-        y: Y,
-        z: 1.92,
-        low: 0,
-        from: X,
-        size: 0.94,
-        color: colors[(k + j) % 2]!,
-      });
-      if (k % 2 === 0)
-        leaves.push({ x: X, y: Y - 0.12, z: 1.88, low: 1, from: X, size: 0.95, color: 0x357d2b });
-    }
-  });
-  const at = (h: Hung): Placed => ({ at: [h.x, h.y, h.z], color: h.color });
-  const petals = many(marigold(), matt(0xffffff, { roughness: 0.75 }), flowers.map(at));
-  const greens = many(
-    leafShape(0.13, 0.66),
-    matt(0xffffff, { side: T.DoubleSide, roughness: 0.55 }),
-    leaves.map(at),
+/** Flags along the canopy's edge; `sway` moves them in the breeze or a gust. */
+function flags() {
+  const colors = [0xc9ff3b, 0xffffff, 0xff623e, 0x5fd7ff];
+  const count = 17;
+  const x = (i: number) => (i - (count - 1) / 2) * 0.445;
+  const mesh = many(
+    flagShape(0.42, 0.62),
+    matt(0xffffff, { side: T.DoubleSide, roughness: 0.8 }),
+    Array.from({ length: count }, (_, i) => ({
+      at: [x(i), 5.72, 1.87],
+      color: colors[i % colors.length]!,
+    })),
   );
-  petals.frustumCulled = greens.frustumCulled = false;
-  petals.castShadow = !small;
+  mesh.frustumCulled = false;
   const sway = (now: number, gust: number) => {
-    flowers.forEach((f, i) => {
-      const a = (Math.sin(now * 1.1 + f.from * 1.7) * 0.035 + gust) * (f.low + 0.6);
-      place(petals, i, {
-        at: [f.x + a * 0.27, f.y + Math.abs(a) * 0.02, f.z],
-        turn: [i, a * 0.6, i * 2.4],
-        size: [f.size, f.size, f.size],
-      });
-    });
-    leaves.forEach((l, i) => {
-      const a = (Math.sin(now * 1.1 + l.from * 1.7) * 0.035 + gust) * (l.low + 0.6);
-      place(greens, i, {
-        at: [l.x + a * 0.27, l.y, l.z],
-        turn: [0.1, Math.sin(now + i) * 0.5, a * 0.5],
-        size: [l.size, l.size, l.size],
-      });
-    });
-    petals.instanceMatrix.needsUpdate = greens.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < count; i++) {
+      const lift = 0.1 + Math.sin(now * 1.7 + i * 0.55) * 0.09 + Math.abs(gust) * 3;
+      place(mesh, i, { at: [x(i), 5.72, 1.87], turn: [-lift, 0, gust * 0.6] });
+    }
+    mesh.instanceMatrix.needsUpdate = true;
   };
-  return { petals, greens, sway };
+  return { mesh, sway };
 }
 
 function plants(small: boolean) {
   const roll = dice(4711);
-  const greens = [0x2f6b2a, 0x3f8a35, 0x5aa845, 0x24561f, 0x6fb552];
+  const greens = [0x0f9d58, 0x17b867, 0x46d17f, 0x0b7a45, 0x7be08f];
   const list: Placed[] = [];
   const bush = ([x, y, z]: Vec3, wide: number, tall: number, count: number, size: number) => {
     for (let i = 0; i < count; i++) {
@@ -582,7 +486,7 @@ function plants(small: boolean) {
     matt(0xffffff, { side: T.DoubleSide, roughness: 0.6 }),
     list,
   );
-  const clay = matt(0xb5532c);
+  const clay = paint(0xff623e, { roughness: 0.5 });
   const stem = matt(0x5c4030);
   const pot = (x: number, z: number, r: number, h: number) =>
     group(
@@ -628,7 +532,7 @@ type Outline = [[number, number], ...number[][]];
 /** A scooter parked in the lane: its panels are cut from curved side views. */
 function scooter() {
   const g = group();
-  const body = paint(0xf4f6f7, { roughness: 0.16 });
+  const body = paint(0xc9ff3b, { roughness: 0.16 });
   const trim = paint(0x20242a, { roughness: 0.55 });
   const chrome = metal(0xdfe4e8, { roughness: 0.14 });
   const rubber = matt(0x17181b);
@@ -798,7 +702,7 @@ function dapple() {
       8,
       (c) => {
         c.filter = "blur(7px)";
-        c.fillStyle = "#0c2a2a";
+        c.fillStyle = "#12112b";
         for (let i = 0; i < 130; i++) {
           const x = 8 - Math.abs(roll() + roll() - 1) * 9;
           const y = Math.abs(roll() + roll() - 1) * 9;
@@ -830,9 +734,9 @@ export function buildStreet(texts: StreetTexts, fonts: Fonts, small: boolean) {
   const { sign, bulbs } = overDoor(texts.name, fonts);
   const board = tallBoard(texts.name, texts.boardLines, texts.brands, fonts);
   const { gate, set } = foldingGate();
-  const { petals, greens, sway } = garland(small);
+  const { mesh: bunting, sway } = flags();
   const shade = dapple();
-  const root = group(front(), lane(), sign, board, gate, petals, greens, plants(small), shade);
+  const root = group(front(), lane(), sign, board, gate, bunting, plants(small), shade);
   root.add(
     contact(1.9, 4.6, [4.45, 2.6, 0.012], 0.45, "back"),
     contact(9.9, 2.8, [0.1, 7.2, 0.014], 0.5, "back"),
@@ -843,5 +747,5 @@ export function buildStreet(texts: StreetTexts, fonts: Fonts, small: boolean) {
     bike.rotation.y = 0.16;
     root.add(bike, contact(3.4, 0.9, [-6.1, -0.266, 2.5], 0.6));
   }
-  return { root, sign, board, gate, bulbs, garland: [petals, greens], shade, setGate: set, sway };
+  return { root, sign, board, gate, bulbs, flags: bunting, shade, setGate: set, sway };
 }

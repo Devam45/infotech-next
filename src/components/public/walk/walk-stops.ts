@@ -80,7 +80,7 @@ export function walkStops(
       label: title,
       name: title,
       body,
-      href: `/repairs/${device}#job-${index}`,
+      href: `/repairs/${device}`,
       action: t.walk.seeRepair,
       whatsapp: `${devices[device].whatsapp}${title}`,
       ask: interpolate(t.walk.askAbout, { what: title }),

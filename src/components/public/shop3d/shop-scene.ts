@@ -97,8 +97,8 @@ const LIGHT: Record<
   { sun: number; power: number; fill: number; lamp: number; sign: number; bulb: number }
 > = {
   day: { sun: 0xffffff, power: 2.7, fill: 0.55, lamp: 24, sign: 0, bulb: 0 },
-  gold: { sun: 0xffb877, power: 2.7, fill: 0.46, lamp: 32, sign: 5, bulb: 0.6 },
-  night: { sun: 0x7f9be0, power: 0.6, fill: 0.16, lamp: 46, sign: 24, bulb: 2.2 },
+  gold: { sun: 0xffe2cc, power: 2.6, fill: 0.46, lamp: 32, sign: 3, bulb: 0.6 },
+  night: { sun: 0x7f9be0, power: 0.6, fill: 0.16, lamp: 46, sign: 16, bulb: 2.2 },
 };
 
 /** Where the eye is at each stop, and what it looks at. */
@@ -199,24 +199,24 @@ export async function buildShop(
   // ---- the glass counter with what is for sale ----------------------------
   const counterAt: Vec3 = [0.75, 0.12, -4.7];
   {
-    const wood = paint(0x3a211a, { roughness: 0.42 });
+    const wood = paint(0x2b3cff, { roughness: 0.35 });
     const long = 5;
     const g = group(
       box([long, 0.12, 1.7], wood, { at: [0, 0.1, 0] }),
       box([long, 1.72, 0.1], wood, { at: [0, 0.92, -0.78] }),
       box([0.1, 1.72, 1.62], wood, { at: [-long / 2 + 0.05, 0.92, 0] }),
       box([0.1, 1.72, 1.62], wood, { at: [long / 2 - 0.05, 0.92, 0] }),
-      box([long - 0.2, 0.04, 1.5], glass(0xb9e4d9, 0.45), { r: 0.01, at: [0, 0.95, 0] }),
+      box([long - 0.2, 0.04, 1.5], glass(0xdfe3ff, 0.45), { r: 0.01, at: [0, 0.95, 0] }),
       box([long + 0.04, 0.06, 0.06], metal(0xb9bfc6), { at: [0, 1.79, 0.84] }),
     );
     for (const x of [-long / 6, long / 6])
       g.add(box([0.05, 1.6, 0.05], metal(0xb9bfc6), { at: [x, 0.95, 0.82] }));
     weld(g);
-    const front = box([long - 0.1, 1.6, 0.03], glass(0xa6dccf, 0.16), {
+    const front = box([long - 0.1, 1.6, 0.03], glass(0xdfe3ff, 0.16), {
       r: 0.01,
       at: [0, 0.98, 0.8],
     });
-    const top = box([long + 0.1, 0.06, 1.8], glass(0xa6dccf, 0.24), { r: 0.02, at: [0, 1.83, 0] });
+    const top = box([long + 0.1, 0.06, 1.8], glass(0xdfe3ff, 0.24), { r: 0.02, at: [0, 1.83, 0] });
     front.castShadow = top.castShadow = false;
     // the flame mouse mat that really lies on this counter
     const mat = card(
@@ -295,7 +295,7 @@ export async function buildShop(
   let pcFan: T.Object3D | null = null;
   {
     const white = matt(0xf5f6f4, { roughness: 0.4 });
-    const wood = matt(0x5b3324);
+    const wood = matt(0xffffff);
     const g = group(
       box([1.75, 0.1, 5.7], white, { at: [0, 1.79, 0] }),
       box([0.1, 1.7, 5.5], wood, { at: [-0.7, 0.95, 0] }),
@@ -303,20 +303,20 @@ export async function buildShop(
     for (const z of [-2.75, -0.92, 0.92, 2.75])
       g.add(box([1.55, 1.62, 0.09], wood, { at: [0, 0.95, z] }));
     g.add(box([1.5, 0.05, 5.4], wood, { at: [0, 0.95, 0] }));
-    g.add(box([1.1, 0.02, 1.2], matt(0x1c62c4), { r: 0.008, at: [0.18, 1.85, 1.55] }));
+    g.add(box([1.1, 0.02, 1.2], matt(0xff9edb), { r: 0.008, at: [0.18, 1.85, 1.55] }));
     g.position.set(benchX, 0.04, -3.7);
     const tools = group(
       screwdriver(0xff7a1a, [benchX + 0.62, 1.95, -1.4], 0.5),
       screwdriver(0xd3202a, [benchX + 0.66, 1.95, -2.72], -0.35),
       screwdriver(0xffd21a, [benchX + 0.7, 1.95, -4.45], -0.7),
-      rod(0.16, 0.13, 0.3, paint(0x0a6fae), { at: [benchX - 0.45, top + 0.16, -5.95], sides: 24 }),
+      rod(0.16, 0.13, 0.3, paint(0xff623e), { at: [benchX - 0.45, top + 0.16, -5.95], sides: 24 }),
     );
     for (let i = 0; i < 6; i++) {
       const pen = rod(
         0.018,
         0.018,
         0.5,
-        paint([0xd3202a, 0xffc51e, 0x2f6b2a, 0x1c62c4, 0xff7a1a, 0x22262d][i]!),
+        paint([0xff2f3d, 0xc9ff3b, 0xff9edb, 0x2b3cff, 0xff623e, 0x12112b][i]!),
         {
           at: [benchX - 0.45 + Math.cos(i) * 0.07, top + 0.42, -5.95 + Math.sin(i) * 0.07],
           sides: 8,
@@ -368,7 +368,7 @@ export async function buildShop(
     scene.add(contact(2.1, 6.2, [benchX + 0.1, 0.152, -3.7], 0.55));
 
     const screenOf = monitor((c, w, h) => {
-      c.fillStyle = "#0b57d0";
+      c.fillStyle = "#2b3cff";
       c.fillRect(0, 0, w, h);
       c.fillStyle = "#fff";
       for (const [x, y] of [
@@ -436,10 +436,10 @@ export async function buildShop(
   const sheets: ((k: number) => void)[] = [];
   const cabinetX = RIGHT - 0.98;
   {
-    const wood = matt(0xffffff, { roughness: 0.55, map: woodPicture() });
+    const wood = paint(0xffffff, { roughness: 0.4 });
     const g = group(
       box([1.75, 1.42, 3.9], wood, { r: 0.03, at: [0, 0.87, 0] }),
-      box([1.85, 0.08, 4], paint(0x3a211a), { at: [0, 1.6, 0] }),
+      box([1.85, 0.08, 4], paint(0x2b3cff), { at: [0, 1.6, 0] }),
     );
     const knob = metal(0xc9cfd6);
     for (let i = 0; i < 3; i++) {
@@ -522,9 +522,9 @@ export async function buildShop(
   live.position.z = 0.066;
   {
     const shelf = group(
-      box([3.0, 0.07, 1.0], paint(0x3a211a), { at: [1.55, 2.92, -6.7] }),
-      box([0.07, 0.4, 0.8], paint(0x3a211a), { at: [0.3, 2.72, -6.75] }),
-      box([0.07, 0.4, 0.8], paint(0x3a211a), { at: [2.8, 2.72, -6.75] }),
+      box([3.0, 0.07, 1.0], paint(0x2b3cff), { at: [1.55, 2.92, -6.7] }),
+      box([0.07, 0.4, 0.8], paint(0x2b3cff), { at: [0.3, 2.72, -6.75] }),
+      box([0.07, 0.4, 0.8], paint(0x2b3cff), { at: [2.8, 2.72, -6.75] }),
     );
     const wire = matt(0x15171a);
     shelf.add(
@@ -631,11 +631,11 @@ export async function buildShop(
 
   await breathe();
   // ---- light ------------------------------------------------------------------
-  const inside = new T.PointLight(0xfff0d8, 24, 17, 1.65);
+  const inside = new T.PointLight(0xfffaf0, 24, 17, 1.65);
   inside.position.set(0.1, 4.9, -3.4);
-  const second = new T.PointLight(0xffe2bd, 8, 10, 1.7);
+  const second = new T.PointLight(0xfff4e6, 8, 10, 1.7);
   second.position.set(0.6, 4.6, -6.4);
-  const onSign = new T.PointLight(0xffb84a, 0, 14, 1.6);
+  const onSign = new T.PointLight(0xfff1dd, 0, 14, 1.6);
   onSign.position.set(0, 7.3, 3.2);
   scene.add(inside, second, onSign);
   const now = { sun: new T.Color(0xffffff), power: 2.7, fill: 0.55, lamp: 24, sign: 0, bulb: 0 };
@@ -775,7 +775,7 @@ export async function buildShop(
     camera.setViewOffset(w, h, -w * aside, 0, w, h);
 
     // what moves by itself
-    street.garland.forEach((g) => (g.visible = u < 0.8));
+    street.flags.visible = u < 0.8;
     street.shade.visible = u < 1;
     windSpeed += (-wind * 22 - windSpeed * 2.2) * dt;
     wind += windSpeed * dt;
@@ -917,33 +917,4 @@ export async function buildShop(
   });
 
   return api;
-}
-
-/** Light wood with long grain, for the printer cabinet. */
-function woodPicture() {
-  return card(
-    2,
-    2,
-    (c, w, h) => {
-      c.fillStyle = "#dfc592";
-      c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 60; i++) {
-        c.strokeStyle = `rgb(140 95 45/${0.08 + ((i * 7) % 10) * 0.018})`;
-        c.lineWidth = 0.006 + ((i * 3) % 5) * 0.004;
-        const x = (i / 60) * w;
-        c.beginPath();
-        c.moveTo(x, 0);
-        c.bezierCurveTo(
-          x + Math.sin(i) * 0.09,
-          h * 0.3,
-          x - Math.cos(i * 2) * 0.09,
-          h * 0.7,
-          x + Math.sin(i * 3) * 0.05,
-          h,
-        );
-        c.stroke();
-      }
-    },
-    200,
-  ).material.map!;
 }

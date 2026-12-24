@@ -19,24 +19,24 @@ import {
   type Vec3,
 } from "./kit";
 
-/** Wallpaper colours: ground, disc, hills. The same name always gets the same set. */
-const WALLPAPERS: [string, string, string][] = [
-  ["#c9222d", "#f7a600", "#6e1536"],
-  ["#0a6fae", "#ffd76a", "#063f66"],
-  ["#2f6b2a", "#ffc21a", "#123d1c"],
-  ["#f08a00", "#fff1c9", "#8f2d25"],
-  ["#4a2a8c", "#ff8f6b", "#220f4d"],
+/** Wallpaper colours: ground, disc, hills, letters. The same name always gets the same set. */
+const WALLPAPERS: [string, string, string, string][] = [
+  ["#ff623e", "#ffd93b", "#12112b", "#12112b"],
+  ["#2b3cff", "#c9ff3b", "#12112b", "#ffffff"],
+  ["#ff9edb", "#ffffff", "#2b3cff", "#12112b"],
+  ["#12112b", "#5fd7ff", "#ff623e", "#ffffff"],
+  ["#c9ff3b", "#ff9edb", "#2b3cff", "#12112b"],
 ];
 
 export function pick(name: string, count: number) {
   let sum = 0;
-  for (const ch of name) sum = (sum * 31 + (ch.codePointAt(0) ?? 0)) % 9973;
+  for (const ch of name) sum = (sum * 10 + (ch.codePointAt(0) ?? 0)) % 9973;
   return sum % count;
 }
 
 /** A desktop picture with the maker's name on it. */
 export function wallpaper(name: string, fonts: Fonts): Draw {
-  const [ground, disc, hill] = WALLPAPERS[pick(name, WALLPAPERS.length)]!;
+  const [ground, disc, hill, letters] = WALLPAPERS[pick(name, WALLPAPERS.length)]!;
   return (c, w, h) => {
     c.fillStyle = ground;
     c.fillRect(0, 0, w, h);
@@ -52,7 +52,7 @@ export function wallpaper(name: string, fonts: Fonts): Draw {
     c.bezierCurveTo(w * 0.66, h * 0.62, w * 0.8, h * 0.6, w, h * 0.82);
     c.lineTo(w, h);
     c.fill();
-    c.fillStyle = "#fff";
+    c.fillStyle = letters;
     let size = h * 0.24;
     c.font = fonts.display(size);
     size *= Math.min(1, (w * 0.84) / c.measureText(name).width);
@@ -61,7 +61,7 @@ export function wallpaper(name: string, fonts: Fonts): Draw {
     c.fillStyle = "rgb(0 0 0/.32)";
     c.fillRect(0, h * 0.93, w, h * 0.07);
     for (let i = 0; i < 5; i++) {
-      c.fillStyle = ["#fff", "#8cc4e4", "#ffd76a", "#ff8f6b", "#9ad08c"][i]!;
+      c.fillStyle = ["#fff", "#5fd7ff", "#c9ff3b", "#ff623e", "#ff9edb"][i]!;
       c.fillRect(w * 0.4 + i * w * 0.045, h * 0.948, w * 0.026, h * 0.034);
     }
   };
@@ -189,7 +189,7 @@ export function openPc() {
   );
   for (let i = 0; i < 4; i++) {
     body.add(
-      box([0.2, 0.42, 0.035], paint(i % 2 ? 0x14171b : 0x0a6fae), {
+      box([0.2, 0.42, 0.035], paint(i % 2 ? 0x14171b : 0x2b3cff), {
         r: 0.006,
         at: [-0.44, 0.33, 0.14 + i * 0.055],
       }),

@@ -30,10 +30,10 @@ export function HomeAsk() {
   }
 
   return (
-    <section className="field-mari px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section className="field-acid px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
         <div>
-          <h2 className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.5rem)] text-[#6e1536]">
+          <h2 className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.5rem)] text-coal">
             {t.hero.askLabel}
           </h2>
           <p className="mt-4 max-w-md text-lg sm:text-xl">{t.hero.askHint}</p>
@@ -57,9 +57,9 @@ export function HomeAsk() {
           </ul>
         </div>
 
-        <div className="surface overflow-hidden text-ink shadow-lift [--focus:rgb(var(--c-ink))]">
-          <div className="field-maroon flex items-center gap-3 px-5 py-4">
-            <span className="flex h-11 shrink-0 items-center rounded-md bg-white px-1.5">
+        <div className="board overflow-hidden [--focus:rgb(var(--c-ink))]">
+          <div className="field-cobalt flex items-center gap-3 px-5 py-4">
+            <span className="flex h-11 shrink-0 items-center rounded-xl bg-white px-1.5">
               <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
             </span>
             <div className="min-w-0">
@@ -91,7 +91,7 @@ export function HomeAsk() {
               placeholder={t.hero.askPlaceholderShort}
               maxLength={300}
               autoComplete="off"
-              className="h-[3.25rem] min-w-0 flex-1 rounded-md bg-sheet px-4 text-base outline-none placeholder:text-ink-soft focus-visible:shadow-[inset_0_0_0_3px_rgb(var(--c-ink))] focus-visible:outline-none"
+              className="h-[3.25rem] min-w-0 flex-1 rounded-full bg-sheet px-5 text-base outline-none placeholder:text-ink-soft focus-visible:shadow-[inset_0_0_0_3px_rgb(var(--c-ink))] focus-visible:outline-none"
             />
             <button type="submit" className="btn btn-main shrink-0 px-4 sm:px-6">
               <Sparkles aria-hidden="true" />

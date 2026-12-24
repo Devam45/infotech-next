@@ -54,7 +54,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
 
   if (images.length === 0) {
     return (
-      <div className="aspect-[4/3] overflow-hidden rounded">
+      <div className="aspect-[4/3] overflow-hidden rounded-[2rem]">
         <PhotoPlate brand={brand} label={t.common.photoOnRequest} className="p-6 sm:p-8" />
       </div>
     );
@@ -65,7 +65,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
   return (
     <div>
       {/* Main image */}
-      <div className="surface group relative aspect-[4/3] overflow-hidden rounded">
+      <div className="surface group relative aspect-[4/3] overflow-hidden">
         <Image
           src={selected.url}
           alt={`${productName} — ${interpolate(t.product.thumbnail, { n: selectedIdx + 1 })}`}
@@ -77,7 +77,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="knob absolute right-3 top-3 bg-warm text-[#3a0a1c]"
+          className="knob absolute right-3 top-3 bg-warm text-coal"
           aria-label={t.product.gallery}
         >
           <ZoomIn className="h-5 w-5" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
               key={img.id}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className={`relative aspect-square overflow-hidden rounded bg-paper transition-opacity ${
+              className={`relative aspect-square overflow-hidden rounded-2xl bg-paper transition-opacity ${
                 idx === selectedIdx
                   ? "outline outline-[3px] outline-brand"
                   : "opacity-70 hover:opacity-100"
@@ -119,7 +119,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
-            className="absolute right-4 top-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-warm text-[#3a0a1c]"
+            className="absolute right-4 top-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-warm text-coal"
             aria-label={t.common.close}
           >
             <X className="h-6 w-6" />
@@ -134,7 +134,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
                   e.stopPropagation();
                   setSelectedIdx((i) => (i - 1 + images.length) % images.length);
                 }}
-                className="absolute left-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-warm text-[#3a0a1c]"
+                className="absolute left-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-warm text-coal"
                 aria-label={t.common.previous}
               >
                 <ChevronLeft className="h-6 w-6" />
@@ -145,7 +145,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
                   e.stopPropagation();
                   setSelectedIdx((i) => (i + 1) % images.length);
                 }}
-                className="absolute right-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-warm text-[#3a0a1c]"
+                className="absolute right-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-warm text-coal"
                 aria-label={t.common.next}
               >
                 <ChevronRight className="h-6 w-6" />
@@ -166,7 +166,7 @@ export function ProductGallery({ images, productName, brand }: Props) {
 
           {/* Counter */}
           {images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-1.5 font-bold text-[#3a0a1c]">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-1.5 font-bold text-coal">
               {selectedIdx + 1} / {images.length}
             </div>
           )}

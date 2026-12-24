@@ -49,7 +49,7 @@ export function CallMenu() {
         aria-expanded={open}
         aria-controls="call-menu"
         onClick={() => setOpen((o) => !o)}
-        className="knob bg-warm text-[#3a0a1c]"
+        className="knob bg-warm text-coal"
       >
         <Phone className="h-5 w-5" aria-hidden="true" />
       </button>

@@ -21,10 +21,10 @@ export default function NotFound() {
   ];
 
   return (
-    <div className="field-maroon grid min-h-screen place-items-center px-4 py-16">
+    <div className="field-coal grid min-h-screen place-items-center px-4 py-16">
       <div className="board enter w-full max-w-2xl p-7 sm:p-12">
         <p className="font-display text-2xl">{t.errors.notFoundCode}</p>
-        <h1 className="painted mt-1 font-display text-[clamp(2.2rem,1.4rem+3vw,3.75rem)]">
+        <h1 className="mt-1 font-display text-[clamp(2.2rem,1.4rem+3vw,3.75rem)]">
           {t.errors.notFoundTitle}
         </h1>
         <p className="mt-5 text-lg">{t.errors.notFoundBody}</p>

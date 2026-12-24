@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * The close of a page: a blue wall under a string of marigolds, one line,
- * and the ways to take it up — WhatsApp, the assistant, or a third action
- * passed by the page.
+ * The close of a page: one loud block, one line, and the ways to take it up —
+ * WhatsApp, the assistant, or a third action passed by the page.
  */
 
 import Link from "next/link";
@@ -37,12 +36,9 @@ export function ClosingCoupon({
   const thirdClass = "btn btn-line";
 
   return (
-    <section className="field-sky relative overflow-hidden">
-      <div aria-hidden="true" className="toran absolute inset-x-0 top-0" />
-      <div className="mx-auto max-w-[84rem] px-4 pb-20 pt-44 sm:px-6 lg:px-8 lg:pb-28 lg:pt-52">
-        <h2 className="painted-light max-w-4xl font-display text-[clamp(2.5rem,1.4rem+4vw,5rem)]">
-          {title}
-        </h2>
+    <section className="field-coral">
+      <div className="mx-auto max-w-[84rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <h2 className="max-w-5xl font-display text-[clamp(2.9rem,1.3rem+6vw,7rem)]">{title}</h2>
         <p className="mt-5 max-w-xl text-lg sm:text-xl">{body}</p>
 
         <div className="mt-9 flex flex-wrap gap-3">
@@ -51,17 +47,13 @@ export function ClosingCoupon({
               href={whatsappUrl(shop.phone_mobile, whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-paper max-sm:w-full"
+              className="btn btn-deep max-sm:w-full"
             >
               <MessageCircle aria-hidden="true" />
               {whatsappLabel}
             </a>
           </Magnetic>
-          <button
-            type="button"
-            onClick={() => openChat()}
-            className="btn bg-warm text-[#3a0a1c] max-sm:w-full"
-          >
+          <button type="button" onClick={() => openChat()} className="btn btn-paper max-sm:w-full">
             <Sparkles aria-hidden="true" />
             {t.common.askAi}
           </button>

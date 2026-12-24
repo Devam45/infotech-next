@@ -145,7 +145,7 @@ export function ShopPicture({
   }, [scene, open, hovered, step, stops]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#4fa89c] dark:bg-[#12343a]">
+    <div className="absolute inset-0 overflow-hidden bg-bubble dark:bg-coal">
       <picture>
         <source media={WIDE} srcSet="/walk/lane-wide.webp" />
         <img
@@ -174,8 +174,8 @@ export function ShopPicture({
                 data-tag={s + 1}
                 onClick={() => onPick(s + 1, i)}
                 className={cn(
-                  "invisible absolute left-0 top-0 max-w-56 truncate whitespace-nowrap rounded-sm bg-white px-2.5 py-1 text-sm font-bold text-[#3a0a1c] shadow-[0_6px_14px_-6px_rgb(0_0_0/0.6)] after:absolute after:-inset-y-2.5 after:inset-x-0 narrow:max-w-40 narrow:px-2 narrow:py-0.5 narrow:text-[13px]",
-                  hovered === i && step === s + 1 && "bg-[#f7a600]",
+                  "invisible absolute left-0 top-0 max-w-56 truncate whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-sm font-bold text-coal shadow-[0_6px_14px_-6px_rgb(0_0_0/0.6)] after:absolute after:-inset-y-2.5 after:inset-x-0 narrow:max-w-40 narrow:px-2 narrow:py-0.5 narrow:text-[13px]",
+                  hovered === i && step === s + 1 && "bg-acid",
                 )}
               >
                 {stop.items[i]!.label}

@@ -66,9 +66,8 @@ const config: Config = {
           border: "rgb(var(--sidebar-border) / <alpha-value>)",
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
-        // "The Signboard" palette (globals.css, DESIGN.md): lane sky, enamel,
-        // maroon ink, sign blue, marigold, leaf. Theme-aware tokens, so day
-        // and night swap together.
+        // Palette tokens (globals.css, DESIGN.md), theme-aware, so day and
+        // night swap together.
         stone: "rgb(var(--c-bg) / <alpha-value>)",
         paper: "rgb(var(--c-paper) / <alpha-value>)",
         sheet: "rgb(var(--c-sheet) / <alpha-value>)",
@@ -79,7 +78,7 @@ const config: Config = {
         line: "rgb(var(--c-line) / <alpha-value>)",
         ok: "rgb(var(--c-ok) / <alpha-value>)",
         danger: "rgb(var(--c-danger) / <alpha-value>)",
-        // WhatsApp's own dark green: white text on it passes AA (7:1).
+        // WhatsApp's own green: ink text on it passes AA (9:1).
         wa: "rgb(var(--c-wa) / <alpha-value>)",
         brand: {
           DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
@@ -90,6 +89,12 @@ const config: Config = {
         aqua: "rgb(var(--c-accent-2) / <alpha-value>)",
         iris: "rgb(var(--c-accent-3) / <alpha-value>)",
         warm: "rgb(var(--c-warm) / <alpha-value>)",
+        // Fixed paint: the same by day and by night.
+        coal: "#12112b",
+        cobalt: "#2b3cff",
+        acid: "#c9ff3b",
+        bubble: "#ff9edb",
+        coral: "#ff623e",
         // Legacy alias kept so untouched screens still compile.
         "brand-accent": {
           DEFAULT: "rgb(var(--c-accent-3) / <alpha-value>)",
@@ -104,13 +109,13 @@ const config: Config = {
       borderRadius: {
         "4xl": "2rem",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "0.75rem",
+        sm: "0.5rem",
       },
       transitionTimingFunction: { pop: "var(--pop)" },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

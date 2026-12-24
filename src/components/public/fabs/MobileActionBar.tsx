@@ -15,7 +15,7 @@ import { useChatController } from "@/components/public/chat/ChatProvider";
 import { telUrl, whatsappUrl } from "@/lib/shop";
 
 const ITEM =
-  "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-[13px] font-bold transition-transform duration-150 active:scale-[0.97]";
+  "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.1rem] text-[13px] font-bold transition-transform duration-150 active:scale-[0.97]";
 
 export function MobileActionBar() {
   const { t } = useI18n();
@@ -26,7 +26,7 @@ export function MobileActionBar() {
     <nav
       aria-label={t.fab.actionsLabel}
       data-analytics-surface="fab"
-      className="field-maroon fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-1.5 rounded-lg p-1.5 shadow-lift transition-transform duration-300 md:hidden [[data-story-in-view]_&]:invisible [[data-story-in-view]_&]:translate-y-[150%]"
+      className="field-coal fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex gap-1.5 rounded-3xl p-1.5 shadow-lift transition-transform duration-300 md:hidden [[data-story-in-view]_&]:invisible [[data-story-in-view]_&]:translate-y-[150%]"
     >
       <a href={telUrl(shop.phone_mobile)} className={`${ITEM} bg-white/15`}>
         <Phone className="h-5 w-5" aria-hidden="true" />
@@ -36,7 +36,7 @@ export function MobileActionBar() {
         href={whatsappUrl(shop.phone_mobile, t.wa.general)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${ITEM} bg-wa text-white`}
+        className={`${ITEM} bg-wa text-coal`}
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
         {t.common.whatsapp}
@@ -44,7 +44,7 @@ export function MobileActionBar() {
       <button
         type="button"
         onClick={() => openChat(undefined, { surface: "fab" })}
-        className={`${ITEM} bg-warm text-[#3a0a1c]`}
+        className={`${ITEM} bg-warm text-coal`}
       >
         <Sparkles className="h-5 w-5" aria-hidden="true" />
         {t.common.askAi}

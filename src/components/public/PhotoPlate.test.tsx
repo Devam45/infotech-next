@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PhotoPlate, PAINTS, paintFor } from "./PhotoPlate";
 
 describe("PhotoPlate", () => {
-  it("gives a brand the same paint every time", () => {
+  it("gives a brand the same colour every time", () => {
     expect(paintFor("Lenovo")).toBe(paintFor("Lenovo"));
     expect(PAINTS).toContain(paintFor("HP Dell Lenovo"));
   });

@@ -18,7 +18,7 @@ export function EmptyState({ searchTerm }: { searchTerm?: string }) {
 
   return (
     <div className="mt-10 max-w-2xl">
-      <h2 className="painted font-display text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]">
+      <h2 className="font-display text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]">
         {searchTerm
           ? interpolate(t.inventory.empty.titleQuery, { query: searchTerm })
           : t.inventory.empty.titleFilters}

@@ -3,42 +3,37 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN TOKENS — "The Signboard"
-   The shop's own painted board: enamel white, oil-paint blue and
-   maroon, marigold and mango leaf. Day is the lane in daylight, night
-   (.dark) the same board under its lamp. Flat fields, no gradients.
-   Values are "r g b" triplets so Tailwind can add alpha.
+   DESIGN TOKENS — "Loud and clear"
+   Clean white, deep ink, and flat blocks of electric cobalt, acid lime,
+   hot pink and coral. Night (.dark) keeps the same colours on near-black.
+   No gradients. Values are "r g b" triplets so Tailwind can add alpha.
    ============================================================ */
 
 @layer base {
   :root {
-    --c-bg: 233 243 250; /* pale lane sky */
-    --c-paper: 255 255 255; /* enamel */
-    --c-sheet: 214 232 244;
-    --c-ink: 58 10 28; /* maroon-black, 13:1 on the sky */
-    --c-ink-soft: 97 56 72;
-    --c-line: 178 206 224;
-    --c-accent: 110 21 54; /* sign maroon */
+    --c-bg: 255 255 255;
+    --c-paper: 255 255 255;
+    --c-sheet: 239 240 248;
+    --c-ink: 18 17 43; /* 18:1 on white */
+    --c-ink-soft: 84 84 112;
+    --c-line: 214 216 232;
+    --c-accent: 43 60 255; /* cobalt, white text 6.5:1 */
     --c-accent-ink: 255 255 255;
-    --c-accent-2: 7 90 144; /* sign blue as text: 6.9:1 on white */
-    --c-accent-3: 10 111 174;
-    --c-warm: 247 166 0; /* marigold */
-    --c-ok: 47 107 42; /* mango leaf */
-    --c-danger: 188 42 18;
-    --c-wa: 15 122 110; /* WhatsApp green, white text 5.2:1 */
+    --c-accent-2: 34 49 224; /* cobalt as text */
+    --c-accent-3: 43 60 255;
+    --c-warm: 201 255 59; /* acid lime: the chosen thing, ink text 16:1 */
+    --c-ok: 9 122 60;
+    --c-danger: 206 32 32;
+    --c-wa: 37 211 102; /* WhatsApp's own green, ink text 9:1 */
 
-    /* Fields: whole walls of one colour. White text on all but marigold. */
-    --f-sky: 10 111 174;
-    --f-maroon: 67 11 32;
-    --f-mari: 247 166 0;
-    --f-leaf: 47 107 42;
+    /* Fields: whole blocks of one colour. */
+    --f-cobalt: 43 60 255;
+    --f-coal: 18 17 43;
+    --f-acid: 201 255 59;
+    --f-bubble: 255 158 219;
+    --f-coral: 255 98 62;
 
-    /* Painted lettering: the letters and their block shadow. */
-    --letter: 110 21 54;
-    --letter-shade: 140 196 228;
-    --board-frame: 10 111 174;
-
-    --shadow-color: 43 6 20;
+    --shadow-color: 18 17 43;
 
     --bg-base: var(--c-bg);
     --bg-surface: var(--c-paper);
@@ -63,15 +58,15 @@
     --destructive: var(--c-danger);
     --destructive-foreground: 255 255 255;
     --border: var(--c-line);
-    --input: 142 178 201;
+    --input: 160 163 190;
     --ring: var(--c-accent);
-    --radius: 0.5rem;
+    --radius: 1rem;
 
     --chart-1: var(--c-accent-3);
     --chart-2: var(--c-accent);
     --chart-3: var(--c-warm);
     --chart-4: var(--c-ok);
-    --chart-5: 143 45 37;
+    --chart-5: 255 98 62;
 
     --sidebar: var(--c-paper);
     --sidebar-foreground: var(--c-ink);
@@ -90,35 +85,32 @@
     --head: 4rem;
   }
 
-  /* Night in the lane: the board under its lamp. */
+  /* Night: the same loud colours on near-black. */
   .dark {
-    --c-bg: 27 7 17;
-    --c-paper: 47 13 27;
-    --c-sheet: 66 24 42;
-    --c-ink: 253 243 236;
-    --c-ink-soft: 224 194 203;
-    --c-line: 98 50 68;
-    --c-accent: 247 171 20; /* lit marigold, dark text 9:1 */
-    --c-accent-ink: 43 6 20;
-    --c-accent-2: 140 205 245;
-    --c-accent-3: 92 172 224;
-    --c-warm: 247 171 20;
-    --c-ok: 142 208 128;
-    --c-danger: 255 142 116;
+    --c-bg: 12 12 26;
+    --c-paper: 25 25 48;
+    --c-sheet: 40 40 70;
+    --c-ink: 247 247 255;
+    --c-ink-soft: 187 188 216;
+    --c-line: 62 62 98;
+    --c-accent: 201 255 59; /* lime takes over as the action, dark text */
+    --c-accent-ink: 18 17 43;
+    --c-accent-2: 168 178 255;
+    --c-accent-3: 134 148 255;
+    --c-warm: 201 255 59;
+    --c-ok: 98 222 148;
+    --c-danger: 255 138 128;
 
-    --f-sky: 6 63 102;
-    --f-maroon: 43 6 20;
-    --f-mari: 217 142 0;
-    --f-leaf: 30 74 28;
-
-    --letter: 255 200 92;
-    --letter-shade: 9 74 118;
-    --board-frame: 16 88 138;
+    --f-cobalt: 35 48 214;
+    --f-coal: 25 25 48;
+    --f-acid: 190 243 52;
+    --f-bubble: 243 140 206;
+    --f-coral: 245 92 58;
 
     --shadow-color: 0 0 0;
 
-    --input: 128 76 96;
-    --destructive-foreground: 43 6 20;
+    --input: 110 110 160;
+    --destructive-foreground: 18 17 43;
   }
 }
 
@@ -134,26 +126,22 @@
   }
 
   body {
+    --font-sans: var(--font-rupee), var(--font-devanagari), var(--font-latin);
     @apply bg-background text-foreground;
     line-height: 1.6;
     font-feature-settings: "kern" 1;
   }
 
-  /* The admin is a work tool: its headings stay in the text face. */
-  body:has(.admin-app) {
-    --font-display: var(--font-sans);
-  }
-
+  /* Headings: the same face, wide, heavy and tight. */
   h1,
   h2,
   h3,
   .font-display {
-    line-height: 1.08;
+    font-weight: 800;
+    font-stretch: 108%;
+    letter-spacing: -0.03em;
+    line-height: 1;
     text-wrap: balance;
-  }
-  /* The sign face has one weight; a browser-made bold would smear it. */
-  .font-display {
-    font-synthesis-weight: none;
   }
 
   p {
@@ -167,7 +155,8 @@
   }
   :lang(hi) :is(h1, h2, h3, .font-display),
   :lang(mr) :is(h1, h2, h3, .font-display) {
-    line-height: 1.28;
+    letter-spacing: 0;
+    line-height: 1.2;
   }
 
   /* Browser surfaces carry the palette too. */
@@ -204,15 +193,17 @@
 }
 
 /* ============================================================
-   SHOP MATERIALS — boards, lettering, buttons
+   MATERIALS — cards, colour blocks, buttons
    ============================================================ */
 
 @layer components {
-  /* Plain enamel: cards and panels. */
+  /* Cards and panels. */
   .surface {
     background: rgb(var(--c-paper));
-    border-radius: 0.5rem;
-    box-shadow: 0 18px 30px -20px rgb(var(--shadow-color) / 0.45);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 0 0 1px rgb(var(--c-ink) / 0.06),
+      0 20px 36px -26px rgb(var(--shadow-color) / 0.45);
   }
 
   /* A flat pane over content: docks and the admin's bars. */
@@ -221,74 +212,41 @@
     border: 1px solid rgb(var(--c-line) / 0.8);
   }
 
-  /* A painted board: blue frame, enamel, and a maroon line inside. */
+  /* The big card a page or a 3D stop talks from. */
   .board {
     --focus: rgb(var(--c-ink));
     background: rgb(var(--c-paper));
     color: rgb(var(--c-ink));
-    border: 0.75rem solid rgb(var(--board-frame));
-    border-radius: 0.25rem;
-    box-shadow:
-      0 30px 44px -20px rgb(var(--shadow-color) / 0.6),
-      inset 0 0 0 4px rgb(var(--c-paper)),
-      inset 0 0 0 7px rgb(var(--letter));
-  }
-  @media (max-width: 767px) {
-    .board {
-      border-width: 0.5rem;
-      box-shadow:
-        0 20px 30px -18px rgb(var(--shadow-color) / 0.55),
-        inset 0 0 0 3px rgb(var(--c-paper)),
-        inset 0 0 0 5px rgb(var(--letter));
-    }
+    border-radius: 1.75rem;
+    box-shadow: 0 34px 60px -30px rgb(var(--shadow-color) / 0.6);
   }
 
-  /* Sign lettering: maroon paint with a sky-blue block shadow. */
-  .painted {
-    color: rgb(var(--letter));
-    --d: rgb(var(--letter-shade));
-    text-shadow:
-      1px 1px 0 var(--d),
-      2px 2px 0 var(--d),
-      3px 3px 0 var(--d);
-  }
-  /* The same letters in white on a wall of colour. */
-  .painted-light {
-    color: #fff;
-    --d: rgb(var(--f-maroon));
-    text-shadow:
-      1px 1px 0 var(--d),
-      2px 2px 0 var(--d),
-      3px 3px 0 var(--d);
-  }
-
-  /* Walls of one colour, with the text colour that reads on them. */
-  .field-sky,
-  .field-maroon,
-  .field-leaf {
+  /* Blocks of one colour, with the text colour that reads on them. */
+  .field-cobalt,
+  .field-coal {
     color: #fff;
     --focus: #fff;
   }
-  .field-sky {
-    background: rgb(var(--f-sky));
+  .field-acid,
+  .field-bubble,
+  .field-coral {
+    color: #12112b;
+    --focus: #12112b;
   }
-  .field-maroon {
-    background: rgb(var(--f-maroon));
+  .field-cobalt {
+    background: rgb(var(--f-cobalt));
   }
-  .field-leaf {
-    background: rgb(var(--f-leaf));
+  .field-coal {
+    background: rgb(var(--f-coal));
   }
-  .field-mari {
-    background: rgb(var(--f-mari));
-    color: #3a0a1c;
-    --focus: #3a0a1c;
+  .field-acid {
+    background: rgb(var(--f-acid));
   }
-
-  /* Marigolds and mango leaves strung along the top edge. */
-  .toran {
-    height: 8.25rem;
-    background: url("/toran.svg") repeat-x center top / 26rem auto;
-    pointer-events: none;
+  .field-bubble {
+    background: rgb(var(--f-bubble));
+  }
+  .field-coral {
+    background: rgb(var(--f-coral));
   }
 
   .btn {
@@ -297,8 +255,8 @@
     justify-content: center;
     gap: 0.6rem;
     min-height: 3.25rem;
-    padding: 0.35rem 1.4rem;
-    border-radius: 0.375rem;
+    padding: 0.35rem 1.5rem;
+    border-radius: 999px;
     font-weight: 700;
     font-size: 1.0625rem;
     line-height: 1.25;
@@ -320,14 +278,14 @@
   }
   .btn-wa {
     background: rgb(var(--c-wa));
-    color: #fff;
+    color: #12112b;
   }
   .btn-paper {
     background: #fff;
-    color: #3a0a1c;
+    color: #12112b;
   }
   .btn-deep {
-    background: #3a0a1c;
+    background: #12112b;
     color: #fff;
   }
   .btn-line {
@@ -337,10 +295,10 @@
     .btn-main:hover,
     .btn-wa:hover,
     .btn-deep:hover {
-      filter: brightness(1.14);
+      filter: brightness(1.1);
     }
     .btn-paper:hover {
-      background: #e4f0f8;
+      background: #e4e6fb;
     }
     .btn-line:hover {
       background: color-mix(in srgb, currentColor 12%, transparent);
@@ -410,7 +368,7 @@
 
   /* A button that becomes its own progress bar. */
   .go-plate {
-    clip-path: inset(0 round 0.375rem);
+    clip-path: inset(0 round 999px);
     transition:
       clip-path 300ms var(--in-out),
       opacity 200ms ease;
@@ -501,24 +459,6 @@
     transform: rotateX(-2.5deg);
   }
 }
-/* Letters painted on from left to right. */
-@keyframes brush {
-  from {
-    clip-path: inset(-10% 100% -20% 0);
-  }
-  to {
-    clip-path: inset(-10% -2% -20% 0);
-  }
-}
-@keyframes sway {
-  from {
-    transform: rotate(-1.6deg);
-  }
-  to {
-    transform: rotate(1.6deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* Page-load entrance; stagger with style="--d: 120ms". */
   .enter {
@@ -537,11 +477,6 @@
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 22%;
-    }
-    .brushed {
-      animation: brush linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 32%;
     }
   }
 }

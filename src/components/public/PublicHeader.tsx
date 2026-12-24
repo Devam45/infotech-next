@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Site header, painted maroon like the shop's shutter box: the logo, the
- * pages, search, language, night colours and the phone. Phones show the
- * logo, search and the menu; the rest lives in the menu and the dock.
+ * Site header, a plain bar over the loud pages: the logo, the pages, search,
+ * language, night colours and the phone. Phones show the logo, search and
+ * the menu; the rest lives in the menu and the dock.
  */
 
 import Link from "next/link";
@@ -26,20 +26,23 @@ export function PublicHeader() {
   const shop = useShop();
 
   return (
-    <header data-analytics-surface="header" className="field-maroon sticky top-0 z-40 w-full">
+    <header
+      data-analytics-surface="header"
+      className="sticky top-0 z-40 w-full bg-paper text-ink shadow-[0_1px_0_rgb(var(--c-ink)/0.08)]"
+    >
       <div className="mx-auto flex h-16 max-w-[84rem] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="mr-auto flex min-h-11 min-w-0 items-center gap-2.5 rounded-md sm:shrink-0 sm:gap-3"
         >
-          <span className="flex h-11 shrink-0 items-center rounded-md bg-white px-1.5">
+          <span className="flex h-11 shrink-0 items-center rounded-xl dark:bg-white dark:px-1.5">
             <Image
               src="/logo-iss.png"
               alt={interpolate(t.common.logoAlt, { shop: shop.shop_name })}
               width={120}
               height={68}
               priority
-              className="h-8 w-auto"
+              className="h-9 w-auto dark:h-8"
             />
           </span>
           <span className="truncate font-display text-base min-[380px]:text-xl sm:text-[1.375rem] lg:hidden xl:inline">
@@ -57,9 +60,8 @@ export function PublicHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex h-11 items-center whitespace-nowrap rounded-md px-3 font-bold transition-colors hover:bg-white/15",
-                  active &&
-                    "after:absolute after:inset-x-3 after:bottom-1 after:h-1 after:rounded-full after:bg-warm",
+                  "flex h-11 items-center whitespace-nowrap rounded-full px-3.5 font-bold transition-colors hover:bg-sheet",
+                  active && "bg-warm text-coal hover:bg-warm",
                 )}
               >
                 {t.nav[item.key]}
@@ -69,7 +71,7 @@ export function PublicHeader() {
         </nav>
 
         <HeaderSearch />
-        <LanguageSwitcher className="hidden sm:block" />
+        <LanguageSwitcher className="hidden sm:block [&>div]:bg-sheet" />
         <div className="hidden sm:block">
           <ThemeToggle />
         </div>

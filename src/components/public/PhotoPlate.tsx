@@ -1,16 +1,23 @@
 /**
- * A product without a photo: its brand painted large as a dealer sign, with
+ * A product without a photo: its brand large on a loud colour, with
  * "Photo on request" — never a stand-in image. The same brand always gets
- * the same paint.
+ * the same colour.
  */
 
 import { Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Oil-paint colours a sign writer would keep open; all carry white letters. */
-export const PAINTS = ["#0a6fae", "#6e1536", "#2f6b2a", "#8f2d25", "#1f3f8f", "#5a3a12"];
+/** The site's loud colours, each with the text that reads on it. */
+export const PAINTS = [
+  { background: "#2b3cff", color: "#ffffff" },
+  { background: "#c9ff3b", color: "#12112b" },
+  { background: "#ff9edb", color: "#12112b" },
+  { background: "#ff623e", color: "#12112b" },
+  { background: "#5fd7ff", color: "#12112b" },
+  { background: "#12112b", color: "#ffffff" },
+];
 
-export function paintFor(brand: string): string {
+export function paintFor(brand: string) {
   let sum = 0;
   for (const ch of brand) sum += ch.codePointAt(0) ?? 0;
   return PAINTS[sum % PAINTS.length]!;
@@ -27,13 +34,10 @@ export function PhotoPlate({
 }) {
   return (
     <div
-      className={cn(
-        "flex h-full flex-col justify-between p-5 text-white shadow-[inset_0_0_0_6px_rgb(255_255_255/0.16)]",
-        className,
-      )}
-      style={{ background: paintFor(brand) }}
+      className={cn("flex h-full flex-col justify-between p-5", className)}
+      style={paintFor(brand)}
     >
-      <span className="line-clamp-3 font-display text-[clamp(1.9rem,5vw,3rem)] leading-none [text-shadow:2px_2px_0_rgb(0_0_0/0.4)]">
+      <span className="line-clamp-3 font-display text-[clamp(2.4rem,6vw,3.75rem)] leading-[0.9]">
         {brand}
       </span>
       <span className="mt-2 inline-flex items-center gap-2 text-[15px] font-bold">

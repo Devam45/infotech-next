@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T17:00:00+05:30",
-  "title": "Infotech Systems and Solutions: The Signboard",
+  "generatedAt": "2026-12-24T19:00:00+05:30",
+  "title": "Infotech Systems and Solutions: Loud and Clear",
   "extensions": {
     "themes": {
-      "light": "The lane in daylight",
-      "dark": "The same board under its lamp (.dark)"
+      "light": "White with loud blocks",
+      "dark": "The same colours on near-black (.dark)"
     },
     "shadows": [
       {
         "name": "surface",
-        "value": "0 18px 30px -20px rgb(43 6 20 / 0.45)",
+        "value": "0 20px 36px -26px rgb(18 17 43 / 0.45)",
         "purpose": "cards and panels"
       },
       {
         "name": "board",
-        "value": "0 30px 44px -20px rgb(43 6 20 / 0.6)",
-        "purpose": "painted boards"
+        "value": "0 34px 60px -30px rgb(18 17 43 / 0.6)",
+        "purpose": "the big card"
       }
     ],
     "motion": [
@@ -58,7 +58,7 @@
       "refersTo": "button-main",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-main\">Come in</button>",
-      "css": ".ds-main{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.35rem 1.4rem;border:0;border-radius:.375rem;font:700 1.0625rem/1.25 'Martel Sans',system-ui,sans-serif;background:#6e1536;color:#fff}.ds-main:active{transform:scale(.97)}"
+      "css": ".ds-main{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.35rem 1.5rem;border:0;border-radius:999px;font:700 1.0625rem/1.25 'Anek Devanagari',system-ui,sans-serif;background:#2b3cff;color:#fff}.ds-main:active{transform:scale(.97)}"
     },
     {
       "name": "WhatsApp button",
@@ -66,23 +66,23 @@
       "refersTo": "button-whatsapp",
       "description": "Only for WhatsApp.",
       "html": "<button class=\"ds-wa\">WhatsApp</button>",
-      "css": ".ds-wa{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.35rem 1.4rem;border:0;border-radius:.375rem;font:700 1.0625rem/1.25 'Martel Sans',system-ui,sans-serif;background:#0f7a6e;color:#fff}.ds-wa:active{transform:scale(.97)}"
+      "css": ".ds-wa{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.35rem 1.5rem;border:0;border-radius:999px;font:700 1.0625rem/1.25 'Anek Devanagari',system-ui,sans-serif;background:#25d366;color:#12112b}.ds-wa:active{transform:scale(.97)}"
     },
     {
-      "name": "Painted board",
+      "name": "Big card",
       "kind": "card",
       "refersTo": "surface",
-      "description": "Blue frame, enamel, a maroon line inside.",
+      "description": "White, very round, one soft shadow.",
       "html": "<div class=\"ds-board\"><h2>Laptops, repairs &amp; CCTV</h2></div>",
-      "css": ".ds-board{background:#fff;border:.75rem solid #0a6fae;border-radius:.25rem;padding:1.5rem;box-shadow:0 30px 44px -20px rgb(43 6 20 / .6),inset 0 0 0 4px #fff,inset 0 0 0 7px #6e1536}.ds-board h2{margin:0;font:400 2.25rem/1.08 'Rozha One',serif;color:#6e1536;text-shadow:1px 1px 0 #8cc4e4,2px 2px 0 #8cc4e4,3px 3px 0 #8cc4e4}"
+      "css": ".ds-board{background:#fff;color:#12112b;border-radius:1.75rem;padding:1.75rem;box-shadow:0 34px 60px -30px rgb(18 17 43 / .6)}.ds-board h2{margin:0;font:800 2.5rem/1 'Anek Devanagari',system-ui,sans-serif;letter-spacing:-.03em}"
     }
   ],
   "narrative": {
-    "northStar": "The Signboard",
-    "overview": "The shop's own painted board, with the real shop in 3D behind the gate. Flat walls of oil paint, one marigold mark for what is chosen, and always a way back.",
+    "northStar": "Loud and Clear",
+    "overview": "Flat blocks of cobalt, lime, pink and coral on clean white, one heavy typeface, and the real shop in 3D. Lime marks what is chosen, and there is always a way back.",
     "keyCharacteristics": [
-      "Flat fields of sign-paint colour",
-      "Rozha One headings with a painted block shadow",
+      "Whole blocks of one loud colour",
+      "Anek ExtraBold headlines, set large and tight",
       "A 3D shop that opens real stock",
       "Machines that come apart step by step"
     ],

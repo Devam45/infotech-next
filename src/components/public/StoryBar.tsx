@@ -28,11 +28,11 @@ export function StoryBar({
     <nav
       aria-label={label}
       className={cn(
-        "narrow:field-maroon pointer-events-none sticky bottom-0 z-20 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 wide:pb-[clamp(0.5rem,2.2svh,1.25rem)]",
+        "narrow:field-coal pointer-events-none sticky bottom-0 z-20 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 wide:pb-[clamp(0.5rem,2.2svh,1.25rem)]",
         className,
       )}
     >
-      <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-2 rounded-full wide:bg-[rgb(var(--f-maroon))] wide:p-1.5 wide:text-white wide:shadow-lift">
+      <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-2 rounded-full wide:bg-[rgb(var(--f-coal))] wide:p-1.5 wide:text-white wide:shadow-lift">
         <button
           type="button"
           onClick={() => go(step - 1)}
@@ -54,7 +54,7 @@ export function StoryBar({
           type="button"
           onClick={() => go(step + 1)}
           aria-label={t.common.next}
-          className="knob bg-warm text-[#3a0a1c]"
+          className="knob bg-warm text-coal"
         >
           <ArrowRight className="h-5 w-5" aria-hidden="true" />
         </button>

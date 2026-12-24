@@ -34,12 +34,10 @@ export function HomeOwner() {
           height={SHOP_PHOTOS.shopCounter.height}
           alt={interpolate(t.photos.shopCounter, vars)}
           sizes="(min-width: 1024px) 620px, 100vw"
-          className="rise w-full border-[10px] border-white shadow-lift lg:-rotate-1"
+          className="rise w-full rounded-[2rem]"
         />
         <div>
-          <h2 className="painted font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]">
-            {t.owner.title}
-          </h2>
+          <h2 className="font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]">{t.owner.title}</h2>
           <div className="mt-6 max-w-[60ch] space-y-4 text-lg">
             {t.owner.body.map((paragraph) => (
               <p key={paragraph.slice(0, 24)}>{interpolate(paragraph, vars)}</p>

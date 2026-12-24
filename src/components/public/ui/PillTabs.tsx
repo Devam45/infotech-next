@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * A row of choices with a painted pill that glides to the chosen one. The
- * pill is a second, painted copy of the row clipped to one tab, so the
+ * A row of choices with a pill that glides to the chosen one. The
+ * pill is a second, copy of the row clipped to one tab, so the
  * letters change colour exactly where the pill passes. Tabs with an `href`
  * are real links.
  */
@@ -95,7 +95,7 @@ export function PillTabs({
               TAB,
               tabClassName,
               "after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:outline-offset-[-3px]",
-              on && clip === null && "bg-warm text-[#3a0a1c]",
+              on && clip === null && "bg-warm text-coal",
             ),
           };
           return item.href ? (
@@ -124,7 +124,7 @@ export function PillTabs({
         {clip && (
           <div
             aria-hidden="true"
-            className="glide-top pointer-events-none absolute inset-0 flex bg-warm p-1 text-[#3a0a1c]"
+            className="glide-top pointer-events-none absolute inset-0 flex bg-warm p-1 text-coal"
             style={{ clipPath: clip }}
           >
             {items.map((item) => (

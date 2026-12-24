@@ -8,8 +8,7 @@ import { getI18n } from "@/i18n/server";
 import { interpolate } from "@/i18n/format";
 import { telUrl } from "@/lib/shop";
 
-export const SECTION_TITLE =
-  "painted text-balance font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
+export const SECTION_TITLE = "text-balance font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
 
 /** The visitor's texts, and a function that fills in the shop's own facts. */
 export async function repairTexts() {
@@ -21,17 +20,15 @@ export async function repairTexts() {
 export async function RepairSteps() {
   const { t, fill } = await repairTexts();
   return (
-    <section className="field-mari px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section className="field-acid px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
-        <h2 className="font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] text-[#6e1536]">
+        <h2 className="font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] text-coal">
           {t.repairs.stepsTitle}
         </h2>
         <ol className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2">
           {t.repairs.steps.map((step) => (
             <li key={step.title} className="max-w-[52ch]">
-              <h3 className="font-display text-2xl text-[#6e1536] sm:text-3xl">
-                {fill(step.title)}
-              </h3>
+              <h3 className="font-display text-2xl text-coal sm:text-3xl">{fill(step.title)}</h3>
               <p className="mt-2 text-lg">{fill(step.body)}</p>
             </li>
           ))}

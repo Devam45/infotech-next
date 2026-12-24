@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
   return (
     <>
       <PageHead
-        field="maroon"
+        field="coal"
         title={`${t.privacy.titleLead} ${t.privacy.titleAccent}`}
         intro={t.privacy.intro}
       >

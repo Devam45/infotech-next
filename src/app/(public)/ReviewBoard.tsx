@@ -51,7 +51,7 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
                   <Star
                     key={n}
                     aria-hidden="true"
-                    className={cn("h-5 w-5 text-warm", n <= r.rating && "fill-warm")}
+                    className={cn("h-5 w-5 text-coral", n <= r.rating && "fill-coral")}
                   />
                 ))}
               </span>
@@ -66,7 +66,7 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
             type="button"
             onClick={() => step(-1)}
             aria-label={t.common.previous}
-            className="knob bg-white/20"
+            className="knob bg-white/60"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -81,7 +81,7 @@ export function ReviewBoard({ reviews }: { reviews: BoardReview[] }) {
             type="button"
             onClick={() => step(1)}
             aria-label={t.common.next}
-            className="knob bg-warm text-[#3a0a1c]"
+            className="knob bg-coal text-white"
           >
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>

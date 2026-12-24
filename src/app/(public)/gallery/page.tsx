@@ -69,7 +69,7 @@ export default async function GalleryPage(props: PageProps) {
   return (
     <>
       <PageHead
-        field="leaf"
+        field="bubble"
         title={t.gallery.title}
         // "Drag the slider…" only makes sense once there is something to drag.
         intro={counts.all > 0 ? t.gallery.subtitle : undefined}

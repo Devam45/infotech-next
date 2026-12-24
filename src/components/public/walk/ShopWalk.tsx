@@ -162,7 +162,7 @@ export function ShopWalk({ stops }: { stops: WalkStop[] }) {
       ref={root}
       aria-label={t.walk.label}
       onKeyDown={onKeyDown}
-      className="relative bg-[rgb(var(--f-maroon))] [--gap:clamp(0.5rem,3svh,3rem)] [--stage:40svh]"
+      className="relative bg-[rgb(var(--f-coal))] [--gap:clamp(0.5rem,3svh,3rem)] [--stage:40svh]"
     >
       <div
         data-stage
@@ -187,10 +187,10 @@ export function ShopWalk({ stops }: { stops: WalkStop[] }) {
         <div data-panel className={PANEL}>
           <div className={PLACE}>
             <div className={cn(BOARD, "hang-in")}>
-              <h1 className="painted font-display text-[clamp(1.9rem,min(1.3rem+2.9vw,6.2svh),3.6rem)]">
+              <h1 className="font-display text-[clamp(1.9rem,min(1.3rem+2.9vw,6.2svh),3.6rem)]">
                 {interpolate(t.hero.title, vars)}
               </h1>
-              <div className="mt-4 flex flex-wrap gap-2.5">
+              <div className="mt-4 flex flex-wrap gap-2.5 narrow:gap-2 narrow:[&_.btn]:gap-1.5 narrow:[&_.btn]:px-3 narrow:[&_.btn]:text-[15px]">
                 <Magnetic>
                   <button type="button" onClick={() => go(1)} className="btn btn-main">
                     {t.walk.comeIn}
@@ -253,7 +253,7 @@ export function ShopWalk({ stops }: { stops: WalkStop[] }) {
                     />
                   ) : (
                     <>
-                      <h2 className="painted font-display text-[clamp(1.9rem,1.2rem+2.1vw,2.9rem)]">
+                      <h2 className="font-display text-[clamp(1.9rem,1.2rem+2.1vw,2.9rem)]">
                         {words.title}
                       </h2>
                       <p className="mt-2.5 max-w-[44ch]">
@@ -277,7 +277,7 @@ export function ShopWalk({ stops }: { stops: WalkStop[] }) {
                               onFocus={() => setHovered(i)}
                               onBlur={() => setHovered(null)}
                               className={cn(
-                                "-mx-2 flex min-h-[3.25rem] items-center justify-between gap-3 rounded px-2 py-1.5 transition-colors",
+                                "-mx-2 flex min-h-[3.25rem] items-center justify-between gap-3 rounded-xl px-2 py-1.5 transition-colors",
                                 hovered === i && step === s + 1 && "bg-sheet",
                               )}
                             >

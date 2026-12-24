@@ -22,9 +22,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           {children}
         </main>
         <PublicFooter />
+        {/* Inside the page's own layer, so the phone menu can lie over them. */}
+        <FloatingActions />
+        <MobileActionBar />
       </div>
-      <FloatingActions />
-      <MobileActionBar />
     </ChatProvider>
   );
 }

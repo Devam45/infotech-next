@@ -73,13 +73,13 @@ export function ItemBoard({
       <h3
         ref={heading}
         tabIndex={-1}
-        className="painted mt-3 font-display text-[clamp(1.5rem,1.2rem+1.8vw,2.6rem)] outline-none"
+        className="mt-3 font-display text-[clamp(1.5rem,1.2rem+1.8vw,2.6rem)] outline-none"
       >
         {item.name}
       </h3>
 
       {product?.imageUrl && (
-        <div className="relative mt-4 aspect-[2/1] max-h-[24svh] w-full overflow-hidden rounded bg-sheet narrow:order-1">
+        <div className="relative mt-4 aspect-[2/1] max-h-[24svh] w-full overflow-hidden rounded-2xl bg-sheet narrow:order-1">
           <Image
             src={product.imageUrl}
             alt={item.name}

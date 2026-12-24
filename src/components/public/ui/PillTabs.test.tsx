@@ -27,7 +27,7 @@ describe("PillTabs", () => {
     const link = screen.getByRole("link", { name: "Printers" });
     expect(link).toHaveAttribute("href", "/repairs/b");
     expect(link).toHaveAttribute("aria-current", "page");
-    // the painted copy on top is decoration, not a second set of links
+    // the copy on top is decoration, not a second set of links
     expect(screen.getAllByRole("link")).toHaveLength(2);
   });
 });

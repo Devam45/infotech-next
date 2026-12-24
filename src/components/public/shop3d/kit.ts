@@ -422,19 +422,14 @@ export function createStage(
 /** Lets the page react to a tap between two pieces of building work. */
 export const breathe = () => new Promise<void>((done) => setTimeout(done));
 
-/** The page's own two typefaces, as canvas font strings, loaded and ready. */
+/** The page's own typeface as canvas font strings, loaded and ready. */
 export async function pageFonts(sample: string) {
-  const style = getComputedStyle(document.body);
-  const display = style.getPropertyValue("--font-display").trim() || "serif";
-  const text = style.getPropertyValue("--font-sans").trim() || "sans-serif";
-  await Promise.all(
-    [`40px ${display}`, `800 40px ${text}`].map((font) =>
-      document.fonts.load(font, sample).catch(() => []),
-    ),
-  );
+  const face =
+    getComputedStyle(document.body).getPropertyValue("--font-sans").trim() || "sans-serif";
+  await document.fonts.load(`800 40px ${face}`, sample).catch(() => []);
   return {
-    display: (size: number) => `${size}px ${display}`,
-    text: (size: number, weight = 800) => `${weight} ${size}px ${text}`,
+    display: (size: number) => `800 semi-expanded ${size}px ${face}`,
+    text: (size: number, weight = 800) => `${weight} ${size}px ${face}`,
   };
 }
 export type Fonts = Awaited<ReturnType<typeof pageFonts>>;

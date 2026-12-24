@@ -10,7 +10,7 @@ import { ClosingCoupon } from "@/components/public/ClosingCoupon";
 import { PageHead } from "@/components/public/PageHead";
 import { SHOP_PHOTOS } from "@/lib/photos";
 
-const TITLE = "painted font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
+const TITLE = "font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
 
 export function AboutContent() {
   const { t } = useI18n();
@@ -30,7 +30,7 @@ export function AboutContent() {
   return (
     <>
       <PageHead
-        field="maroon"
+        field="coral"
         title={t.about.titleWords.join(" ")}
         intro={interpolate(t.about.intro, vars)}
       />
@@ -52,7 +52,7 @@ export function AboutContent() {
               height={SHOP_PHOTOS.shopFront.height}
               alt={interpolate(t.photos.shopFront, vars)}
               sizes="(min-width: 1024px) 560px, 100vw"
-              className="rise w-full border-[10px] border-white shadow-lift lg:rotate-1"
+              className="rise w-full rounded-[2rem]"
             />
             <Image
               src={SHOP_PHOTOS.shopShelves.src}
@@ -60,22 +60,22 @@ export function AboutContent() {
               height={SHOP_PHOTOS.shopShelves.height}
               alt={interpolate(t.photos.shopShelves, vars)}
               sizes="(min-width: 1024px) 560px, 100vw"
-              className="rise w-full border-[10px] border-white shadow-lift lg:-rotate-1"
+              className="rise w-full rounded-[2rem]"
             />
           </div>
         </div>
       </section>
 
-      <section className="field-mari px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="field-acid px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <h2 className="max-w-[20ch] font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] text-[#6e1536]">
+          <h2 className="max-w-[20ch] font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] text-coal">
             {t.about.valuesTitle}
           </h2>
           <p className="mt-4 max-w-[56ch] text-lg">{t.about.valuesSubtitle}</p>
           <ul className="mt-10 grid gap-x-14 gap-y-9 sm:grid-cols-2">
             {t.about.values.map((value) => (
               <li key={value.title}>
-                <h3 className="font-display text-2xl text-[#6e1536] sm:text-3xl">{value.title}</h3>
+                <h3 className="font-display text-2xl text-coal sm:text-3xl">{value.title}</h3>
                 <p className="mt-2 max-w-[52ch] text-lg">{value.description}</p>
               </li>
             ))}

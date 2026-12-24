@@ -43,7 +43,7 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
 
   return (
     <div>
-      <h1 className="painted text-balance font-display text-[clamp(2.25rem,1.5rem+2.6vw,3.9rem)]">
+      <h1 className="text-balance font-display text-[clamp(2.25rem,1.5rem+2.6vw,3.9rem)]">
         {product.name}
       </h1>
       <p className="mt-4 text-lg">{[...meta, product.model].filter(Boolean).join(", ")}</p>

@@ -20,8 +20,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 8 * 1024;
+/** This computer, the local network and preview deployments. */
+const TEST_COPY = /^(localhost|[\d.]+)(:|$)|\.vercel\.app$/;
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Test copies can share the live database: their visits are not customers.
+  if (TEST_COPY.test(req.headers.get("host") ?? "")) return new NextResponse(null, { status: 204 });
+
   const limit = await container.eventsRateLimiter.check(extractClientIp(req));
   if (!limit.allowed) {
     return NextResponse.json(

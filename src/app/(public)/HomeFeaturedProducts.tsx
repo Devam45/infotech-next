@@ -1,4 +1,4 @@
-/** Today's picks, lettered on the shop's board; every line opens its product. */
+/** Today's picks, on one big card; every line opens its product. */
 
 import Image from "next/image";
 import Link from "next/link";
@@ -33,23 +33,23 @@ export async function HomeFeaturedProducts() {
   const products = featured.map((p) => toProductCardData(p, null));
 
   return (
-    <section className="field-sky px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section className="field-cobalt px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
-            <h2 className="painted-light font-display text-[clamp(2.4rem,1.4rem+3.8vw,4.75rem)]">
+            <h2 className="font-display text-[clamp(2.4rem,1.4rem+3.8vw,4.75rem)]">
               {t.featured.title}
             </h2>
             <p className="mt-4 max-w-xl text-lg">{t.featured.subtitle}</p>
           </div>
-          <Link href="/inventory" className="btn bg-warm text-[#3a0a1c]">
+          <Link href="/inventory" className="btn bg-warm text-coal">
             {t.featured.viewAll}
             <ArrowRight aria-hidden="true" />
           </Link>
         </div>
 
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
-          <ul className="surface divide-y-4 divide-sheet px-5 text-ink shadow-[inset_0_0_0_7px_rgb(var(--c-paper)),inset_0_0_0_11px_rgb(var(--letter)),0_34px_40px_-24px_rgb(0_0_0/0.55)] sm:px-9 sm:py-3">
+          <ul className="board divide-y-2 divide-sheet px-5 sm:px-9 sm:py-3">
             {products.map((product) => {
               const title = productTitle(product.brand, product.name);
               return (
@@ -59,7 +59,7 @@ export async function HomeFeaturedProducts() {
                     className="group grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                   >
                     <span className="min-w-0">
-                      <h3 className="brushed font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.4rem)] text-aqua decoration-4 underline-offset-8 group-hover:underline">
+                      <h3 className="font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.4rem)] text-aqua decoration-4 underline-offset-8 group-hover:underline">
                         {title}
                       </h3>
                       <span className="mt-1.5 block">
@@ -83,14 +83,14 @@ export async function HomeFeaturedProducts() {
             })}
           </ul>
 
-          <figure className="max-w-md lg:rotate-[1.4deg]">
+          <figure className="max-w-md">
             <Image
               src={SHOP_PHOTOS.shopBoard.src}
               width={SHOP_PHOTOS.shopBoard.width}
               height={SHOP_PHOTOS.shopBoard.height}
               alt={interpolate(t.photos.shopBoard, { shop: shop.shop_name })}
               sizes="(min-width: 1024px) 400px, 100vw"
-              className="border-[10px] border-white shadow-lift"
+              className="rounded-3xl"
             />
             <figcaption className="mt-3">{t.contact.boardBody}</figcaption>
           </figure>

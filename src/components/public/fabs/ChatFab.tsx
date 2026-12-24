@@ -16,7 +16,7 @@ export function ChatFab() {
       onClick={() => openChat(undefined, { surface: "fab" })}
       aria-label={t.fab.chat}
       aria-expanded={isOpen}
-      className="btn min-h-12 bg-warm text-[#3a0a1c] shadow-lift"
+      className="btn min-h-12 bg-warm text-coal shadow-lift"
     >
       <Sparkles aria-hidden="true" />
       {t.common.askAi}

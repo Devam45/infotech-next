@@ -19,12 +19,12 @@ Unresolved: a photo of Rahul for the owner section; per-category price ranges be
 
 ## Direction contract
 
-THESIS: The website is the shop's painted signboard, with the shop itself behind it. It refuses the centred headline over a device mock and a row of equal cards.
+THESIS: The shop is loud, young and real: whole blocks of bright colour, one heavy typeface, and the shop itself in 3D behind its gate. It refuses the centred headline over a device mock, the row of equal cards, and (user rule, 2026-12-24) anything that looks old-fashioned.
 
-OWN-WORLD: White enamel, oil-paint blue and maroon, marigold and mango leaf, in flat walls of one colour. Rozha One lettering with a painted block shadow, Martel Sans text. Night is the same board under its lamp.
+OWN-WORLD: White and deep ink with flat cobalt, lime, pink, coral and sky. Anek ExtraBold, wide and tight, for all three languages. Very round shapes. Night keeps the colours on near-black.
 
 STORY: The visitor sees the shop from the lane, comes in, walks past laptops, the repair bench, printers and CCTV, opens real stock at each stop, then calls, WhatsApps or asks the assistant.
 
-FIRST VIEWPORT: The shop front in 3D with the headline on a painted board, "Come in", WhatsApp and Ask AI. Beside the picture on wide screens, below it on phones.
+FIRST VIEWPORT: The shop front in 3D with the headline on a big white card, "Come in", WhatsApp and Ask AI. Beside the picture on wide screens, below it on phones.
 
-FORM: The Signboard, with the repair pages taking a machine apart step by step. Every step has Back, Next, tabs and the machine switch.
+FORM: The walk through the shop, with the repair pages taking a machine apart step by step. Every step has Back, Next, tabs and the machine switch.

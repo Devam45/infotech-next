@@ -29,7 +29,7 @@ export async function PublicFooter() {
   ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
 
   return (
-    <footer data-analytics-surface="footer" className="field-maroon relative isolate pb-24 md:pb-0">
+    <footer data-analytics-surface="footer" className="field-coal relative isolate pb-24 md:pb-0">
       <div className="mx-auto max-w-[84rem] px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
@@ -41,7 +41,7 @@ export async function PublicFooter() {
               href={mapsSearchUrl(shop.shop_name, shop)}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn mt-8 bg-warm text-[#3a0a1c]"
+              className="btn mt-8 bg-warm text-coal"
             >
               <MapPin aria-hidden="true" />
               {t.footer.directions}

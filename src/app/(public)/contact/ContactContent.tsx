@@ -42,7 +42,7 @@ interface Method {
   external?: boolean;
 }
 
-const TITLE = "painted font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
+const TITLE = "font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)]";
 
 export function ContactContent({
   faqs,
@@ -112,7 +112,7 @@ export function ContactContent({
   return (
     <>
       <PageHead
-        field="maroon"
+        field="cobalt"
         title={`${t.contact.titleLead} ${t.contact.titleAccent}`}
         intro={t.contact.subtitle}
       >
@@ -196,7 +196,7 @@ export function ContactContent({
             </div>
             <iframe
               src={mapsEmbedUrl(shop.shop_name, shop, shop)}
-              className="mt-8 aspect-[4/3] w-full border-[10px] border-white shadow-lift sm:aspect-[16/10]"
+              className="mt-8 aspect-[4/3] w-full rounded-[2rem] sm:aspect-[16/10]"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               title={interpolate(t.contact.mapTitle, vars)}
@@ -222,7 +222,7 @@ export function ContactContent({
                 height={SHOP_PHOTOS.shopFront.height}
                 alt={interpolate(t.photos.shopFront, vars)}
                 sizes="(min-width: 1024px) 480px, 100vw"
-                className="w-full border-[10px] border-white shadow-lift"
+                className="w-full rounded-[2rem]"
               />
               <Image
                 src={SHOP_PHOTOS.shopBoard.src}
@@ -230,7 +230,7 @@ export function ContactContent({
                 height={SHOP_PHOTOS.shopBoard.height}
                 alt={interpolate(t.photos.shopBoard, vars)}
                 sizes="(min-width: 1024px) 480px, 100vw"
-                className="mt-5 w-full border-[10px] border-white shadow-lift"
+                className="mt-5 w-full rounded-[2rem]"
               />
               <figcaption className="mt-4">
                 <span className="font-display text-xl">{t.contact.boardTitle}</span>

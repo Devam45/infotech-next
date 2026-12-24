@@ -175,12 +175,12 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
   }
 
   const card3d = part([-0.05, -0.3, -0.35], [1.75, -0.4, -0.35], [1.2, 0, 0]);
-  const cardFans = [0, 1].map(() => fan(0.36, 9, 0x3a424c, 0xf7a600));
+  const cardFans = [0, 1].map(() => fan(0.36, 9, 0x3a424c, 0xc9ff3b));
   {
     const skin = paint(0x1d2229, { roughness: 0.32 });
     card3d.root.add(
       box([1.15, 0.34, 2.5], skin, { r: 0.05 }),
-      box([0.04, 0.3, 2.3], paint(0x6e1536, { roughness: 0.3 }), { at: [0.58, 0, 0] }),
+      box([0.04, 0.3, 2.3], paint(0x2b3cff, { roughness: 0.3 }), { at: [0.58, 0, 0] }),
       box([1.0, 0.05, 2.56], paint(0x0c5f47), { r: 0.01, at: [0, 0.2, 0] }),
       box([0.9, 0.5, 0.04], steel(), { r: 0.01, at: [0, 0.08, -1.29] }),
     );
@@ -276,7 +276,7 @@ export function buildDesktop(name: string, fonts: Fonts): Machine {
     );
     arm.position.set(0.5, 0.2, 0.32);
     disk.root.add(platter, arm);
-    const colors = ["#f7a600", "#0a6fae", "#d3202a", "#2f6b2a", "#6e1536"];
+    const colors = ["#c9ff3b", "#2b3cff", "#ff623e", "#ff9edb", "#5fd7ff"];
     for (let i = 0; i < 5; i++) {
       const file = card(
         0.5,

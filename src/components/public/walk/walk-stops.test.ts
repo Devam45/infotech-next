@@ -64,7 +64,7 @@ describe("walkStops", () => {
       ["c", "camera"],
       ["n", "recorder"],
     ]);
-    expect(cctv.items.at(-1)!.href).toMatch(/^\/repairs\/cctv#job-\d$/);
+    expect(cctv.items.at(-1)!.href).toBe("/repairs/cctv");
   });
 
   it("hangs each kind of CCTV thing once; the rest are listed without a model", () => {

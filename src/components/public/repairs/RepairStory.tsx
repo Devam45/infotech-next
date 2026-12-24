@@ -82,14 +82,19 @@ export function RepairStory({
   const ground = steps[at]?.ground ?? INTRO_GROUND;
   const ink = steps[at]?.ink ?? "#ffffff";
 
-  // Another machine starts whole, at the top, unless the link names one of its repairs.
+  // Every machine starts whole, at the top, unless the link names one of its
+  // repairs. The router itself brings the part under the picture into view.
   const before = useRef(last);
   useEffect(() => {
     const target = machine && document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
-    else if (before.current !== last) window.scrollTo({ top: 0, behavior: "instant" });
+    else {
+      const below = root.current?.nextElementSibling?.getBoundingClientRect().top ?? -1;
+      const skipped = below >= 0 && below < window.innerHeight / 4;
+      if (skipped || before.current !== last) window.scrollTo({ top: 0, behavior: "instant" });
+    }
     before.current = last;
-  }, [machine, last]);
+  }, [machine, last, root]);
 
   const book = (message: string) => (
     <a
@@ -164,7 +169,7 @@ export function RepairStory({
           ref={tag}
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-sm bg-white px-2.5 py-1 text-sm font-bold text-[#3a0a1c] shadow-lift transition-opacity duration-150",
+            "pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-sm font-bold text-coal shadow-lift transition-opacity duration-150",
             hovered === null && "opacity-0",
           )}
         >
@@ -180,7 +185,7 @@ export function RepairStory({
               <div className={TEXT}>
                 <h1 className={BIG}>{machine.title}</h1>
                 <p className="mt-4 max-w-[46ch] text-lg">{machine.intro}</p>
-                <div className="mt-6 flex flex-wrap gap-2.5">
+                <div className="mt-6 flex flex-wrap gap-2.5 narrow:mt-5 narrow:gap-2 narrow:[&_.btn]:gap-1.5 narrow:[&_.btn]:px-3 narrow:[&_.btn]:text-[15px]">
                   <Magnetic>
                     <button type="button" onClick={() => go(1)} className={SOLID}>
                       {t.story.open}
@@ -222,8 +227,8 @@ export function RepairStory({
                         onPointerEnter={(e) => e.pointerType === "mouse" && setPreview(m.device)}
                         onFocus={() => setPreview(m.device)}
                         className={cn(
-                          "group flex min-h-14 items-center justify-between gap-4 rounded px-4 font-display text-2xl transition-colors [--focus:var(--ink)]",
-                          m.device === preview ? "bg-warm text-[#3a0a1c]" : "bg-white/15",
+                          "group flex min-h-14 items-center justify-between gap-4 rounded-2xl px-4 font-display text-2xl transition-colors [--focus:var(--ink)]",
+                          m.device === preview ? "bg-warm text-coal" : "bg-white/15",
                         )}
                       >
                         {m.name}

@@ -15,7 +15,7 @@ export function FloatingActions() {
     <div
       data-analytics-surface="fab"
       className={cn(
-        "fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-2 md:flex",
+        "fixed bottom-6 right-6 z-30 hidden flex-col items-end gap-2 md:flex",
         isOpen && "md:hidden",
         // The 3D stories have their own buttons along the bottom.
         "[[data-story-in-view]_&]:md:hidden",

@@ -27,9 +27,9 @@ export default function RouteError({ error, reset }: Props) {
   }, [error]);
 
   return (
-    <div className="field-maroon grid min-h-[calc(100svh-var(--head))] place-items-center px-4 py-16">
+    <div className="field-coal grid min-h-[calc(100svh-var(--head))] place-items-center px-4 py-16">
       <div className="board enter max-w-2xl p-7 sm:p-12">
-        <h1 className="painted font-display text-[clamp(2.2rem,1.4rem+3vw,3.75rem)]">
+        <h1 className="font-display text-[clamp(2.2rem,1.4rem+3vw,3.75rem)]">
           {t.errors.errorTitle}
         </h1>
         <p className="mt-5 text-lg">{t.errors.errorBody}</p>

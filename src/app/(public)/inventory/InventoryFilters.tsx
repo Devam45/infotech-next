@@ -64,14 +64,14 @@ export function InventoryFilters({ categories, brands, head, children }: Props) 
 
   return (
     <>
-      <header className="field-sky px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
+      <header className="field-cobalt px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
         <div className="mx-auto max-w-7xl">
           {head}
           <form onSubmit={onSubmit} role="search" className="mt-8 max-w-3xl">
             <label htmlFor="inventory-search" className="sr-only">
               {t.inventory.searchLabel}
             </label>
-            <div className="flex items-center rounded-md bg-white p-1.5 text-[#2b0614] shadow-lift focus-within:shadow-[0_0_0_4px_#f7a600]">
+            <div className="flex items-center rounded-full bg-white p-1.5 text-coal shadow-lift focus-within:shadow-[0_0_0_4px_#c9ff3b]">
               <input
                 id="inventory-search"
                 type="search"
@@ -79,7 +79,7 @@ export function InventoryFilters({ categories, brands, head, children }: Props) 
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={t.inventory.searchPlaceholder}
                 maxLength={200}
-                className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-[#2b0614]/70 focus-visible:outline-none sm:px-4 [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-coal/70 focus-visible:outline-none sm:px-4 [&::-webkit-search-cancel-button]:hidden"
               />
               {searchInput && (
                 <button

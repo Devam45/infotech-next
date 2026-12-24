@@ -26,13 +26,20 @@ beforeEach(() => {
   openChat.mockClear();
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as never;
   Element.prototype.scrollIntoView = vi.fn();
+  window.scrollTo = vi.fn() as never;
 });
 
-function renderStory() {
+function renderStory(below?: number) {
   render(
     <I18nProvider locale="en" dictionary={t}>
       <ShopProvider settings={makeShopSettings()}>
         <RepairStory index={{ title: "Repairs", intro: "Bring it in." }} machines={machines} />
+        <div
+          ref={(el) => {
+            if (el && below !== undefined)
+              el.getBoundingClientRect = () => ({ top: below }) as DOMRect;
+          }}
+        />
       </ShopProvider>
     </I18nProvider>,
   );
@@ -75,5 +82,17 @@ describe("RepairStory", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Repairs" })).toBeVisible();
     for (const { name, device } of machines)
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", `/repairs/${device}`);
+  });
+
+  it("starts at the picture when the router lands on the part under it", () => {
+    path = "/repairs/laptop";
+    renderStory(80);
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+  });
+
+  it("leaves the page where the browser's Back button puts it", () => {
+    path = "/repairs/laptop";
+    renderStory(-400);
+    expect(window.scrollTo).not.toHaveBeenCalled();
   });
 });

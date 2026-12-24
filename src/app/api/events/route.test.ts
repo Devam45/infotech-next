@@ -68,4 +68,18 @@ describe("POST /api/events", () => {
     mocks.handlePayload.mockResolvedValueOnce("failed");
     expect((await call(payload)).status).toBe(503);
   });
+
+  it.each(["localhost:3100", "192.168.0.100:3000", "infotech-next-abc.vercel.app"])(
+    "does not count visits to a test copy (%s)",
+    async (host) => {
+      const res = await call(payload, { host });
+      expect(res.status).toBe(204);
+      expect(mocks.handlePayload).not.toHaveBeenCalled();
+    },
+  );
+
+  it("counts visits to the live site", async () => {
+    await call(payload, { host: "infotechsys.in" });
+    expect(mocks.handlePayload).toHaveBeenCalled();
+  });
 });

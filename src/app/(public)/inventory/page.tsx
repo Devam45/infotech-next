@@ -146,7 +146,7 @@ export default async function InventoryPage(props: PageProps) {
         brands={brands}
         head={
           <>
-            <h1 className="painted-light max-w-[16ch] text-balance font-display text-[clamp(2.4rem,1.4rem+4vw,5rem)]">
+            <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.4rem,1.4rem+4vw,5rem)]">
               {t.inventory.title}
             </h1>
             <p className="mt-4 max-w-[60ch] text-lg">{t.inventory.subtitle}</p>

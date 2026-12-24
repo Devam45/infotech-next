@@ -57,7 +57,7 @@ export function HeaderSearch() {
         placeholder={t.nav.searchPlaceholder}
         maxLength={200}
         autoComplete="off"
-        className="find-field absolute right-0 top-0 z-10 h-11 w-[min(21rem,calc(100vw-6rem))] rounded-full bg-paper pl-5 pr-12 text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="find-field absolute right-0 top-0 z-10 h-11 w-[min(21rem,calc(100vw-6rem))] rounded-full bg-sheet pl-5 pr-12 text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         ref={button}
@@ -72,7 +72,7 @@ export function HeaderSearch() {
         }}
         className={cn(
           "knob absolute right-0 top-0 z-20 transition-colors",
-          open ? "bg-warm text-[#3a0a1c]" : "hover:bg-white/15",
+          open ? "bg-warm text-coal" : "hover:bg-sheet",
         )}
       >
         <Search className="h-5 w-5" aria-hidden="true" />

@@ -1,6 +1,6 @@
 "use client";
 
-/** Floating WhatsApp button (tablet/desktop), in WhatsApp's own dark green. */
+/** Floating WhatsApp button (tablet/desktop), in WhatsApp's own green. */
 
 import { MessageCircle } from "lucide-react";
 import { useI18n } from "@/i18n/client";

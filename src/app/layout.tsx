@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
-import { Martel_Sans, Rozha_One } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShopProvider } from "@/components/providers/ShopProvider";
@@ -15,21 +15,44 @@ import { env } from "@/infrastructure/env";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// Rozha One is the sign painter's face for headings, Martel Sans the text.
-// Both are drawn for Latin and Devanagari together, so English, Hindi and
-// Marathi look like one shop. `subsets` only picks what is preloaded; the
-// Devanagari files still load on demand (unicode-range) where they are used.
-const display = Rozha_One({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-display",
-  display: "swap",
+// One face for everything: Anek, drawn for Latin and Devanagari together, so
+// English, Hindi and Marathi look like one shop. Headings use its heavy, wide
+// end. The files are cut down by fonts/slim.py; each loads only when the page
+// has letters in its range, and globals.css joins the three as --font-sans.
+const latin = localFont({
+  src: "./fonts/anek-latin.woff2",
+  weight: "400 800",
+  variable: "--font-latin",
+  declarations: [
+    { prop: "font-stretch", value: "100% 110%" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    },
+  ],
 });
-const sans = Martel_Sans({
-  subsets: ["latin"],
-  weight: ["400", "700", "800"],
-  variable: "--font-sans",
-  display: "swap",
+const devanagari = localFont({
+  src: "./fonts/anek-devanagari.woff2",
+  weight: "400 800",
+  variable: "--font-devanagari",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF",
+    },
+  ],
+});
+const rupee = localFont({
+  src: "./fonts/anek-rupee.woff2",
+  weight: "400 800",
+  variable: "--font-rupee",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+20B9" }],
 });
 
 /**
@@ -82,8 +105,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#430b20" },
-    { media: "(prefers-color-scheme: dark)", color: "#2b0614" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#191930" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -103,7 +126,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preconnect" href={supabaseOrigin} />
         <link rel="dns-prefetch" href={supabaseOrigin} />
       </head>
-      <body className={cn(sans.variable, display.variable, "font-sans antialiased")}>
+      <body
+        className={cn(latin.variable, devanagari.variable, rupee.variable, "font-sans antialiased")}
+      >
         <JsonLd data={localBusinessJsonLd(settings, siteDescription(t, settings))} />
         {/* Skip-to-content — WCAG 2.1 SC 2.4.1 (Bypass Blocks). */}
         <a href="#main-content" className="skip-to-content">

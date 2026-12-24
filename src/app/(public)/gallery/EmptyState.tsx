@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { PAINTS } from "@/components/public/PhotoPlate";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useI18n } from "@/i18n/client";
@@ -13,7 +14,7 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
   return (
     <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
       <div>
-        <h2 className="painted font-display text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]">
+        <h2 className="font-display text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]">
           {isFiltered ? t.gallery.emptyFilteredTitle : t.gallery.emptyTitle}
         </h2>
         <p className="mt-4 max-w-[52ch] text-lg">
@@ -41,11 +42,12 @@ export function EmptyState({ isFiltered }: { isFiltered: boolean }) {
       </div>
       {/* The machines you can watch being opened up instead, on the repair pages. */}
       <ul className="grid grid-cols-2 gap-3">
-        {(["laptop", "desktop", "printer", "cctv"] as const).map((device) => (
+        {(["laptop", "desktop", "printer", "cctv"] as const).map((device, i) => (
           <li key={device}>
             <Link
               href={`/repairs/${device}`}
-              className="field-maroon group block overflow-hidden rounded p-3 text-center font-display text-xl"
+              style={PAINTS[i]}
+              className="group block overflow-hidden rounded-3xl p-4 font-display text-2xl"
             >
               <Image
                 src={`/walk/${device}.webp`}
