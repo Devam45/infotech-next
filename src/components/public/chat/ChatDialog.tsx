@@ -58,16 +58,37 @@ import { ChatMessage, canRateMessage, messageText } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
 import { ChatWelcome } from "./ChatWelcome";
 
+/**
+ * The conversation lives here and not in the panel: closing the window only
+ * takes the panel away, so an answer goes on and the chat is still there
+ * when the window opens again.
+ */
 export function ChatDialog() {
   const { isOpen, closeChat } = useChatController();
-  const session = useChatSession();
-  const { renewIfIdle } = session;
+  const { locale } = useI18n();
+  const { sessionId, initialMessages, serverMessages, persist, reset } = useChatSession();
   const [big, setBig] = useState(false);
+  const [text, setText] = useState("");
 
-  // A tab left open may be someone else's turn by now.
+  const transport = useMemo(
+    () => new DefaultChatTransport({ api: "/api/chat", body: () => ({ locale }) }),
+    [locale],
+  );
+  const chat = useChat({ id: sessionId, messages: initialMessages, transport });
+  const { messages, status, setMessages } = chat;
+
+  // Saved with each question and each finished answer, so a refresh keeps both.
   useEffect(() => {
-    if (isOpen) renewIfIdle();
-  }, [isOpen, renewIfIdle]);
+    if (status !== "streaming" && messages.length > 0) persist(messages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- not for every streamed word
+  }, [status]);
+
+  // Server-restored history — only if it knows more than this tab does.
+  useEffect(() => {
+    if (serverMessages) {
+      setMessages((now) => (serverMessages.length > now.length ? serverMessages : now));
+    }
+  }, [serverMessages, setMessages]);
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && closeChat()}>
@@ -93,8 +114,11 @@ export function ChatDialog() {
         >
           {/* Keyed by session so "new conversation" mounts a fresh chat. */}
           <ChatPanel
-            key={session.sessionId}
-            session={session}
+            key={sessionId}
+            chat={chat}
+            text={text}
+            setText={setText}
+            onReset={reset}
             big={big}
             onBig={() => setBig((was) => !was)}
           />
@@ -108,11 +132,18 @@ export function ChatDialog() {
 const COLUMN = "mx-auto w-full max-w-[44rem] px-5";
 
 function ChatPanel({
-  session,
+  chat,
+  text,
+  setText,
+  onReset,
   big,
   onBig,
 }: {
-  session: ReturnType<typeof useChatSession>;
+  chat: ReturnType<typeof useChat>;
+  /** What is typed but not sent yet. */
+  text: string;
+  setText: (text: string) => void;
+  onReset: () => void;
   big: boolean;
   onBig: () => void;
 }) {
@@ -121,31 +152,14 @@ function ChatPanel({
   const { takePendingMessage, pendingVersion, closeChat } = useChatController();
   const owner = shop.owner_name.split(" ")[0] ?? shop.owner_name;
 
-  const transport = useMemo(
-    () => new DefaultChatTransport({ api: "/api/chat", body: () => ({ locale }) }),
-    [locale],
-  );
+  const { messages, sendMessage, status, error, regenerate, stop, clearError } = chat;
 
-  const { messages, sendMessage, status, error, regenerate, stop, setMessages, clearError } =
-    useChat({
-      id: session.sessionId,
-      messages: session.initialMessages,
-      transport,
-      onFinish: ({ messages: finished }) => session.persist(finished),
-    });
-
-  const [text, setText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isBusy = status === "submitted" || status === "streaming";
   const follow = useRef(true);
   const lastTop = useRef(0);
   const [away, setAway] = useState(false);
-
-  // Server-restored history (new device) — only if nothing was sent yet.
-  useEffect(() => {
-    if (session.serverMessages && messages.length === 0) setMessages(session.serverMessages);
-  }, [session.serverMessages, messages.length, setMessages]);
 
   const send = useCallback(
     (raw: string) => {
@@ -156,15 +170,17 @@ function ChatPanel({
       void sendMessage({ text: value });
       setText("");
     },
-    [isBusy, sendMessage, clearError],
+    [isBusy, sendMessage, clearError, setText],
   );
 
-  // Messages queued by openChat("…") from elsewhere on the page.
+  // Messages queued by openChat("…") from elsewhere on the page; one that
+  // comes during an answer waits for its end.
   useEffect(() => {
+    if (isBusy) return;
     const queued = takePendingMessage();
     if (queued) send(queued);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run per queued message only
-  }, [pendingVersion]);
+  }, [pendingVersion, isBusy]);
 
   // Keep the newest words in view while they arrive, unless the reader has
   // scrolled up to read something again.
@@ -295,7 +311,7 @@ function ChatPanel({
               )}
               {!isBusy && (
                 <HoldButton
-                  onConfirm={session.reset}
+                  onConfirm={onReset}
                   question={t.chat.newChatConfirm}
                   className="btn mt-1 min-h-11 self-start px-3.5 text-[15px] text-ink-soft"
                 >

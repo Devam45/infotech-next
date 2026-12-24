@@ -891,7 +891,7 @@ export const en = {
       },
       {
         title: "7. Cookies and local storage",
-        body: "We use only what the site needs: your language choice and light/dark theme preference, a random ID for this browser tab (which groups the anonymous usage events described above), and — if you use the assistant — your answer ratings and a copy of your current chat, kept only in this browser tab so it survives a refresh. It is cleared when you close the tab, after 30 minutes without a message, or whenever you choose “New conversation”.\n\nWe do not use advertising trackers, Google Analytics or Facebook Pixel.",
+        body: "We use only what the site needs: your language choice and light/dark theme preference, a random ID for this browser tab (which groups the anonymous usage events described above), and — if you use the assistant — your answer ratings and a copy of your current chat, kept only in this browser tab so it survives a refresh. It is cleared when you close the tab, whenever you choose “New conversation”, or when the page is opened again more than 12 hours after your last message.\n\nWe do not use advertising trackers, Google Analytics or Facebook Pixel.",
       },
       {
         title: "8. Your rights",

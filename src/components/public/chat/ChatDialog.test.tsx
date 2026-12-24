@@ -26,7 +26,6 @@ vi.mock("@/hooks/use-chat-session", () => ({
     serverMessages: null,
     persist: vi.fn(),
     reset: vi.fn(),
-    renewIfIdle: vi.fn(),
   }),
 }));
 vi.mock("@/components/analytics/track", () => ({ track: vi.fn(), sendFeedback: vi.fn() }));

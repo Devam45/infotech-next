@@ -582,5 +582,5 @@ These feed a future analytics dashboard (out of v1 scope) and provide immediate 
 | Eval         | A scripted test conversation with expected behaviors                                                               |
 | RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                                       |
 | Fallback     | Switching from primary LLM to secondary when primary fails                                                         |
-| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 30 idle min                    |
+| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 12 idle hours                  |
 | Conversation | DB row tracking one session's full message history                                                                 |
