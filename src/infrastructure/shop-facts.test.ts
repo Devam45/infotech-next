@@ -14,6 +14,14 @@ describe("describeShopFacts (what AI graders know)", () => {
     );
   });
 
+  it("says when prices are on request, so a grader doesn't take that for an invented policy", () => {
+    const at = ist("2026-12-24T10:30:00");
+    expect(describeShopFacts(makeShopSettings(), at, null, true)).toContain(
+      "the owner is updating them",
+    );
+    expect(describeShopFacts(makeShopSettings(), at, null)).not.toContain("updating");
+  });
+
   it("leaves the closure out once it is over", () => {
     const facts = describeShopFacts(makeShopSettings(), ist("2026-12-20T10:30:00"), closure);
     expect(facts).not.toContain("renovation work");

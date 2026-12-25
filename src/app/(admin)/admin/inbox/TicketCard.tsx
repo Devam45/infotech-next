@@ -6,6 +6,7 @@ import { useShop } from "@/components/providers/ShopProvider";
 import { whatsappUrl } from "@/lib/shop";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
+import { referenceCode } from "@/lib/reference-code";
 import { cn } from "@/lib/utils";
 import { InboxCard, type StatusOption } from "./InboxCard";
 import { updateTicketAction } from "./actions";
@@ -62,6 +63,9 @@ export function TicketCard({
       action={updateTicketAction}
       badges={
         <>
+          <span className="tabular rounded-full border border-border bg-muted px-2 py-0.5 text-[13px] font-medium text-foreground">
+            {referenceCode("T", ticket.id)}
+          </span>
           <span
             className={cn(
               "rounded-full border px-2 py-0.5 text-[13px] font-medium",

@@ -199,6 +199,7 @@ export const en = {
       "My printer shows offline",
       "Are you open right now?",
       "CCTV for a 2BHK flat",
+      "Check my repair status",
     ],
     placeholder: "Ask anything — English, हिन्दी, मराठी…",
     send: "Send message",
@@ -217,6 +218,7 @@ export const en = {
       search_inventory: "Searching the shop's stock…",
       create_lead: "Saving your request for {owner}…",
       create_ticket: "Booking your repair request…",
+      check_repair_status: "Looking up your repair…",
       sources: "From our guides",
     },
     product: {
@@ -230,7 +232,15 @@ export const en = {
       installTitle: "Installation request booked",
       reference: "Reference {ref}",
       followUp: "You'll get a call or WhatsApp on the number you shared.",
+      statusHint: "Keep this code: with your number, it gets you the status here any time.",
       failed: "Couldn't save that — please try again or WhatsApp us.",
+    },
+    repairStatus: {
+      new: "Request received",
+      in_progress: "Being worked on",
+      completed: "Finished",
+      cancelled: "Cancelled",
+      updated: "Last updated {date}",
     },
     errors: {
       rateLimited: "You're sending messages quickly — please wait a moment.",
@@ -886,16 +896,28 @@ export const en = {
       error: "Something went wrong. Please try again.",
       notProposed: "Couldn't prepare that change: {error}",
       examples: [
+        "What needs my attention today?",
         "HP Victus 15 aaya hai, 72-76k, 3 piece",
         "Mark the Dell Inspiron out of stock",
-        "Show me new leads",
         "Add an FAQ: do you repair MacBooks?",
+        "Draft a WhatsApp reply to the newest lead",
+        "What do customers ask that the chat can't answer?",
       ],
       tools: {
         search_products: "Searching products…",
         list_categories: "Checking categories…",
         list_leads: "Checking leads…",
         list_tickets: "Checking tickets…",
+        list_waiting: "Checking what's waiting…",
+        read_customer_chat: "Reading the customer's chat…",
+        draft_whatsapp: "Drafting the message…",
+        find_unanswered_questions: "Reviewing recent chats…",
+      },
+      draft: {
+        title: "Message to {name}",
+        note: "Edit it if you like. Nothing is sent until you tap WhatsApp and press send there.",
+        unchecked:
+          "I couldn't confirm everything in this message. Check the stock, warranty, prices and dates before you send it.",
       },
       kinds: {
         product_create: "New product",
@@ -1244,6 +1266,8 @@ export const en = {
       installation: "Installation",
       leadNotesPlaceholder: "Private notes — customers never see these",
       ticketNotesPlaceholder: "Private notes about this repair",
+      ticketStatusHint:
+        "Customers can check a repair's status in the chat with its T- code and their number, so keep the status up to date.",
       requirements: "Details",
       ticketWhatsapp: "Hi {name}, about your {device} repair —",
       askReview: "Ask for a Google review",
@@ -1282,6 +1306,7 @@ export const en = {
         search_inventory: "Searched stock",
         create_lead: "Saved lead",
         create_ticket: "Booked repair",
+        check_repair_status: "Checked repair status",
       } as Record<string, string>,
       intents: {
         buy: "Buying",

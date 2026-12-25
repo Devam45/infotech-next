@@ -15,7 +15,9 @@ import { interpolate } from "@/i18n/format";
 import { Markdown } from "@/components/public/chat/Markdown";
 import { cn } from "@/lib/utils";
 import type { ProposalOutcome, ProposalView } from "@/core/copilot/CopilotService";
+import type { WhatsappDraft } from "@/core/copilot/copilot-agent";
 import { ProposalCard } from "./ProposalCard";
+import { WhatsappDraftCard } from "./WhatsappDraftCard";
 
 type Part = UIMessage["parts"][number];
 interface ToolPart {
@@ -27,9 +29,6 @@ interface ToolPart {
 
 /** Keeps the conversation while the owner visits other admin pages (this tab only). */
 const STORAGE_KEY = "iss_copilot_chat";
-
-const READ_TOOLS = ["search_products", "list_categories", "list_leads", "list_tickets"] as const;
-type ReadTool = (typeof READ_TOOLS)[number];
 
 function isTool(part: Part): part is Part & ToolPart {
   return part.type.startsWith("tool-");
@@ -164,16 +163,26 @@ export function CopilotClient({ pending }: { pending: ProposalView[] }) {
                       </p>
                     );
                   }
+                  if (name === "draft_whatsapp" && part.state === "output-available") {
+                    return (
+                      <WhatsappDraftCard
+                        key={part.toolCallId}
+                        draft={part.output as WhatsappDraft}
+                      />
+                    );
+                  }
                   if (
-                    (READ_TOOLS as readonly string[]).includes(name) &&
-                    part.state !== "output-available"
+                    name in c.tools &&
+                    part.state !== "output-available" &&
+                    part.state !== "output-error"
                   ) {
                     return (
                       <p
                         key={part.toolCallId}
                         className="flex items-center gap-2 text-[13px] text-muted-foreground"
                       >
-                        <Loader2 className="h-3 w-3 animate-spin" /> {c.tools[name as ReadTool]}
+                        <Loader2 className="h-3 w-3 animate-spin" />{" "}
+                        {c.tools[name as keyof typeof c.tools]}
                       </p>
                     );
                   }

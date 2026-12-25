@@ -193,6 +193,7 @@ export const mr: Dictionary = {
       "माझा प्रिंटर ऑफलाइन दाखवतोय",
       "आत्ता दुकान उघडे आहे का?",
       "2BHK फ्लॅटसाठी CCTV",
+      "माझ्या दुरुस्तीची स्थिती सांगा",
     ],
     placeholder: "काहीही विचारा — English, हिन्दी, मराठी…",
     send: "मेसेज पाठवा",
@@ -212,6 +213,7 @@ export const mr: Dictionary = {
       search_inventory: "दुकानाचा स्टॉक शोधत आहे…",
       create_lead: "{owner} यांच्यासाठी तुमची विनंती सेव्ह करत आहे…",
       create_ticket: "तुमची दुरुस्ती विनंती बुक करत आहे…",
+      check_repair_status: "तुमच्या दुरुस्तीची स्थिती पाहत आहे…",
       sources: "आमच्या मार्गदर्शिकेतून",
     },
     product: {
@@ -225,7 +227,15 @@ export const mr: Dictionary = {
       installTitle: "इन्स्टॉलेशन विनंती बुक झाली",
       reference: "संदर्भ {ref}",
       followUp: "तुम्ही दिलेल्या नंबरवर तुम्हाला कॉल किंवा WhatsApp येईल.",
+      statusHint: "हा कोड जपून ठेवा: तो आणि तुमचा नंबर देऊन इथे कधीही स्थिती विचारू शकता.",
       failed: "सेव्ह झाले नाही — कृपया पुन्हा प्रयत्न करा किंवा आम्हाला WhatsApp करा.",
+    },
+    repairStatus: {
+      new: "विनंती मिळाली",
+      in_progress: "काम सुरू आहे",
+      completed: "काम पूर्ण झाले",
+      cancelled: "रद्द",
+      updated: "शेवटचे अपडेट {date}",
     },
     errors: {
       rateLimited: "तुम्ही खूप पटापट मेसेज पाठवत आहात — कृपया थोडे थांबा.",
@@ -870,16 +880,28 @@ export const mr: Dictionary = {
       error: "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.",
       notProposed: "हा बदल तयार करता आला नाही: {error}",
       examples: [
+        "आज माझे लक्ष कुठे हवे आहे?",
         "HP Victus 15 aala aahe, 72-76k, 3 nag",
         "Dell Inspiron आउट ऑफ स्टॉक करा",
-        "नवीन लीड दाखवा",
         "FAQ जोडा: तुम्ही MacBook दुरुस्त करता का?",
+        "सर्वात नवीन लीडसाठी WhatsApp उत्तर लिहा",
+        "ग्राहक काय विचारतात ज्याचे उत्तर चॅट देऊ शकत नाही?",
       ],
       tools: {
         search_products: "उत्पादने शोधत आहे…",
         list_categories: "श्रेणी तपासत आहे…",
         list_leads: "लीड तपासत आहे…",
         list_tickets: "तिकिटे तपासत आहे…",
+        list_waiting: "बाकी कामे तपासत आहे…",
+        read_customer_chat: "ग्राहकाचे चॅट वाचत आहे…",
+        draft_whatsapp: "मेसेज लिहित आहे…",
+        find_unanswered_questions: "अलीकडची चॅट तपासत आहे…",
+      },
+      draft: {
+        title: "{name} यांच्यासाठी मेसेज",
+        note: "हवे असल्यास बदला. तुम्ही WhatsApp दाबून तिथून पाठवेपर्यंत काहीही पाठवले जात नाही.",
+        unchecked:
+          "या मेसेजमधील प्रत्येक गोष्टीची खात्री करता आली नाही. पाठवण्यापूर्वी स्टॉक, वॉरंटी, किंमत आणि तारीख तपासा.",
       },
       kinds: {
         product_create: "नवीन उत्पादन",
@@ -1228,6 +1250,8 @@ export const mr: Dictionary = {
       installation: "इन्स्टॉलेशन",
       leadNotesPlaceholder: "खाजगी नोट्स — ग्राहकांना कधीच दिसत नाहीत",
       ticketNotesPlaceholder: "या दुरुस्तीबद्दल खाजगी नोट्स",
+      ticketStatusHint:
+        "ग्राहक त्यांचा T- कोड आणि नंबर देऊन चॅटमध्ये दुरुस्तीची स्थिती पाहू शकतात, म्हणून स्थिती अपडेट ठेवा.",
       requirements: "तपशील",
       ticketWhatsapp: "नमस्कार {name}, तुमच्या {device} दुरुस्तीबद्दल —",
       askReview: "Google रिव्ह्यू मागा",
@@ -1267,6 +1291,7 @@ export const mr: Dictionary = {
         search_inventory: "स्टॉक शोधला",
         create_lead: "लीड सेव्ह केली",
         create_ticket: "दुरुस्ती बुक केली",
+        check_repair_status: "दुरुस्तीची स्थिती पाहिली",
       },
       intents: {
         buy: "खरेदी",

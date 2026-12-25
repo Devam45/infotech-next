@@ -68,6 +68,21 @@ describe("LlmAnswerJudge", () => {
     expect(prompt).toContain("EMI on credit cards"); // judged against the real tool data
   });
 
+  it("is told when the assistant looked nothing up, so a made-up price can't pass as shop data", async () => {
+    const generate = vi.fn(async () => ({
+      object: { overall: 1, grounded: false, languageMatch: true, policyOk: false, reasoning: "" },
+    }));
+    const judge = new LlmAnswerJudge(model, generate as unknown as GenerateJudgementFn);
+    const input = { question: "q", answer: "a", history: [], toolsUsed: [], shopContext: "" };
+    const promptOf = (call: number) =>
+      (generate.mock.calls[call] as unknown as [{ prompt: string }])[0].prompt;
+    await judge.judge({ ...input, toolResults: "" });
+    expect(promptOf(0)).toContain("looked nothing up");
+    // Unknown (the nightly job keeps no tool results) is not the same as none.
+    await judge.judge(input);
+    expect(promptOf(1)).not.toContain("looked nothing up");
+  });
+
   it("knows the assistant really records enquiries and repair requests", async () => {
     const generate = vi.fn(async () => ({
       object: { overall: 4, grounded: true, languageMatch: true, policyOk: true, reasoning: "" },

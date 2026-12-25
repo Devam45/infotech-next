@@ -93,14 +93,16 @@ function redact(context: LogContext): LogContext {
 /** Receives every warning and error after redaction (see setLogSink). */
 export type LogSink = (level: "warn" | "error", message: string, context: LogContext) => void;
 
-let sink: LogSink | null = null;
+// On globalThis: Next bundles instrumentation.ts, which sets the sink, apart
+// from the routes, and each bundle has its own copy of this module.
+const shared = globalThis as typeof globalThis & { __logSink?: LogSink | null };
 
 /**
  * Also send warnings and errors somewhere that outlives the hosting logs
  * (set once at server start). The sink must not throw or log.
  */
 export function setLogSink(next: LogSink | null): void {
-  sink = next;
+  shared.__logSink = next;
 }
 
 /**
@@ -144,9 +146,9 @@ export class ConsoleLogger implements ILogger {
       }
     }
 
-    if (sink && (level === "warn" || level === "error")) {
+    if (shared.__logSink && (level === "warn" || level === "error")) {
       try {
-        sink(level, message, merged);
+        shared.__logSink(level, message, merged);
       } catch {
         // Logging must never fail the caller.
       }

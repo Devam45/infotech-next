@@ -1,9 +1,10 @@
 /**
- * Ports for AI analysis of finished conversations (nightly job, evals).
+ * Ports for AI analysis of finished conversations (nightly job, evals,
+ * the owner copilot).
  *
- * Implementations: LlmIntentClassifier, LlmAnswerJudge (structured-output
- * LLM calls). Both return null when the model is unavailable — callers
- * retry on the next run. Never throw.
+ * Implementations: LlmIntentClassifier, LlmAnswerJudge, LlmKnowledgeGapFinder
+ * (structured-output LLM calls). All return null when the model is
+ * unavailable — callers retry later. Never throw.
  */
 
 export interface TranscriptLine {
@@ -48,7 +49,7 @@ export interface JudgeInput {
   /** Earlier turns, for context. */
   history: TranscriptLine[];
   toolsUsed: string[];
-  /** What those tools returned (the shop's real data), when available. */
+  /** What those tools returned (the shop's real data): "" = nothing, undefined = not known. */
   toolResults?: string;
   /** Plain-text shop facts the answer may rely on. */
   shopContext: string;
@@ -58,4 +59,25 @@ export interface JudgeInput {
 
 export interface IAnswerJudge {
   judge(input: JudgeInput): Promise<AnswerJudgement | null>;
+}
+
+/** A question customers asked that the assistant had no answer for. */
+export interface KnowledgeGap {
+  question: string;
+  /** What the assistant did instead. */
+  reason: string;
+  /** How many of the chats read asked it. */
+  chats: number;
+}
+
+export interface KnowledgeGapReport {
+  /** Most-asked first. */
+  gaps: KnowledgeGap[];
+  /** How many of the given chats fit into the review. */
+  chatsRead: number;
+}
+
+export interface IKnowledgeGapFinder {
+  /** `chats` newest first, personal data already masked. */
+  find(chats: TranscriptLine[][], knownQuestions: string[]): Promise<KnowledgeGapReport | null>;
 }

@@ -7,7 +7,12 @@ import { addDays, closureAnnounced, longDate, type ShopClosure } from "@/lib/sho
  * of `at` — the agent is told the date and time, so "we're closed now" is
  * only gradable if the judge knows when the answer was given.
  */
-export function describeShopFacts(s: ShopSettings, at: Date, closure: ShopClosure | null): string {
+export function describeShopFacts(
+  s: ShopSettings,
+  at: Date,
+  closure: ShopClosure | null,
+  pricesOnRequest = false,
+): string {
   const hours = Object.entries(s.weekly_hours)
     .map(
       ([day, windows]) =>
@@ -24,6 +29,8 @@ export function describeShopFacts(s: ShopSettings, at: Date, closure: ShopClosur
     `Time of the answer: ${at.toLocaleString("en-IN", { timeZone: s.time_zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} (${s.time_zone}).`,
     `Authorized brands: ${s.brand_partners.join(", ")}.`,
     `Services: laptops, desktops, printers, accessories, repairs, CCTV installation.`,
+    pricesOnRequest &&
+      "Prices: the owner is updating them, so the assistant is right to give none and to send price and budget questions to the owner.",
   ]
     .filter(Boolean)
     .join("\n");

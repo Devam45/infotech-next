@@ -44,11 +44,13 @@ import { logger } from "@/lib/logger";
  * Strict shape the LLM must return. Zod validates this against the
  * raw response; anything else (e.g. an unexpected language code, a
  * confidence > 1) is rejected and we fall back to the safe default.
+ * Every field is required: Groq refuses schemas with optional ones, which
+ * would send each detection to the slower backup models.
  */
 const LanguageResponseSchema = z.object({
   language: z.enum(["en", "hi", "mr"]),
   confidence: z.number().min(0).max(1),
-  romanized: z.boolean().optional(),
+  romanized: z.boolean(),
 });
 
 /**

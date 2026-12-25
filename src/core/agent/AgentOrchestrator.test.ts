@@ -80,6 +80,7 @@ describe("AgentOrchestrator.process", () => {
     const p = params();
     expect(p.model).toBe(model);
     expect(Object.keys(p.tools as object).sort()).toEqual([
+      "check_repair_status",
       "create_lead",
       "create_ticket",
       "query_knowledge",
@@ -138,6 +139,8 @@ describe("AgentOrchestrator.process", () => {
     );
     expect(dispatcher.createLead).toHaveBeenCalledWith(expect.anything(), {
       conversationId: "conv-9",
+      timeZone: "Asia/Kolkata",
+      shopPhone: "+919000000001",
     });
   });
 
@@ -161,6 +164,8 @@ describe("AgentOrchestrator.process", () => {
     expect(dispatcher.searchInventory).toHaveBeenCalledWith(expect.anything(), {
       conversationId: "conv-9",
       pricesOnRequest: true,
+      timeZone: "Asia/Kolkata",
+      shopPhone: "+919000000001",
     });
   });
 
@@ -282,7 +287,13 @@ describe("AgentOrchestrator.prepare", () => {
 });
 
 describe("AgentOrchestrator prompt-injection guard", () => {
-  const ALL = ["create_lead", "create_ticket", "query_knowledge", "search_inventory"];
+  const ALL = [
+    "check_repair_status",
+    "create_lead",
+    "create_ticket",
+    "query_knowledge",
+    "search_inventory",
+  ];
 
   it("scores the latest customer message", async () => {
     const { orchestrator, guard } = setup({ guardScore: 0.01 });
@@ -310,6 +321,7 @@ describe("AgentOrchestrator prompt-injection guard", () => {
       conversationId: "c1",
     });
     expect([...(params().activeTools as string[])].sort()).toEqual([
+      "check_repair_status",
       "query_knowledge",
       "search_inventory",
     ]);

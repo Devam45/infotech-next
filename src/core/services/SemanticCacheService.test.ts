@@ -90,7 +90,12 @@ describe("SemanticCacheService.offer", () => {
 
   it("never caches answers that used live stock, leads or tickets", async () => {
     const { service, judge, repo } = setup();
-    for (const tool of ["search_inventory", "create_lead", "create_ticket"]) {
+    for (const tool of [
+      "search_inventory",
+      "create_lead",
+      "create_ticket",
+      "check_repair_status",
+    ]) {
       expect(
         await service.offer({
           question: "q?",

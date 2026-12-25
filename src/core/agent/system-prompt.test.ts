@@ -38,6 +38,18 @@ describe("buildSystemPrompt — prices on request", () => {
     );
   });
 
+  it("allows no figure and no budget claim for a product without a listed price", () => {
+    const prompt = build();
+    expect(prompt).toContain("says a price is unknown");
+    expect(prompt).toContain("not even a rough one");
+    // "Say when a budget probably isn't enough" needs a price to compare with.
+    expect(prompt).toContain(
+      "say when a listed price is above their budget, and that you can't tell what fits when a price is unknown",
+    );
+    // While prices are on request, no product has one and the stricter rule applies.
+    expect(build({ pricesOnRequest: true })).not.toContain("says a price is unknown");
+  });
+
   it("states no price at all and sends price questions to the owner while prices are on request", () => {
     const s = makeShopSettings();
     const prompt = build({ settings: s, pricesOnRequest: true });
@@ -82,9 +94,15 @@ describe("buildSystemPrompt — structure", () => {
     expect(prompt).not.toContain("null");
   });
 
-  it("documents all four tools", () => {
+  it("documents all five tools", () => {
     const prompt = build();
-    for (const tool of ["query_knowledge", "search_inventory", "create_lead", "create_ticket"]) {
+    for (const tool of [
+      "query_knowledge",
+      "search_inventory",
+      "create_lead",
+      "create_ticket",
+      "check_repair_status",
+    ]) {
       expect(prompt).toContain(tool);
     }
   });
@@ -96,6 +114,8 @@ describe("buildSystemPrompt — shop facts come from settings", () => {
     expect(prompt).toContain("Test Computers and Services");
     expect(prompt).toContain("Asha Owner");
     expect(prompt).toContain("+919000000001");
+    expect(prompt).toContain("Second phone number: 022-0000000");
+    expect(prompt).not.toMatch(/landline/i);
     expect(prompt).toContain("Testnagar");
     expect(prompt).toContain("Dell, HP");
   });
@@ -106,7 +126,7 @@ describe("buildSystemPrompt — shop facts come from settings", () => {
     });
     expect(prompt).toContain("Vikram Rao");
     expect(prompt).not.toContain("Asha");
-    expect(prompt).not.toContain("Landline:");
+    expect(prompt).not.toMatch(/second (phone )?number/i);
   });
 
   it("describes the weekly hours, including closed days", () => {
@@ -126,9 +146,10 @@ describe("buildSystemPrompt — live context", () => {
     expect(build({ now: OPEN_TIME })).toContain("The shop is OPEN right now and closes at 2 PM");
   });
 
-  it("states the shop is closed with the next opening", () => {
+  // Left to work the day out, the model said "tomorrow, Thursday" on a Thursday.
+  it("states the shop is closed with the next opening and names tomorrow's weekday", () => {
     expect(build({ now: CLOSED_TIME })).toContain(
-      "The shop is CLOSED right now. It next opens tomorrow at 10 AM.",
+      "The shop is CLOSED right now. It next opens tomorrow, Wednesday, at 10 AM.",
     );
   });
 

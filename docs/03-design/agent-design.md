@@ -327,6 +327,18 @@ Four tools. Each has a strict JSON Schema for parameters, validated server-side 
 
 **Server-side handler:** `TicketService.create()` → inserts, emails owner.
 
+### 5.5 Tool: `check_repair_status`
+
+**Description:**
+
+> Look up the status of a repair or installation the customer already booked in this chat. Needs both the T- reference code and the phone number they booked with.
+
+**Parameters:** `reference` (string) and `customerPhone` (string), both required.
+
+**Server-side handler:** `ToolDispatcher.checkRepairStatus()` finds the phone's bookings and matches the code.
+
+**Returned:** the status, device type and dates, or `found: false`. Never the name, problem, notes or phone. A wrong code and a wrong phone give the same answer, so the tool can't be used to find out who booked what. Read-only, so it stays available when a message is flagged as a possible injection.
+
 ---
 
 ## 6. The Orchestration Loop
@@ -562,13 +574,13 @@ These feed a future analytics dashboard (out of v1 scope) and provide immediate 
 
 ## 12. Glossary
 
-| Term         | Meaning                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------- |
-| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                                 |
-| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                               |
-| Tool         | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket   |
-| Eval         | A scripted test conversation with expected behaviors                                            |
-| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                    |
-| Fallback     | Switching from primary LLM to secondary when primary fails                                      |
-| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 30 idle min |
-| Conversation | DB row tracking one session's full message history                                              |
+| Term         | Meaning                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                                                    |
+| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                                                  |
+| Tool         | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket, check_repair_status |
+| Eval         | A scripted test conversation with expected behaviors                                                               |
+| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                                       |
+| Fallback     | Switching from primary LLM to secondary when primary fails                                                         |
+| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 30 idle min                    |
+| Conversation | DB row tracking one session's full message history                                                                 |

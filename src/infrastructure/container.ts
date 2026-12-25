@@ -53,11 +53,12 @@ import {
 import { LlmCacheJudge } from "@/adapters/llm-tasks/LlmCacheJudge";
 import { LlmIntentClassifier } from "@/adapters/llm-tasks/LlmIntentClassifier";
 import { LlmAnswerJudge } from "@/adapters/llm-tasks/LlmAnswerJudge";
+import { LlmKnowledgeGapFinder } from "@/adapters/llm-tasks/LlmKnowledgeGapFinder";
 import { LangfuseScoreSink } from "@/adapters/observability/LangfuseScoreSink";
 import { noopScoreSink, type IScoreSink } from "@/ports/IScoreSink";
 import type { IAuditLog, ICopilotActionRepository } from "@/ports/ICopilot";
 import type { IOpsRepository } from "@/ports/IOpsRepository";
-import type { IAnswerJudge } from "@/ports/IConversationIntelligence";
+import type { IAnswerJudge, IKnowledgeGapFinder } from "@/ports/IConversationIntelligence";
 import { SemanticCacheService } from "@/core/services/SemanticCacheService";
 import { FaqKnowledgeSync } from "@/core/services/FaqKnowledgeSync";
 import { NightlyJobService } from "@/core/services/NightlyJobService";
@@ -201,6 +202,8 @@ export interface Container {
   privacyRequests: PrivacyRequestService;
   /** Model the copilot agent streams with. */
   copilotModel: LanguageModel;
+  /** Finds customer questions the chat couldn't answer (copilot tool). */
+  knowledgeGapFinder: IKnowledgeGapFinder;
 
   // Agent
   languageDetector: ILanguageDetector;
@@ -482,7 +485,7 @@ function buildContainer(): Container {
   const answerJudge = new LlmAnswerJudge(models.judge);
   const intentClassifier = new LlmIntentClassifier(models.language);
   const shopContext = async (at = new Date()) =>
-    describeShopFacts(await shopSettingsService.get(), at, SHOP_CLOSURE);
+    describeShopFacts(await shopSettingsService.get(), at, SHOP_CLOSURE, env.PRICES_ON_REQUEST);
 
   const copilotActions = new SupabaseCopilotActionRepository();
   const productService = new ProductService(
@@ -601,6 +604,7 @@ function buildContainer(): Container {
     auditLog,
     privacyRequests: new PrivacyRequestService(new SupabasePrivacyRepository(), auditLog),
     copilotModel: models.chat,
+    knowledgeGapFinder: new LlmKnowledgeGapFinder(models.judge),
 
     languageDetector,
     translator: new LlmTranslator(models.language),

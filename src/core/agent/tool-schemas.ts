@@ -1,8 +1,9 @@
 /**
  * Tool schemas for the agent (INF-072, refactored in INF-075).
  *
- * Defines the four tools Gemini can call during a conversation:
- * query_knowledge, search_inventory, create_lead, create_ticket.
+ * Defines the five tools the model can call during a conversation:
+ * query_knowledge, search_inventory, create_lead, create_ticket,
+ * check_repair_status.
  *
  * Structure:
  *   - Zod parameter schemas exported for use in dispatcher and tests
@@ -17,8 +18,7 @@
  *   demand with the dispatcher injected. This also means orchestrator
  *   tests can pass a fake dispatcher without touching module internals.
  *
- * Tool names follow the agent-design spec: snake_case
- * (query_knowledge, search_inventory, create_lead, create_ticket).
+ * Tool names follow the agent-design spec: snake_case.
  * TypeScript identifiers use the JS-friendly camelCase/PascalCase forms.
  *
  * Used by:
@@ -26,8 +26,10 @@
  *     and passes the result to streamText()
  */
 
-import { tool } from "ai";
+import { tool, type JSONValue } from "ai";
 import { z } from "zod";
+import { publicPriceLabel } from "@/i18n/format";
+import { longDate } from "@/lib/shop-closure";
 import type { ToolContext, ToolDispatcher } from "./ToolDispatcher";
 
 // ============================================================================
@@ -142,6 +144,15 @@ export const CreateTicketParamsSchema = z.object({
     .describe("True for a new installation rather than a repair."),
 });
 
+export const CheckRepairStatusParamsSchema = z.object({
+  reference: z
+    .string()
+    .min(1)
+    .max(40)
+    .describe('The booking\'s reference code as the customer gave it, e.g. "T-1A2B3C".'),
+  customerPhone: CustomerPhoneSchema.describe("The phone number they booked with."),
+});
+
 // ============================================================================
 // RESULT SCHEMAS
 // ============================================================================
@@ -208,6 +219,24 @@ export const CreateTicketResultSchema = z.discriminatedUnion("success", [
   CaptureFailureSchema,
 ]);
 
+/** Nothing personal: not the name, phone, problem text or owner's notes. */
+export const CheckRepairStatusResultSchema = z.discriminatedUnion("found", [
+  z.object({
+    found: z.literal(true),
+    reference: z.string(),
+    kind: z.enum(["repair", "installation"]),
+    deviceType: z.enum(["laptop", "desktop", "printer", "cctv"]),
+    status: z.enum(["new", "in_progress", "completed", "cancelled"]),
+    /** YYYY-MM-DD in the shop's time zone. */
+    requestedOn: z.string(),
+    updatedOn: z.string(),
+  }),
+  z.object({
+    found: z.literal(false),
+    reason: z.enum(["no_match", "invalid_phone", "lookup_failed"]),
+  }),
+]);
+
 // ============================================================================
 // TOOL DESCRIPTIONS (mirror the system prompt's tool-use section)
 // ============================================================================
@@ -219,6 +248,30 @@ const SEARCH_INVENTORY_DESCRIPTION = `Search the shop's real product catalog sem
 const CREATE_LEAD_DESCRIPTION = `Record a customer's buying interest for the owner to follow up with current pricing and availability. The owner is notified immediately.`;
 
 const CREATE_TICKET_DESCRIPTION = `Record a laptop, desktop, printer or CCTV repair or installation request for the owner. The owner is notified immediately.`;
+
+const CHECK_REPAIR_STATUS_DESCRIPTION = `Look up the status of a repair or installation the customer already booked in this chat. Needs both the T- reference code and the phone number they booked with.`;
+
+/**
+ * What the model reads instead of the status code, which it would repeat to
+ * the customer. The shop's number is spelled out where a call is needed: left
+ * to find it, the model has given customers their own number to call.
+ */
+const statusInWords = (shopPhone = "") => ({
+  new: "request received; work has not started yet",
+  in_progress: "being worked on",
+  completed: `work finished; before coming to collect, call the shop on ${shopPhone}`,
+  cancelled: "request cancelled",
+});
+
+const UNKNOWN_PRICE = "unknown, not even a range";
+
+/**
+ * What the model reads instead of null prices. Given a bare null and a customer
+ * who insisted, it made up "₹71,999 – ₹78,499", or called the laptop "within
+ * your budget".
+ */
+const unknownPriceNote = (shopPhone = "") =>
+  `The shop hasn't given you any price for the products marked unknown, not even a rough one. Give no figure for them and don't compare their cost. If the customer gave a budget, begin by saying you can't tell which of these fit it because you don't have their prices; the shop gives them on WhatsApp or a call to ${shopPhone}.`;
 
 // ============================================================================
 // TOOL BUILDER
@@ -251,6 +304,23 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       inputSchema: SearchInventoryParamsSchema,
       outputSchema: SearchInventoryResultSchema,
       execute: async (args) => dispatcher.searchInventory(args, context),
+      toModelOutput: ({ output }) => {
+        const products = output.products.map(({ priceMin, priceMax, ...product }) => ({
+          ...product,
+          price: publicPriceLabel(priceMin, priceMax, "en", {
+            onRequest: UNKNOWN_PRICE,
+            approx: "around {price}",
+          }),
+        }));
+        const unknown = products.some((p) => p.price === UNKNOWN_PRICE);
+        return {
+          type: "json",
+          value: {
+            products,
+            ...(unknown && { priceNote: unknownPriceNote(context.shopPhone) }),
+          } as JSONValue,
+        };
+      },
     }),
     create_lead: tool({
       description: CREATE_LEAD_DESCRIPTION,
@@ -263,6 +333,23 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       inputSchema: CreateTicketParamsSchema,
       outputSchema: CreateTicketResultSchema,
       execute: async (args) => dispatcher.createTicket(args, context),
+    }),
+    check_repair_status: tool({
+      description: CHECK_REPAIR_STATUS_DESCRIPTION,
+      inputSchema: CheckRepairStatusParamsSchema,
+      outputSchema: CheckRepairStatusResultSchema,
+      execute: async (args) => dispatcher.checkRepairStatus(args, context),
+      toModelOutput: ({ output }) => ({
+        type: "json",
+        value: output.found
+          ? {
+              ...output,
+              status: statusInWords(context.shopPhone)[output.status],
+              requestedOn: longDate(output.requestedOn),
+              updatedOn: longDate(output.updatedOn),
+            }
+          : output,
+      }),
     }),
   } as const;
 }
@@ -286,6 +373,7 @@ export const toolParameterSchemas = {
   search_inventory: SearchInventoryParamsSchema,
   create_lead: CreateLeadParamsSchema,
   create_ticket: CreateTicketParamsSchema,
+  check_repair_status: CheckRepairStatusParamsSchema,
 } as const;
 
 export const toolResultSchemas = {
@@ -293,4 +381,5 @@ export const toolResultSchemas = {
   search_inventory: SearchInventoryResultSchema,
   create_lead: CreateLeadResultSchema,
   create_ticket: CreateTicketResultSchema,
+  check_repair_status: CheckRepairStatusResultSchema,
 } as const;
