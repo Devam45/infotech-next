@@ -87,6 +87,24 @@ describe("ChatMessage", () => {
     expect(screen.getByTestId("chat-message-assistant")).toBeEmptyDOMElement();
   });
 
+  it("says that it checked the stock, also when nothing was found", () => {
+    renderMessage({
+      id: "a2",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-search_inventory",
+          toolCallId: "c2",
+          state: "output-available",
+          input: { query: "mac" },
+          output: { products: [] },
+        },
+        { type: "text", text: "None right now." },
+      ],
+    } as unknown as UIMessage);
+    expect(screen.getByText("Checked the shop's stock")).toBeInTheDocument();
+  });
+
   it("does not label the customer's own message", () => {
     renderMessage({ id: "u1", role: "user", parts: [{ type: "text", text: "hi" }] });
     expect(screen.queryByText("AI-generated answer")).toBeNull();

@@ -104,11 +104,15 @@ export const en = {
     menu: "Menu",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
+    search: "Search our stock",
+    searchPlaceholder: "ThinkPad, printer, SSD…",
+    callMenu: "Call or message the shop",
+    mainNumber: "Main number",
+    secondNumber: "Second number",
   },
 
   theme: {
-    toLight: "Switch to light mode",
-    toDark: "Switch to dark mode",
+    night: "Night colours",
   },
 
   language: {
@@ -189,7 +193,7 @@ export const en = {
 
   chat: {
     title: "AI Assistant",
-    statusIdle: "AI assistant · laptops, repairs, shop questions",
+    statusIdle: "Knows our stock, repairs and hours",
     statusBusy: "Thinking…",
     greetingTitle: "Hi! I'm the {shortName} assistant.",
     greetingBody:
@@ -201,13 +205,23 @@ export const en = {
       "CCTV for a 2BHK flat",
       "Check my repair status",
     ],
-    placeholder: "Ask anything — English, हिन्दी, मराठी…",
+    placeholder: "Ask in English, हिन्दी, मराठी",
     send: "Send message",
     stop: "Stop generating",
     inputLabel: "Chat message",
-    newChat: "New conversation",
     newChatConfirm: "Start a new conversation? The current chat will be cleared.",
+    newChatHold: "Hold to start a new chat",
     loadingHistory: "Loading conversation…",
+    expand: "Make the window bigger",
+    shrink: "Make the window smaller",
+    brokenTitle: "Something not working?",
+    problemTitle: "What's wrong with it?",
+    otherMachine: "Other machine",
+    otherProblem: "Something else",
+    questionsTitle: "Often asked",
+    copy: "Copy answer",
+    copied: "Copied",
+    toLatest: "Go to the newest message",
     aiLabel: "AI-generated answer",
     disclaimer: "AI can make mistakes. {owner} confirms prices and bookings.",
     consentNotice: "Sharing your name or number lets {owner} contact you about your request.",
@@ -220,6 +234,7 @@ export const en = {
       create_ticket: "Booking your repair request…",
       check_repair_status: "Looking up your repair…",
       sources: "From our guides",
+      stockChecked: "Checked the shop's stock",
     },
     product: {
       view: "View details",
@@ -290,6 +305,65 @@ export const en = {
     chips: ["Laptops & Desktops", "Repairs & Service", "Printers & CCTV"],
   },
 
+  /** The 3D shop on the home page. */
+  walk: {
+    label: "Walk through the shop",
+    comeIn: "Come in",
+    outside: "Outside",
+    stops: {
+      laptops: {
+        name: "Laptops",
+        title: "Laptops on the counter",
+        body: "New and refurbished, for every budget. Pick one to see its details.",
+      },
+      repairs: {
+        name: "Repairs",
+        title: "The repair bench",
+        body: "Pick your machine to see what we fix and how the repair works.",
+      },
+      printers: {
+        name: "Printers",
+        title: "Printers and ink",
+        body: "Printers for homes and offices, the ink they need, and repairs.",
+      },
+      cctv: {
+        name: "CCTV",
+        title: "CCTV for home and shop",
+        body: "We supply, install and repair cameras. The TV here shows the lane outside.",
+      },
+    },
+    empty: "Nothing is listed here today. Message us and we'll look for what you need.",
+    backTo: "Back to {stop}",
+    position: "{n} of {total}",
+    details: "See full details",
+    seeRepair: "Open it in 3D",
+    buyPrinter: "Buy a printer",
+    buyPrinterMessage: "Hi! I'd like to buy a printer. What do you suggest?",
+    askAbout: "I need help with this at your shop: {what}. What should I know?",
+    askOwner: "Ask {owner} for today's options",
+    ourStock: "Go to our stock",
+    gate: "Shop gate",
+    show3d: "Show the shop in 3D",
+    time: "Time of day in the lane",
+  },
+
+  /** The machines opened up in 3D on the repair pages. */
+  story: {
+    label: "The machine, opened up",
+    machines: "Choose your machine",
+    sold: "Sold here.",
+    fixed: "Fixed here.",
+    cover: "Take the cover off",
+    coverBack: "Put the cover back",
+    start: "What needs fixing?",
+    homeTitle: "We sell it. We also repair it.",
+    homeBody: "Laptops, desktops, printers and CCTV. Look inside, then pick what's wrong.",
+    book: "Book this repair",
+    again: "Show it again",
+    all: "All repairs",
+    howItWorks: "How a repair works",
+  },
+
   services: {
     eyebrow: "What we do",
     title: "Everything in one shop",
@@ -348,15 +422,8 @@ export const en = {
   },
 
   table: {
-    label: "The demo table",
     inStock: "{count} in stock",
-    askForOptions: "Ask Rahul for today's options",
-    repairNote: "Laptops, desktops, printers and CCTV",
     laptopNote: "New and refurbished, every budget",
-    cctvNote: "Home and shop cameras, planned and installed",
-    printerNote: "Inkjet, laser and ink-tank models",
-    open: "Have a look",
-    hintSwipe: "Swipe the table",
   },
   photos: {
     shopFront: "The front of {shop} with its signboard",
@@ -539,7 +606,6 @@ export const en = {
     subtitle:
       "Bring your device in, or describe the problem on WhatsApp first. You hear what's wrong, what it costs and how long it takes before we start.",
     other: "Other repairs",
-    jobsTitle: "What we fix",
     timesTitle: "How long it takes",
     stepsTitle: "How a repair works",
     steps: [
@@ -722,7 +788,6 @@ export const en = {
     emptyBody:
       "We're putting together a before/after showcase. Meanwhile, ask the AI assistant or message us about your repair.",
     seeAll: "See all repairs",
-    askUs: "Ask us",
     askRepair: "Ask about a repair",
     askRepairPrompt: "I need a repair — can you help me figure out what's wrong?",
   },
@@ -826,7 +891,7 @@ export const en = {
       },
       {
         title: "7. Cookies and local storage",
-        body: "We use only what the site needs: your language choice and light/dark theme preference, a random ID for this browser tab (which groups the anonymous usage events described above), and — if you use the assistant — your answer ratings and a copy of your current chat, kept only in this browser tab so it survives a refresh. It is cleared when you close the tab, after 30 minutes without a message, or whenever you choose “New conversation”.\n\nWe do not use advertising trackers, Google Analytics or Facebook Pixel.",
+        body: "We use only what the site needs: your language choice and light/dark theme preference, a random ID for this browser tab (which groups the anonymous usage events described above), and — if you use the assistant — your answer ratings and a copy of your current chat, kept only in this browser tab so it survives a refresh. It is cleared when you close the tab, whenever you choose “New conversation”, or when the page is opened again more than 12 hours after your last message.\n\nWe do not use advertising trackers, Google Analytics or Facebook Pixel.",
       },
       {
         title: "8. Your rights",

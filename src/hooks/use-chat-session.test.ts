@@ -1,8 +1,9 @@
-import { act, renderHook } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/app/api/chat/session-actions", () => ({ loadConversation: vi.fn(async () => []) }));
 
+import { loadConversation } from "@/app/api/chat/session-actions";
 import { SESSION_ID_KEY } from "@/lib/session-id";
 import { useChatSession } from "./use-chat-session";
 
@@ -19,32 +20,32 @@ function seedChat(minutesAgo: number) {
 }
 
 afterEach(() => {
-  vi.useRealTimers();
   sessionStorage.clear();
   localStorage.clear();
 });
 
 describe("useChatSession", () => {
-  it("continues a chat that had a message in the last 30 minutes", () => {
-    seedChat(5);
+  it("continues the chat of a tab that is still open, hours later", () => {
+    seedChat(11 * 60);
     const { result } = renderHook(() => useChatSession());
     expect(result.current.sessionId).toBe(OLD_ID);
     expect(result.current.initialMessages).toHaveLength(1);
   });
 
-  it("starts a new chat after 30 minutes without messages, e.g. when the browser restores its tabs", () => {
-    seedChat(31);
+  it("starts a new chat when the browser brings back a tab 12 hours later", () => {
+    seedChat(12 * 60 + 1);
     const { result } = renderHook(() => useChatSession());
     expect(result.current.sessionId).not.toBe(OLD_ID);
     expect(result.current.initialMessages).toEqual([]);
   });
 
-  it("starts a new chat when a tab left open is used again after 30 minutes", () => {
-    seedChat(0);
+  it("asks the server for an answer that a refresh cut off", async () => {
+    vi.mocked(loadConversation).mockResolvedValueOnce([
+      { role: "user", content: "hi" },
+      { role: "assistant", content: "hello" },
+    ] as never);
+    seedChat(1);
     const { result } = renderHook(() => useChatSession());
-    vi.useFakeTimers({ now: Date.now() + 31 * 60_000 });
-    act(() => result.current.renewIfIdle());
-    expect(result.current.sessionId).not.toBe(OLD_ID);
-    expect(result.current.initialMessages).toEqual([]);
+    await waitFor(() => expect(result.current.serverMessages).toHaveLength(2));
   });
 });

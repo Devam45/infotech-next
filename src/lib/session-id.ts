@@ -4,8 +4,8 @@
  * in sessionStorage — no cookies, no fingerprinting, nothing personal.
  *
  * sessionStorage belongs to one browser tab: closing the tab (or the
- * browser) ends the chat, and another tab or person starts a new one. The
- * chat also starts over after 30 idle minutes (use-chat-session).
+ * browser) ends the chat, and another tab or person starts a new one. A tab
+ * the browser brings back 12 hours later starts over too (use-chat-session).
  */
 
 export const SESSION_ID_KEY = "iss_chat_session_id";

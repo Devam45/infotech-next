@@ -276,7 +276,7 @@ Every page is **discoverable by Google** (search-engine-optimized), **works on e
 
 ### Notable features in detail
 
-**Live "Open Now" badge.** Every page shows whether the shop is open right now, based on Indian Standard Time. It checks: is today Monday (half day)? Is it during the 2-5 PM lunch break? The badge updates every 60 seconds so it stays accurate as the day progresses.
+**Live "Open Now" badge.** Every page shows whether the shop is open right now, based on Indian Standard Time. It checks the opening hours the owner has set for today. The badge updates every 60 seconds so it stays accurate as the day progresses.
 
 **Before/after repair slider.** The gallery's centerpiece — a drag-to-compare image slider. Drag a handle left-to-right and the "after" image is revealed over the "before." Works identically with mouse, touch, and stylus thanks to the Pointer Events API. Keyboard-accessible too (arrow keys move the slider, Home/End jump to extremes).
 

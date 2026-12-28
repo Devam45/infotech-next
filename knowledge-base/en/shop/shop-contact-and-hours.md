@@ -28,17 +28,7 @@ WhatsApp is the fastest way to reach us for non-urgent questions, repair status 
 
 ## Shop hours
 
-| Day       | Morning            | Afternoon / Evening |
-| --------- | ------------------ | ------------------- |
-| Monday    | 10:00 AM – 1:00 PM | Closed (half day)   |
-| Tuesday   | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
-| Wednesday | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
-| Thursday  | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
-| Friday    | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
-| Saturday  | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
-| Sunday    | 10:00 AM – 1:30 PM | 2:00 PM – 9:00 PM   |
-
-**Lunch break:** 1:30 PM – 2:00 PM, Tuesday to Sunday. Monday is a half day: the shop closes at 1 PM.
+**Monday to Sunday: 10:00 AM – 8:00 PM.** The hours are the same every day of the week, with no lunch break.
 
 The shop is closed on major public holidays. If you are coming specifically for a repair or purchase and are unsure whether we are open, WhatsApp before visiting.
 

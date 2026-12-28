@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { WIDE } from "./src/lib/wide";
 
 const config: Config = {
   darkMode: ["class"],
@@ -65,12 +66,16 @@ const config: Config = {
           border: "rgb(var(--sidebar-border) / <alpha-value>)",
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
-        // "Demo Table" palette (globals.css, DESIGN.md): showroom floor,
-        // card stock, ink, ISS blue with aqua and iris companions. All are
-        // theme-aware tokens, so light/dark swap together.
+        // Palette tokens (globals.css, DESIGN.md), theme-aware, so day and
+        // night swap together.
         stone: "rgb(var(--c-bg) / <alpha-value>)",
         paper: "rgb(var(--c-paper) / <alpha-value>)",
         sheet: "rgb(var(--c-sheet) / <alpha-value>)",
+        mist: "rgb(var(--c-mist) / <alpha-value>)",
+        haze: "rgb(var(--c-haze) / <alpha-value>)",
+        sand: "rgb(var(--c-sand) / <alpha-value>)",
+        glow: "rgb(var(--c-glow) / <alpha-value>)",
+        lamp: "rgb(var(--c-lamp) / <alpha-value>)",
         ink: {
           DEFAULT: "rgb(var(--c-ink) / <alpha-value>)",
           soft: "rgb(var(--c-ink-soft) / <alpha-value>)",
@@ -78,7 +83,7 @@ const config: Config = {
         line: "rgb(var(--c-line) / <alpha-value>)",
         ok: "rgb(var(--c-ok) / <alpha-value>)",
         danger: "rgb(var(--c-danger) / <alpha-value>)",
-        // WhatsApp's own dark green: white text on it passes AA (7:1).
+        // WhatsApp's green, deepened so white text on it passes AA.
         wa: "rgb(var(--c-wa) / <alpha-value>)",
         brand: {
           DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
@@ -89,6 +94,8 @@ const config: Config = {
         aqua: "rgb(var(--c-accent-2) / <alpha-value>)",
         iris: "rgb(var(--c-accent-3) / <alpha-value>)",
         warm: "rgb(var(--c-warm) / <alpha-value>)",
+        // Fixed paint: the same by day and by night.
+        coal: "#121c30",
         // Legacy alias kept so untouched screens still compile.
         "brand-accent": {
           DEFAULT: "rgb(var(--c-accent-3) / <alpha-value>)",
@@ -96,19 +103,22 @@ const config: Config = {
         },
       },
       boxShadow: {
-        soft: "0 1px 2px rgb(var(--shadow-color) / 0.05), 0 12px 32px -12px rgb(var(--shadow-color) / 0.18)",
-        lift: "0 2px 4px rgb(var(--shadow-color) / 0.06), 0 28px 56px -18px rgb(var(--shadow-color) / 0.30)",
-        glow: "0 10px 30px -8px rgb(var(--c-accent) / 0.55)",
+        soft: "0 1px 2px rgb(var(--shadow-color) / 0.05), 0 6px 16px -10px rgb(var(--shadow-color) / 0.14)",
+        lift: "0 2px 6px -2px rgb(var(--shadow-color) / 0.1), 0 18px 40px -18px rgb(var(--shadow-color) / 0.3)",
+        glow: "none",
       },
       borderRadius: {
         "4xl": "2rem",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "0.5rem",
+        sm: "0.375rem",
       },
+      // One emphasis weight for the whole site.
+      fontWeight: { bold: "600" },
+      transitionTimingFunction: { pop: "var(--pop)" },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
@@ -139,7 +149,13 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    ({ addVariant }: { addVariant: (name: string, rule: string) => void }) => {
+      addVariant("narrow", `@media not all and ${WIDE}`);
+      addVariant("wide", `@media ${WIDE}`);
+    },
+  ],
 };
 
 export default config;

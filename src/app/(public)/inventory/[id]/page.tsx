@@ -130,16 +130,15 @@ export default async function ProductDetailPage(props: PageProps) {
       <JsonLd data={productJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="mx-auto max-w-[84rem] px-4 pb-16 pt-5 sm:px-6 lg:px-8 lg:pb-24">
         <Breadcrumb
           category={
             category && categoryLabel ? { name: categoryLabel, slug: category.slug } : undefined
           }
-          productName={product.name}
         />
         {/* Phones read the title and price first; desktops see the photos beside them. */}
-        <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="order-2 lg:sticky lg:top-20 lg:order-1 lg:self-start">
+        <div className="mt-5 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="order-2 lg:sticky lg:top-[calc(var(--head)+1.5rem)] lg:order-1 lg:self-start">
             <ProductGallery
               images={galleryImages}
               productName={name}

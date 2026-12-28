@@ -38,13 +38,13 @@ export default async function LoginPage() {
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
-        <div className="relative w-full max-w-sm rounded-3xl border border-line/70 bg-card p-8 shadow-lift">
+        <div className="relative w-full max-w-sm rounded-2xl border border-line/70 bg-card p-8 shadow-lift">
           <Image
             src="/logo-iss.png"
             alt=""
             width={120}
             height={68}
-            className="mx-auto h-12 w-auto"
+            className="mx-auto h-12 w-auto rounded-lg dark:h-16 dark:bg-white dark:p-2"
             priority
           />
           <h1 className="mt-5 text-center font-display text-2xl font-bold">

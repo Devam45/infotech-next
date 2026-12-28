@@ -54,6 +54,15 @@ function sortedWindows(
     .sort((a, b) => a.start - b.start);
 }
 
+/** Whether the shop is open at a time of day; a day without hours borrows the next day's. */
+export function isOpenAtTime(hours: WeeklyHours, day: Weekday, minutes: number): boolean {
+  const from = WEEKDAYS.indexOf(day);
+  const windows = [...WEEKDAYS.slice(from), ...WEEKDAYS.slice(0, from)]
+    .map((d) => sortedWindows(hours[d]))
+    .find((w) => w.length > 0);
+  return Boolean(windows?.some((w) => minutes >= w.start && minutes < w.end));
+}
+
 /** Whether the shop is open at `now`, and when it next opens/closes; closure days count as closed. */
 export function computeOpenStatus(
   hours: WeeklyHours,

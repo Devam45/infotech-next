@@ -149,7 +149,7 @@ export function NewReviewDialog() {
           {state.error && (
             <p
               role="alert"
-              className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+              className="rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger"
             >
               {state.error}
             </p>

@@ -210,7 +210,7 @@ function renderHtml(i: {
           .map((m) => {
             const isCustomer = m.role === "user";
             return `<div style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:${
-              isCustomer ? "#eef2ff" : "#f8fafc"
+              isCustomer ? "#e7edf6" : "#f8fafc"
             }"><div style="font-size:11px;color:#64748b;margin-bottom:2px">${
               isCustomer ? "Customer" : "Assistant"
             }</div><div style="white-space:pre-wrap;color:#0f172a">${escapeHtml(m.content)}</div></div>`;
@@ -223,21 +223,21 @@ function renderHtml(i: {
   return `<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:Segoe UI,Roboto,Arial,sans-serif">
 <div style="max-width:600px;margin:0 auto;padding:24px">
   <div style="background:#fff;border-radius:14px;padding:24px;border:1px solid #e2e8f0">
-    <p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#f97316">${escapeHtml(
+    <p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#1b2b4d">${escapeHtml(
       i.settings?.short_name ?? "Website assistant",
     )}</p>
     <h1 style="margin:0 0 16px;font-size:20px;color:#0f172a">${escapeHtml(i.heading)}</h1>
     <p style="margin:0 0 4px;font-size:18px;font-weight:600;color:#0f172a">${escapeHtml(i.customerName)}</p>
     <p style="margin:0 0 16px;color:#334155">${escapeHtml(i.customerPhone)}</p>
-    ${button(`tel:${i.customerPhone}`, "Call now", "#1e3a8a")}
-    ${button(`https://wa.me/${i.digits}`, "WhatsApp", "#16a34a")}
+    ${button(`tel:${i.customerPhone}`, "Call now", "#1b2b4d")}
+    ${button(`https://wa.me/${i.digits}`, "WhatsApp", "#15734d")}
     <table style="width:100%;margin:16px 0;border-collapse:collapse;font-size:14px">${rows}</table>
     <p style="margin:0 0 20px;font-size:12px;color:#64748b">Received ${escapeHtml(i.when)} (${escapeHtml(
       i.timeZone,
     )})</p>
     <h2 style="margin:0 0 10px;font-size:15px;color:#0f172a">Conversation</h2>
     ${transcript}
-    <p style="margin:20px 0 0">${button(i.adminUrl, "Open in admin inbox", "#0f172a")}</p>
+    <p style="margin:20px 0 0">${button(i.adminUrl, "Open in admin inbox", "#0d1526")}</p>
   </div>
 </div></body></html>`;
 }

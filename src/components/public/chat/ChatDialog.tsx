@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * ChatDialog — the AI assistant panel, styled as the shop counter's slip.
+ * ChatDialog — the AI assistant panel.
  *
- * Anchored bottom-right on desktop, full-screen sheet on mobile. Built on
- * the Radix dialog primitive for focus trapping, Escape-to-close and
- * screen-reader semantics. Only finished answers are announced to screen
- * readers (not every streamed word).
+ * Bottom right on desktop, where it can grow to a wide reading column; the
+ * whole screen on phones. Built on the Radix dialog primitive for focus
+ * trapping, Escape-to-close and screen-reader semantics. Only finished
+ * answers are announced to screen readers (not every streamed word).
  *
  * Wire format: useChat → POST /api/chat with { id: sessionId, messages,
  * locale }. The server links the session to a conversation row, runs the
@@ -16,19 +16,30 @@
 import "@/lib/zod-jitless";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, m } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import {
   AlertCircle,
+  ArrowDown,
   ArrowUp,
-  ArrowUpRight,
+  Maximize2,
   MessageCircle,
   Mic,
+  Minimize2,
   RotateCcw,
   RotateCw,
+  Sparkles,
   Square,
   X,
 } from "lucide-react";
@@ -37,110 +48,158 @@ import { useI18n } from "@/i18n/client";
 import { LOCALE_META } from "@/i18n/config";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
-import { OpenNowBadge } from "@/components/public/OpenNowBadge";
 import { useChatSession } from "@/hooks/use-chat-session";
 import { useSpeechInput } from "@/hooks/use-speech-input";
 import { whatsappUrl } from "@/lib/shop";
 import { cn } from "@/lib/utils";
-import { ChatMessage, canRateMessage } from "./ChatMessage";
+import { isStill } from "@/components/public/use-story";
+import { HoldButton } from "@/components/public/ui/HoldButton";
+import { ChatMessage, canRateMessage, messageText } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
+import { ChatWelcome } from "./ChatWelcome";
 
-/** Header buttons sit on the gradient, so they are white in both themes. */
-const ICON_BUTTON =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white";
-
+/**
+ * The conversation lives here and not in the panel: closing the window only
+ * takes the panel away, so an answer goes on and the chat is still there
+ * when the window opens again.
+ */
 export function ChatDialog() {
   const { isOpen, closeChat } = useChatController();
-  const session = useChatSession();
-  const { renewIfIdle } = session;
+  const { locale } = useI18n();
+  const { sessionId, initialMessages, serverMessages, persist, reset } = useChatSession();
+  const [big, setBig] = useState(false);
+  const [text, setText] = useState("");
 
-  // A tab left open may be someone else's turn by now.
+  const transport = useMemo(
+    () => new DefaultChatTransport({ api: "/api/chat", body: () => ({ locale }) }),
+    [locale],
+  );
+  const chat = useChat({ id: sessionId, messages: initialMessages, transport });
+  const { messages, status, setMessages } = chat;
+
+  // Saved with each question and each finished answer, so a refresh keeps both.
   useEffect(() => {
-    if (isOpen) renewIfIdle();
-  }, [isOpen, renewIfIdle]);
+    if (status !== "streaming" && messages.length > 0) persist(messages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- not for every streamed word
+  }, [status]);
+
+  // Server-restored history — only if it knows more than this tab does.
+  useEffect(() => {
+    if (serverMessages) {
+      setMessages((now) => (serverMessages.length > now.length ? serverMessages : now));
+    }
+  }, [serverMessages, setMessages]);
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && closeChat()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 sm:bg-transparent" />
+        <DialogPrimitive.Overlay
+          className={cn(
+            "fixed inset-0 z-50 bg-coal/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            !big && "sm:bg-transparent",
+          )}
+        />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           data-analytics-surface="chat"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-paper outline-none",
-            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(720px,calc(100vh-3rem))] sm:w-[430px] sm:rounded-[1.75rem] sm:border sm:border-line/70 sm:shadow-lift",
+            "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:rounded-2xl sm:shadow-lift sm:ring-1 sm:ring-line",
+            big
+              ? "sm:h-[calc(100vh-3rem)] sm:w-[min(56rem,calc(100vw-3rem))]"
+              : "sm:h-[min(48rem,calc(100vh-3rem))] sm:w-[30rem]",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-            "data-[state=open]:slide-in-from-bottom-4 data-[state=closed]:slide-out-to-bottom-4",
+            "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
           )}
         >
           {/* Keyed by session so "new conversation" mounts a fresh chat. */}
-          <ChatPanel key={session.sessionId} session={session} />
+          <ChatPanel
+            key={sessionId}
+            chat={chat}
+            text={text}
+            setText={setText}
+            onReset={reset}
+            big={big}
+            onBig={() => setBig((was) => !was)}
+          />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );
 }
 
-/** Plain text of a message (for the screen-reader announcement). */
-function messageText(message: UIMessage | undefined): string {
-  return (message?.parts ?? [])
-    .map((p) => (p.type === "text" ? p.text : ""))
-    .join(" ")
-    .trim();
-}
+/** Where every line of the window starts and ends, also when it is wide. */
+const COLUMN = "mx-auto w-full max-w-[44rem] px-5";
 
-function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) {
+function ChatPanel({
+  chat,
+  text,
+  setText,
+  onReset,
+  big,
+  onBig,
+}: {
+  chat: ReturnType<typeof useChat>;
+  /** What is typed but not sent yet. */
+  text: string;
+  setText: (text: string) => void;
+  onReset: () => void;
+  big: boolean;
+  onBig: () => void;
+}) {
   const { t, locale } = useI18n();
   const shop = useShop();
   const { takePendingMessage, pendingVersion, closeChat } = useChatController();
   const owner = shop.owner_name.split(" ")[0] ?? shop.owner_name;
 
-  const transport = useMemo(
-    () => new DefaultChatTransport({ api: "/api/chat", body: () => ({ locale }) }),
-    [locale],
-  );
+  const { messages, sendMessage, status, error, regenerate, stop, clearError } = chat;
 
-  const { messages, sendMessage, status, error, regenerate, stop, setMessages, clearError } =
-    useChat({
-      id: session.sessionId,
-      messages: session.initialMessages,
-      transport,
-      onFinish: ({ messages: finished }) => session.persist(finished),
-    });
-
-  const [text, setText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isBusy = status === "submitted" || status === "streaming";
-
-  // Server-restored history (new device) — only if nothing was sent yet.
-  useEffect(() => {
-    if (session.serverMessages && messages.length === 0) setMessages(session.serverMessages);
-  }, [session.serverMessages, messages.length, setMessages]);
+  const follow = useRef(true);
+  const lastTop = useRef(0);
+  const [away, setAway] = useState(false);
 
   const send = useCallback(
     (raw: string) => {
       const value = raw.trim();
       if (!value || isBusy) return;
       clearError();
+      follow.current = true;
       void sendMessage({ text: value });
       setText("");
     },
-    [isBusy, sendMessage, clearError],
+    [isBusy, sendMessage, clearError, setText],
   );
 
-  // Messages queued by openChat("…") from elsewhere on the page.
+  // Messages queued by openChat("…") from elsewhere on the page; one that
+  // comes during an answer waits for its end.
   useEffect(() => {
+    if (isBusy) return;
     const queued = takePendingMessage();
     if (queued) send(queued);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run per queued message only
-  }, [pendingVersion]);
+  }, [pendingVersion, isBusy]);
 
-  // Keep the newest content in view while streaming.
-  useEffect(() => {
+  // Keep the newest words in view while they arrive, unless the reader has
+  // scrolled up to read something again.
+  const toLatest = useCallback(() => {
+    follow.current = true;
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [messages, status]);
+    el?.scrollTo({ top: el.scrollHeight, behavior: isStill() ? "instant" : "smooth" });
+  }, []);
+  useEffect(() => {
+    if (messages.length > 0 && follow.current) toLatest();
+  }, [messages, status, toLatest]);
+  function onScroll() {
+    const el = scrollRef.current!;
+    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    if (atEnd) follow.current = true;
+    else if (el.scrollTop < lastTop.current) follow.current = false;
+    lastTop.current = el.scrollTop;
+    setAway(!follow.current);
+  }
 
   // Focus the box only where there's a pointer and keyboard; on touch
   // screens the keyboard would cover the suggestions.
@@ -149,6 +208,19 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
     const id = setTimeout(() => inputRef.current?.focus(), 150);
     return () => clearTimeout(id);
   }, []);
+
+  // A started sentence: the cursor goes behind it.
+  const started = useRef(false);
+  const start = (sentence: string) => {
+    started.current = true;
+    setText(sentence);
+  };
+  useLayoutEffect(() => {
+    if (!started.current) return;
+    started.current = false;
+    inputRef.current?.focus();
+    inputRef.current?.setSelectionRange(text.length, text.length);
+  }, [text]);
 
   const speech = useSpeechInput(LOCALE_META[locale].tag, setText);
 
@@ -163,70 +235,103 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
   const showThinking = status === "submitted" || (isBusy && last?.role === "user");
   const finishedAnswer = !isBusy && last?.role === "assistant" ? messageText(last) : "";
 
+  const empty = messages.length === 0;
+
   return (
     <>
-      {/* Header: the shop and its live hours on the brand gradient. */}
-      <div className="bg-gradient-brand relative isolate shrink-0 overflow-hidden text-white">
+      {/* Over the picture at first, then a bar of its own. */}
       <div
-        aria-hidden="true"
-        className="absolute -right-10 -top-16 -z-10 h-40 w-40 rounded-full bg-white/20 blur-2xl"
-      />
-      <div className="flex items-center gap-3 px-4 pt-4">
-        <span className="flex h-11 shrink-0 items-center rounded-xl bg-white px-1.5 shadow-soft">
-          <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-6 w-auto" />
+        className={cn(
+          "dark flex shrink-0 items-center gap-1 py-2.5 pl-5 pr-2.5 text-ink",
+          empty ? "absolute inset-x-0 top-0 z-10" : "bg-stone",
+        )}
+      >
+        <span className="flex h-10 shrink-0 items-center rounded-lg bg-white px-2">
+          <Image src="/logo-iss.png" alt="" width={44} height={25} className="h-5 w-auto" />
         </span>
-        <div className="min-w-0 flex-1">
-          <DialogPrimitive.Title className="font-display text-lg font-bold leading-tight">
+        <div className="min-w-0 flex-1 pl-2">
+          <DialogPrimitive.Title className="truncate font-display text-lg leading-tight">
             {t.chat.title}
           </DialogPrimitive.Title>
-          <p className="truncate text-[13px] text-white/80">
+          <p className="truncate text-sm leading-snug text-ink/80">
             {isBusy ? t.chat.statusBusy : t.chat.statusIdle}
           </p>
         </div>
-        {messages.length > 0 && !isBusy && (
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(t.chat.newChatConfirm)) session.reset();
-            }}
-            className={ICON_BUTTON}
-            aria-label={t.chat.newChat}
-            title={t.chat.newChat}
-          >
-            <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-        )}
-        <button type="button" onClick={closeChat} className={ICON_BUTTON} aria-label={t.common.close}>
+        <button
+          type="button"
+          onClick={onBig}
+          className="knob hidden transition-colors hover:bg-ink/10 sm:inline-grid"
+          aria-label={big ? t.chat.shrink : t.chat.expand}
+          title={big ? t.chat.shrink : t.chat.expand}
+        >
+          {big ? (
+            <Minimize2 className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Maximize2 className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={closeChat}
+          className="knob transition-colors hover:bg-ink/10"
+          aria-label={t.common.close}
+        >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="px-4 pb-4 pt-2">
-        <OpenNowBadge className="h-8 bg-white text-[13px]" />
-      </div>
-      </div>
 
       {/* Messages */}
-      <div
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto bg-sheet/50 px-4 py-5"
-        data-testid="chat-messages"
-        role="log"
-        aria-live="off"
-      >
-        {messages.length === 0 ? (
-          <Welcome owner={owner} onPick={send} />
-        ) : (
-          <div className="flex flex-col gap-4">
-            {messages.map((m, i) => (
-              <ChatMessage
-                key={m.id}
-                message={m as UIMessage}
-                onAsk={send}
-                showFeedback={canRateMessage(m as UIMessage, isBusy && i === messages.length - 1)}
-              />
-            ))}
-            <AnimatePresence>{showThinking && <ThinkingDots key="thinking" />}</AnimatePresence>
-          </div>
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={scrollRef}
+          onScroll={onScroll}
+          className="h-full overflow-y-auto overscroll-contain"
+          data-testid="chat-messages"
+          role="log"
+          aria-live="off"
+        >
+          {empty ? (
+            <ChatWelcome owner={owner} onSend={send} onStart={start} />
+          ) : (
+            <div className={cn(COLUMN, "flex flex-col gap-6 pb-6 pt-5")}>
+              {messages.map((m, i) => (
+                <ChatMessage
+                  key={m.id}
+                  message={m as UIMessage}
+                  onAsk={send}
+                  streaming={isBusy && i === messages.length - 1}
+                  showFeedback={canRateMessage(m as UIMessage, isBusy && i === messages.length - 1)}
+                />
+              ))}
+              {showThinking && (
+                <p className="flex items-center gap-2.5 text-ink-soft">
+                  <Sparkles className="h-5 w-5 text-warm" aria-hidden="true" />
+                  <span className="shimmer-text">{t.chat.statusBusy}</span>
+                </p>
+              )}
+              {!isBusy && (
+                <HoldButton
+                  onConfirm={onReset}
+                  question={t.chat.newChatConfirm}
+                  className="btn mt-1 min-h-11 self-start px-3.5 text-[15px] text-ink-soft"
+                >
+                  <RotateCcw aria-hidden="true" />
+                  {t.chat.newChatHold}
+                </HoldButton>
+              )}
+            </div>
+          )}
+        </div>
+        {away && !empty && (
+          <button
+            type="button"
+            onClick={toLatest}
+            aria-label={t.chat.toLatest}
+            title={t.chat.toLatest}
+            className="knob absolute bottom-3 left-1/2 -ml-[1.375rem] rounded-full bg-brand text-brand-ink shadow-lift"
+          >
+            <ArrowDown className="h-5 w-5" aria-hidden="true" />
+          </button>
         )}
       </div>
       {/* Announce each finished answer once, not every streamed token. */}
@@ -252,9 +357,9 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               <button
                 type="button"
                 onClick={() => void regenerate()}
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 font-semibold text-ink hover:bg-sheet"
+                className="btn btn-line min-h-11 px-3 text-[15px]"
               >
-                <RotateCw className="h-4 w-4" aria-hidden="true" /> {t.common.retry}
+                <RotateCw aria-hidden="true" /> {t.common.retry}
               </button>
             </div>
           </m.div>
@@ -262,8 +367,8 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
       </AnimatePresence>
 
       {/* Composer */}
-      <div className="border-t border-line/70 px-3 pb-3 pt-3">
-        <div className="flex items-end gap-1.5 rounded-2xl border border-line bg-paper p-1.5 pl-3 shadow-soft transition-colors focus-within:border-brand">
+      <div className={cn(COLUMN, "shrink-0 px-4 pb-2 pt-2 sm:px-5")}>
+        <div className="flex items-end gap-1 rounded-2xl bg-paper p-1.5 pl-4 shadow-[inset_0_0_0_1px_rgb(var(--input))] transition-shadow duration-150 focus-within:shadow-[inset_0_0_0_2px_rgb(var(--c-accent))] dark:bg-sheet">
           <textarea
             ref={inputRef}
             value={text}
@@ -273,7 +378,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
             rows={1}
             maxLength={2000}
             aria-label={t.chat.inputLabel}
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-ink-soft focus-visible:outline-none"
+            className="max-h-36 min-h-12 flex-1 resize-none bg-transparent py-3 text-[17px] leading-6 text-ink outline-none [field-sizing:content] placeholder:text-base placeholder:text-ink-soft focus-visible:outline-none"
           />
           {speech.supported && !isBusy && (
             <button
@@ -283,11 +388,23 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               aria-label={speech.listening ? t.chat.voice.stop : t.chat.voice.start}
               aria-pressed={speech.listening}
               className={cn(
-                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                speech.listening ? "bg-danger text-paper" : "text-ink-soft hover:bg-sheet hover:text-ink",
+                "inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-colors",
+                speech.listening ? "bg-danger text-paper" : "text-ink hover:bg-sheet",
               )}
             >
-              <Mic className="h-5 w-5" aria-hidden="true" />
+              {speech.listening ? (
+                <span aria-hidden="true" className="flex h-5 items-center gap-[3px]">
+                  {[0, 200, 90, 300].map((delay) => (
+                    <span
+                      key={delay}
+                      className="sound-bar h-full w-[3px] rounded-full bg-current"
+                      style={{ animationDelay: `-${delay}ms` }}
+                    />
+                  ))}
+                </span>
+              ) : (
+                <Mic className="h-5 w-5" aria-hidden="true" />
+              )}
             </button>
           )}
           {isBusy ? (
@@ -295,7 +412,7 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               type="button"
               onClick={() => void stop()}
               aria-label={t.chat.stop}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper"
+              className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-paper"
             >
               <Square className="h-4 w-4 fill-current" aria-hidden="true" />
             </button>
@@ -305,13 +422,13 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
               onClick={() => send(text)}
               disabled={!text.trim()}
               aria-label={t.chat.send}
-              className="bg-gradient-brand inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-glow transition-opacity disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink transition-[background-color,color,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
         </div>
-        <p className="mt-2 px-1 text-[13px] leading-snug text-ink-soft">
+        <p className="mt-2 text-[13px] leading-snug text-ink-soft">
           {interpolate(t.chat.disclaimer, { owner })}{" "}
           {/* Consent notice at the point of collection (DPDP); its version is
               stored with each lead/ticket (core/domain/consent.ts). */}
@@ -324,63 +441,13 @@ function ChatPanel({ session }: { session: ReturnType<typeof useChatSession> }) 
           href={whatsappUrl(shop.phone_mobile, t.wa.general)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-ok hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold hover:underline"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          <MessageCircle className="h-5 w-5 text-ok" aria-hidden="true" />
           {interpolate(t.chat.footerWhatsapp, { owner })}
         </a>
       </div>
     </>
-  );
-}
-
-function Welcome({ owner, onPick }: { owner: string; onPick: (text: string) => void }) {
-  const { t } = useI18n();
-  const shop = useShop();
-  return (
-    <div className="flex min-h-full flex-col justify-end">
-      <p className="font-display text-[1.75rem] font-extrabold leading-tight text-ink">
-        {interpolate(t.chat.greetingTitle, { shortName: shop.short_name })}
-      </p>
-      <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-soft">
-        {interpolate(t.chat.greetingBody, { owner })}
-      </p>
-      <ul className="mt-6 flex flex-col gap-1.5">
-        {t.chat.suggestions.map((s) => (
-          <li key={s}>
-            <button
-              type="button"
-              onClick={() => onPick(s)}
-              data-track="suggestion_clicked"
-              className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-line/70 bg-paper px-4 text-left text-[15px] text-ink shadow-soft transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand"
-            >
-              {s}
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ThinkingDots() {
-  return (
-    <m.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md bg-paper px-4 py-3 shadow-soft"
-    >
-      {[0, 0.15, 0.3].map((delay) => (
-        <m.span
-          key={delay}
-          className="h-1.5 w-1.5 rounded-full bg-brand"
-          animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay }}
-        />
-      ))}
-    </m.div>
   );
 }
 

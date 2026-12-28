@@ -18,7 +18,7 @@ import { WEEKDAYS } from "@/ports/types";
 import { oneLineAddress, telUrl } from "@/lib/shop";
 
 export const SITE_URL = env.SITE_URL;
-export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
 
 /** Values interpolated into dictionary SEO templates. */
 export function seoVars(s: ShopSettings): Record<string, string | number> {

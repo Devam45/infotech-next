@@ -25,7 +25,7 @@ export function StarRating({ rating, size = "sm" }: DisplayProps) {
         <Star
           key={n}
           aria-hidden="true"
-          className={`${px} ${n <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`}
+          className={`${px} ${n <= rating ? "fill-warm text-warm" : "text-muted-foreground/40"}`}
         />
       ))}
     </div>
@@ -54,13 +54,11 @@ export function StarRatingPicker({ value, onChange }: PickerProps) {
           aria-checked={value === n}
           aria-label={interpolate(t.admin.reviews.stars, { n })}
           onClick={() => onChange(n as Rating)}
-          className="rounded p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="rounded p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <Star
             className={`h-6 w-6 ${
-              n <= value
-                ? "fill-amber-400 text-amber-400"
-                : "text-muted-foreground/40 hover:text-amber-300"
+              n <= value ? "fill-warm text-warm" : "text-muted-foreground/40 hover:text-warm/60"
             }`}
           />
         </button>

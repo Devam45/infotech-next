@@ -25,7 +25,7 @@ export function HomeCTA() {
       third={{
         href: "/contact",
         label: t.cta.visit,
-        icon: <MapPin className="h-5 w-5" aria-hidden="true" />,
+        icon: <MapPin aria-hidden="true" />,
       }}
     />
   );

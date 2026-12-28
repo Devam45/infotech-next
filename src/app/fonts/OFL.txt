@@ -1,0 +1,5 @@
+Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+
+The font files in this folder are cut down from Anek Devanagari (see slim.py)
+and stay under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org

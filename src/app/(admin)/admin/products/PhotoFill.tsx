@@ -181,11 +181,7 @@ export function PhotoFill({ onDraft, onSitePhotos }: Props) {
       {message && (
         <p
           role={message.ok ? "status" : "alert"}
-          className={
-            message.ok
-              ? "text-sm text-emerald-700 dark:text-emerald-300"
-              : "text-sm text-red-700 dark:text-red-300"
-          }
+          className={message.ok ? "text-sm text-ok" : "text-sm text-danger"}
         >
           {message.text}
         </p>

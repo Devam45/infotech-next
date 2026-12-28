@@ -41,13 +41,21 @@ describe("AnswerFeedback", () => {
     expect(sendFeedback).toHaveBeenLastCalledWith("msg-1", -1);
     unmount();
     renderFeedback();
-    expect(screen.getByRole("button", { name: "Not helpful" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Not helpful" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });
 
 describe("canRateMessage", () => {
   const msg = (over: Partial<UIMessage>): UIMessage =>
-    ({ id: "3f1c2d4e-5a6b", role: "assistant", parts: [{ type: "text", text: "Hi" }], ...over }) as UIMessage;
+    ({
+      id: "3f1c2d4e-5a6b",
+      role: "assistant",
+      parts: [{ type: "text", text: "Hi" }],
+      ...over,
+    }) as UIMessage;
 
   it("allows finished assistant answers with a server id", () => {
     expect(canRateMessage(msg({}), false)).toBe(true);

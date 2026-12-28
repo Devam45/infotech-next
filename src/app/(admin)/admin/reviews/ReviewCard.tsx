@@ -79,12 +79,12 @@ export function ReviewCard({ review }: Props) {
             <h3 className="truncate font-semibold">{review.customer_name}</h3>
             <StarRating rating={review.rating} />
             {!flags.is_approved && (
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[13px] font-medium text-amber-700">
+              <span className="rounded-full border border-warm/40 bg-warm/15 px-2 py-0.5 text-[13px] font-medium text-ink">
                 {c.pending}
               </span>
             )}
             {flags.is_featured && (
-              <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[13px] font-medium text-blue-700">
+              <span className="rounded-full border border-haze bg-mist px-2 py-0.5 text-[13px] font-medium text-aqua">
                 {c.featured}
               </span>
             )}
@@ -98,7 +98,7 @@ export function ReviewCard({ review }: Props) {
           onClick={handleDelete}
           aria-label={interpolate(r.deleteLabel, { name: review.customer_name })}
         >
-          <Trash2 className="h-4 w-4 text-red-600" />
+          <Trash2 className="h-4 w-4 text-danger" />
         </Button>
       </div>
 
@@ -124,7 +124,7 @@ export function ReviewCard({ review }: Props) {
       </div>
 
       {(state.error ?? deleteError) && (
-        <p role="alert" className="mt-2 text-[13px] text-red-700">
+        <p role="alert" className="mt-2 text-[13px] text-danger">
           {state.error ?? deleteError}
         </p>
       )}

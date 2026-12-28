@@ -101,9 +101,7 @@ export function ProductsTableClient({ products, categories, imageUrls, back }: P
     <span
       className={cn(
         "rounded-full px-2 py-0.5 text-[13px] font-medium",
-        active
-          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-          : "bg-muted text-muted-foreground",
+        active ? "bg-ok/10 text-ok" : "bg-muted text-muted-foreground",
       )}
     >
       {active ? c.active : c.hidden}
@@ -115,7 +113,7 @@ export function ProductsTableClient({ products, categories, imageUrls, back }: P
       {state.message && (
         <div
           role="status"
-          className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+          className="rounded-md border border-ok/30 bg-ok/10 px-4 py-2.5 text-sm text-ok"
         >
           {state.message}
         </div>
@@ -123,7 +121,7 @@ export function ProductsTableClient({ products, categories, imageUrls, back }: P
       {state.error && (
         <div
           role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger"
         >
           {state.error}
         </div>
@@ -268,7 +266,11 @@ export function ProductsTableClient({ products, categories, imageUrls, back }: P
             <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirm}
-              className={confirmingFor?.inStock ? "" : "bg-red-600 text-white hover:bg-red-700"}
+              className={
+                confirmingFor?.inStock
+                  ? ""
+                  : "bg-danger text-white hover:bg-danger/90 dark:text-coal"
+              }
             >
               {confirmingFor?.inStock ? p.markIn : p.markOut}
             </AlertDialogAction>

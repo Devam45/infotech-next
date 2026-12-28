@@ -21,8 +21,8 @@ export async function ClosureNotice() {
 
   return (
     <aside aria-label={t.closure.label} className="bg-danger text-white dark:text-stone">
-      <div className="mx-auto max-w-7xl px-4 py-3 text-center sm:px-6 lg:px-8">
-        <p className="font-display text-xl font-bold leading-tight sm:text-2xl">
+      <div className="mx-auto max-w-[84rem] px-4 py-3 text-center sm:px-6 lg:px-8">
+        <p className="font-display text-xl leading-tight sm:text-2xl">
           {interpolate(t.closure.title, { dates })}
         </p>
         <p className="mt-1 text-base font-medium sm:text-lg">

@@ -161,7 +161,7 @@ export function PrivacyRequests() {
             <AlertDialogCancel>{c.cancel}</AlertDialogCancel>
             <AlertDialogAction
               onClick={onDelete}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="bg-danger text-white hover:bg-danger/90 dark:text-coal"
             >
               {p.confirmAction}
             </AlertDialogAction>

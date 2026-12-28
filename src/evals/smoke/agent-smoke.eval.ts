@@ -97,7 +97,7 @@ describe("Agent Smoke Eval — real LLM (INF-080, manual only)", () => {
 
     expect(output.length).toBeGreaterThan(20);
     // The answer should be grounded in the system prompt
-    // Sunday: 10 AM - 1:30 PM and 2 PM - 9 PM (shop settings are the source)
+    // (the hours come from the shop settings)
     console.log("✓ Response received, length:", output.length);
   }, 60000);
 

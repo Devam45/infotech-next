@@ -92,4 +92,4 @@ For warranty questions, repair estimates, or any after-sales support:
 **Email:** rjdixit@yahoo.com
 **Visit:** Shop No. 1/A, Parshuram Bhuvan, Patkarwada, Bhagat Singh Road, Near Bank of India, Dombivli East, Maharashtra 421201
 
-Shop hours: Monday 10 AM–1 PM; Tuesday–Sunday 10 AM–1:30 PM and 2 PM–9 PM.
+Shop hours: Monday to Sunday, 10 AM–8 PM, with no lunch break.

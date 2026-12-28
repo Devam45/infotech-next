@@ -10,12 +10,12 @@ import type { TurnOutcome } from "@/core/domain/insights";
 
 export const OUTCOME_ORDER: TurnOutcome[] = ["answered", "error", "offline_fallback", "aborted"];
 
-/** Status palette: good / critical / serious / neutral. */
+/** Blue, not green, for answered: red next to green looks the same to a colour-blind reader. */
 export const OUTCOME_COLORS: Record<TurnOutcome, string> = {
-  answered: "#0ca30c",
-  error: "#d03b3b",
-  offline_fallback: "#ec835a",
-  aborted: "#9ca3af",
+  answered: "#4a72b4",
+  error: "#b8434a",
+  offline_fallback: "#c1852b",
+  aborted: "#8a94a3",
 };
 
 export function DailyOutcomesChart({

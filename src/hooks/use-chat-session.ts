@@ -8,8 +8,9 @@
  *   conversation row.
  * - initialMessages: last cached UI messages (including tool results, so
  *   product cards survive a refresh).
- * - A chat with no message for 30 minutes starts over, so the next person
- *   on a shared device, or a browser that restored its tabs, gets a new one.
+ * - While the tab is open the chat stays. A page loaded more than 12 hours
+ *   after the last message starts over, so a browser that brings back
+ *   yesterday's tabs doesn't bring back yesterday's chat.
  * - Persistence of record is server-side (POST /api/chat saves the
  *   transcript); if the local cache is empty we fetch it back once.
  *
@@ -25,7 +26,7 @@ import { getOrCreateSessionId, newSessionId, writeSessionId } from "@/lib/sessio
 const MESSAGES_KEY = "iss_chat_messages";
 const LAST_ACTIVE_KEY = "iss_chat_last_active";
 const MAX_CACHED_MESSAGES = 60;
-const IDLE_LIMIT_MS = 30 * 60 * 1000;
+const OLD_CHAT_MS = 12 * 60 * 60 * 1000;
 
 function read<T>(key: string): T | null {
   try {
@@ -44,9 +45,9 @@ function write(key: string, value: unknown): void {
   }
 }
 
-function isIdle(): boolean {
+function isOld(): boolean {
   const last = read<number>(LAST_ACTIVE_KEY);
-  return typeof last === "number" && Date.now() - last > IDLE_LIMIT_MS;
+  return typeof last === "number" && Date.now() - last > OLD_CHAT_MS;
 }
 
 /** Forget this tab's chat and return the id of a new one. */
@@ -60,7 +61,7 @@ function startOver(): string {
 
 export function useChatSession() {
   const [sessionId, setSessionId] = useState<string>(() =>
-    isIdle() ? startOver() : getOrCreateSessionId(),
+    isOld() ? startOver() : getOrCreateSessionId(),
   );
   const [initialMessages, setInitialMessages] = useState<UIMessage[]>(() => {
     const cached = read<UIMessage[]>(MESSAGES_KEY);
@@ -68,9 +69,10 @@ export function useChatSession() {
   });
   const [serverMessages, setServerMessages] = useState<UIMessage[] | null>(null);
 
-  // Rehydrate from the server only when there is no local history.
+  // Rehydrate from the server when there is no local history, or when a
+  // refresh cut off the last answer.
   useEffect(() => {
-    if (initialMessages.length > 0) return;
+    if (initialMessages.at(-1)?.role === "assistant") return;
     let cancelled = false;
     void loadConversation(sessionId).then((stored) => {
       if (cancelled || stored.length === 0) return;
@@ -88,7 +90,7 @@ export function useChatSession() {
     return () => {
       cancelled = true;
     };
-  }, [sessionId, initialMessages.length]);
+  }, [sessionId, initialMessages]);
 
   const persist = useCallback((messages: UIMessage[]) => {
     write(MESSAGES_KEY, messages.slice(-MAX_CACHED_MESSAGES));
@@ -102,10 +104,5 @@ export function useChatSession() {
     setSessionId(id);
   }, []);
 
-  /** For a tab left open: start over if the last message was 30+ minutes ago. */
-  const renewIfIdle = useCallback(() => {
-    if (isIdle()) reset();
-  }, [reset]);
-
-  return { sessionId, initialMessages, serverMessages, persist, reset, renewIfIdle };
+  return { sessionId, initialMessages, serverMessages, persist, reset };
 }

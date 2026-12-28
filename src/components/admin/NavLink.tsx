@@ -49,7 +49,7 @@ function Badge({ count, className }: { count: number; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[12px] font-bold leading-5 text-white",
+        "inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[12px] font-bold leading-5 text-white dark:text-coal",
         className,
       )}
     >

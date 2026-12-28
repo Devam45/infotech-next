@@ -44,7 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // The root layout only ships the public dictionary; admin screens get
     // the admin section here so it never reaches customers' browsers.
     <I18nProvider locale={locale} dictionary={{ admin: t.admin }}>
-      <div className="flex min-h-screen bg-background">
+      <div className="admin-app flex min-h-screen bg-background">
         <AdminSidebar badges={badges} />
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminHeader userEmail={access.user.email ?? ""} />

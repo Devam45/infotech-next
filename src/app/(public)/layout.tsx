@@ -4,29 +4,35 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { FloatingActions } from "@/components/public/fabs/FloatingActions";
 import { MobileActionBar } from "@/components/public/fabs/MobileActionBar";
 import { ChatProvider } from "@/components/public/chat/ChatProvider";
+import { DeviceTypeSchema } from "@/core/domain/Ticket";
+import { getI18n } from "@/i18n/server";
 
 /**
  * Public-facing layout shared by every customer-facing page.
  *
- * The showroom floor as the ground; each page paints its own walls with the
- * light of its demo screens. Phones get one floating
- * dock (call · WhatsApp · ask) instead of
- * floating buttons, so nothing covers content; wider screens get the
- * floating buttons. ChatProvider lets any page open the assistant.
+ * Phones get one dock (call, WhatsApp, ask) at the bottom; wider screens get
+ * floating buttons. Both step aside while a 3D story with its own bar is on
+ * screen. ChatProvider lets any page open the assistant.
  */
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const { t } = await getI18n();
+  const machines = DeviceTypeSchema.options.map((device) => {
+    const { name, jobs } = t.repairs.devices[device];
+    return { device, name, jobs: jobs.map((job) => job.title) };
+  });
   return (
-    <ChatProvider>
-      <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-stone pb-24 text-ink md:pb-0">
+    <ChatProvider machines={machines}>
+      <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-stone text-ink">
         <ClosureNotice />
         <PublicHeader />
         <main id="main-content" className="flex-1" tabIndex={-1}>
           {children}
         </main>
         <PublicFooter />
+        {/* Inside the page's own layer, so the phone menu can lie over them. */}
+        <FloatingActions />
+        <MobileActionBar />
       </div>
-      <FloatingActions />
-      <MobileActionBar />
     </ChatProvider>
   );
 }

@@ -34,6 +34,8 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let listening = false;
 
 function send(body: unknown): void {
+  // A local dev server often talks to the live database.
+  if (process.env.NODE_ENV === "development") return;
   try {
     const json = JSON.stringify(body);
     const beacon = typeof navigator !== "undefined" && "sendBeacon" in navigator;

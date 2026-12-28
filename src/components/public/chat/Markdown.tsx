@@ -44,7 +44,8 @@ export function parseBlocks(source: string): Block[] {
   return blocks.filter((b) => (b.kind === "p" ? b.lines.length > 0 : b.items.length > 0));
 }
 
-const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\s][^*]*\*|_[^_\s][^_]*_|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
+const INLINE =
+  /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\s][^*]*\*|_[^_\s][^_]*_|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
 export function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
   const out: ReactNode[] = [];
@@ -66,7 +67,10 @@ export function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
     } else if (token.startsWith("[")) {
       const [, label = "", href = ""] = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(token) ?? [];
       out.push(
-        isAllowedAnswerLink(href, typeof window === "undefined" ? undefined : window.location.host) ? (
+        isAllowedAnswerLink(
+          href,
+          typeof window === "undefined" ? undefined : window.location.host,
+        ) ? (
           <a
             key={key}
             href={href}
@@ -110,9 +114,9 @@ export function Markdown({ text }: { text: string }) {
           <List
             key={i}
             className={`space-y-1 pl-5 ${block.kind === "ul" ? "list-disc" : "list-decimal"} marker:text-brand`}
- >
- {block.items.map((item, j) => (
- <li key={j}>{renderInline(item,`${i}-${j}`)}</li>
+          >
+            {block.items.map((item, j) => (
+              <li key={j}>{renderInline(item, `${i}-${j}`)}</li>
             ))}
           </List>
         );

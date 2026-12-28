@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WeeklyHours } from "@/ports/types";
 import {
+  isOpenAtTime,
   computeOpenStatus,
   groupWeeklyHours,
   toMinutes,
@@ -165,5 +166,22 @@ describe("groupWeeklyHours", () => {
       ["wed", 0],
       ["thu,fri,sat,sun", 2],
     ]);
+  });
+});
+
+describe("isOpenAtTime", () => {
+  it("follows that day's own windows", () => {
+    expect(isOpenAtTime(HOURS, "tue", 11 * 60)).toBe(true);
+    expect(isOpenAtTime(HOURS, "tue", 15 * 60)).toBe(false);
+    expect(isOpenAtTime(HOURS, "tue", 21 * 60)).toBe(false);
+  });
+
+  it("takes the next day with hours when the shop is shut that day", () => {
+    expect(isOpenAtTime({ ...HOURS, sun: [], mon: [] }, "sun", 18 * 60)).toBe(true);
+  });
+
+  it("is shut when no day has hours", () => {
+    const none = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+    expect(isOpenAtTime(none, "mon", 12 * 60)).toBe(false);
   });
 });

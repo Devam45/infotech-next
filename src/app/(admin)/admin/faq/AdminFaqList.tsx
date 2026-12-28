@@ -25,8 +25,7 @@ interface Props {
 
 /**
  * Display metadata per category — labels and icons shown in the admin
- * list. Public site has its own copy (faq-data.ts) for now; in Part 3
- * we may consolidate.
+ * list.
  */
 const CATEGORY_ICONS: Record<FaqCategoryId, typeof Clock> = {
   hours: Clock,
