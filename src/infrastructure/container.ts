@@ -306,7 +306,7 @@ function createEmailProvider(): IEmailProvider {
  *   judge     — AI grading of answers (nightly sample, quality evals)
  */
 function createChatModels() {
-  const providers = {
+  const providers: Record<ModelProvider, ((modelId: string) => ChatModel) | null> = {
     google: createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY }),
     groq: createGroq({ apiKey: env.GROQ_API_KEY }),
     mistral: env.MISTRAL_API_KEY ? createMistral({ apiKey: env.MISTRAL_API_KEY }) : null,
@@ -315,7 +315,7 @@ function createChatModels() {
   const build = (spec: ModelSpec): ChatModel => {
     const factory = providers[spec.provider];
     if (!factory) throw new Error(`No API key for model provider "${spec.provider}"`);
-    return withoutThinkTags(factory(spec.modelId) as ChatModel);
+    return withoutThinkTags(factory(spec.modelId));
   };
   const chain = (specs: ModelSpec[]) => usableSpecs(specs, hasKey).map(build);
 

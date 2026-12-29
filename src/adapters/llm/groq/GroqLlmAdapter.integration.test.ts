@@ -30,7 +30,7 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
 
 describe("GroqLlmAdapter (integration)", () => {
   it("getModelName() returns the configured model", () => {
-    expect(llm.getModelName()).toBe("llama-3.3-70b-versatile");
+    expect(new GroqLlmAdapter(apiKey, "some-model").getModelName()).toBe("some-model");
   });
 
   it("returns plain text for a simple prompt", async () => {
