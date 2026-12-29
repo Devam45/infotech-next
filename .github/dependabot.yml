@@ -36,6 +36,12 @@ updates:
         update-types: ["version-update:semver-minor"]
       - dependency-name: "@opentelemetry/sdk-node"
         update-types: ["version-update:semver-minor"]
+      # three is 0.x: every minor can break the 3D shop and repair scenes, so it
+      # is a planned upgrade, checked by eye.
+      - dependency-name: "three"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@types/three"
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: github-actions # keeps the SHA pins current
     directory: /
