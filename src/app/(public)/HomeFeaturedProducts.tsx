@@ -11,6 +11,7 @@ import type { Product } from "@/ports/types";
 import { productTitle } from "@/lib/product-title";
 import { SHOP_PHOTOS } from "@/lib/photos";
 import { toProductCardData } from "@/components/public/product-card-data";
+import { ProductPicture } from "@/components/public/ProductPicture";
 
 const MAX_LINES = 4;
 const MIN_FEATURED = 3;
@@ -30,7 +31,16 @@ export async function HomeFeaturedProducts() {
     getShopSettings(),
   ]);
   if (featured.length === 0) return null;
-  const products = featured.map((p) => toProductCardData(p, null));
+  const [images, categories] = await Promise.all([
+    container.productImageService
+      .primaryImageUrls(featured.map((p) => p.id))
+      .catch((): Record<string, string> => ({})),
+    container.categoryRepository.findAllActive(),
+  ]);
+  const slugs = new Map(categories.map((c) => [c.id, c.slug]));
+  const products = featured.map((p) =>
+    toProductCardData(p, images[p.id] ?? null, slugs.get(p.category_id ?? "")),
+  );
 
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
@@ -54,8 +64,26 @@ export async function HomeFeaturedProducts() {
                 <li key={product.id}>
                   <Link
                     href={`/inventory/${product.id}`}
-                    className="group grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                    className="group grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 py-5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-7"
                   >
+                    <span className="row-span-2 self-start sm:row-span-1">
+                      <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-mist">
+                        <ProductPicture
+                          photo={product.imageUrl}
+                          sample={product.sampleUrl}
+                          labelled={false}
+                          title=""
+                          brand={product.brand ?? product.name}
+                          sizes="176px"
+                          plateClassName="p-3 [&>span:first-child]:text-xl [&>span:last-child]:text-[13px]"
+                        />
+                      </span>
+                      {!product.imageUrl && product.sampleUrl && (
+                        <span className="mt-1 block text-[13px] text-ink-soft">
+                          {t.common.samplePicture}
+                        </span>
+                      )}
+                    </span>
                     <span className="min-w-0">
                       <h3 className="t-item font-display decoration-1 underline-offset-[6px] group-hover:underline">
                         {title}

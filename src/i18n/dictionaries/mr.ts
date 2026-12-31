@@ -52,6 +52,7 @@ export const mr: Dictionary = {
 
   common: {
     photoOnRequest: "फोटो मागणीनुसार",
+    samplePicture: "नमुना चित्र",
     skipToContent: "मुख्य मजकुराकडे जा",
     logoAlt: "{shop} चा लोगो",
     loading: "लोड होत आहे…",
@@ -232,7 +233,6 @@ export const mr: Dictionary = {
     product: {
       view: "तपशील पहा",
       ask: "याबद्दल विचारा",
-      noImage: "अजून फोटो नाही",
     },
     capture: {
       leadTitle: "विनंती {owner} यांना पाठवली",
@@ -460,6 +460,10 @@ export const mr: Dictionary = {
     bestMatches: "“{query}” साठी सर्वोत्तम निकाल",
     refurbished: "रिफर्बिश्ड",
     pagination: "प्रॉडक्ट पाने",
+    more: {
+      title: "दुकानात हेही",
+      body: "हे अजून ऑनलाइन यादीत नाही. एखादे निवडून विचारा की आज काय स्टॉकमध्ये आहे किंवा आम्ही काय मागवून देऊ शकतो. चित्रे नमुन्यासाठी आहेत.",
+    },
     empty: {
       titleQuery: "“{query}” शी काहीही जुळले नाही",
       titleFilters: "तुमच्या फिल्टरशी काहीही जुळले नाही",

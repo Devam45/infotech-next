@@ -178,8 +178,12 @@ buttons; `.link` for a text link with a 44px target. They press to 0.97. One mai
 - `.board`: the big white card a page or a 3D stop talks from.
 - `.surface`: a plain card. No card inside a card.
 - `PageHead`: the mist block at the top of an inner page. `ClosingCoupon`: the navy one at its end.
-- `ProductCard`; `PhotoPlate` when there is no photo: the brand name on a mist plate, with
-  "Photo on request". Never a stand-in picture.
+- `ProductCard`, and `ProductPicture` wherever a product is shown: the real photo; else a sample
+  picture with the label "Sample picture"; else `PhotoPlate`, the brand name on a mist plate.
+- Sample pictures (`public/samples/`, listed in `src/lib/sample-pictures.ts`) are 3D renders made for this
+  site: one light, one pale blue-grey set, 4:3, no brand logos. An uploaded photo replaces them by itself.
+  They never go into structured data or share images.
+- `MoreAtTheShop`: a picture for each type of product with nothing listed; a click asks the assistant.
 - Assistant (`src/components/public/chat/`): opens on the lit counter. "Something not working?" takes two
   taps, machine then problem, before anything has to be typed. Navy bubbles for the visitor; answers are plain
   text on paper, with a line saying what was checked. A booking is a midnight slip with its reference in
@@ -233,5 +237,5 @@ buttons; `.link` for a text link with a 44px target. They press to 0.97. One mai
 
 - No decorative gradients, glass, glow, thin grids, small capital labels above headings, or 01/02/03 numbering.
 - No rows of identical icon cards, and no emoji as icons.
-- No invented reviews, numbers, prices or photos.
+- No invented reviews, numbers or prices. No sample picture without its label.
 - No motion that a customer has to wait for.

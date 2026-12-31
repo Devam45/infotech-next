@@ -14,6 +14,7 @@ import { ProductInfo } from "./ProductInfo";
 import { OptionalSection } from "@/components/OptionalSection";
 import { RelatedProducts } from "./RelatedProducts";
 import { productTitle } from "@/lib/product-title";
+import { samplePicture } from "@/lib/sample-pictures";
 
 export const dynamic = "force-dynamic";
 
@@ -136,16 +137,17 @@ export default async function ProductDetailPage(props: PageProps) {
             category && categoryLabel ? { name: categoryLabel, slug: category.slug } : undefined
           }
         />
-        {/* Phones read the title and price first; desktops see the photos beside them. */}
-        <div className="mt-5 grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="order-2 lg:sticky lg:top-[calc(var(--head)+1.5rem)] lg:order-1 lg:self-start">
+        {/* The picture first on a phone, beside the facts from a tablet up. */}
+        <div className="mt-5 grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-16">
+          <div className="min-w-0 md:sticky md:top-[calc(var(--head)+1.5rem)] md:self-start">
             <ProductGallery
               images={galleryImages}
+              sample={samplePicture(product.id, category?.slug)}
               productName={name}
               brand={product.brand ?? product.name.split(" ")[0] ?? product.name}
             />
           </div>
-          <div className="order-1 lg:order-2">
+          <div className="min-w-0">
             <ProductInfo
               product={{
                 name: product.name,

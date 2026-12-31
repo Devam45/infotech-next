@@ -13,7 +13,6 @@
  * Every assistant answer is labelled as AI-generated.
  */
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { m } from "framer-motion";
@@ -44,7 +43,8 @@ import { formatCalendarDate, interpolate, publicPriceLabel } from "@/i18n/format
 import { useShop } from "@/components/providers/ShopProvider";
 import { cn } from "@/lib/utils";
 import { productTitle } from "@/lib/product-title";
-import { PhotoPlate } from "@/components/public/PhotoPlate";
+import { ProductPicture } from "@/components/public/ProductPicture";
+import { samplePicture } from "@/lib/sample-pictures";
 import { Markdown } from "./Markdown";
 import { AnswerFeedback } from "./AnswerFeedback";
 
@@ -262,6 +262,7 @@ function ProductResults({
         >
           {products.map((p) => {
             const title = productTitle(p.brand, p.name);
+            const sample = samplePicture(p.id, p.category);
             return (
               <article
                 key={p.id}
@@ -273,24 +274,17 @@ function ProductResults({
                 <div
                   className={cn(
                     "relative shrink-0 bg-mist",
-                    one ? "min-h-52 w-[42%]" : p.imageUrl ? "aspect-[4/3]" : "h-32",
+                    one ? "min-h-52 w-[42%]" : p.imageUrl || sample ? "aspect-[4/3]" : "h-32",
                   )}
                 >
-                  {p.imageUrl ? (
-                    <Image
-                      src={p.imageUrl}
-                      alt={title}
-                      fill
-                      sizes="(min-width: 640px) 300px, 60vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <PhotoPlate
-                      brand={p.brand ?? p.name}
-                      label={t.chat.product.noImage}
-                      className="p-3.5 [&>span:first-child]:text-2xl [&>span:last-child]:text-[13px]"
-                    />
-                  )}
+                  <ProductPicture
+                    photo={p.imageUrl}
+                    sample={sample}
+                    title={title}
+                    brand={p.brand ?? p.name}
+                    sizes="(min-width: 640px) 300px, 60vw"
+                    plateClassName="p-3.5 [&>span:first-child]:text-2xl [&>span:last-child]:text-[13px]"
+                  />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col p-4">
                   <h4 className="line-clamp-3 font-display text-lg leading-tight">{title}</h4>

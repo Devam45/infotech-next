@@ -33,7 +33,11 @@ export async function RelatedProducts({ product }: { product: Product }) {
   const related = await loadRelated(product);
   if (related.length === 0) return null;
   const { t } = await getI18n();
-  const imageUrls = await container.productImageService.primaryImageUrls(related.map((p) => p.id));
+  const [imageUrls, categories] = await Promise.all([
+    container.productImageService.primaryImageUrls(related.map((p) => p.id)),
+    container.categoryRepository.findAllActive(),
+  ]);
+  const slugs = new Map(categories.map((c) => [c.id, c.slug]));
 
   return (
     <section className="mt-20 lg:mt-28">
@@ -43,7 +47,7 @@ export async function RelatedProducts({ product }: { product: Product }) {
           <ProductCard
             key={p.id}
             className="rise"
-            product={toProductCardData(p, imageUrls[p.id] ?? null)}
+            product={toProductCardData(p, imageUrls[p.id] ?? null, slugs.get(p.category_id ?? ""))}
           />
         ))}
       </div>

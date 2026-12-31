@@ -5,7 +5,7 @@ import Image from "next/image";
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
-import { PhotoPlate } from "@/components/public/PhotoPlate";
+import { ProductPicture } from "@/components/public/ProductPicture";
 
 interface GalleryImage {
   id: string;
@@ -15,12 +15,14 @@ interface GalleryImage {
 
 interface Props {
   images: GalleryImage[];
+  /** Shown while there are no photos. */
+  sample: string | null;
   productName: string;
-  /** Shown on the plate when there are no photos. */
+  /** Shown on the plate when there is no picture at all. */
   brand: string;
 }
 
-export function ProductGallery({ images, productName, brand }: Props) {
+export function ProductGallery({ images, sample, productName, brand }: Props) {
   const { t } = useI18n();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -54,8 +56,16 @@ export function ProductGallery({ images, productName, brand }: Props) {
 
   if (images.length === 0) {
     return (
-      <div className="aspect-[4/3] overflow-hidden rounded-2xl">
-        <PhotoPlate brand={brand} label={t.common.photoOnRequest} className="p-6 sm:p-8" />
+      <div className="surface relative aspect-[4/3] overflow-hidden">
+        <ProductPicture
+          photo={null}
+          sample={sample}
+          title={productName}
+          brand={brand}
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          priority
+          plateClassName="p-6 sm:p-8"
+        />
       </div>
     );
   }

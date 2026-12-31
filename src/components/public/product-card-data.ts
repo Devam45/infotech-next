@@ -6,6 +6,7 @@
 
 import type { Product } from "@/ports/types";
 import { publicPrices } from "@/infrastructure/public-prices";
+import { samplePicture } from "@/lib/sample-pictures";
 
 export interface ProductCardData {
   id: string;
@@ -18,12 +19,19 @@ export interface ProductCardData {
   priceMin: number | null;
   priceMax: number | null;
   keySpecs: Array<[string, string]>;
+  /** The real photo. */
   imageUrl: string | null;
+  /** Shown, with a label, while there is no real photo. */
+  sampleUrl: string | null;
 }
 
 const MAX_SPECS = 3;
 
-export function toProductCardData(product: Product, imageUrl: string | null): ProductCardData {
+export function toProductCardData(
+  product: Product,
+  imageUrl: string | null,
+  categorySlug: string | undefined,
+): ProductCardData {
   const { price_min, price_max } = publicPrices(product);
   return {
     id: product.id,
@@ -40,5 +48,6 @@ export function toProductCardData(product: Product, imageUrl: string | null): Pr
       .slice(0, MAX_SPECS)
       .map(([k, v]) => [k, String(v)]),
     imageUrl,
+    sampleUrl: samplePicture(product.id, categorySlug),
   };
 }

@@ -31,6 +31,7 @@ const stops = walkStops(
       priceMax: null,
       keySpecs: [["RAM", "8GB"]] as Array<[string, string]>,
       imageUrl: null,
+      sampleUrl: null,
     },
   })),
   t,
