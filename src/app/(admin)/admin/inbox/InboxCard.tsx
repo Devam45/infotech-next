@@ -29,6 +29,7 @@ import { formatDateTime, interpolate } from "@/i18n/format";
 import type { Conversation } from "@/ports/types";
 import { cn } from "@/lib/utils";
 import { PhoneLinks } from "./PhoneLinks";
+import { ReadyReply } from "./ReadyReply";
 import { TranscriptDialog } from "./TranscriptDialog";
 import { useAnnounceChange } from "./UndoBar";
 import type { UpdateState } from "./actions";
@@ -41,6 +42,9 @@ export interface StatusOption<S extends string> {
 
 interface Props<S extends string> {
   id: string;
+  record: "lead" | "ticket";
+  /** Opened from an alert: write the reply right away. */
+  replyNow: boolean;
   customerName: string;
   customerPhone: string;
   createdAt: string;
@@ -133,8 +137,9 @@ export function InboxCard<S extends string>(props: Props<S>) {
         </p>
       )}
 
-      <div className="mt-3">
+      <div className="mt-3 space-y-3">
         <PhoneLinks phone={props.customerPhone} greeting={props.whatsappGreeting} />
+        <ReadyReply record={props.record} id={props.id} start={props.replyNow} />
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">

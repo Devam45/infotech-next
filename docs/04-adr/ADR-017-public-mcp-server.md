@@ -20,6 +20,9 @@ a shop's data directly through the Model Context Protocol (MCP) instead of guess
 - **No model calls.** The caller's AI does the thinking, so it costs the shop no AI quota.
 - **Bounded.** 60 requests a minute per IP (`MCP_RATE_LIMIT_PER_MIN`), 64 KB per request, 15 seconds,
   no open streams. Internal errors are logged, never returned.
+- **A page shows customers how** (`/connect`, 2026-12-31): the address to copy, the steps in Claude and
+  ChatGPT, example questions and the limits. The apps rename their menus; recheck the steps now and
+  then and update `STEPS_CHECKED` in the page.
 
 ## Consequences
 

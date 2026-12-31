@@ -19,6 +19,7 @@ export function RepairPicture({
   device,
   step,
   cover,
+  alone = false,
   scene,
   onPick,
   onLens,
@@ -27,6 +28,8 @@ export function RepairPicture({
   /** -1 is the whole machine. */
   step: number;
   cover: boolean;
+  /** Nothing lies over the picture, as in the chat. */
+  alone?: boolean;
   scene: RefObject<RepairScene | null>;
   onPick: (step: number | null) => void;
   onLens: (lens: Lens) => void;
@@ -37,8 +40,8 @@ export function RepairPicture({
   const host = useRef<HTMLDivElement>(null);
   const { loading, ask, load } = use3d(host);
   const [live, setLive] = useState(false);
-  const now = useRef({ device, step, cover, night, onPick });
-  now.current = { device, step, cover, night, onPick };
+  const now = useRef({ device, step, cover, alone, night, onPick });
+  now.current = { device, step, cover, alone, night, onPick };
 
   useEffect(() => {
     if (!loading) return;
@@ -47,6 +50,7 @@ export function RepairPicture({
     const tell = (to: RepairScene) => {
       to.show(now.current.device, now.current.step);
       to.cover = now.current.cover;
+      to.alone = now.current.alone;
       to.setNight(now.current.night);
     };
     void (async () => {
@@ -88,7 +92,8 @@ export function RepairPicture({
         src={`/walk/${device}.webp`}
         alt=""
         className={cn(
-          "pointer-events-none absolute left-1/2 top-1/2 aspect-square max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 narrow:w-[96%] narrow:-translate-y-[51%] wide:h-full",
+          "pointer-events-none absolute left-1/2 top-1/2 aspect-square max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300",
+          alone ? "h-full" : "narrow:w-[96%] narrow:-translate-y-[51%] wide:h-full",
           live && "opacity-0",
         )}
       />

@@ -42,6 +42,8 @@ export interface RepairScene {
   show: (device: DeviceType, step: number) => void;
   /** Whether the machine is closed. */
   cover: boolean;
+  /** The picture has no list over it: the machine stands in the middle. */
+  alone: boolean;
   setNight: (night: boolean) => void;
   /** Hold the lens at a point of the picture, in pixels; null lets it wander. */
   aim: (at: { x: number; y: number } | null) => void;
@@ -228,6 +230,7 @@ export async function buildRepairs(host: HTMLElement, name: string): Promise<Rep
       since = time;
     },
     cover: true,
+    alone: false,
     setNight: (night) => {
       ground.set(INSIDE[night ? "night" : "day"]);
       ghost.copy(ground).multiplyScalar(0.78);
@@ -330,10 +333,10 @@ export async function buildRepairs(host: HTMLElement, name: string): Promise<Rep
 
     // On wide screens the list stands at the right, on phones at the bottom.
     const [w, h] = size;
-    zoom.to = api.cover ? (phone ? 0.86 : 0.9) : 0.7;
-    aside.to = api.cover || phone ? 0 : 0.15;
-    rise.to = !api.cover ? 0 : phone ? 0.045 : 0.03;
-    if (phone && !api.cover) {
+    zoom.to = api.cover ? (phone ? 0.86 : 0.9) : api.alone ? 0.76 : 0.7;
+    aside.to = api.cover || phone || api.alone ? 0 : 0.15;
+    rise.to = !api.cover ? (api.alone ? -0.05 : 0) : phone ? 0.045 : 0.03;
+    if (phone && !api.cover && !api.alone) {
       // between the machine buttons (64 px) and the list or the one repair (330 px)
       const room = Math.max(120, (step < 0 ? h * 0.38 : h - 330) - 64);
       zoom.to = Math.min(0.62, (0.9 * room) / w);

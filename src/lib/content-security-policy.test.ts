@@ -16,5 +16,6 @@ describe("contentSecurityPolicy", () => {
     expect(scriptSrc).not.toContain("'unsafe-inline'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("worker-src 'self'"); // the owner's alerts (public/admin-sw.js)
   });
 });

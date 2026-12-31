@@ -5,6 +5,7 @@ import { FloatingActions } from "@/components/public/fabs/FloatingActions";
 import { MobileActionBar } from "@/components/public/fabs/MobileActionBar";
 import { ChatProvider } from "@/components/public/chat/ChatProvider";
 import { DeviceTypeSchema } from "@/core/domain/Ticket";
+import { env } from "@/infrastructure/env";
 import { getI18n } from "@/i18n/server";
 
 /**
@@ -17,11 +18,11 @@ import { getI18n } from "@/i18n/server";
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const { t } = await getI18n();
   const machines = DeviceTypeSchema.options.map((device) => {
-    const { name, jobs } = t.repairs.devices[device];
-    return { device, name, jobs: jobs.map((job) => job.title) };
+    const { name, whatsapp, jobs } = t.repairs.devices[device];
+    return { device, name, whatsapp, jobs: jobs.map((job) => job.title) };
   });
   return (
-    <ChatProvider machines={machines}>
+    <ChatProvider machines={machines} photos={env.CHAT_PHOTO_MODELS !== ""}>
       <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-stone text-ink">
         <ClosureNotice />
         <PublicHeader />

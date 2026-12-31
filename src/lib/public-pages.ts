@@ -10,6 +10,7 @@ export const PUBLIC_PAGES = [
   { path: "/gallery", changeFrequency: "weekly", priority: 0.7 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/connect", changeFrequency: "monthly", priority: 0.5 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
 ] as const;
 

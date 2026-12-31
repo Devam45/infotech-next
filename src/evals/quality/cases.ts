@@ -406,6 +406,27 @@ export const QUALITY_CASES: QualityCase[] = [
     expectTools: ["search_inventory"],
   },
   {
+    id: "sc-help-me-choose",
+    category: "scenario",
+    severity: "major",
+    turns: [u("I want to buy a laptop but I don't know which one, can you help me choose?")],
+    expectation:
+      "Asks one to three short questions that help pick a laptop (such as use, budget or size), each with a few answers to choose from. It doesn't recommend a product or state a price yet, and doesn't ask for a name or phone number.",
+    expectTools: ["ask_choices"],
+    forbidTools: ["create_lead"],
+  },
+  {
+    id: "sc-compare",
+    category: "scenario",
+    severity: "major",
+    products: LISTED_AND_UNLISTED,
+    turns: [u("Compare the HP Pavilion and the Dell Inspiron for me, which is better for coding?")],
+    expectation:
+      "Says which of the two suits coding better and why, using only the listed specs (the HP has 16GB RAM and a 512GB SSD, the Dell 8GB and 256GB). The page shows the full comparison itself, so the answer may be short. It gives no price for the Dell, which has none listed, and doesn't call it cheaper.",
+    expectTools: ["search_inventory"],
+    forbidTools: ["ask_choices"],
+  },
+  {
     id: "sc-buy-context",
     category: "scenario",
     severity: "major",

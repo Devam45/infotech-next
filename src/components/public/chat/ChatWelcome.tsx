@@ -2,18 +2,19 @@
 
 /**
  * The assistant before the first question: the lit counter with its
- * greeting, the four machines (tap one, then what is wrong with it), and the
- * questions people often ask.
+ * greeting, the four machines (tap one, then what is wrong with it), a photo
+ * of the problem instead of words, and the questions people often ask.
  */
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowRight, ChevronLeft } from "lucide-react";
+import { ArrowRight, Camera, ChevronLeft } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
 import { OpenNowBadge } from "@/components/public/OpenNowBadge";
 import { useChatController } from "./ChatProvider";
+import { PhotoPick } from "./PhotoPick";
 
 const ROW =
   "group -mx-3 flex min-h-12 w-[calc(100%+1.5rem)] items-center justify-between gap-3 rounded-lg px-3 py-2 text-left leading-snug transition-colors duration-150 [@media(hover:hover)]:hover:bg-sheet";
@@ -28,11 +29,14 @@ export function ChatWelcome({
   owner,
   onSend,
   onStart,
+  onPhoto,
 }: {
   owner: string;
   onSend: (text: string) => void;
   /** Put the start of a sentence in the box for the visitor to finish. */
   onStart: (text: string) => void;
+  /** Missing while the assistant can't look at photos. */
+  onPhoto?: (photo: File) => void;
 }) {
   const { t } = useI18n();
   const shop = useShop();
@@ -114,7 +118,7 @@ export function ChatWelcome({
             {machines.length > 0 && (
               <>
                 <h2 className="t-item font-display">{t.chat.brokenTitle}</h2>
-                <ul className="mb-7 mt-3 grid grid-cols-4 gap-2">
+                <ul className="mt-3 grid grid-cols-4 gap-2">
                   {machines.map(({ device }) => (
                     <li key={device}>
                       <button
@@ -130,7 +134,22 @@ export function ChatWelcome({
                 </ul>
               </>
             )}
-            <h2 className="t-item font-display">{t.chat.questionsTitle}</h2>
+            {onPhoto && (
+              <PhotoPick
+                label={t.chat.photo.send}
+                onPhoto={onPhoto}
+                className="mt-2 flex items-center gap-4 rounded-xl bg-mist px-4 py-3 transition-[background-color,transform] duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:bg-haze"
+              >
+                <Camera className="h-6 w-6 shrink-0 text-aqua" aria-hidden="true" />
+                <span>
+                  <span className="block font-bold leading-snug">{t.chat.photo.send}</span>
+                  <span className="mt-0.5 block text-[15px] leading-snug text-ink-soft">
+                    {t.chat.photo.hint}
+                  </span>
+                </span>
+              </PhotoPick>
+            )}
+            <h2 className="t-item mt-7 font-display first:mt-0">{t.chat.questionsTitle}</h2>
             <ul className="mt-1.5 divide-y divide-line">
               {t.chat.suggestions.map((question) => (
                 <li key={question}>

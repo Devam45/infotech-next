@@ -6,6 +6,7 @@ import { ShopProvider } from "@/components/providers/ShopProvider";
 import type { ShopSettings, Ticket } from "@/ports/types";
 
 vi.mock("./actions", () => ({ updateTicketAction: vi.fn() }));
+vi.mock("./reply-actions", () => ({ draftReplyAction: vi.fn() }));
 
 import { TicketCard } from "./TicketCard";
 import { UndoProvider } from "./UndoBar";

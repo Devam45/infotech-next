@@ -22,6 +22,8 @@
  *  - Languages other than English, Hindi, and Marathi
  */
 
+import type { DeviceType } from "./types";
+
 /**
  * Languages the agent supports. Matches the KB language enum
  * defined in src/ports/types.ts (KnowledgeDoc.language).
@@ -46,6 +48,18 @@ export interface DetectedLanguage {
   confidence: number;
   /** Hindi or Marathi typed in English (Latin) letters, e.g. Hinglish. */
   romanized?: boolean;
+  /**
+   * The repair the message is about, null when it isn't about one. Read in the
+   * same call as the language: a call of its own would cost each message a
+   * second and one of the day's free requests.
+   */
+  repair?: RepairRef | null;
+}
+
+/** One repair on the repairs page: the machine and its place in that machine's list. */
+export interface RepairRef {
+  device: DeviceType;
+  job: number;
 }
 
 export interface ILanguageDetector {

@@ -35,6 +35,9 @@ Next.js 14 App Router monolith on Vercel; Supabase (Postgres + pgvector + Storag
 | `LANGUAGE_MODEL`                                            | no       | Groq model for language detection & content translation (default `qwen/qwen3.8-27b`)                                                |
 | `CHAT_RATE_LIMIT_MAX` / `CHAT_RATE_LIMIT_WINDOW_MS`         | no       | Burst limit per IP (default 20/min)                                                                                                 |
 | `CHAT_SESSION_HOURLY_MAX` / `CHAT_IP_HOURLY_MAX`            | no       | Hourly quotas (default 30 per chat session, 200 per IP)                                                                             |
+| `CHAT_PHOTO_MODELS`                                         | no       | Models that read a customer's photo of a problem (default `groq:qwen/qwen3.8-27b`, then Gemini; empty hides the photo button)       |
+| `CHAT_PHOTO_HOURLY_MAX` / `CHAT_PHOTOS_PER_DAY`             | no       | Photos per visitor and hour (8), and for all visitors a day (40)                                                                    |
+| `PUSH_PRIVATE_KEY`                                          | no       | Turns on the owner's phone alerts; how to make it: [setup-llmops.md](setup-llmops.md), step 1c                                      |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MS`                    | no       | Login throttle (default 5 per 15 min)                                                                                               |
 | `EVENTS_RATE_LIMIT_PER_MIN`                                 | no       | Analytics beacons per IP per minute on `/api/events` (default 60)                                                                   |
 | LLMOps, copilot, cache, multi-agent settings                | no       | See [setup-llmops.md](setup-llmops.md) (Langfuse, `CRON_SECRET`, model chain, `AGENT_MODE`, cache, timeouts)                        |

@@ -7,8 +7,15 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import type { LanguageModel, UIMessage } from "ai";
-import type { ILanguageDetector } from "@/ports/ILanguageDetector";
+import {
+  simulateReadableStream,
+  streamText,
+  type LanguageModel,
+  type ModelMessage,
+  type UIMessage,
+} from "ai";
+import { MockLanguageModelV4 } from "ai/test";
+import type { DetectedLanguage, ILanguageDetector } from "@/ports/ILanguageDetector";
 import { makeShopSettings } from "@/test-utils/fixtures";
 import {
   AgentOrchestrator,
@@ -17,8 +24,10 @@ import {
   extractLatestUserText,
   resolveLanguage,
   windowMessages,
+  type AgentTurn,
 } from "./AgentOrchestrator";
-import type { ToolDispatcher } from "./ToolDispatcher";
+import { TurnMetricsCollector } from "./turn-metrics";
+import type { QueryKnowledgeResult, ToolDispatcher } from "./ToolDispatcher";
 
 const model = { name: "wrapped-model" } as unknown as LanguageModel;
 
@@ -36,9 +45,11 @@ function textOf(m: UIMessage): string {
 
 function setup(
   opts: {
-    detect?: { language: "en" | "hi" | "mr"; confidence: number };
+    detect?: DetectedLanguage;
     settings?: () => Promise<ReturnType<typeof makeShopSettings>>;
     streamImpl?: () => unknown;
+    /** What the guides say about the message; null = nothing close enough. */
+    guides?: QueryKnowledgeResult | null;
     /** Injection-guard score for every message (undefined = no guard). */
     guardScore?: number | null;
   } = {},
@@ -47,6 +58,7 @@ function setup(
   const streamText = vi.fn(opts.streamImpl ?? (() => ({ handle: "stream" })));
   const getShopSettings = vi.fn(opts.settings ?? (async () => makeShopSettings()));
   const dispatcher = {
+    guidesFor: vi.fn(async () => opts.guides ?? null),
     queryKnowledge: vi.fn(),
     searchInventory: vi.fn(),
     createLead: vi.fn(async () => ({ success: false, reason: "invalid_phone" })),
@@ -80,13 +92,14 @@ describe("AgentOrchestrator.process", () => {
     const p = params();
     expect(p.model).toBe(model);
     expect(Object.keys(p.tools as object).sort()).toEqual([
+      "ask_choices",
       "check_repair_status",
       "create_lead",
       "create_ticket",
       "query_knowledge",
       "search_inventory",
     ]);
-    expect(typeof p.stopWhen).toBe("function");
+    expect(p.stopWhen).toHaveLength(2);
     expect(MAX_AGENT_STEPS).toBeGreaterThanOrEqual(4);
   });
 
@@ -141,6 +154,7 @@ describe("AgentOrchestrator.process", () => {
       conversationId: "conv-9",
       timeZone: "Asia/Kolkata",
       shopPhone: "+919000000001",
+      owner: "Asha",
     });
   });
 
@@ -166,6 +180,7 @@ describe("AgentOrchestrator.process", () => {
       pricesOnRequest: true,
       timeZone: "Asia/Kolkata",
       shopPhone: "+919000000001",
+      owner: "Asha",
     });
   });
 
@@ -286,8 +301,162 @@ describe("AgentOrchestrator.prepare", () => {
   });
 });
 
+describe("AgentOrchestrator — looked up before the model starts", () => {
+  const guides: QueryKnowledgeResult = {
+    chunks: [
+      {
+        docTitle: "Common Laptop Problems",
+        docCategory: "troubleshooting",
+        language: "en",
+        content: "Dust in the fan makes a laptop run hot.",
+        similarity: 0.71,
+      },
+    ],
+  };
+  const heat = { device: "laptop" as const, job: 3 };
+  const hot = [user("my laptop gets very hot")];
+  /** A model that answers with one line; its stream goes through the real SDK. */
+  const answering = () => () =>
+    streamText({
+      model: new MockLanguageModelV4({
+        doStream: async () => ({
+          stream: simulateReadableStream({
+            chunks: [
+              { type: "stream-start", warnings: [] },
+              { type: "text-start", id: "t" },
+              { type: "text-delta", id: "t", delta: "Clean the fan." },
+              { type: "text-end", id: "t" },
+              {
+                type: "finish",
+                finishReason: { unified: "stop", raw: "stop" },
+                usage: {
+                  inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                  outputTokens: { total: 1, text: 1, reasoning: 0 },
+                },
+              },
+            ],
+          }),
+        }),
+      }),
+      prompt: "x",
+    });
+  const chunksOf = async (res: Response) =>
+    (await res.text())
+      .split("\n\n")
+      .filter((line) => line.startsWith("data: {"))
+      .map((line) => JSON.parse(line.slice(6)) as Record<string, unknown> & { type: string });
+  const stream = (out: AgentTurn, originalMessages: UIMessage[]) =>
+    out.result.toUIMessageStreamResponse({
+      originalMessages,
+      generateMessageId: () => "reply-1",
+      onEnd: () => undefined,
+      onError: () => "err",
+    });
+
+  it("hands the model the guide passages as if it had asked, so one call answers", async () => {
+    const { orchestrator, dispatcher, params } = setup({ guides });
+    await orchestrator.process({ messages: hot, conversationId: null });
+    const [text, language] = dispatcher.guidesFor.mock.calls[0] as unknown as [string, unknown];
+    expect(text).toBe("my laptop gets very hot");
+    expect(await language).toBe("en");
+
+    const sent = params().messages as ModelMessage[];
+    expect(sent.map((one) => one.role)).toEqual(["user", "assistant", "tool"]);
+    expect(JSON.stringify(sent[1])).toContain("query_knowledge");
+    expect(JSON.stringify(sent[2])).toContain("Dust in the fan makes a laptop run hot.");
+  });
+
+  it("drops the guides once the stock was searched: the answer is about the products", async () => {
+    const { orchestrator, params } = setup({ guides });
+    await orchestrator.process({ messages: hot, conversationId: null });
+    const { messages, prepareStep } = params() as {
+      messages: ModelMessage[];
+      prepareStep: (o: unknown) => { messages?: ModelMessage[] } | undefined;
+    };
+    const step = (toolName: string) => ({ toolCalls: [{ toolName }] });
+    expect(prepareStep({ messages, steps: [] })).toBeUndefined();
+    expect(prepareStep({ messages, steps: [step("query_knowledge")] })).toBeUndefined();
+    const next = prepareStep({ messages, steps: [step("search_inventory")] });
+    expect(next?.messages?.map((one) => one.role)).toEqual(["user"]);
+  });
+
+  it("shows the customer the guide and the machine, then the answer, as one message", async () => {
+    const { orchestrator } = setup({
+      guides,
+      detect: { language: "en", confidence: 1, repair: heat },
+      streamImpl: answering(),
+    });
+    const out = await orchestrator.process({ messages: hot, conversationId: null });
+    const chunks = await chunksOf(stream(out, hot));
+    const types = chunks.map((c) => c.type);
+    expect(types.filter((t) => t === "start")).toHaveLength(1);
+    expect(types.filter((t) => t === "finish")).toHaveLength(1);
+    expect(chunks.find((c) => c.type === "start")).toMatchObject({ messageId: "reply-1" });
+    expect(chunks.find((c) => c.type === "data-repair")).toMatchObject({ data: heat });
+    expect(types.indexOf("data-repair")).toBeLessThan(types.indexOf("text-delta"));
+    expect(types.indexOf("tool-output-available")).toBeLessThan(types.indexOf("text-delta"));
+  });
+
+  it("counts the lookup as a used tool, with what it returned as evidence", async () => {
+    const { orchestrator } = setup({ guides, streamImpl: answering() });
+    const metrics = new TurnMetricsCollector();
+    const out = await orchestrator.process({ messages: hot, conversationId: null, metrics });
+    const reply = await out.result.collect();
+    expect(reply).toEqual({
+      text: "Clean the fan.",
+      tools: ["query_knowledge"],
+      toolResults: [{ tool: "query_knowledge", output: guides }],
+    });
+    expect(metrics.finish().tools).toEqual(["query_knowledge"]);
+  });
+
+  it("does not show the same machine part twice in a row", async () => {
+    const { orchestrator } = setup({
+      detect: { language: "en", confidence: 1, repair: heat },
+      streamImpl: answering(),
+    });
+    const shown = {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        { type: "data-repair", data: heat },
+        { type: "text", text: "Clean the fan." },
+      ],
+    } as unknown as UIMessage;
+    const chat = [...hot, shown, user("it is still hot", "u2")];
+    const out = await orchestrator.process({ messages: chat, conversationId: null });
+    expect((await chunksOf(stream(out, chat))).some((c) => c.type === "data-repair")).toBe(false);
+  });
+
+  it("leaves the guide passages of earlier answers out of the next call", async () => {
+    const { orchestrator, params } = setup();
+    const earlier = {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-query_knowledge",
+          toolCallId: "k1",
+          state: "output-available",
+          input: { query: "hot", language: "en" },
+          output: guides,
+        },
+        { type: "text", text: "Clean the fan." },
+      ],
+    } as unknown as UIMessage;
+    await orchestrator.process({
+      messages: [...hot, earlier, user("and the battery?", "u2")],
+      conversationId: null,
+    });
+    const sent = JSON.stringify(params().messages);
+    expect(sent).toContain("Clean the fan.");
+    expect(sent).not.toContain("Dust in the fan");
+  });
+});
+
 describe("AgentOrchestrator prompt-injection guard", () => {
   const ALL = [
+    "ask_choices",
     "check_repair_status",
     "create_lead",
     "create_ticket",
@@ -321,6 +490,7 @@ describe("AgentOrchestrator prompt-injection guard", () => {
       conversationId: "c1",
     });
     expect([...(params().activeTools as string[])].sort()).toEqual([
+      "ask_choices",
       "check_repair_status",
       "query_knowledge",
       "search_inventory",

@@ -49,6 +49,11 @@ export const en = {
       description:
         "Answers about repairs, warranty, payments, CCTV installation and opening hours at {shortName}.",
     },
+    connect: {
+      title: "Ask us from Claude or ChatGPT",
+      description:
+        "Add {shortName}, {locality} to your AI app once. It can then look up our stock, opening hours and common questions for you.",
+    },
     privacy: {
       title: "Privacy Policy",
       description: "How {shop} collects, uses and protects your information.",
@@ -160,6 +165,7 @@ export const en = {
     visitUs: "Visit us",
     hours: "Hours",
     rights: "© {year} {shop}. All rights reserved.",
+    connect: "Ask from your AI app",
     privacy: "Privacy",
     builtIn: "Built with care in {locality}",
     instagram: "Instagram",
@@ -200,6 +206,7 @@ export const en = {
     greetingBody:
       "I can search our real stock, explain specs, help troubleshoot, and book a repair or callback with {owner}.",
     suggestions: [
+      "Help me choose a laptop",
       "Which laptop is best for college?",
       "My printer shows offline",
       "Are you open right now?",
@@ -234,12 +241,49 @@ export const en = {
       create_lead: "Saving your request for {owner}…",
       create_ticket: "Booking your repair request…",
       check_repair_status: "Looking up your repair…",
+      ask_choices: "Preparing a few questions…",
       sources: "From our guides",
       stockChecked: "Checked the shop's stock",
     },
     product: {
       view: "View details",
       ask: "Ask about this",
+    },
+    photo: {
+      send: "Send a photo of the problem",
+      hint: "A broken part, or an error on the screen. The photo is only read, not saved.",
+      reading: "Looking at your photo…",
+      alt: "Your photo of the problem",
+      message: "My photo shows: {seen}",
+      model: "Model: {model}.",
+      looksLike: "It looks like: {repair}.",
+      ask: "What should I do?",
+      notMachine:
+        "I can't see a computer, printer or camera in that photo. Try one closer up, or describe the problem in words.",
+      badImage: "I can't open that file as a photo. Please use a JPG or PNG.",
+      unavailable:
+        "I can't look at photos right now. Please describe the problem in words, or send the photo to {owner} on WhatsApp.",
+      another: "Try another photo",
+    },
+    machine: {
+      large: "See it large",
+      send: "Send to {owner}",
+      book: "Book it here",
+      bookMessage: "I'd like to book this repair: {what}",
+      addPhoto: "WhatsApp opens with your message. Add the photo there too.",
+      tap: "Drag to turn it. Tap a part to see its repair.",
+      backTo: "Back to {repair}",
+    },
+    compare: {
+      show: "Compare side by side",
+      hide: "Show the pictures",
+      price: "Price",
+      condition: "Condition",
+      missing: "Not listed",
+    },
+    choices: {
+      unsure: "Not sure",
+      label: "A few quick questions",
     },
     capture: {
       leadTitle: "Request sent to {owner}",
@@ -859,6 +903,55 @@ export const en = {
     browse: "Browse inventory",
   },
 
+  /** /connect: adding the shop to the visitor's own AI app. Menu names stay as the apps write them. */
+  connect: {
+    title: "Ask us from your own AI app.",
+    intro:
+      "Do you already use Claude or ChatGPT? Add our shop to it once. After that you just ask there, and it looks up our stock, opening hours and common questions by itself.",
+    address: "Our address for AI apps",
+    copy: "Copy address",
+    copied: "Copied",
+    sees: "What it finds here right now",
+    products: "{count} products",
+    answers: "{count} answered questions",
+    apps: [
+      {
+        name: "Claude",
+        open: "Open Claude's connectors",
+        url: "https://claude.ai/customize/connectors",
+        steps: [
+          "Open Claude's connectors, choose Add, then Add custom connector.",
+          "Paste our address and choose Continue.",
+          "Under Sign-in method choose No sign-in, then Add.",
+        ],
+        note: "Works with a free account, which can hold one connector of this kind.",
+      },
+      {
+        name: "ChatGPT",
+        open: "Open ChatGPT's plugins",
+        url: "https://chatgpt.com/plugins",
+        steps: [
+          "Open ChatGPT's plugins, choose the plus sign, then Add custom MCP server.",
+          "Give it a name, paste our address under Connection, and set it to no sign-in.",
+          "Choose I understand and want to continue, then Create as a plugin.",
+          "In a new chat, type @ and pick it.",
+        ],
+        note: "Whether you can add it depends on your ChatGPT plan.",
+      },
+    ],
+    checked: "Steps checked on {date}. The apps change their menus now and then.",
+    tryTitle: "Then ask it something like this",
+    questions: [
+      "Which laptops do they have in stock?",
+      "Is the shop open on Sunday evening?",
+      "Do they repair printers, and how do I bring one in?",
+    ],
+    here: "No AI app? Tap a question and our own assistant answers it here.",
+    limitsTitle: "What it can't do",
+    limits:
+      "It only reads what this website shows everyone. It can't order or book anything, and it never sees a customer's details. Prices and stock are confirmed at the shop.",
+  },
+
   privacy: {
     eyebrow: "Privacy & data",
     titleLead: "Privacy",
@@ -883,7 +976,7 @@ export const en = {
       },
       {
         title: "4. How the AI assistant works",
-        body: "The assistant is an AI, not a person. To answer you, your chat messages are sent to AI model providers — **Google (Gemini)** and, as a backup, **Groq** — which process them to generate a reply. We send only the conversation needed for the reply. Conversations are stored in our database so the chat survives a page refresh and so {owner} can see the context of any request you submit. The AI can make mistakes: prices, stock and bookings are always confirmed by {owner}.\n\nTo check and improve answer quality, assistant conversations may also be recorded in **Langfuse**, an AI monitoring service hosted in the EU, after phone numbers, email addresses and names are automatically removed.",
+        body: "The assistant is an AI, not a person. To answer you, your chat messages are sent to AI model providers — **Groq** and, as backups, **Google (Gemini)** and **Mistral** — which process them to generate a reply. We send only the conversation needed for the reply. A photo of a problem that you send in the chat goes to Groq or Google to be described in words; we don't store the photo, only that description as part of the conversation. Conversations are stored in our database so the chat survives a page refresh and so {owner} can see the context of any request you submit. The AI can make mistakes: prices, stock and bookings are always confirmed by {owner}.\n\nTo check and improve answer quality, assistant conversations may also be recorded in **Langfuse**, an AI monitoring service hosted in the EU, after phone numbers, email addresses and names are automatically removed.",
       },
       {
         title: "5. Who we share it with",
@@ -1355,6 +1448,28 @@ export const en = {
       undo: "Undo",
       undoFailed: "Couldn't undo — change the status again from the Closed tab.",
       notesPreview: "Your notes",
+      reply: {
+        write: "Write a reply",
+        writing: "Writing a reply…",
+        failed: "Couldn't write a reply now. Use WhatsApp above and write it yourself.",
+      },
+      alerts: {
+        title: "Alerts on this device",
+        off: "Get an alert here as soon as a customer leaves a request.",
+        on: "This device rings when a customer leaves a request.",
+        turnOn: "Turn on",
+        turnOff: "Turn off",
+        blocked:
+          "Your browser blocks alerts from this site. Allow notifications in its site settings, then try again.",
+        iphone:
+          "On an iPhone: tap Share, then “Add to Home Screen”. Open the shop from that icon and turn alerts on there.",
+        notNow: "Alerts couldn't be changed. Try again.",
+        general: "A customer left a request",
+        generalBody: "Open the inbox to reply.",
+        waiting: "{name} left a request",
+        works: "Alerts are on",
+        nobody: "Nobody is waiting right now.",
+      },
     },
     transcripts: {
       title: "AI chats",

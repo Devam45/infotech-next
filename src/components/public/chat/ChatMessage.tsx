@@ -8,6 +8,8 @@
  *     passage the answer drew on, so the customer can check it
  *   - create_lead / create_ticket → confirmation slip with reference code
  *   - check_repair_status → the booking's status and when it last changed
+ *   - ask_choices      → short questions with answers to tap
+ *   - data-repair (from the server, no tool) → the machine opened at the fault
  * The visitor's words stand in a bubble; the answer is plain text on the page.
  * A quiet line says what the assistant is looking up, and what it looked up.
  * Every assistant answer is labelled as AI-generated.
@@ -23,7 +25,10 @@ import {
   ChevronDown,
   CircleSlash,
   ClipboardCheck,
+  Columns3,
   Copy,
+  Images,
+  ListChecks,
   MessageSquarePlus,
   Search,
   Sparkles,
@@ -31,6 +36,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { UIMessage } from "ai";
+import type { RepairRef } from "@/ports/ILanguageDetector";
 import type {
   CheckRepairStatusResult,
   CreateLeadResult,
@@ -47,21 +53,31 @@ import { ProductPicture } from "@/components/public/ProductPicture";
 import { samplePicture } from "@/lib/sample-pictures";
 import { Markdown } from "./Markdown";
 import { AnswerFeedback } from "./AnswerFeedback";
+import { ChoicesCard, type Choice } from "./ChoicesCard";
+import { CompareTable } from "./CompareTable";
+import { MachineCard } from "./MachineCard";
 
 type Part = UIMessage["parts"][number];
 type ToolName =
-  "query_knowledge" | "search_inventory" | "create_lead" | "create_ticket" | "check_repair_status";
+  | "query_knowledge"
+  | "search_inventory"
+  | "ask_choices"
+  | "create_lead"
+  | "create_ticket"
+  | "check_repair_status";
 
 interface ToolPart {
   type: `tool-${ToolName}`;
   toolCallId: string;
   state: string;
+  input?: unknown;
   output?: unknown;
 }
 
 const TOOL_ICONS: Record<ToolName, typeof Search> = {
   query_knowledge: BookOpen,
   search_inventory: Search,
+  ask_choices: ListChecks,
   create_lead: MessageSquarePlus,
   create_ticket: Wrench,
   check_repair_status: ClipboardCheck,
@@ -80,6 +96,8 @@ export function ChatMessage({
   onAsk,
   streaming = false,
   showFeedback = false,
+  newest = false,
+  question,
 }: {
   message: UIMessage;
   onAsk: (text: string) => void;
@@ -87,12 +105,18 @@ export function ChatMessage({
   streaming?: boolean;
   /** Show 👍/👎 (finished assistant answers from this server only). */
   showFeedback?: boolean;
+  /** The last message of the chat: its machine is live and its questions wait for answers. */
+  newest?: boolean;
+  /** The customer's message this one answers. */
+  question?: UIMessage;
 }) {
   const { t } = useI18n();
   if (message.role === "system") return null;
   const isUser = message.role === "user";
   const hasText = message.parts.some((p) => p.type === "text" && p.text.trim().length > 0);
-  const showAiLabel = !isUser && hasText && !isFallbackReply(message);
+  const asks = message.parts.some((p) => p.type === "tool-ask_choices");
+  const showAiLabel = !isUser && (hasText || asks) && !isFallbackReply(message);
+  const photo = photoOf(message);
 
   return (
     <m.div
@@ -102,7 +126,23 @@ export function ChatMessage({
       className={cn("flex w-full flex-col gap-3", isUser ? "items-end" : "items-start")}
       data-testid={`chat-message-${message.role}`}
     >
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- the visitor's own photo, from this tab
+        <img src={photo} alt={t.chat.photo.alt} className="max-h-56 max-w-[70%] rounded-2xl" />
+      )}
       {message.parts.map((part, i) => {
+        if (part.type === "data-repair") {
+          return (
+            <MachineCard
+              key={i}
+              repair={(part as { data?: Partial<RepairRef> }).data}
+              live={newest}
+              question={messageText(question)}
+              withPhoto={question !== undefined && photoOf(question) !== null}
+              onAsk={onAsk}
+            />
+          );
+        }
         if (part.type === "text") {
           if (!part.text.trim()) return null;
           return (
@@ -120,7 +160,14 @@ export function ChatMessage({
           );
         }
         if (isToolPart(part)) {
-          return <ToolView key={part.toolCallId ?? i} part={part} onAsk={onAsk} />;
+          return (
+            <ToolView
+              key={part.toolCallId ?? i}
+              part={part}
+              onAsk={onAsk}
+              newest={newest && !streaming}
+            />
+          );
         }
         return null;
       })}
@@ -130,12 +177,18 @@ export function ChatMessage({
             <Sparkles className="h-4 w-4 text-warm" aria-hidden="true" />
             {t.chat.aiLabel}
           </span>
-          {!streaming && <CopyAnswer text={messageText(message)} />}
+          {!streaming && hasText && <CopyAnswer text={messageText(message)} />}
           {showFeedback && <AnswerFeedback messageId={message.id} />}
         </div>
       )}
     </m.div>
   );
+}
+
+/** The small copy of the photo a message was written from; it never leaves this tab. */
+export function photoOf(message: UIMessage): string | null {
+  const photo = (message.metadata as { photo?: unknown } | undefined)?.photo;
+  return typeof photo === "string" && photo.startsWith("data:image/") ? photo : null;
 }
 
 /** The words of a message, without its cards. */
@@ -196,14 +249,36 @@ export function canRateMessage(message: UIMessage, streaming: boolean): boolean 
   );
 }
 
-function ToolView({ part, onAsk }: { part: ToolPart; onAsk: (text: string) => void }) {
+function ToolView({
+  part,
+  onAsk,
+  newest,
+}: {
+  part: ToolPart;
+  onAsk: (text: string) => void;
+  newest: boolean;
+}) {
   const name = part.type.slice(5) as ToolName;
   if (part.state !== "output-available")
     return <ToolActivity name={name} failed={part.state === "output-error"} />;
 
   switch (name) {
     case "search_inventory":
-      return <ProductResults result={part.output as SearchInventoryResult} onAsk={onAsk} />;
+      return (
+        <ProductResults
+          result={part.output as SearchInventoryResult}
+          compare={(part.input as { compare?: boolean } | undefined)?.compare === true}
+          onAsk={onAsk}
+        />
+      );
+    case "ask_choices":
+      return (
+        <ChoicesCard
+          questions={(part.input as { questions?: Choice[] } | undefined)?.questions ?? []}
+          live={newest}
+          onAsk={onAsk}
+        />
+      );
     case "query_knowledge":
       return <KnowledgeSources result={part.output as QueryKnowledgeResult} />;
     case "create_lead":
@@ -237,22 +312,41 @@ function ToolActivity({ name, failed }: { name: ToolName; failed: boolean }) {
 
 function ProductResults({
   result,
+  compare,
   onAsk,
 }: {
   result: SearchInventoryResult;
+  /** The customer asked for a comparison. */
+  compare: boolean;
   onAsk: (text: string) => void;
 }) {
   const { t, locale } = useI18n();
   const products = (result?.products ?? []).slice(0, 6);
   const one = products.length === 1;
+  const [table, setTable] = useState(compare);
+  const sideBySide = table && products.length > 1;
+  const Switch = sideBySide ? Images : Columns3;
 
   return (
     <>
-      <p className={TRAIL}>
-        <Check className="h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
-        {t.chat.tools.stockChecked}
-      </p>
-      {products.length > 0 && (
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-3">
+        <p className={TRAIL}>
+          <Check className="h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
+          {t.chat.tools.stockChecked}
+        </p>
+        {products.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setTable(!table)}
+            className="link text-[15px] text-aqua"
+          >
+            <Switch className="h-5 w-5" aria-hidden="true" />
+            {sideBySide ? t.chat.compare.hide : t.chat.compare.show}
+          </button>
+        )}
+      </div>
+      {sideBySide && <CompareTable products={products} />}
+      {products.length > 0 && !sideBySide && (
         <div
           className={cn(
             "flex w-full gap-3",

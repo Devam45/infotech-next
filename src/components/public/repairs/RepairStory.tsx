@@ -33,9 +33,15 @@ export function RepairStory({
   // A link that names a repair opens it. Changing the machine keeps the cover
   // as it was, but the old machine's repair is not one of the new one's.
   useEffect(() => {
-    const named = /^#job-(\d+)$/.exec(window.location.hash);
-    const job = named ? Number(named[1]) : -1;
-    setOpened((was) => (machine?.jobs[job] ? job : was === null ? null : "list"));
+    const read = () => {
+      const named = /^#job-(\d+)$/.exec(window.location.hash);
+      const job = named ? Number(named[1]) : -1;
+      setOpened((was) => (machine?.jobs[job] ? job : was === null ? null : "list"));
+    };
+    read();
+    // The chat opens a repair on the page that is already there.
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, [machine]);
 
   // Every machine starts at the picture. The router itself brings the part under

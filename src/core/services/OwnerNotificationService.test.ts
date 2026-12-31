@@ -60,6 +60,26 @@ describe("OwnerNotificationService.notifyLead", () => {
   });
 });
 
+describe("the owner's phone", () => {
+  it("rings for a request also when the email fails, and the email leads to a ready reply", async () => {
+    const alert = { ring: vi.fn(async () => undefined) };
+    const send = vi.fn(async (_message: { html: string }) => {
+      throw new Error("resend down");
+    });
+    const service = new OwnerNotificationService(
+      { send } as never,
+      async () => makeShopSettings(),
+      { from: "a", to: ["owner@example.com"], siteUrl: "https://shop.example" },
+      alert,
+    );
+    const lead = makeLead();
+    await service.notifyLead(lead, null);
+    await service.notifyTicket(makeTicket(), null);
+    expect(alert.ring).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[0]![0].html).toContain(`&amp;reply=${lead.id}#item-${lead.id}`);
+  });
+});
+
 describe("OwnerNotificationService.notifyTicket", () => {
   it("flags urgent tickets and installation requests in the subject", async () => {
     const { email, service } = setup(ok);

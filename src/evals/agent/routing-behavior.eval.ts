@@ -63,6 +63,7 @@ function makeTrackingDispatcher(): {
   const calls: ToolCallRecord[] = [];
 
   const dispatcher = {
+    guidesFor: vi.fn(async () => null),
     queryKnowledge: vi.fn(async (args: unknown) => {
       calls.push({ tool: "query_knowledge", args });
       return {

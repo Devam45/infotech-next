@@ -36,7 +36,7 @@ import { assignAgentMode } from "@/core/agent/agent-mode";
 import { env } from "@/infrastructure/env";
 import { flushTracesLater, startTurnTrace } from "@/infrastructure/observability/tracing";
 import type { DetectedLanguage } from "@/ports/ILanguageDetector";
-import { waitUntil } from "@vercel/functions";
+import { runAfterResponse } from "@/infrastructure/after-response";
 import { TurnMetricsCollector } from "@/core/agent/turn-metrics";
 import { userTurnIndex, type RecordTurnInput } from "@/core/services/AnalyticsService";
 import type { IRateLimiter } from "@/ports/IRateLimiter";
@@ -47,6 +47,7 @@ import { logger } from "@/lib/logger";
 import { extractClientIp } from "@/lib/http-utils";
 import { SESSION_ID_PATTERN } from "@/lib/session-id";
 import { SHOP_CLOSURE } from "@/lib/shop-closure";
+import { messageText } from "@/core/agent/reply-text";
 import { screenAnswer } from "@/core/services/answer-screening";
 
 export const runtime = "nodejs";
@@ -161,25 +162,6 @@ function cachedAnswerResponse(params: {
     },
   });
   return createUIMessageStreamResponse({ stream });
-}
-
-/** Text parts of a reply, joined. */
-function messageText(message: UIMessage): string {
-  return (message.parts ?? [])
-    .filter((p): p is { type: "text"; text: string } => p.type === "text")
-    .map((p) => p.text)
-    .join("\n\n")
-    .trim();
-}
-
-/** Keep the serverless function alive for background work after the response. */
-function runAfterResponse(work: Promise<unknown>): void {
-  const safe = work.catch(() => undefined);
-  try {
-    waitUntil(safe);
-  } catch {
-    void safe;
-  }
 }
 
 // ============================================================================
@@ -361,7 +343,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         // answer with the safeguard, and offer a first-turn answer to the
         // cache only once it has passed.
         if (finished.outcome === "answered") {
-          const answer = messageText(responseMessage);
+          const answer = messageText(responseMessage.parts);
           runAfterResponse(
             screenAnswer(
               {

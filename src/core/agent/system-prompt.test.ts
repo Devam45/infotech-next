@@ -94,17 +94,27 @@ describe("buildSystemPrompt — structure", () => {
     expect(prompt).not.toContain("null");
   });
 
-  it("documents all five tools", () => {
+  it("documents all six tools", () => {
     const prompt = build();
     for (const tool of [
       "query_knowledge",
       "search_inventory",
+      "ask_choices",
       "create_lead",
       "create_ticket",
       "check_repair_status",
     ]) {
       expect(prompt).toContain(tool);
     }
+  });
+});
+
+describe("buildSystemPrompt — size", () => {
+  it("stays small enough for two calls and a guide in one minute of the free plan", () => {
+    // 8,000 tokens a minute, about 4.4 characters a token. Bigger, and every
+    // answer that searches the stock ends on the weaker backup model.
+    expect(build({ pricesOnRequest: true }).length).toBeLessThan(8_300);
+    expect(build().length).toBeLessThan(8_300);
   });
 });
 

@@ -2,7 +2,8 @@
  * AgentOrchestrator — the main agent request loop.
  *
  * Per turn:
- *   1. Detect the customer's language (LLM classifier), score the message
+ *   1. Detect the customer's language and the repair they mean (LLM
+ *      classifier), look the message up in the shop's guides, score it
  *      for prompt injection, and load the shop settings — in parallel.
  *      A flagged message still gets an answer (the guard also flags
  *      ordinary corrections like "ignore my last message"), but the prompt
@@ -14,6 +15,9 @@
  *      status, language).
  *   4. Wire the tools to the dispatcher with this chat's conversation id,
  *      so captured leads/tickets link back to the transcript.
+ *      The guides found in step 1 stand in the conversation as if the
+ *      model had asked for them, so one call can answer: a second one
+ *      would go over the main model's free tokens for that minute.
  *   5. Stream the reply with a bounded multi-step tool loop.
  *
  * Provider resilience lives BELOW this class: the injected `model` is
@@ -24,26 +28,34 @@
  * while setting up the call.
  */
 
+import { randomUUID } from "node:crypto";
 import {
   convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  hasToolCall,
+  pruneMessages,
   smoothStream,
   stepCountIs,
   streamText,
   type LanguageModel,
   type ModelMessage,
   type UIMessage,
+  type UIMessageStreamWriter,
 } from "ai";
 import type {
   DetectedLanguage,
   ILanguageDetector,
+  RepairRef,
   SupportedLanguage,
 } from "@/ports/ILanguageDetector";
 import type { ShopSettings } from "@/ports/types";
 import { logger } from "@/lib/logger";
 import { buildSystemPrompt, SYSTEM_PROMPT_VERSION } from "./system-prompt";
 import type { IInjectionGuard } from "@/ports/IInjectionGuard";
-import { buildAgentTools } from "./tool-schemas";
-import type { ToolDispatcher } from "./ToolDispatcher";
+import { replyText } from "./reply-text";
+import { buildAgentTools, guidesForModel } from "./tool-schemas";
+import type { QueryKnowledgeResult, ToolDispatcher } from "./ToolDispatcher";
 import type { TurnMetricsCollector } from "./turn-metrics";
 import type { ShopClosure } from "@/lib/shop-closure";
 
@@ -117,6 +129,19 @@ export interface PreparedTurn {
   latestUserText: string;
   /** Prompt-injection probability for the latest message; null = guard unavailable. */
   injectionScore: number | null;
+  ahead: LookedUpAhead;
+}
+
+/** What is known about the message before the model starts. */
+export interface LookedUpAhead {
+  /** The machine part to show; null when the message isn't about a repair, or it is on screen already. */
+  repair: RepairRef | null;
+  /** The guides' answer, in the form of the query_knowledge call that would have fetched it. */
+  guides: {
+    toolCallId: string;
+    input: { query: string; language: SupportedLanguage };
+    output: QueryKnowledgeResult;
+  } | null;
 }
 
 export type AgentToolName = keyof ReturnType<typeof buildAgentTools>;
@@ -165,6 +190,31 @@ export const DEFAULT_HISTORY_WINDOW = 16;
 /** Default guard score at or above which a message counts as an injection attempt. */
 export const DEFAULT_INJECTION_THRESHOLD = 0.9;
 
+/** Ends a turn: enough steps, or the customer has questions to answer first. */
+export const TURN_ENDS = [stepCountIs(MAX_AGENT_STEPS), hasToolCall("ask_choices")];
+
+/**
+ * How the chat model is called. Little thinking (models without the setting
+ * ignore it) and words a few milliseconds apart: with the defaults an answer
+ * of a hundred words was finished more than a second after the model was.
+ * Once the stock was searched the answer is about the products, and with the
+ * guides still in it that call would go over the free tokens of the minute.
+ */
+export const CHAT_CALL = {
+  providerOptions: { groq: { reasoningEffort: "low" } },
+  experimental_transform: smoothStream({ chunking: "word", delayInMs: 3 }),
+  prepareStep: ({
+    steps,
+    messages,
+  }: {
+    steps: ReadonlyArray<{ toolCalls: ReadonlyArray<{ toolName: string }> }>;
+    messages: ModelMessage[];
+  }) =>
+    steps.some((step) => step.toolCalls.some((call) => call.toolName === "search_inventory"))
+      ? { messages: withoutGuides(messages) }
+      : undefined,
+} as const;
+
 /** Tools with side effects, withheld for a turn whose message was flagged. */
 const WRITE_TOOLS: readonly AgentToolName[] = ["create_lead", "create_ticket"];
 
@@ -191,14 +241,25 @@ export class AgentOrchestrator {
    */
   async prepare(request: ProcessRequest): Promise<PreparedTurn> {
     const latestUserText = extractLatestUserText(request.messages);
+    const detecting = Promise.resolve(
+      request.detectedLanguage ?? this.deps.languageDetector.detect(latestUserText),
+    );
 
+    let guides: QueryKnowledgeResult | null;
     let settings: ShopSettings;
     let detected: DetectedLanguage;
     let faqs: Array<{ question: string; answer: string }>;
     let injectionScore: number | null;
     try {
-      [detected, settings, faqs, injectionScore] = await Promise.all([
-        request.detectedLanguage ?? this.deps.languageDetector.detect(latestUserText),
+      [detected, guides, settings, faqs, injectionScore] = await Promise.all([
+        detecting,
+        latestUserText
+          ? this.deps.toolDispatcher.guidesFor(
+              latestUserText,
+              detecting.then((d) => resolveLanguage(d, request.localeHint).language),
+              { conversationId: request.conversationId, pricesOnRequest: request.pricesOnRequest },
+            )
+          : null,
         this.deps.getShopSettings(),
         // FAQs enrich answers but are not essential — never fail the turn.
         (this.deps.getFaqs?.() ?? Promise.resolve([])).catch((err: unknown) => {
@@ -240,6 +301,7 @@ export class AgentOrchestrator {
       pricesOnRequest: request.pricesOnRequest,
       timeZone: settings.time_zone,
       shopPhone: settings.phone_mobile,
+      owner: settings.owner_name.split(" ")[0],
     });
     const allowedTools = (Object.keys(tools) as AgentToolName[]).filter(
       (name) => !injectionSuspected || !WRITE_TOOLS.includes(name),
@@ -250,7 +312,21 @@ export class AgentOrchestrator {
         request.messages,
         this.deps.historyWindow ?? DEFAULT_HISTORY_WINDOW,
       );
-      const modelMessages = await convertToModelMessages(window, { tools });
+      const ahead: LookedUpAhead = {
+        repair: newRepair(request.messages, detected.repair),
+        guides: guides && {
+          // Nine letters and digits: the one form every provider accepts.
+          toolCallId: randomUUID().replaceAll("-", "").slice(0, 9),
+          input: { query: latestUserText, language: language.language },
+          output: guides,
+        },
+      };
+      if (guides) request.metrics?.lookUp("query_knowledge");
+      const modelMessages = [
+        // Earlier answers already say what their guides said.
+        ...withoutGuides(await convertToModelMessages(window, { tools })),
+        ...guidesAsToolCall(ahead),
+      ];
       const system = buildSystemPrompt({
         settings,
         now: this.now(),
@@ -270,6 +346,7 @@ export class AgentOrchestrator {
         modelMessages,
         latestUserText,
         injectionScore,
+        ahead,
       };
     } catch (err) {
       throw new OrchestratorUnavailableError("Could not prepare the conversation", err);
@@ -286,14 +363,14 @@ export class AgentOrchestrator {
         messages: prepared.modelMessages,
         tools: prepared.tools,
         activeTools: prepared.allowedTools,
-        stopWhen: stepCountIs(MAX_AGENT_STEPS),
+        stopWhen: TURN_ENDS,
+        ...CHAT_CALL,
         // The model-fallback chain is the retry strategy. An SDK retry after
         // every model failed would wait out the provider's cooldown (often
         // 30s+) while the customer stares at a spinner; failing fast lets
         // the route show the WhatsApp/phone fallback instead.
         maxRetries: 0,
         abortSignal: request.abortSignal,
-        experimental_transform: smoothStream({ chunking: "word" }),
         telemetry: { functionId: "chat.turn" },
         ...(request.metrics && {
           onChunk: request.metrics.onChunk,
@@ -304,17 +381,36 @@ export class AgentOrchestrator {
       });
       return {
         result: {
-          toUIMessageStreamResponse: (options) => result.toUIMessageStreamResponse(options),
+          toUIMessageStreamResponse: (options) =>
+            createUIMessageStreamResponse({
+              stream: createUIMessageStream({
+                originalMessages: options.originalMessages,
+                generateId: options.generateMessageId,
+                onEnd: options.onEnd,
+                onError: options.onError,
+                execute: ({ writer }) => {
+                  writer.write({ type: "start" });
+                  writeAhead(writer, prepared.ahead);
+                  writer.merge(
+                    result.toUIMessageStream({
+                      sendStart: false,
+                      sendReasoning: options.sendReasoning ?? false,
+                      onError: options.onError,
+                    }),
+                  );
+                },
+              }),
+            }),
           collect: async () => {
             await result.consumeStream();
             const steps = await result.steps;
-            return {
-              text: await result.text,
-              tools: [...new Set(steps.flatMap((st) => st.toolCalls.map((c) => c.toolName)))],
+            return withAhead(prepared.ahead, {
+              text: replyText(await result.text, steps),
+              tools: steps.flatMap((st) => st.toolCalls.map((c) => c.toolName)),
               toolResults: steps.flatMap((st) =>
                 st.toolResults.map((r) => ({ tool: r.toolName, output: r.output })),
               ),
-            };
+            });
           },
         },
         language: prepared.language.language,
@@ -353,6 +449,57 @@ export function windowMessages(messages: UIMessage[], size: number): UIMessage[]
   let start = messages.length - size;
   while (start < messages.length - 1 && messages[start]!.role !== "user") start++;
   return messages.slice(start);
+}
+
+/** The repair to show, unless the last machine shown in this chat is already open there. */
+function newRepair(messages: UIMessage[], repair: RepairRef | null | undefined): RepairRef | null {
+  if (!repair) return null;
+  const shown = messages.flatMap((m) => m.parts ?? []).findLast((p) => p.type === "data-repair");
+  const last = (shown as { data?: Partial<RepairRef> } | undefined)?.data;
+  return last?.device === repair.device && last.job === repair.job ? null : repair;
+}
+
+function withoutGuides(messages: ModelMessage[]): ModelMessage[] {
+  return pruneMessages({
+    messages,
+    toolCalls: [{ type: "all", tools: ["query_knowledge"] }],
+  });
+}
+
+function guidesAsToolCall({ guides }: LookedUpAhead): ModelMessage[] {
+  if (!guides) return [];
+  const { toolCallId, input, output } = guides;
+  const call = { toolCallId, toolName: "query_knowledge" };
+  return [
+    { role: "assistant", content: [{ type: "tool-call", ...call, input }] },
+    {
+      role: "tool",
+      content: [
+        { type: "tool-result", ...call, output: { type: "json", value: guidesForModel(output) } },
+      ],
+    },
+  ];
+}
+
+/** The machine and the guides on the customer's screen, ahead of the answer. */
+export function writeAhead(writer: UIMessageStreamWriter, { repair, guides }: LookedUpAhead): void {
+  if (repair) writer.write({ type: "data-repair", data: repair });
+  if (!guides) return;
+  const { toolCallId, input, output } = guides;
+  writer.write({ type: "start-step" });
+  writer.write({ type: "tool-input-available", toolCallId, toolName: "query_knowledge", input });
+  writer.write({ type: "tool-output-available", toolCallId, output });
+  writer.write({ type: "finish-step" });
+}
+
+/** A collected reply with the lookup it was built on, each tool named once. */
+export function withAhead({ guides }: LookedUpAhead, reply: CollectedReply): CollectedReply {
+  const ahead = guides ? [{ tool: "query_knowledge", output: guides.output }] : [];
+  return {
+    text: reply.text,
+    tools: [...new Set([...ahead.map((a) => a.tool), ...reply.tools])],
+    toolResults: [...ahead, ...reply.toolResults],
+  };
 }
 
 /** Concatenate the text parts of the most recent user message. */

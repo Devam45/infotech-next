@@ -23,7 +23,7 @@ The agent is the most complex and risky component in the system. This document s
 
 - Personalization across sessions (each session is fresh memory-wise)
 - Voice input/output
-- Image input (e.g., "here's a photo of my broken laptop")
+- Image input (added 2026-12: `/api/chat/photo` names the likely fault in one photo; the photo is not stored)
 - Multi-turn negotiation on price
 - Booking pickup time slots automatically
 
@@ -564,9 +564,7 @@ These feed a future analytics dashboard (out of v1 scope) and provide immediate 
 | Streaming responses (token-by-token to UI)             | v1.1 — UX polish | Small                        |
 | Marathi support                                        | v1.5             | Medium (new prompts, new KB) |
 | Voice input via Web Speech API                         | v1.5             | Medium                       |
-| Image input (broken laptop photos)                     | v2               | Large (multimodal model)     |
 | Persistent customer memory across sessions             | v2               | Medium                       |
-| Suggested replies / quick-reply chips                  | v1.1             | Small                        |
 | Conversation transcripts emailed to owner periodically | v1.5             | Small                        |
 | A/B testing of prompt variants                         | v2               | Medium                       |
 
@@ -574,13 +572,13 @@ These feed a future analytics dashboard (out of v1 scope) and provide immediate 
 
 ## 12. Glossary
 
-| Term         | Meaning                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                                                    |
-| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                                                  |
-| Tool         | A function the LLM can request: search_inventory, query_knowledge, create_lead, create_ticket, check_repair_status |
-| Eval         | A scripted test conversation with expected behaviors                                                               |
-| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                                       |
-| Fallback     | Switching from primary LLM to secondary when primary fails                                                         |
-| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 12 idle hours                  |
-| Conversation | DB row tracking one session's full message history                                                                 |
+| Term         | Meaning                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Hop          | One LLM call → tool calls → LLM call cycle inside one user turn                                                                 |
+| Intent       | One of `buy`, `repair`, `cctv_install`, `general_info`, `unknown`                                                               |
+| Tool         | A function the LLM can request: search_inventory, query_knowledge, ask_choices, create_lead, create_ticket, check_repair_status |
+| Eval         | A scripted test conversation with expected behaviors                                                                            |
+| RAG          | Retrieval-Augmented Generation — fetch chunks from KB, then answer with them                                                    |
+| Fallback     | Switching from primary LLM to secondary when primary fails                                                                      |
+| Session      | One browser tab's chat thread, identified by sessionId in sessionStorage; new after 12 idle hours                               |
+| Conversation | DB row tracking one session's full message history                                                                              |

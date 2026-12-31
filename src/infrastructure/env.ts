@@ -115,6 +115,9 @@ const serverSchema = z.object({
   // must accept images; empty turns it off). No backup model: the owner can
   // always fill the form by hand.
   PRODUCT_PHOTO_MODEL: z.string().default("groq:qwen/qwen3.8-27b"),
+  // Reads a customer's photo of a problem in the chat, first model that
+  // answers (must accept images; empty hides the photo button).
+  CHAT_PHOTO_MODELS: z.string().default("groq:qwen/qwen3.8-27b,google:gemini-3.5-flash-lite"),
   // Prompt-injection guard for customer messages ("provider:model"; empty
   // turns it off). Scores at or above the threshold restrict that turn.
   PROMPT_GUARD_MODEL: z.string().default("groq:meta-llama/llama-prompt-guard-2-86m"),
@@ -140,6 +143,9 @@ const serverSchema = z.object({
   // The shop's "Ask for reviews" link from its Google Business Profile. Unset =
   // no review button on finished repairs.
   GOOGLE_REVIEW_URL: z.string().url().optional(),
+  // Rings the owner's phone when a customer leaves a request: a P-256 private
+  // key, 32 bytes in base64url. Without it the inbox offers no alerts.
+  PUSH_PRIVATE_KEY: z.string().optional(),
 
   // Temporary, while the owner updates prices: the site shows "Price on request",
   // the chat quotes no price at all and its answer cache is paused. Off = normal.
@@ -182,6 +188,10 @@ const serverSchema = z.object({
   // 30 messages per chat session per hour, 200 per IP per hour.
   CHAT_SESSION_HOURLY_MAX: z.coerce.number().int().positive().default(30),
   CHAT_IP_HOURLY_MAX: z.coerce.number().int().positive().default(200),
+  // Photos of a problem: per visitor and hour, and for all visitors a day (the
+  // photo model's 100 free calls a day also cover every message's language).
+  CHAT_PHOTO_HOURLY_MAX: z.coerce.number().int().positive().default(8),
+  CHAT_PHOTOS_PER_DAY: z.coerce.number().int().positive().default(40),
 
   // Admin login throttle: attempts per email+IP per window.
   LOGIN_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
@@ -273,6 +283,7 @@ function buildEnv() {
         SEMANTIC_CACHE_TTL_HOURS: process.env.SEMANTIC_CACHE_TTL_HOURS || undefined,
         SEMANTIC_CACHE_MIN_SIMILARITY: process.env.SEMANTIC_CACHE_MIN_SIMILARITY || undefined,
         GOOGLE_REVIEW_URL: process.env.GOOGLE_REVIEW_URL || undefined,
+        PUSH_PRIVATE_KEY: process.env.PUSH_PRIVATE_KEY || undefined,
         PRICES_ON_REQUEST: process.env.PRICES_ON_REQUEST || undefined,
         LANGFUSE_PUBLIC_KEY: process.env.LANGFUSE_PUBLIC_KEY || undefined,
         LANGFUSE_SECRET_KEY: process.env.LANGFUSE_SECRET_KEY || undefined,
@@ -283,6 +294,8 @@ function buildEnv() {
         NIGHTLY_JUDGE_SAMPLE: process.env.NIGHTLY_JUDGE_SAMPLE || undefined,
         CHAT_SESSION_HOURLY_MAX: process.env.CHAT_SESSION_HOURLY_MAX || undefined,
         CHAT_IP_HOURLY_MAX: process.env.CHAT_IP_HOURLY_MAX || undefined,
+        CHAT_PHOTO_HOURLY_MAX: process.env.CHAT_PHOTO_HOURLY_MAX || undefined,
+        CHAT_PHOTOS_PER_DAY: process.env.CHAT_PHOTOS_PER_DAY || undefined,
         LOGIN_MAX_ATTEMPTS: process.env.LOGIN_MAX_ATTEMPTS || undefined,
         LOGIN_WINDOW_MS: process.env.LOGIN_WINDOW_MS || undefined,
         LOGIN_ACCOUNT_HOURLY_MAX: process.env.LOGIN_ACCOUNT_HOURLY_MAX || undefined,
@@ -292,6 +305,7 @@ function buildEnv() {
         UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN || undefined,
         // Not `|| undefined`: an empty value switches the model off.
         PRODUCT_PHOTO_MODEL: process.env.PRODUCT_PHOTO_MODEL,
+        CHAT_PHOTO_MODELS: process.env.CHAT_PHOTO_MODELS,
         PROMPT_GUARD_MODEL: process.env.PROMPT_GUARD_MODEL,
         PROMPT_GUARD_THRESHOLD: process.env.PROMPT_GUARD_THRESHOLD || undefined,
         SAFEGUARD_MODEL: process.env.SAFEGUARD_MODEL,

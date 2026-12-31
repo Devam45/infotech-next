@@ -105,6 +105,9 @@ export async function PublicFooter() {
           </nav>
           <div className="flex flex-wrap items-center gap-x-5">
             <p>{interpolate(t.footer.rights, vars)}</p>
+            <Link href="/connect" className={LINK}>
+              {t.footer.connect}
+            </Link>
             <Link href="/privacy" className={LINK}>
               {t.footer.privacy}
             </Link>

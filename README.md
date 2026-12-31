@@ -20,14 +20,17 @@
 
 - **Ask the shop's assistant**: "a laptop for college under ₹50k" searches the live inventory semantically; "my printer shows offline" is answered from the shop's own guides (RAG), with sources shown.
 - **Leave a request in the chat**: buying interest becomes a lead and a repair becomes a ticket, each with a reference code and the consent notice; the owner is emailed at once.
+- **Show the problem**: a photo of a cracked screen or an error message gets the likely fault, the 3D machine opened at that part, and one tap to send it to the shop.
+- **Choose and compare**: the assistant asks a few questions with answers to tap, and puts products side by side in a table.
 - **Browse the shop**: inventory with price ranges (prices are confirmed in person), repair gallery, reviews, FAQs, live opening hours; WhatsApp and call are one tap away everywhere.
-- **Ask from your own AI app**: AI apps that support MCP can look up stock, shop hours and FAQs through the public, read-only MCP server at `/api/mcp` ([ADR-017](./docs/04-adr/ADR-017-public-mcp-server.md)).
+- **Ask from your own AI app**: AI apps that support MCP can look up stock, shop hours and FAQs through the public, read-only MCP server at `/api/mcp`; `/connect` shows customers how to add it ([ADR-017](./docs/04-adr/ADR-017-public-mcp-server.md)).
 - **Three languages, first-class**: the whole UI, plus AI translation of the owner's content and replies in the customer's language.
 
 **For the owner (admin, phone-first, installable on the home screen)**
 
 - **Inbox** of leads and repair tickets with statuses, **chat transcripts**, **insights** (conversion, languages, model health, answer ratings).
 - **Products, gallery, reviews, FAQs and shop settings**: phone, address, hours, brands; nothing about the shop is hardcoded.
+- **Alerts with a ready reply**: the owner's phone rings when a customer leaves a request, and a checked reply is waiting to be read, changed and sent.
 - **Photo to listing**: a photo of the product and its label fills in the new-product form; the owner checks it and adds price and stock.
 - **Copilot**: the owner asks in plain words; the AI proposes changes that only apply after approval, with an audit log.
 - **AI assistant on/off switch**: pausing it routes customers to WhatsApp or a call, with no model calls.
@@ -125,7 +128,7 @@ sequenceDiagram
   else
     R->>A: run turn
     A->>M: Prompt Guard screens the message
-    A->>M: agent call (tools: search_inventory, query_knowledge, create_lead, create_ticket)
+    A->>M: agent call (tools: search_inventory, query_knowledge, ask_choices, create_lead, create_ticket, check_repair_status)
     A->>D: tool calls: vector search, lead/ticket insert
     A->>M: safeguard screens the answer
     R-->>B: stream answer, product cards, sources

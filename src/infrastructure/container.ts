@@ -79,6 +79,8 @@ import { YouTubeVideoSearch } from "@/adapters/search/youtube/YouTubeVideoSearch
 import type { IInjectionGuard } from "@/ports/IInjectionGuard";
 import type { IProductPhotoReader } from "@/ports/IProductPhotoReader";
 import { LlmProductPhotoReader } from "@/adapters/product-photo/LlmProductPhotoReader";
+import type { IFaultPhotoReader } from "@/ports/IFaultPhotoReader";
+import { LlmFaultPhotoReader } from "@/adapters/fault-photo/LlmFaultPhotoReader";
 import type { IRepairRecordRepository, IWorkshopJobRepository } from "@/ports/IWorkshop";
 import { AgentOrchestrator } from "@/core/agent/AgentOrchestrator";
 import type { ILanguageDetector } from "@/ports/ILanguageDetector";
@@ -134,6 +136,12 @@ import { ProductImageService } from "@/core/services/ProductImageService";
 import { GalleryService } from "@/core/services/GalleryService";
 import { ShopSettingsService } from "@/core/services/ShopSettingsService";
 import { OwnerNotificationService } from "@/core/services/OwnerNotificationService";
+import type { IOwnerAlert, IPushDevices } from "@/ports/IOwnerAlert";
+import type { IReplyWriter } from "@/ports/IConversationIntelligence";
+import { WebPushAlert } from "@/adapters/push/WebPushAlert";
+import { SupabasePushDevices } from "@/adapters/repository/supabase/SupabasePushDevices";
+import { LlmReplyWriter } from "@/adapters/llm-tasks/LlmReplyWriter";
+import { runAfterResponse } from "@/infrastructure/after-response";
 import { ConversationService } from "@/core/services/ConversationService";
 
 import { env } from "@/infrastructure/env";
@@ -180,6 +188,10 @@ export interface Container {
   galleryService: GalleryService;
   shopSettingsService: ShopSettingsService;
   ownerNotifications: OwnerNotificationService;
+  /** Rings the owner's devices; null until PUSH_PRIVATE_KEY is set. */
+  ownerAlert: IOwnerAlert | null;
+  pushDevices: IPushDevices;
+  replyWriter: IReplyWriter;
   conversationService: ConversationService;
   analytics: AnalyticsService;
   semanticCache: SemanticCacheService;
@@ -243,6 +255,11 @@ export interface Container {
   mcpRateLimiter: IRateLimiter;
   /** Drafts a listing from product photos; null when PRODUCT_PHOTO_MODEL is empty. */
   productPhotoReader: IProductPhotoReader | null;
+  /** Reads a customer's photo of a problem; null when CHAT_PHOTO_MODELS is empty. */
+  faultPhotoReader: IFaultPhotoReader | null;
+  chatPhotoLimiter: IRateLimiter;
+  /** One count for all visitors. */
+  chatPhotoDayLimiter: IRateLimiter;
 }
 
 const HOUR_MS = 60 * 60_000;
@@ -333,7 +350,12 @@ function createChatModels() {
   ]);
   if (chatChain.length === 0)
     throw new Error("No usable chat model: check model specs and API keys");
-  const languageChain = chain([parseModelSpec(env.LANGUAGE_MODEL, "groq")]).concat(chatChain);
+  // The answers' own model last: reading the language with it would use up the
+  // free tokens the answer needs in the same minute.
+  const languageChain = chain([parseModelSpec(env.LANGUAGE_MODEL, "groq")]).concat(
+    chatChain.slice(1),
+    chatChain[0]!,
+  );
   const judgeChain = chain(parseModelList(env.JUDGE_MODELS, "groq")).concat(languageChain);
 
   const wrap = ([first, ...rest]: ChatModel[]) =>
@@ -352,6 +374,7 @@ function createChatModels() {
   const [photo] = env.PRODUCT_PHOTO_MODEL
     ? chain([parseModelSpec(env.PRODUCT_PHOTO_MODEL, "groq")])
     : [];
+  const chatPhotoChain = chain(parseModelList(env.CHAT_PHOTO_MODELS, "groq"));
   // Workshop (ADR-016 item 4): one setting reads and drafts, its first model also the chat's; another writes.
   const workshopChain = chain(parseModelList(env.WORKSHOP_MODELS, "groq"));
   const workshopWriterChain = chain(parseModelList(env.WORKSHOP_WRITER_MODELS, "google"));
@@ -366,6 +389,7 @@ function createChatModels() {
     guard: guard ?? null,
     safeguard: safeguard ?? null,
     photo: photo ?? null,
+    chatPhoto: chatPhotoChain.length > 0 ? wrap(chatPhotoChain) : null,
     workshop: workshopChain.length > 0 ? wrap(workshopChain) : null,
     workshopWriter: workshopWriterChain.length > 0 ? wrap(workshopWriterChain) : null,
     workshopVideo: workshopVideo ?? null,
@@ -398,6 +422,17 @@ function catalogue<T extends object>(repo: T, tag: string): T {
   return process.env.NEXT_RUNTIME === "nodejs" ? cachedRepository(repo, tag) : repo;
 }
 
+function createOwnerAlert(devices: IPushDevices): IOwnerAlert | null {
+  if (!env.PUSH_PRIVATE_KEY) return null;
+  try {
+    return new WebPushAlert(env.PUSH_PRIVATE_KEY, env.SITE_URL, devices);
+  } catch {
+    // Never the error itself: it could repeat the key.
+    logger.error("PUSH_PRIVATE_KEY is not a valid key; owner alerts are off");
+    return null;
+  }
+}
+
 function buildContainer(): Container {
   const productRepository = catalogue(new SupabaseProductRepository(), "products");
   const productImageRepository = catalogue(new SupabaseProductImageRepository(), "product-images");
@@ -412,6 +447,8 @@ function buildContainer(): Container {
 
   const shopSettingsService = new ShopSettingsService(new SupabaseShopSettingsRepository());
   const productImageService = new ProductImageService(productImageRepository, storageProvider);
+  const pushDevices = new SupabasePushDevices();
+  const ownerAlert = createOwnerAlert(pushDevices);
   const ownerNotifications = new OwnerNotificationService(
     emailProvider,
     () => shopSettingsService.get(),
@@ -420,6 +457,7 @@ function buildContainer(): Container {
       to: [...parseAdminEmails(env.OWNER_EMAIL)],
       siteUrl: env.SITE_URL,
     },
+    ownerAlert,
   );
 
   const models = createChatModels();
@@ -432,7 +470,11 @@ function buildContainer(): Container {
     tickets: ticketRepository,
     conversations: conversationRepository,
     productImages: productImageService,
-    notifier: ownerNotifications,
+    // The customer's answer doesn't wait for the owner's email and phone.
+    notifier: {
+      notifyLead: async (...of) => runAfterResponse(ownerNotifications.notifyLead(...of)),
+      notifyTicket: async (...of) => runAfterResponse(ownerNotifications.notifyTicket(...of)),
+    },
     audit: auditLog,
   });
   const faqRepository = catalogue(new SupabaseFaqRepository(), "faqs");
@@ -604,6 +646,9 @@ function buildContainer(): Container {
     auditLog,
     privacyRequests: new PrivacyRequestService(new SupabasePrivacyRepository(), auditLog),
     copilotModel: models.chat,
+    ownerAlert,
+    pushDevices,
+    replyWriter: new LlmReplyWriter(models.chat),
     knowledgeGapFinder: new LlmKnowledgeGapFinder(models.judge),
 
     languageDetector,
@@ -636,6 +681,9 @@ function buildContainer(): Container {
     loginRateLimiter: rateLimiter("login", env.LOGIN_MAX_ATTEMPTS, env.LOGIN_WINDOW_MS),
     accountLoginRateLimiter: rateLimiter("login-account", env.LOGIN_ACCOUNT_HOURLY_MAX, HOUR_MS),
     productPhotoReader: models.photo ? new LlmProductPhotoReader(models.photo) : null,
+    faultPhotoReader: models.chatPhoto ? new LlmFaultPhotoReader(models.chatPhoto) : null,
+    chatPhotoLimiter: rateLimiter("chat-photo", env.CHAT_PHOTO_HOURLY_MAX, HOUR_MS),
+    chatPhotoDayLimiter: rateLimiter("chat-photo-day", env.CHAT_PHOTOS_PER_DAY, DAY_MS),
     // shortcut: per instance, like the analytics beacons below; the MCP tools only
     // read cached public data. Move to rateLimiter() if someone hammers it.
     mcpRateLimiter: new InMemoryRateLimiter({

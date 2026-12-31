@@ -50,6 +50,16 @@ describe("toStoredMessages", () => {
     ]);
   });
 
+  it("keeps the questions a customer was asked to tap", () => {
+    const input = { questions: [{ question: "Which use?", options: ["College", "Gaming"] }] };
+    const parts = [{ type: "tool-ask_choices", input }];
+    const [stored] = toStoredMessages([{ role: "assistant", parts }], [], NOW);
+    expect(stored).toMatchObject({
+      content: "Which use? (College / Gaming)",
+      tools: ["ask_choices"],
+    });
+  });
+
   it("preserves timestamps of messages that were already stored", () => {
     const stored = toStoredMessages(
       [
