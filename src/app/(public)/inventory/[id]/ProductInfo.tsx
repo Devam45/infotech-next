@@ -50,7 +50,7 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
         {[...meta, product.model].filter(Boolean).join(", ")}
       </p>
 
-      <div className="surface mt-7 p-5 sm:p-8">
+      <div className="surface mt-7 p-5 sm:p-8 md:p-5 lg:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
           <p className="tabular font-display text-[clamp(1.375rem,1.2rem+0.8vw,1.875rem)]">
             {publicPriceLabel(product.priceMin, product.priceMax, locale, {
@@ -67,12 +67,12 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
             ? interpolate(t.product.priceNote, { owner })
             : interpolate(t.product.outOfStockNote, { owner })}
         </p>
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-2.5">
           <a
             href={whatsappUrl(shop.phone_mobile, waMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-wa sm:col-span-2"
+            className="btn btn-wa col-span-full"
           >
             <MessageCircle aria-hidden="true" />
             {t.product.whatsapp}
@@ -103,7 +103,7 @@ export function ProductInfo({ product }: { product: ProductInfoData }) {
         </a>
       </div>
 
-      <ul className="mt-7 grid gap-x-6 gap-y-2.5 sm:grid-cols-3">
+      <ul className="mt-7 grid gap-x-6 gap-y-2.5 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
         {t.product.trust.map((item) => (
           <li key={item} className="flex items-start gap-2">
             <Check className="mt-1 h-5 w-5 shrink-0 text-ok" aria-hidden="true" />

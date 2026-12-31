@@ -57,6 +57,7 @@ export const en = {
 
   common: {
     photoOnRequest: "Photo on request",
+    samplePicture: "Sample picture",
     skipToContent: "Skip to content",
     logoAlt: "{shop} logo",
     loading: "Loading…",
@@ -239,7 +240,6 @@ export const en = {
     product: {
       view: "View details",
       ask: "Ask about this",
-      noImage: "No photo yet",
     },
     capture: {
       leadTitle: "Request sent to {owner}",
@@ -468,6 +468,10 @@ export const en = {
     bestMatches: "Best matches for “{query}”",
     refurbished: "Refurbished",
     pagination: "Inventory pages",
+    more: {
+      title: "Also at the shop",
+      body: "Not listed online yet. Choose one to ask what is in stock today, or what we can order for you. The pictures are samples.",
+    },
     empty: {
       titleQuery: "Nothing matched “{query}”",
       titleFilters: "Nothing matched your filters",

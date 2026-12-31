@@ -3,13 +3,13 @@
 /** One thing from the shop, opened: what it is, and everything you can do about it. */
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronLeft, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { interpolate, publicPriceLabel } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useChatController } from "@/components/public/chat/ChatProvider";
+import { ProductPicture } from "@/components/public/ProductPicture";
 import { telUrl, whatsappUrl } from "@/lib/shop";
 import type { WalkItem } from "./walk-stops";
 
@@ -78,32 +78,34 @@ export function ItemBoard({
         {item.name}
       </h3>
 
-      {product?.imageUrl && (
-        <div className="relative mt-4 aspect-[2/1] max-h-[24svh] w-full overflow-hidden rounded-xl bg-sheet narrow:order-1">
-          <Image
-            src={product.imageUrl}
-            alt={item.name}
-            fill
-            sizes="(min-width: 768px) 480px, 100vw"
-            className="object-cover"
-          />
-        </div>
-      )}
-
       {product ? (
         <>
-          <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-bold">
-            <span>{t.product.condition[product.condition]}</span>
-            <span className={product.inStock ? "text-ok" : "text-danger"}>
-              {product.inStock ? t.common.inStock : t.common.outOfStock}
-            </span>
-            <span>
-              {publicPriceLabel(product.priceMin, product.priceMax, locale, {
-                onRequest: t.common.priceOnRequest,
-                approx: t.common.approxPrice,
-              })}
-            </span>
-          </p>
+          {/* Side by side, so the buttons stay in view on a low screen. */}
+          <div className="mt-4 flex items-center gap-4 narrow:contents">
+            {(product.imageUrl || product.sampleUrl) && (
+              <div className="relative aspect-[4/3] w-1/2 shrink-0 overflow-hidden rounded-xl bg-sheet narrow:order-1 narrow:mt-4 narrow:w-full">
+                <ProductPicture
+                  photo={product.imageUrl}
+                  sample={product.sampleUrl}
+                  title={item.name}
+                  brand={product.brand ?? item.name}
+                  sizes="(min-width: 768px) 240px, 100vw"
+                />
+              </div>
+            )}
+            <p className="flex flex-col gap-1 font-bold narrow:mt-3 narrow:flex-row narrow:flex-wrap narrow:gap-x-4">
+              <span>{t.product.condition[product.condition]}</span>
+              <span className={product.inStock ? "text-ok" : "text-danger"}>
+                {product.inStock ? t.common.inStock : t.common.outOfStock}
+              </span>
+              <span>
+                {publicPriceLabel(product.priceMin, product.priceMax, locale, {
+                  onRequest: t.common.priceOnRequest,
+                  approx: t.common.approxPrice,
+                })}
+              </span>
+            </p>
+          </div>
           {product.keySpecs.length > 0 && (
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 narrow:order-1">
               {product.keySpecs.map(([key, value]) => (

@@ -1,6 +1,6 @@
 /**
- * A product without a photo: its brand on a quiet plate, with "Photo on
- * request" — never a stand-in image. Every brand gets the same plate.
+ * A product without any picture: its brand on a quiet plate, with "Photo on
+ * request". Every brand gets the same plate.
  */
 
 import { Camera } from "lucide-react";

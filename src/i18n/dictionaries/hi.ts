@@ -52,6 +52,7 @@ export const hi: Dictionary = {
 
   common: {
     photoOnRequest: "फ़ोटो माँगने पर",
+    samplePicture: "नमूना तस्वीर",
     skipToContent: "मुख्य सामग्री पर जाएँ",
     logoAlt: "{shop} का लोगो",
     loading: "लोड हो रहा है…",
@@ -233,7 +234,6 @@ export const hi: Dictionary = {
     product: {
       view: "डिटेल देखें",
       ask: "इसके बारे में पूछें",
-      noImage: "अभी फ़ोटो नहीं",
     },
     capture: {
       leadTitle: "रिक्वेस्ट {owner} को भेज दी गई",
@@ -456,6 +456,10 @@ export const hi: Dictionary = {
     bestMatches: "“{query}” के लिए सबसे अच्छे नतीजे",
     refurbished: "रीफ़र्बिश्ड",
     pagination: "प्रोडक्ट पेज",
+    more: {
+      title: "दुकान में ये भी",
+      body: "ये अभी ऑनलाइन लिस्ट में नहीं हैं। कोई एक चुनकर पूछें कि आज क्या स्टॉक में है या हम क्या मँगवा सकते हैं। तस्वीरें नमूने के लिए हैं।",
+    },
     empty: {
       titleQuery: "“{query}” से कुछ मेल नहीं खाया",
       titleFilters: "आपके फ़िल्टर से कुछ मेल नहीं खाया",

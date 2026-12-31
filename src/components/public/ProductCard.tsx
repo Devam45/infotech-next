@@ -6,7 +6,6 @@
  * button sits above that link.
  */
 
-import Image from "next/image";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import type { ProductCardData } from "./product-card-data";
@@ -15,7 +14,7 @@ import { interpolate, publicPriceLabel } from "@/i18n/format";
 import { useChatController } from "@/components/public/chat/ChatProvider";
 import { cn } from "@/lib/utils";
 import { productTitle } from "@/lib/product-title";
-import { PhotoPlate } from "@/components/public/PhotoPlate";
+import { ProductPicture } from "@/components/public/ProductPicture";
 
 export function ProductCard({
   product,
@@ -44,21 +43,18 @@ export function ProductCard({
       <div
         className={cn(
           "relative overflow-hidden bg-sheet sm:aspect-[4/3]",
-          product.imageUrl ? "aspect-[4/3]" : "aspect-[5/2]",
+          product.imageUrl || product.sampleUrl ? "aspect-[4/3]" : "aspect-[5/2]",
         )}
       >
-        {product.imageUrl ? (
-          <Image
-            src={product.imageUrl}
-            alt={title}
-            fill
-            priority={priority}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <PhotoPlate brand={brand} label={t.common.photoOnRequest} />
-        )}
+        <ProductPicture
+          photo={product.imageUrl}
+          sample={product.sampleUrl}
+          title={title}
+          brand={brand}
+          priority={priority}
+          className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
       </div>
 
       <div className="flex flex-1 flex-col p-5">

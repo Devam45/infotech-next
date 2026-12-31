@@ -9,6 +9,8 @@ import { toProductCardData } from "@/components/public/product-card-data";
 import { InventoryFilters } from "./InventoryFilters";
 import { InventoryPagination } from "./InventoryPagination";
 import { EmptyState } from "./EmptyState";
+import { MoreAtTheShop } from "./MoreAtTheShop";
+import { categorySample } from "@/lib/sample-pictures";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
 export async function generateMetadata() {
@@ -120,6 +122,17 @@ export default async function InventoryPage(props: PageProps) {
     .filter((c) => listedCategories.has(c.id) || c.slug === categorySlug)
     .map((c) => ({ slug: c.slug, label: t.categories[c.slug] ?? c.name }));
 
+  const slugs = new Map(categories.map((c) => [c.id, c.slug]));
+  // What the shop also sells, for someone who read the whole list and found nothing.
+  const tiles = categories
+    .filter((c) => !listedCategories.has(c.id))
+    .map((c) => ({
+      slug: c.slug,
+      label: t.categories[c.slug] ?? c.name,
+      picture: categorySample(c.slug),
+    }))
+    .filter((c): c is typeof c & { picture: string } => c.picture !== null);
+
   const countLabel =
     listing.total === 1
       ? t.inventory.countOne
@@ -172,7 +185,11 @@ export default async function InventoryPage(props: PageProps) {
               {listing.products.map((product, index) => (
                 <ProductCard
                   key={product.id}
-                  product={toProductCardData(product, imageUrls[product.id] ?? null)}
+                  product={toProductCardData(
+                    product,
+                    imageUrls[product.id] ?? null,
+                    slugs.get(product.category_id ?? ""),
+                  )}
                   priority={index < 2}
                 />
               ))}
@@ -182,6 +199,7 @@ export default async function InventoryPage(props: PageProps) {
         ) : (
           <EmptyState searchTerm={query} />
         )}
+        {!query && !isFiltered && page >= totalPages && <MoreAtTheShop tiles={tiles} />}
       </InventoryFilters>
     </>
   );

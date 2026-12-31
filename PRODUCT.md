@@ -41,7 +41,8 @@ A real, family-run neighbourhood computer shop (since 2010) whose assistant sear
 
 - Real product photos: only one product (Acer Nitro V 15, 2 images). One repair-gallery entry. Real reviews in the database.
 - Real shop photos (supplied 2026-11-05, in `public/photos`): the signboard, the counter, the shelves, the board on the lane.
-- **Absent, must not be fabricated:** photographs of the repair bench, Rahul, or products without uploaded images.
+- **Absent, must not be fabricated:** photographs of the repair bench or Rahul.
+- Products without uploaded photos show a labelled sample picture (Devam, 2026-12-31) until the real photo is uploaded.
 
 ## Product Principles
 

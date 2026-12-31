@@ -85,7 +85,7 @@ export default async function HomePage() {
   );
   const forWalk: ShelfProduct[] = shelf.map(({ slug, product }) => ({
     slug,
-    product: toProductCardData(product, images[product.id] ?? null),
+    product: toProductCardData(product, images[product.id] ?? null, slug),
   }));
   const perBrand: Record<string, number> = {};
   for (const { product } of shelf) {

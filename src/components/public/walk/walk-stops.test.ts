@@ -19,6 +19,7 @@ function product(id: string, over: Partial<ProductCardData> = {}): ProductCardDa
     priceMax: null,
     keySpecs: [["RAM", "8GB"]],
     imageUrl: null,
+    sampleUrl: null,
     ...over,
   };
 }
