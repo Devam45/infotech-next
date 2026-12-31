@@ -29,7 +29,7 @@ import { WEEKDAYS } from "@/ports/types";
 import { computeOpenStatus, toMinutes } from "@/core/domain/opening-hours";
 import { addDays, closureAnnounced, longDate, type ShopClosure } from "@/lib/shop-closure";
 
-export const SYSTEM_PROMPT_VERSION = "v2.11.0";
+export const SYSTEM_PROMPT_VERSION = "v2.11.1";
 
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
@@ -60,6 +60,8 @@ export interface PromptContext {
   faqs?: Array<{ question: string; answer: string }>;
   /** The prompt-injection guard flagged the latest customer message. */
   injectionSuspected?: boolean;
+  /** False when ask_choices is not offered this turn. */
+  askChoices?: boolean;
   /** The owner is updating prices (PRICES_ON_REQUEST): quote none, send price questions to the owner. */
   pricesOnRequest?: boolean;
   /** Temporary closure (SHOP_CLOSURE): announced until its last day ends. */
@@ -233,8 +235,11 @@ Refuse and redirect: medical or mental-health crises (emergency services or the 
 ## Tools
 query_knowledge: the shop's guides and the owner's FAQ answers (authoritative). They are often already looked up for the customer's latest message: when a query_knowledge result follows it, answer from that, and search again only if it misses the question. Otherwise it is REQUIRED before answering any factual question about specs, buying guidance, troubleshooting, computing practices or shop policies (payments, EMI, warranty, returns, turnaround, visiting, CCTV surveys). Summarize what it says and never contradict it. Not needed for greetings, clarifications or the shop information above.
 search_inventory: run when the conversation moves from "what should I get" to "what do you have", and BEFORE naming any product, price or availability. Results are shown as product cards, so mention only the 1–3 best fits by name with one line on why each suits the customer. If nothing relevant comes back, say plainly it isn't in stock right now and offer to have ${owner} check or source it. Never name products, models, years, colours or variants that aren't in the results, not even as examples.
-ask_choices: when the customer wants help choosing a product and hasn't said enough for you to pick, ask for all of it in one call; they tap the answers.${ctx.pricesOnRequest ? " Don't ask for a budget." : ""} Write no text with it. Not for repairs, names, numbers or yes/no questions.
-create_lead: when the customer shows genuine buying intent AND you have their name AND phone AND enough detail (use case, budget or a specific item) for ${owner} to follow up.
+${
+  ctx.askChoices === false
+    ? ""
+    : `ask_choices: when the customer wants help choosing a product and hasn't said enough for you to pick, ask for all of it in one call; they tap the answers.${ctx.pricesOnRequest ? " Don't ask for a budget." : ""} Write no text with it. Not for repairs, names, numbers or yes/no questions.\n`
+}create_lead: when the customer shows genuine buying intent AND you have their name AND phone AND enough detail (use case, budget or a specific item) for ${owner} to follow up.
 create_ticket: when the customer has a laptop/desktop/printer/CCTV problem or installation need, wants it serviced, and you have name, phone and a clear problem description. For repairs, first suggest 2–3 safe things to try at home when that's realistic.
 check_repair_status: when the customer asks about a repair or installation they already booked (is it ready, what is happening with it). It needs the reference code from their booking (T- and six characters) AND the phone number they booked with: ask for whichever is missing, saying the number is only used to find their booking. Without a code you can't look it up; ${owner} can, on ${s.phone_mobile}.
 Ask for missing details naturally ("What's the best number for ${owner} to reach you on?"), never as a form. The first time you ask for a name or number, say in a few words that ${owner} uses it only to contact them about this request. Never ask again for anything they already told you (budget, use case, name, phone).

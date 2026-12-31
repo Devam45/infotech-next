@@ -53,6 +53,7 @@ const LanguageResponseSchema = z.object({
   confidence: z.number().min(0).max(1),
   romanized: z.boolean(),
   repair: z.enum(["none", ...REPAIR_KEYS]),
+  need: z.enum(["stock", "choosing", "other"]),
 });
 
 /**
@@ -81,6 +82,11 @@ romanized: true when the message is Hindi or Marathi written in English (Latin) 
 repair: the one repair from this list that fits, when the customer describes a fault, or wants this repair or installation done:
 ${repairListText()}
 "none" for everything else: buying or comparing products, technical questions, prices, shop hours or policies, the status of a booked repair, greetings, and any device not in the list (phones, tablets, TVs, MacBooks, household appliances). "none" too when it is unclear what is wrong.
+
+need: what the customer wants from this message:
+- "stock": what the shop itself has or charges: whether it has something, what a product or service costs, or anything about a product they name or want compared
+- "choosing": wants to buy something or be helped to pick it, and asks nothing more exact than that
+- "other": everything else, including a question about specs or what to look for ("how much RAM do I need?"), an answer to something they were asked, faults, repairs, and the shop's hours or policies
 
 For empty, numeric-only, or single-emoji input return { language: "en", confidence: 0 }.
 

@@ -212,6 +212,18 @@ describe("ToolDispatcher.guidesFor (looked up before the model starts)", () => {
     expect(await dispatcher.guidesFor("thanks!", Promise.resolve("en"))).toBeNull();
   });
 
+  // The turn waits for the language anyway; counted here, a slow classifier
+  // cost the customer the guide too.
+  it("doesn't count the wait for the language against the lookup", async () => {
+    const { dispatcher } = makeDeps({ searchResults: () => [knowledgeMatch("a", 0.8)] });
+    vi.useFakeTimers();
+    const language = new Promise<"en">((resolve) => setTimeout(resolve, 5_000, "en"));
+    const found = dispatcher.guidesFor("ssd vs hdd", language);
+    await vi.advanceTimersByTimeAsync(5_000);
+    vi.useRealTimers();
+    expect((await found)?.chunks).toHaveLength(1);
+  });
+
   it("never holds up or breaks the answer", async () => {
     const { deps, dispatcher } = makeDeps();
     deps.embeddings.embed.mockRejectedValueOnce(new Error("quota"));

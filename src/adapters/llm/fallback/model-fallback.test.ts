@@ -95,6 +95,18 @@ describe("withModelFallback", () => {
     expect(await streamToText(withModelFallback(primary, [backup]))).toBe("recovered");
   });
 
+  it("fails over when a model thinks first and then fails (rejected tool call)", async () => {
+    const primary = streamingModel("primary", [
+      { type: "stream-start", warnings: [] },
+      { type: "reasoning-start", id: "r" },
+      { type: "reasoning-delta", id: "r", delta: "I should ask…" },
+      { type: "error", error: new Error("tool call validation failed") },
+    ]);
+    const backup = streamingModel("backup", textStream("recovered"));
+
+    expect(await streamToText(withModelFallback(primary, [backup]))).toBe("recovered");
+  });
+
   it("does not fail over once content has started flowing", async () => {
     const primary = streamingModel("primary", [
       { type: "stream-start", warnings: [] },

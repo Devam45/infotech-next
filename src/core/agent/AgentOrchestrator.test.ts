@@ -366,6 +366,31 @@ describe("AgentOrchestrator — looked up before the model starts", () => {
     expect(JSON.stringify(sent[2])).toContain("Dust in the fan makes a laptop run hot.");
   });
 
+  // With the guides in front of it, the model took them for all the shop knows
+  // and said it had no price, though one was listed (2026-12-31).
+  it("leaves the guides out when the message is about the shop's stock or prices", async () => {
+    const { orchestrator, params } = setup({
+      guides,
+      detect: { language: "en", confidence: 1, need: "stock" },
+    });
+    const out = await orchestrator.process({ messages: hot, conversationId: null });
+    expect((params().messages as ModelMessage[]).map((one) => one.role)).toEqual(["user"]);
+    expect(out).toBeDefined();
+  });
+
+  // "Which processor should I look for?" got three questions back, no answer.
+  it.each([
+    ["other", false],
+    ["stock", false],
+    ["choosing", true],
+    [undefined, true],
+  ] as const)("need %s: offers the questions to tap: %s", async (need, offered) => {
+    const { orchestrator, params } = setup({ detect: { language: "en", confidence: 1, need } });
+    await orchestrator.process({ messages: hot, conversationId: null });
+    expect((params().activeTools as string[]).includes("ask_choices")).toBe(offered);
+    expect((params().system as string).includes("ask_choices")).toBe(offered);
+  });
+
   it("drops the guides once the stock was searched: the answer is about the products", async () => {
     const { orchestrator, params } = setup({ guides });
     await orchestrator.process({ messages: hot, conversationId: null });

@@ -303,9 +303,17 @@ export class AgentOrchestrator {
       shopPhone: settings.phone_mobile,
       owner: settings.owner_name.split(" ")[0],
     });
+    // Questions to tap are for someone who is choosing: offered with any other
+    // message, the model asked them instead of answering.
+    const askChoices = !detected.need || detected.need === "choosing";
     const allowedTools = (Object.keys(tools) as AgentToolName[]).filter(
-      (name) => !injectionSuspected || !WRITE_TOOLS.includes(name),
+      (name) =>
+        (!injectionSuspected || !WRITE_TOOLS.includes(name)) &&
+        (askChoices || name !== "ask_choices"),
     );
+    // No guide knows the stock or its prices, and with guides already there the
+    // model answered from them that it had none.
+    if (detected.need === "stock") guides = null;
 
     try {
       const window = windowMessages(
@@ -335,6 +343,7 @@ export class AgentOrchestrator {
         romanized: language.romanized,
         faqs,
         injectionSuspected,
+        askChoices,
         pricesOnRequest: request.pricesOnRequest,
         closure: request.closure,
       });

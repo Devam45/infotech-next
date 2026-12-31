@@ -157,8 +157,11 @@ export class ToolDispatcher {
   ): Promise<QueryKnowledgeResult | null> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const look = Promise.all([this.deps.embeddings.embed(text), language]).then(
-        ([vector, lang]) => this.passages(vector, lang, GUIDES_THRESHOLD, context),
+      const embedding = this.deps.embeddings.embed(text);
+      embedding.catch(() => undefined); // it may fail before it is read below
+      const lang = await language;
+      const look = embedding.then((vector) =>
+        this.passages(vector, lang, GUIDES_THRESHOLD, context),
       );
       const late = new Promise<null>((resolve) => {
         timer = setTimeout(resolve, GUIDES_TIMEOUT_MS, null);

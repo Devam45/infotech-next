@@ -93,8 +93,9 @@ export const AskChoicesParamsSchema = z.object({
         options: z
           .array(z.string().min(1).max(40))
           .min(2)
-          .max(4)
-          .describe("Answers to tap, a few words each. No 'other': the page adds it."),
+          // Room above the four asked for: over the limit the provider refuses the whole reply.
+          .max(8)
+          .describe("Two to four answers to tap, a few words each. No 'other': the page adds it."),
       }),
     )
     .min(1)

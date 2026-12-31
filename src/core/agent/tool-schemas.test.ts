@@ -366,10 +366,13 @@ describe("ask_choices parameters", () => {
   const schema = toolParameterSchemas.ask_choices;
   const question = { question: "What will you use it for?", options: ["College", "Gaming"] };
 
-  it("takes one to three questions with two to four answers each", () => {
+  it("takes one to three questions with at least two answers each", () => {
     expect(schema.safeParse({ questions: [question] }).success).toBe(true);
     expect(schema.safeParse({ questions: [] }).success).toBe(false);
     expect(schema.safeParse({ questions: Array(4).fill(question) }).success).toBe(false);
+    // Groq refuses the whole reply over one answer too many (2026-12-31).
+    const five = { ...question, options: ["Dell", "HP", "Lenovo", "Acer", "Any"] };
+    expect(schema.safeParse({ questions: [five] }).success).toBe(true);
     const one = { ...question, options: ["College"] };
     expect(schema.safeParse({ questions: [one] }).success).toBe(false);
   });

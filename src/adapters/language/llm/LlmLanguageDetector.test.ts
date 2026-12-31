@@ -127,6 +127,21 @@ describe("LlmLanguageDetector — happy path", () => {
     expect(generate.mock.calls[0]![0].system).toContain("romanized: true when");
   });
 
+  it("passes on what the message needs, asked in the same call", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1, need: "stock" });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    expect(await detector.detect("Is the HP Pavilion in stock?")).toMatchObject({ need: "stock" });
+    expect(generate).toHaveBeenCalledTimes(1);
+    const { system, schema } = generate.mock.calls[0]![0];
+    expect(system).toContain("need:");
+    // Groq refuses schemas with optional fields.
+    expect(z.toJSONSchema(schema).required).toContain("need");
+  });
+
   it("passes the LLM's Marathi classification through", async () => {
     const generate = makeFakeGenerate({ language: "mr", confidence: 0.91 });
     const detector = new LlmLanguageDetector(
