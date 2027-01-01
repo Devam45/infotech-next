@@ -31,6 +31,7 @@ export function contentSecurityPolicy({ nonce } = {}) {
     "font-src 'self' data:",
     `connect-src 'self' ${supabase} ${supabase.replace(/^https/, "wss")}${preview ? " https://vercel.live wss://ws-us3.pusher.com" : ""}`,
     `frame-src https://www.google.com${preview ? " https://vercel.live" : ""}`,
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

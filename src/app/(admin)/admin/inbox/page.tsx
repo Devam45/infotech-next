@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Conversation, LeadStatus, Ticket, TicketStatus } from "@/ports/types";
 import { TabSwitcher, inboxHref, type InboxView } from "./TabSwitcher";
+import { AlertSwitch } from "./AlertSwitch";
 import { LeadCard } from "./LeadCard";
 import { TicketCard } from "./TicketCard";
 import { UndoProvider } from "./UndoBar";
@@ -15,7 +16,7 @@ import { UndoProvider } from "./UndoBar";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  searchParams: Promise<{ tab?: string; view?: string; q?: string }>;
+  searchParams: Promise<{ tab?: string; view?: string; q?: string; reply?: string }>;
 }
 
 const LEAD_STATUSES: Record<InboxView, LeadStatus[]> = {
@@ -76,6 +77,7 @@ export default async function InboxPage(props: PageProps) {
           <h1 className="font-display text-2xl font-bold">{ib.title}</h1>
           <p className="text-sm text-muted-foreground">{ib.subtitle}</p>
         </div>
+        {container.ownerAlert && <AlertSwitch publicKey={container.ownerAlert.publicKey} />}
         <TabSwitcher
           active={tab}
           view={view}
@@ -112,7 +114,12 @@ export default async function InboxPage(props: PageProps) {
         ) : tab === "leads" ? (
           <div className="space-y-3">
             {leads.map((lead) => (
-              <LeadCard key={lead.id} lead={lead} conversation={convo(lead.conversation_id)} />
+              <LeadCard
+                key={lead.id}
+                lead={lead}
+                replyNow={lead.id === searchParams.reply}
+                conversation={convo(lead.conversation_id)}
+              />
             ))}
           </div>
         ) : (
@@ -122,6 +129,7 @@ export default async function InboxPage(props: PageProps) {
               <TicketCard
                 key={ticket.id}
                 ticket={ticket}
+                replyNow={ticket.id === searchParams.reply}
                 conversation={convo(ticket.conversation_id)}
                 reviewUrl={env.GOOGLE_REVIEW_URL}
               />

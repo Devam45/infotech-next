@@ -19,8 +19,6 @@ import {
   createUIMessageStreamResponse,
   generateObject,
   hasToolCall,
-  smoothStream,
-  stepCountIs,
   streamText,
   tool,
   type LanguageModel,
@@ -31,8 +29,11 @@ import {
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import {
-  MAX_AGENT_STEPS,
+  CHAT_CALL,
   OrchestratorUnavailableError,
+  TURN_ENDS,
+  withAhead,
+  writeAhead,
   type AgentOrchestrator,
   type AgentReply,
   type CollectedReply,
@@ -40,20 +41,20 @@ import {
   type PreparedTurn,
   type ProcessRequest,
 } from "../AgentOrchestrator";
+import { replyText } from "../reply-text";
 import { SYSTEM_PROMPT_VERSION } from "../system-prompt";
 
-export const MULTI_AGENT_VERSION = "multi-v1.1.0";
+export const MULTI_AGENT_VERSION = "multi-v1.2.0";
 export const TRANSFER_TOOL = "transfer_to_specialist";
 
-type ToolName =
-  "query_knowledge" | "search_inventory" | "create_lead" | "create_ticket" | "check_repair_status";
+type ToolName = keyof PreparedTurn["tools"];
 
 export const SPECIALISTS = {
   sales: {
     title: "Sales advisor",
     focus:
       "helping customers choose and buy laptops, desktops, printers and accessories from our stock, and capturing a lead so the owner can follow up",
-    tools: ["search_inventory", "query_knowledge", "create_lead"] as ToolName[],
+    tools: ["search_inventory", "query_knowledge", "ask_choices", "create_lead"] as ToolName[],
   },
   repair: {
     title: "Repair diagnostician",
@@ -162,7 +163,7 @@ export class MultiAgentOrchestrator {
     const path: SpecialistId[] = [first];
 
     const runSpecialists = async (
-      emit: (result: ReturnType<typeof streamText>, index: number) => void,
+      emit: (result: ReturnType<typeof streamText>) => void,
     ): Promise<CollectedReply> => {
       let messages = prepared.modelMessages;
       let current: SpecialistId = first;
@@ -195,12 +196,10 @@ export class MultiAgentOrchestrator {
           system: specialistSystem(prepared.system, current),
           messages,
           tools: specialistTools,
-          stopWhen: canTransfer
-            ? [stepCountIs(MAX_AGENT_STEPS), hasToolCall(TRANSFER_TOOL)]
-            : stepCountIs(MAX_AGENT_STEPS),
+          stopWhen: canTransfer ? [...TURN_ENDS, hasToolCall(TRANSFER_TOOL)] : TURN_ENDS,
+          ...CHAT_CALL,
           maxRetries: 0,
           abortSignal: request.abortSignal,
-          experimental_transform: smoothStream({ chunking: "word" }),
           telemetry: { functionId: `chat.turn.${current}` },
           ...(request.metrics && {
             onChunk: request.metrics.onChunk,
@@ -209,10 +208,10 @@ export class MultiAgentOrchestrator {
             onAbort: request.metrics.onAbort,
           }),
         });
-        emit(result, hop);
+        emit(result);
 
         const steps = await result.steps;
-        texts.push(await result.text);
+        texts.push(replyText(await result.text, steps));
         for (const s of steps) for (const c of s.toolCalls) tools.push(c.toolName);
         for (const s of steps)
           for (const r of s.toolResults)
@@ -229,11 +228,11 @@ export class MultiAgentOrchestrator {
         current = target;
         path.push(target);
       }
-      return {
+      return withAhead(prepared.ahead, {
         text: texts.filter(Boolean).join("\n\n"),
-        tools: [...new Set(tools.filter((t) => t !== TRANSFER_TOOL))],
+        tools: tools.filter((t) => t !== TRANSFER_TOOL),
         toolResults,
-      };
+      });
     };
 
     const reply: AgentReply = {
@@ -245,10 +244,12 @@ export class MultiAgentOrchestrator {
             onEnd: options.onEnd,
             onError: options.onError,
             execute: async ({ writer }: { writer: UIMessageStreamWriter }) => {
-              await runSpecialists((result, index) =>
+              writer.write({ type: "start" });
+              writeAhead(writer, prepared.ahead);
+              await runSpecialists((result) =>
                 writer.merge(
                   result.toUIMessageStream({
-                    sendStart: index === 0,
+                    sendStart: false,
                     sendFinish: false,
                     sendReasoning: options.sendReasoning ?? false,
                     onError: options.onError,

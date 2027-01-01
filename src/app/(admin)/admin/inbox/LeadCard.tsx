@@ -23,9 +23,11 @@ function stringify(v: unknown): string {
 
 export function LeadCard({
   lead,
+  replyNow = false,
   conversation,
 }: {
   lead: Lead;
+  replyNow?: boolean;
   conversation: Conversation | null;
 }) {
   const { t } = useI18n();
@@ -40,6 +42,8 @@ export function LeadCard({
   return (
     <InboxCard
       id={lead.id}
+      record="lead"
+      replyNow={replyNow}
       customerName={lead.customer_name}
       customerPhone={lead.customer_phone}
       createdAt={lead.created_at}

@@ -15,6 +15,7 @@
 import type { IConversationRepository } from "@/ports/IRepository";
 import type { Conversation } from "@/ports/types";
 import type { SupportedLanguage } from "@/ports/ILanguageDetector";
+import { messageText } from "@/core/agent/reply-text";
 import { logger } from "@/lib/logger";
 
 export interface StoredMessage {
@@ -27,7 +28,7 @@ export interface StoredMessage {
 /** Minimal structural view of an AI SDK UIMessage. */
 export interface UIMessageLike {
   role: string;
-  parts?: ReadonlyArray<{ type: string; text?: string }>;
+  parts?: ReadonlyArray<{ type: string; text?: string; input?: unknown }>;
 }
 
 export class ConversationService {
@@ -121,11 +122,7 @@ export function toStoredMessages(
   for (const m of messages) {
     if (m.role !== "user" && m.role !== "assistant") continue;
     const parts = m.parts ?? [];
-    const content = parts
-      .filter((p) => p.type === "text" && typeof p.text === "string")
-      .map((p) => p.text!.trim())
-      .filter(Boolean)
-      .join("\n\n");
+    const content = messageText(parts);
     const tools = [
       ...new Set(parts.filter((p) => p.type.startsWith("tool-")).map((p) => p.type.slice(5))),
     ];

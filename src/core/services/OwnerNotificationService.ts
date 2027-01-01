@@ -1,6 +1,6 @@
 /**
- * OwnerNotificationService — emails the shop owner when the assistant
- * captures a lead or repair ticket.
+ * OwnerNotificationService — emails the shop owner and rings their phone when
+ * the assistant captures a lead or repair ticket.
  *
  * Guarantees (acceptance criteria E):
  *   - Includes customer name, tap-to-call + WhatsApp links, a summary,
@@ -11,6 +11,7 @@
  */
 
 import type { IEmailProvider } from "@/ports/IEmailProvider";
+import type { IOwnerAlert } from "@/ports/IOwnerAlert";
 import type { Conversation, Lead, ShopSettings, Ticket } from "@/ports/types";
 import { logger } from "@/lib/logger";
 
@@ -34,9 +35,12 @@ export class OwnerNotificationService {
     private readonly email: IEmailProvider,
     private readonly getSettings: () => Promise<ShopSettings>,
     private readonly config: OwnerNotificationConfig,
+    /** Null until alerts are set up. */
+    private readonly alert: Pick<IOwnerAlert, "ring"> | null = null,
   ) {}
 
   async notifyLead(lead: Lead, conversation: Conversation | null): Promise<boolean> {
+    const rung = this.alert?.ring();
     const settings = await this.safeSettings();
     const rows: Array<[string, string]> = [
       ["Looking for", lead.intent ?? "—"],
@@ -46,7 +50,7 @@ export class OwnerNotificationService {
     ];
     if (lead.notes) rows.push(["Notes", lead.notes]);
 
-    return this.send({
+    const sent = await this.send({
       subject: `New lead: ${lead.customer_name} — ${lead.intent ?? "product enquiry"}`,
       heading: "New sales lead from the website assistant",
       customerName: lead.customer_name,
@@ -54,12 +58,15 @@ export class OwnerNotificationService {
       createdAt: lead.created_at,
       rows,
       conversation,
-      adminPath: "/admin/inbox?tab=leads",
+      adminPath: `/admin/inbox?tab=leads&reply=${lead.id}#item-${lead.id}`,
       settings,
     });
+    await rung;
+    return sent;
   }
 
   async notifyTicket(ticket: Ticket, conversation: Conversation | null): Promise<boolean> {
+    const rung = this.alert?.ring();
     const settings = await this.safeSettings();
     const kind = ticket.is_installation ? "installation" : "repair";
     const rows: Array<[string, string]> = [
@@ -69,7 +76,7 @@ export class OwnerNotificationService {
     ];
     if (ticket.preferred_time) rows.push(["Preferred time", ticket.preferred_time]);
 
-    return this.send({
+    const sent = await this.send({
       subject: `New ${kind} ticket: ${ticket.customer_name} — ${ticket.device_type}${
         ticket.urgency === "high" ? " (URGENT)" : ""
       }`,
@@ -79,9 +86,11 @@ export class OwnerNotificationService {
       createdAt: ticket.created_at,
       rows,
       conversation,
-      adminPath: "/admin/inbox?tab=tickets",
+      adminPath: `/admin/inbox?tab=tickets&reply=${ticket.id}#item-${ticket.id}`,
       settings,
     });
+    await rung;
+    return sent;
   }
 
   // --------------------------------------------------------------------------
@@ -237,7 +246,7 @@ function renderHtml(i: {
     )})</p>
     <h2 style="margin:0 0 10px;font-size:15px;color:#0f172a">Conversation</h2>
     ${transcript}
-    <p style="margin:20px 0 0">${button(i.adminUrl, "Open in admin inbox", "#0d1526")}</p>
+    <p style="margin:20px 0 0">${button(escapeHtml(i.adminUrl), "See it with a ready reply", "#0d1526")}</p>
   </div>
 </div></body></html>`;
 }

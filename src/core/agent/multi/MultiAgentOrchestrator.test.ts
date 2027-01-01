@@ -59,6 +59,7 @@ function setup(route: string, script: Part[][]) {
       detect: vi.fn(async () => ({ language: "en" as const, confidence: 0.9 })),
     } as unknown as ILanguageDetector,
     toolDispatcher: {
+      guidesFor: vi.fn(async () => null),
       queryKnowledge: vi.fn(),
       searchInventory: vi.fn(),
       createLead: vi.fn(),
@@ -89,9 +90,31 @@ describe("MultiAgentOrchestrator", () => {
     expect(turn.agentMode).toBe("multi");
     expect(turn.agentRoute()).toBe("sales");
     expect(calls[0]!.tools.sort()).toEqual(
-      ["create_lead", "query_knowledge", "search_inventory", TRANSFER_TOOL].sort(),
+      ["ask_choices", "create_lead", "query_knowledge", "search_inventory", TRANSFER_TOOL].sort(),
     );
     expect(calls[0]!.system).toContain("You are the Sales advisor");
+  });
+
+  it("counts the questions it asks to tap as its answer, and stops there", async () => {
+    const input = { questions: [{ question: "Which use?", options: ["College", "Gaming"] }] };
+    const { multi, calls } = setup("sales", [
+      [
+        { type: "stream-start", warnings: [] },
+        {
+          type: "tool-call",
+          toolCallId: "call-1",
+          toolName: "ask_choices",
+          input: JSON.stringify(input),
+        },
+        { type: "finish", usage, finishReason: { unified: "tool-calls", raw: "tool_calls" } },
+      ],
+    ]);
+    const turn = await multi.process({ messages: [user("help me choose")], conversationId: null });
+    const out = await turn.result.collect();
+
+    expect(out.text).toBe("Which use? (College / Gaming)");
+    expect(out.tools).toEqual(["ask_choices"]);
+    expect(calls).toHaveLength(1);
   });
 
   it("hands off mid-turn and the next specialist continues the same reply", async () => {

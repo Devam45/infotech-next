@@ -161,12 +161,80 @@ describe("ToolDispatcher.queryKnowledge", () => {
     ]);
   });
 
-  it("caps merged results at five", async () => {
+  it("caps merged results at three, so a looked-up answer fits the main model's minute", async () => {
     const many = (prefix: string) =>
       Array.from({ length: 5 }, (_, i) => knowledgeMatch(`${prefix}${i}`, 0.9 - i * 0.01));
     const { dispatcher } = makeDeps({ searchResults: (_c, f) => many(String(f.language)) });
     const result = await dispatcher.queryKnowledge({ query: "x", language: "mr" });
-    expect(result.chunks).toHaveLength(5);
+    expect(result.chunks).toHaveLength(3);
+  });
+});
+
+describe("ToolDispatcher — size of a lookup", () => {
+  const sized = (id: string, score: number, letters: number): VectorMatch => ({
+    ...knowledgeMatch(id, score),
+    content: id.repeat(letters),
+  });
+  const found = async (...matches: VectorMatch[]) => {
+    const { dispatcher } = makeDeps({ searchResults: () => matches });
+    const { chunks } = await dispatcher.queryKnowledge({ query: "q", language: "en" });
+    return chunks.map((c) => c.content[0]);
+  };
+
+  it("keeps the best passage whatever its size, and others only while they fit", async () => {
+    expect(await found(sized("a", 0.9, 9_000), sized("b", 0.8, 300))).toEqual(["a"]);
+    expect(await found(sized("a", 0.9, 2_000), sized("b", 0.8, 2_100), sized("c", 0.7, 2_000))) //
+      .toEqual(["a", "b"]);
+    // A long one that doesn't fit makes no room problem for a short FAQ answer after it.
+    expect(await found(sized("a", 0.9, 2_000), sized("b", 0.8, 4_000), sized("c", 0.7, 300))) //
+      .toEqual(["a", "c"]);
+  });
+
+  it("counts Devanagari as what it costs the model: more per letter", async () => {
+    expect(await found(sized("अ", 0.9, 1_000), sized("ब", 0.8, 1_000))).toEqual(["अ"]);
+  });
+});
+
+describe("ToolDispatcher.guidesFor (looked up before the model starts)", () => {
+  it("finds passages in the reply language and English for the message as typed", async () => {
+    const { deps, dispatcher } = makeDeps({
+      searchResults: (_c, f) => [
+        knowledgeMatch(String(f.language), f.language === "hi" ? 0.7 : 0.8),
+      ],
+    });
+    const guides = await dispatcher.guidesFor("laptop slow hai", Promise.resolve("hi"));
+    expect(deps.embeddings.embed).toHaveBeenCalledWith("laptop slow hai");
+    expect(guides?.chunks.map((c) => c.content)).toEqual(["content en", "content hi"]);
+  });
+
+  it("brings nothing for small talk: weak matches are left out", async () => {
+    const { dispatcher } = makeDeps({ searchResults: () => [knowledgeMatch("a", 0.55)] });
+    expect(await dispatcher.guidesFor("thanks!", Promise.resolve("en"))).toBeNull();
+  });
+
+  // The turn waits for the language anyway; counted here, a slow classifier
+  // cost the customer the guide too.
+  it("doesn't count the wait for the language against the lookup", async () => {
+    const { dispatcher } = makeDeps({ searchResults: () => [knowledgeMatch("a", 0.8)] });
+    vi.useFakeTimers();
+    const language = new Promise<"en">((resolve) => setTimeout(resolve, 5_000, "en"));
+    const found = dispatcher.guidesFor("ssd vs hdd", language);
+    await vi.advanceTimersByTimeAsync(5_000);
+    vi.useRealTimers();
+    expect((await found)?.chunks).toHaveLength(1);
+  });
+
+  it("never holds up or breaks the answer", async () => {
+    const { deps, dispatcher } = makeDeps();
+    deps.embeddings.embed.mockRejectedValueOnce(new Error("quota"));
+    expect(await dispatcher.guidesFor("ssd vs hdd", Promise.resolve("en"))).toBeNull();
+
+    vi.useFakeTimers();
+    deps.embeddings.embed.mockReturnValueOnce(new Promise(() => {}));
+    const slow = dispatcher.guidesFor("ssd vs hdd", Promise.resolve("en"));
+    await vi.advanceTimersByTimeAsync(2_000);
+    vi.useRealTimers();
+    expect(await slow).toBeNull();
   });
 });
 

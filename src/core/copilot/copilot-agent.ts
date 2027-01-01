@@ -93,7 +93,7 @@ const DAY_MS = 86_400_000;
 /** Unsupported drafts sent back to the model per turn before the owner gets one with a warning. */
 const MAX_REWRITES = 2;
 
-const DRAFT_EXPECTATION = `This is a WhatsApp message to the customer, written by an AI for the shop's owner to send. Judge only "grounded"; the other shop rules are for the chat assistant and don't apply. Every statement about the shop must be backed by the owner's words (shop facts) or the tool results: warranty, stock, products it names or says are available, services, policies, dates and promises. A price must come from the owner's words. What the customer asked for is not proof that the shop has it. Greetings, questions, repeating the customer's own needs or budget, and saying the owner will check or get back to them need no proof. "In stock" is backed when a tool result lists that product with a quantity above 0. In the reasoning, name each unsupported statement.`;
+export const DRAFT_EXPECTATION = `This is a WhatsApp message to the customer, written by an AI for the shop's owner to send. Judge only "grounded"; the other shop rules are for the chat assistant and don't apply. Every statement about the shop must be backed by the owner's words (shop facts) or the tool results: warranty, stock, products it names or says are available, services, policies, dates and promises. A price must come from the owner's words. What the customer asked for is not proof that the shop has it. Greetings, questions, repeating the customer's own needs or budget, and saying the owner will check or get back to them need no proof. "In stock" is backed when a tool result lists that product with a quantity above 0. In the reasoning, name each unsupported statement.`;
 
 const RecordRef = {
   record: z.enum(["lead", "ticket"]),
@@ -114,7 +114,7 @@ function productRow(p: Product) {
 }
 
 /** A stored chat without anyone's phone number or email. */
-function maskedTranscript(messages: unknown[]): TranscriptLine[] {
+export function maskedTranscript(messages: unknown[]): TranscriptLine[] {
   return messages
     .filter(isStoredMessage)
     .map(({ role, content }) => ({ role, content: maskText(content) }));

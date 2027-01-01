@@ -138,8 +138,17 @@ function startAttempt(parent: AbortSignal | undefined, model: string, timeoutMs:
   };
 }
 
-/** Stream parts that carry no customer-visible content. */
-const PREAMBLE_PARTS = new Set(["stream-start", "response-metadata"]);
+/**
+ * Stream parts that carry no customer-visible content. Thinking is one: Groq
+ * refuses a malformed tool call only after it, and that left an empty reply.
+ */
+const PREAMBLE_PARTS = new Set<StreamPart["type"]>([
+  "stream-start",
+  "response-metadata",
+  "reasoning-start",
+  "reasoning-delta",
+  "reasoning-end",
+]);
 
 function describe(model: ChatModel): string {
   return `${model.provider}:${model.modelId}`;

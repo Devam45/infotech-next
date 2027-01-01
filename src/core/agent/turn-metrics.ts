@@ -59,6 +59,7 @@ export class TurnMetricsCollector {
   private readonly steps: StepLike[] = [];
   private errorKind: string | null = null;
   private aborted = false;
+  private readonly lookedUp: string[] = [];
 
   constructor(private readonly clock: () => number = Date.now) {
     this.startedAt = clock();
@@ -75,6 +76,11 @@ export class TurnMetricsCollector {
   readonly onStepEnd = (step: StepLike): void => {
     this.steps.push(step);
   };
+
+  /** A tool that ran before the model started (the guides looked up ahead). */
+  lookUp(toolName: string): void {
+    this.lookedUp.push(toolName);
+  }
 
   /** streamText `onError`. The first error is the one worth recording. */
   readonly onError = ({ error }: { error: unknown }): void => {
@@ -98,7 +104,10 @@ export class TurnMetricsCollector {
     const served = this.steps.map(servedModel);
     const modelsUsed = [...new Set(served.map((s) => s.model))];
     const tools = [
-      ...new Set(this.steps.flatMap((s) => (s.toolCalls ?? []).map((c) => c.toolName))),
+      ...new Set([
+        ...this.lookedUp,
+        ...this.steps.flatMap((s) => (s.toolCalls ?? []).map((c) => c.toolName)),
+      ]),
     ];
 
     return {

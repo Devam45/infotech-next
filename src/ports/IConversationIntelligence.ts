@@ -61,6 +61,22 @@ export interface IAnswerJudge {
   judge(input: JudgeInput): Promise<AnswerJudgement | null>;
 }
 
+export interface ReplyRequest {
+  /** Plain-text shop facts the message may rely on. */
+  shopContext: string;
+  customer: string;
+  /** What they asked for, without phone numbers or emails. */
+  need: string;
+  chat: TranscriptLine[];
+  /** What a reviewer found made up in the last version. */
+  unsupported?: string;
+}
+
+/** Writes the owner's first message to a customer; null when it can't now. */
+export interface IReplyWriter {
+  write(request: ReplyRequest): Promise<string | null>;
+}
+
 /** A question customers asked that the assistant had no answer for. */
 export interface KnowledgeGap {
   question: string;

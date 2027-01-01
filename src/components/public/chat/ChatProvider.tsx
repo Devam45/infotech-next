@@ -33,20 +33,25 @@ const ChatDialog = dynamic(loadDialog, { ssr: false });
 export interface ChatMachine {
   device: DeviceType;
   name: string;
+  /** Start of the WhatsApp message to the owner; the problem follows it. */
+  whatsapp: string;
   jobs: string[];
 }
 
 interface ChatController {
   isOpen: boolean;
   machines: ChatMachine[];
+  /** Whether the assistant can look at a photo of the problem. */
+  photos: boolean;
   /**
-   * Open the assistant; when `message` is given it is sent immediately.
+   * Open the assistant; a `message` or a `photo` of a problem is sent immediately.
    * `surface` says where it was opened from (defaults to the current page).
    */
-  openChat: (message?: string, options?: { surface?: AnalyticsSurface }) => void;
+  openChat: (message?: string, options?: { surface?: AnalyticsSurface; photo?: File }) => void;
   closeChat: () => void;
   /** Take (and clear) the queued message. Used by the dialog. */
   takePendingMessage: () => string | null;
+  takePendingPhoto: () => File | null;
   pendingVersion: number;
 }
 
@@ -57,14 +62,17 @@ const ChatContext = createContext<ChatController | null>(null);
 export function ChatProvider({
   children,
   machines = NO_MACHINES,
+  photos = false,
 }: {
   children: ReactNode;
   machines?: ChatMachine[];
+  photos?: boolean;
 }) {
   const [isOpen, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [pendingVersion, setPendingVersion] = useState(0);
   const pending = useRef<string | null>(null);
+  const pendingPhoto = useRef<File | null>(null);
   const openRef = useRef(false);
 
   // Warm the chat chunk once the page is idle so opening feels instant.
@@ -75,9 +83,13 @@ export function ChatProvider({
     else setTimeout(warm, 3000);
   }, []);
 
-  const openChat = useCallback((message?: string, options?: { surface?: AnalyticsSurface }) => {
+  const openChat = useCallback<ChatController["openChat"]>((message, options) => {
     if (message?.trim()) {
       pending.current = message.trim();
+      setPendingVersion((v) => v + 1);
+    }
+    if (options?.photo) {
+      pendingPhoto.current = options.photo;
       setPendingVersion((v) => v + 1);
     }
     if (!openRef.current) {
@@ -102,9 +114,33 @@ export function ChatProvider({
     return msg;
   }, []);
 
+  const takePendingPhoto = useCallback(() => {
+    const photo = pendingPhoto.current;
+    pendingPhoto.current = null;
+    return photo;
+  }, []);
+
   const value = useMemo(
-    () => ({ isOpen, machines, openChat, closeChat, takePendingMessage, pendingVersion }),
-    [isOpen, machines, openChat, closeChat, takePendingMessage, pendingVersion],
+    () => ({
+      isOpen,
+      machines,
+      photos,
+      openChat,
+      closeChat,
+      takePendingMessage,
+      takePendingPhoto,
+      pendingVersion,
+    }),
+    [
+      isOpen,
+      machines,
+      photos,
+      openChat,
+      closeChat,
+      takePendingMessage,
+      takePendingPhoto,
+      pendingVersion,
+    ],
   );
 
   return (

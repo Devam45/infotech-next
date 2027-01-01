@@ -11,11 +11,14 @@
  * Wire format: useChat → POST /api/chat with { id: sessionId, messages,
  * locale }. The server links the session to a conversation row, runs the
  * agent, streams text + tool parts, and saves the transcript at the end.
+ * A photo of a problem is put into words first (use-problem-photo.ts); the
+ * small copy shown beside those words never leaves the tab.
  */
 
 import "@/lib/zod-jitless";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -33,6 +36,7 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
+  Camera,
   Maximize2,
   MessageCircle,
   Mic,
@@ -45,6 +49,7 @@ import {
 } from "lucide-react";
 
 import { useI18n } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { LOCALE_META } from "@/i18n/config";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
@@ -57,6 +62,8 @@ import { HoldButton } from "@/components/public/ui/HoldButton";
 import { ChatMessage, canRateMessage, messageText } from "./ChatMessage";
 import { useChatController } from "./ChatProvider";
 import { ChatWelcome } from "./ChatWelcome";
+import { PhotoPick } from "./PhotoPick";
+import { useProblemPhoto, type PhotoTrouble } from "./use-problem-photo";
 
 /**
  * The conversation lives here and not in the panel: closing the window only
@@ -71,11 +78,38 @@ export function ChatDialog() {
   const [text, setText] = useState("");
 
   const transport = useMemo(
-    () => new DefaultChatTransport({ api: "/api/chat", body: () => ({ locale }) }),
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        prepareSendMessagesRequest: ({ body, id, messages, trigger, messageId }) => ({
+          body: {
+            ...body,
+            id,
+            // Notes for this window only, such as the small copy of a photo.
+            messages: messages.map(({ metadata: _metadata, ...message }) => message),
+            trigger,
+            messageId,
+            locale,
+          },
+        }),
+      }),
     [locale],
   );
   const chat = useChat({ id: sessionId, messages: initialMessages, transport });
-  const { messages, status, setMessages } = chat;
+  const { messages, status, setMessages, sendMessage, clearError } = chat;
+  const photo = useProblemPhoto((words, small) => {
+    clearError();
+    void sendMessage({ text: words, metadata: { photo: small } });
+  });
+
+  // On a phone the window covers everything, so also the page a link in it opens.
+  const path = usePathname();
+  const shownPath = useRef(path);
+  useEffect(() => {
+    if (shownPath.current === path) return;
+    shownPath.current = path;
+    if (window.innerWidth < 640) closeChat();
+  }, [path, closeChat]);
 
   // Saved with each question and each finished answer, so a refresh keeps both.
   useEffect(() => {
@@ -118,6 +152,7 @@ export function ChatDialog() {
             chat={chat}
             text={text}
             setText={setText}
+            photo={photo}
             onReset={reset}
             big={big}
             onBig={() => setBig((was) => !was)}
@@ -135,6 +170,7 @@ function ChatPanel({
   chat,
   text,
   setText,
+  photo: { photo, read, cancel: cancelPhoto },
   onReset,
   big,
   onBig,
@@ -143,13 +179,15 @@ function ChatPanel({
   /** What is typed but not sent yet. */
   text: string;
   setText: (text: string) => void;
+  photo: ReturnType<typeof useProblemPhoto>;
   onReset: () => void;
   big: boolean;
   onBig: () => void;
 }) {
   const { t, locale } = useI18n();
   const shop = useShop();
-  const { takePendingMessage, pendingVersion, closeChat } = useChatController();
+  const { takePendingMessage, takePendingPhoto, pendingVersion, closeChat, photos } =
+    useChatController();
   const owner = shop.owner_name.split(" ")[0] ?? shop.owner_name;
 
   const { messages, sendMessage, status, error, regenerate, stop, clearError } = chat;
@@ -157,6 +195,7 @@ function ChatPanel({
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isBusy = status === "submitted" || status === "streaming";
+  const reading = photo.state === "reading";
   const follow = useRef(true);
   const lastTop = useRef(0);
   const [away, setAway] = useState(false);
@@ -164,23 +203,31 @@ function ChatPanel({
   const send = useCallback(
     (raw: string) => {
       const value = raw.trim();
-      if (!value || isBusy) return;
+      if (!value || isBusy || reading) return;
       clearError();
+      cancelPhoto(); // a photo that failed: the visitor writes instead
       follow.current = true;
       void sendMessage({ text: value });
       setText("");
     },
-    [isBusy, sendMessage, clearError, setText],
+    [isBusy, reading, sendMessage, clearError, cancelPhoto, setText],
   );
+
+  const readPhoto = (file: File) => {
+    follow.current = true;
+    void read(file);
+  };
 
   // Messages queued by openChat("…") from elsewhere on the page; one that
   // comes during an answer waits for its end.
   useEffect(() => {
-    if (isBusy) return;
+    if (isBusy || reading) return;
     const queued = takePendingMessage();
     if (queued) send(queued);
+    const queuedPhoto = takePendingPhoto();
+    if (queuedPhoto) readPhoto(queuedPhoto);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run per queued message only
-  }, [pendingVersion, isBusy]);
+  }, [pendingVersion, isBusy, reading]);
 
   // Keep the newest words in view while they arrive, unless the reader has
   // scrolled up to read something again.
@@ -190,8 +237,8 @@ function ChatPanel({
     el?.scrollTo({ top: el.scrollHeight, behavior: isStill() ? "instant" : "smooth" });
   }, []);
   useEffect(() => {
-    if (messages.length > 0 && follow.current) toLatest();
-  }, [messages, status, toLatest]);
+    if ((messages.length > 0 || photo.state !== "none") && follow.current) toLatest();
+  }, [messages, status, photo, toLatest]);
   function onScroll() {
     const el = scrollRef.current!;
     const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
@@ -234,8 +281,9 @@ function ChatPanel({
   const last = messages[messages.length - 1] as UIMessage | undefined;
   const showThinking = status === "submitted" || (isBusy && last?.role === "user");
   const finishedAnswer = !isBusy && last?.role === "assistant" ? messageText(last) : "";
+  const trouble = photo.state === "failed" ? describePhotoTrouble(photo.why, t.chat) : null;
 
-  const empty = messages.length === 0;
+  const empty = messages.length === 0 && photo.state === "none";
 
   return (
     <>
@@ -291,7 +339,12 @@ function ChatPanel({
           aria-live="off"
         >
           {empty ? (
-            <ChatWelcome owner={owner} onSend={send} onStart={start} />
+            <ChatWelcome
+              owner={owner}
+              onSend={send}
+              onStart={start}
+              onPhoto={photos ? readPhoto : undefined}
+            />
           ) : (
             <div className={cn(COLUMN, "flex flex-col gap-6 pb-6 pt-5")}>
               {messages.map((m, i) => (
@@ -299,6 +352,8 @@ function ChatPanel({
                   key={m.id}
                   message={m as UIMessage}
                   onAsk={send}
+                  newest={i === messages.length - 1}
+                  question={messages.slice(0, i).findLast((one) => one.role === "user")}
                   streaming={isBusy && i === messages.length - 1}
                   showFeedback={canRateMessage(m as UIMessage, isBusy && i === messages.length - 1)}
                 />
@@ -309,7 +364,44 @@ function ChatPanel({
                   <span className="shimmer-text">{t.chat.statusBusy}</span>
                 </p>
               )}
-              {!isBusy && (
+              {photo.state === "reading" && (
+                <div className="flex flex-col items-end gap-2">
+                  {photo.small && (
+                    // eslint-disable-next-line @next/next/no-img-element -- the visitor's own photo, from this tab
+                    <img
+                      src={photo.small}
+                      alt={t.chat.photo.alt}
+                      className="max-h-56 max-w-[70%] rounded-2xl"
+                    />
+                  )}
+                  <p className="flex w-full items-center gap-2.5 text-ink-soft">
+                    <Sparkles className="h-5 w-5 text-warm" aria-hidden="true" />
+                    <span className="shimmer-text">{t.chat.photo.reading}</span>
+                    <button type="button" onClick={cancelPhoto} className="link ml-auto">
+                      {t.common.cancel}
+                    </button>
+                  </p>
+                </div>
+              )}
+              {trouble && (
+                <div role="alert" className="rounded-xl bg-sheet px-4 pb-2 pt-3">
+                  <p>{interpolate(trouble, { owner })}</p>
+                  <div className="flex flex-wrap items-center gap-x-5">
+                    <PhotoPick
+                      label={t.chat.photo.another}
+                      onPhoto={readPhoto}
+                      className="link rounded text-aqua"
+                    >
+                      <Camera className="h-5 w-5" aria-hidden="true" />
+                      {t.chat.photo.another}
+                    </PhotoPick>
+                    <button type="button" onClick={cancelPhoto} className="link text-ink-soft">
+                      {t.common.close}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {!isBusy && messages.length > 0 && (
                 <HoldButton
                   onConfirm={onReset}
                   question={t.chat.newChatConfirm}
@@ -336,7 +428,7 @@ function ChatPanel({
       </div>
       {/* Announce each finished answer once, not every streamed token. */}
       <p className="sr-only" aria-live="polite">
-        {isBusy ? t.chat.statusBusy : finishedAnswer}
+        {reading ? t.chat.photo.reading : isBusy ? t.chat.statusBusy : finishedAnswer}
       </p>
 
       {/* Error banner */}
@@ -380,6 +472,15 @@ function ChatPanel({
             aria-label={t.chat.inputLabel}
             className="max-h-36 min-h-12 flex-1 resize-none bg-transparent py-3 text-[17px] leading-6 text-ink outline-none [field-sizing:content] placeholder:text-base placeholder:text-ink-soft focus-visible:outline-none"
           />
+          {photos && !isBusy && !text && !reading && (
+            <PhotoPick
+              label={t.chat.photo.send}
+              onPhoto={readPhoto}
+              className="inline-grid h-12 w-11 shrink-0 place-items-center rounded-xl text-ink transition-colors hover:bg-sheet"
+            >
+              <Camera className="h-5 w-5" aria-hidden="true" />
+            </PhotoPick>
+          )}
           {speech.supported && !isBusy && (
             <button
               type="button"
@@ -420,7 +521,7 @@ function ChatPanel({
             <button
               type="button"
               onClick={() => send(text)}
-              disabled={!text.trim()}
+              disabled={!text.trim() || reading}
               aria-label={t.chat.send}
               className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink transition-[background-color,color,transform] duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft"
             >
@@ -449,6 +550,15 @@ function ChatPanel({
       </div>
     </>
   );
+}
+
+function describePhotoTrouble(why: PhotoTrouble, chat: Dictionary["chat"]): string {
+  return {
+    not_machine: chat.photo.notMachine,
+    bad_image: chat.photo.badImage,
+    rate_limited: chat.errors.rateLimited,
+    unavailable: chat.photo.unavailable,
+  }[why];
 }
 
 function describeError(

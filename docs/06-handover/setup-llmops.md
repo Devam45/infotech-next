@@ -29,6 +29,15 @@ Both files are safe to run again if something interrupted them.
 
 Run 0007 **before** deploying the code that uses it: new leads/tickets store `consent_notice_version`, a column 0007 adds.
 
+### 1c. Alerts on the owner's phone — migration 0012 (optional, free)
+
+1. SQL Editor → **+ New query** → paste `infrastructure/db/migrations/0012_push_devices.sql` → **Run**.
+2. Make a key, once: `node -p "require('crypto').randomBytes(32).toString('base64url')"`. Treat it like a password.
+3. Vercel → **Settings → Environment Variables** → `PUSH_PRIVATE_KEY` = that key, for **Production** only → **Save**, then redeploy.
+4. On the owner's phone, open **Admin → Inbox** and tap **Turn on**. **Check:** the phone shows an alert right away.
+
+No push account is needed: the browser's own push service (Google, Apple, Mozilla or Microsoft) delivers a signal without content, and the phone fetches the text from the site with the owner's sign-in. A new key means turning alerts off and on again on every device. Without the key the switch is hidden and the email still comes.
+
 ## 2. Index the FAQs into the knowledge base — required, once
 
 The assistant now finds FAQ answers by search instead of reading all of them every time. Run once in the project folder:

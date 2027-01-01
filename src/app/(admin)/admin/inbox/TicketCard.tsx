@@ -26,10 +26,12 @@ const ORDER: TicketStatus[] = ["new", "in_progress", "completed", "cancelled"];
 
 export function TicketCard({
   ticket,
+  replyNow = false,
   conversation,
   reviewUrl,
 }: {
   ticket: Ticket;
+  replyNow?: boolean;
   conversation: Conversation | null;
   /** The shop's "leave a review" link on Google; no review button without it. */
   reviewUrl?: string;
@@ -47,6 +49,8 @@ export function TicketCard({
   return (
     <InboxCard
       id={ticket.id}
+      record="ticket"
+      replyNow={replyNow}
       customerName={ticket.customer_name}
       customerPhone={ticket.customer_phone}
       createdAt={ticket.created_at}

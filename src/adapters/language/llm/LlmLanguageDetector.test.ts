@@ -35,7 +35,7 @@ const fakeModel = {} as LanguageModel;
 function makeFakeGenerate(outcome: DetectedLanguage | Error): ReturnType<typeof vi.fn> {
   return vi.fn(async () => {
     if (outcome instanceof Error) throw outcome;
-    return { object: outcome };
+    return { object: { ...outcome, repair: "none" } };
   });
 }
 
@@ -98,7 +98,7 @@ describe("LlmLanguageDetector — happy path", () => {
 
     const result = await detector.detect("Looking for a gaming laptop");
 
-    expect(result).toEqual({ language: "en", confidence: 0.95 });
+    expect(result).toMatchObject({ language: "en", confidence: 0.95 });
   });
 
   it("passes the LLM's Hindi classification through (Devanagari)", async () => {
@@ -110,7 +110,7 @@ describe("LlmLanguageDetector — happy path", () => {
 
     const result = await detector.detect("मुझे एक लैपटॉप चाहिए");
 
-    expect(result).toEqual({ language: "hi", confidence: 0.98 });
+    expect(result).toMatchObject({ language: "hi", confidence: 0.98 });
   });
 
   it("passes the LLM's Hindi classification through (Hinglish / romanized)", async () => {
@@ -122,9 +122,25 @@ describe("LlmLanguageDetector — happy path", () => {
 
     const result = await detector.detect("mujhe ek laptop chahiye");
 
-    expect(result).toEqual({ language: "hi", confidence: 0.85, romanized: true });
+    expect(result).toMatchObject({ language: "hi", confidence: 0.85, romanized: true });
     // The model itself says whether it was typed in English letters.
     expect(generate.mock.calls[0]![0].system).toContain("romanized: true when");
+  });
+
+  it("passes on what the message needs, asked in the same call", async () => {
+    const generate = makeFakeGenerate({ language: "en", confidence: 1, need: "stock" });
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+
+    expect(await detector.detect("Is the HP Pavilion in stock?")).toMatchObject({ need: "stock" });
+    expect(generate).toHaveBeenCalledTimes(1);
+    const { system, schema } = generate.mock.calls[0]![0];
+    expect(system).toContain("need:");
+    // Groq refuses schemas with optional fields.
+    expect(z.toJSONSchema(schema).required).toContain("need");
+    expect(schema.shape.need.options).toEqual(["stock", "booking", "choosing", "other"]);
   });
 
   it("passes the LLM's Marathi classification through", async () => {
@@ -136,7 +152,7 @@ describe("LlmLanguageDetector — happy path", () => {
 
     const result = await detector.detect("मला एक लॅपटॉप पाहिजे");
 
-    expect(result).toEqual({ language: "mr", confidence: 0.91 });
+    expect(result).toMatchObject({ language: "mr", confidence: 0.91 });
   });
 
   it("supports code-mixed messages (LLM picks dominant language)", async () => {
@@ -148,7 +164,7 @@ describe("LlmLanguageDetector — happy path", () => {
 
     const result = await detector.detect("My budget 60k hai aur gaming ke liye chahiye");
 
-    expect(result).toEqual({ language: "hi", confidence: 0.7 });
+    expect(result).toMatchObject({ language: "hi", confidence: 0.7 });
   });
 });
 
@@ -270,6 +286,31 @@ describe("LlmLanguageDetector — call configuration", () => {
 
     const callArgs = generate.mock.calls[0][0] as { model: LanguageModel };
     expect(callArgs.model).toBe(myModel);
+  });
+});
+
+describe("LlmLanguageDetector — the repair a message is about", () => {
+  const detectWith = async (repair: string) => {
+    const generate = vi.fn(async () => ({
+      object: { language: "en", confidence: 1, romanized: false, repair },
+    }));
+    const detector = new LlmLanguageDetector(
+      fakeModel,
+      generate as unknown as GenerateLanguageObjectFn,
+    );
+    return { generate, result: await detector.detect("my laptop gets very hot") };
+  };
+
+  it("names one of the shop's own repairs", async () => {
+    const { generate, result } = await detectWith("laptop-3");
+    expect(result.repair).toEqual({ device: "laptop", job: 3 });
+    // It chooses from the repairs page, not from a list written into the prompt.
+    const { system } = (generate.mock.calls as unknown as [[{ system: string }]])[0][0];
+    expect(system).toContain("laptop-3: Laptop repair, Overheating");
+  });
+
+  it("names none for anything that isn't a repair the shop does", async () => {
+    expect((await detectWith("none")).result.repair).toBeNull();
   });
 });
 

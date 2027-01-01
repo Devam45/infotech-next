@@ -65,10 +65,10 @@ function makeFakeDispatcher(): {
 // ---------------------------------------------------------------------------
 
 describe("buildAgentTools registry", () => {
-  it("returns exactly five tools", () => {
+  it("returns exactly six tools", () => {
     const { dispatcher } = makeFakeDispatcher();
     const tools = buildAgentTools(dispatcher, CTX);
-    expect(Object.keys(tools)).toHaveLength(5);
+    expect(Object.keys(tools)).toHaveLength(6);
   });
 
   it("uses the canonical snake_case tool names from the agent-design spec", () => {
@@ -76,6 +76,7 @@ describe("buildAgentTools registry", () => {
     const tools = buildAgentTools(dispatcher, CTX);
     expect(tools).toHaveProperty("query_knowledge");
     expect(tools).toHaveProperty("search_inventory");
+    expect(tools).toHaveProperty("ask_choices");
     expect(tools).toHaveProperty("create_lead");
     expect(tools).toHaveProperty("create_ticket");
     expect(tools).toHaveProperty("check_repair_status");
@@ -213,6 +214,66 @@ describe("buildAgentTools tool wiring", () => {
     expect((await seen(64000, null)).price).toBe("around ₹64,000");
   });
 
+  it("gives the model only what it needs of a guide or a product", async () => {
+    const tools = buildAgentTools(makeFakeDispatcher().dispatcher, CTX);
+    const seen = async (name: "query_knowledge" | "search_inventory", output: unknown) =>
+      JSON.stringify(
+        await tools[name].toModelOutput!({ toolCallId: "t", input: {}, output } as never),
+      );
+    const guide = await seen("query_knowledge", {
+      chunks: [
+        {
+          docTitle: "RAM Explained",
+          docCategory: "specs",
+          language: "en",
+          content: "8 GB is enough for…",
+          similarity: 0.91,
+        },
+      ],
+    });
+    expect(guide).toContain("RAM Explained");
+    expect(guide).toContain("8 GB is enough for…");
+    expect(guide).not.toContain("0.91");
+
+    const stock = await seen("search_inventory", {
+      products: [
+        {
+          id: "p1",
+          name: "HP Pavilion 15",
+          priceMin: 1,
+          priceMax: 2,
+          imageUrl: "https://cdn.example/p1.jpg",
+          url: "/inventory/p1",
+          similarity: 0.83,
+        },
+      ],
+    });
+    // create_lead can name the product, so the id stays.
+    expect(stock).toContain('"id":"p1"');
+    expect(stock).not.toMatch(/cdn\.example|\/inventory\/p1|0\.83/);
+  });
+
+  it("sends the instructions for a result along with that result", async () => {
+    const tools = buildAgentTools(makeFakeDispatcher().dispatcher, {
+      ...CTX,
+      owner: "Asha",
+      shopPhone: "+919000000001",
+    });
+    const seen = async (name: "create_lead" | "create_ticket", output: unknown) =>
+      JSON.stringify(
+        await tools[name].toModelOutput!({ toolCallId: "t", input: {}, output } as never),
+      );
+    const saved = { success: true, reference: "T-1A2B3C", customerFirstName: "Priya" };
+    expect(await seen("create_ticket", saved)).toMatch(/T-1A2B3C.*Asha will contact them.*status/);
+    expect(await seen("create_lead", saved)).toContain("Asha will contact them");
+    expect(await seen("create_lead", { success: false, reason: "invalid_phone" })).toContain(
+      "10-digit",
+    );
+    expect(await seen("create_ticket", { success: false, reason: "save_failed" })).toContain(
+      "+919000000001",
+    );
+  });
+
   it("passes dispatcher results through to the caller unchanged", async () => {
     const { dispatcher, spies } = makeFakeDispatcher();
     const dispatcherResult = {
@@ -300,6 +361,22 @@ describe("search_inventory parameters", () => {
 // ---------------------------------------------------------------------------
 // create_lead parameters — phone validation
 // ---------------------------------------------------------------------------
+
+describe("ask_choices parameters", () => {
+  const schema = toolParameterSchemas.ask_choices;
+  const question = { question: "What will you use it for?", options: ["College", "Gaming"] };
+
+  it("takes one to three questions with at least two answers each", () => {
+    expect(schema.safeParse({ questions: [question] }).success).toBe(true);
+    expect(schema.safeParse({ questions: [] }).success).toBe(false);
+    expect(schema.safeParse({ questions: Array(4).fill(question) }).success).toBe(false);
+    // Groq refuses the whole reply over one answer too many (2026-12-31).
+    const five = { ...question, options: ["Dell", "HP", "Lenovo", "Acer", "Any"] };
+    expect(schema.safeParse({ questions: [five] }).success).toBe(true);
+    const one = { ...question, options: ["College"] };
+    expect(schema.safeParse({ questions: [one] }).success).toBe(false);
+  });
+});
 
 describe("create_lead parameters — phone validation", () => {
   const schema = toolParameterSchemas.create_lead;

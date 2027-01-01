@@ -20,6 +20,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   ChevronLeft,
   LayoutGrid,
   MessageCircle,
@@ -32,6 +33,7 @@ import { useI18n } from "@/i18n/client";
 import { interpolate } from "@/i18n/format";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useChatController } from "@/components/public/chat/ChatProvider";
+import { PhotoPick } from "@/components/public/chat/PhotoPick";
 import type { Lens, RepairScene } from "@/components/public/shop3d/repair-scene";
 import { useStoryInView } from "@/components/public/story-in-view";
 import { PillTabs } from "@/components/public/ui/PillTabs";
@@ -94,7 +96,7 @@ export function InsideOut({
 }) {
   const { t } = useI18n();
   const shop = useShop();
-  const { openChat } = useChatController();
+  const { openChat, photos } = useChatController();
   const machine = machines.find((m) => m.device === chosen) ?? machines[0]!;
   const { device } = machine;
   const steps = REPAIR_STEPS[device];
@@ -408,6 +410,16 @@ export function InsideOut({
                 </li>
               ))}
             </ul>
+            {photos && (
+              <PhotoPick
+                label={t.chat.photo.send}
+                onPhoto={(photo) => openChat(undefined, { photo })}
+                className="btn btn-line mt-3 w-full"
+              >
+                <Camera aria-hidden="true" />
+                {t.chat.photo.send}
+              </PhotoPick>
+            )}
           </div>
         )}
       </div>

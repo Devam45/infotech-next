@@ -1,9 +1,9 @@
 /**
  * Tool schemas for the agent (INF-072, refactored in INF-075).
  *
- * Defines the five tools the model can call during a conversation:
- * query_knowledge, search_inventory, create_lead, create_ticket,
- * check_repair_status.
+ * Defines the six tools the model can call during a conversation:
+ * query_knowledge, search_inventory, ask_choices, create_lead,
+ * create_ticket, check_repair_status.
  *
  * Structure:
  *   - Zod parameter schemas exported for use in dispatcher and tests
@@ -66,16 +66,12 @@ export const SearchInventoryParamsSchema = z.object({
     .string()
     .min(1)
     .max(300)
-    .describe(
-      "What the customer wants, e.g. 'gaming laptop with dedicated GPU under 80000 rupees'.",
-    ),
+    .describe("What they want, e.g. 'gaming laptop with dedicated GPU'."),
   category: z
     .string()
     .optional()
-    .describe(
-      "Category slug if known, e.g. 'laptops', 'printers', 'monitors'; omit to search all.",
-    ),
-  brand: z.string().optional().describe("Brand, only if the customer named one, e.g. 'Dell'."),
+    .describe("Slug if known, e.g. 'laptops', 'printers', 'monitors'; omit to search all."),
+  brand: z.string().optional().describe("Only if the customer named one."),
   maxResults: z
     .number()
     .int()
@@ -83,15 +79,35 @@ export const SearchInventoryParamsSchema = z.object({
     .max(10)
     .default(5)
     .describe("How many products to return; 3 is usually enough."),
+  compare: z
+    .boolean()
+    .optional()
+    .describe("True when they want products compared: the page shows them side by side."),
+});
+
+export const AskChoicesParamsSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        question: z.string().min(1).max(120).describe("One short question."),
+        options: z
+          .array(z.string().min(1).max(40))
+          .min(2)
+          // Room above the four asked for: over the limit the provider refuses the whole reply.
+          .max(8)
+          .describe("Two to four answers to tap, a few words each. No 'other': the page adds it."),
+      }),
+    )
+    .min(1)
+    .max(3)
+    .describe("Everything you need to know, most important first, in the customer's language."),
 });
 
 export const CreateLeadParamsSchema = z.object({
   customerName: CustomerNameSchema.describe(
     'The name the customer gave; ask first if missing, never a placeholder like "Customer".',
   ),
-  customerPhone: CustomerPhoneSchema.describe(
-    "Phone number as the customer wrote it; it is normalized on the server.",
-  ),
+  customerPhone: CustomerPhoneSchema.describe("As the customer wrote it."),
   intent: z
     .string()
     .min(1)
@@ -100,30 +116,22 @@ export const CreateLeadParamsSchema = z.object({
   requirements: z
     .record(z.string(), z.unknown())
     .default({})
-    .describe(
-      "Details gathered so far, e.g. budget, useCase, preferredBrand, mustHaves, timeline.",
-    ),
+    .describe("Details so far, e.g. budget, useCase, preferredBrand, timeline."),
   suggestedProductId: z
     .string()
     .uuid()
     .optional()
-    .describe("UUID of the product you recommended (from search_inventory), if any."),
-  notes: z.string().max(500).optional().describe("Anything else that helps the owner follow up."),
+    .describe("Id of the product you recommended (from search_inventory), if any."),
+  notes: z.string().max(500).optional().describe("Anything else worth knowing."),
 });
 
 export const CreateTicketParamsSchema = z.object({
   customerName: CustomerNameSchema.describe(
-    'The name the customer gave; ask first if missing, never a placeholder like "Customer".',
+    "The name the customer gave; ask first if missing, never a placeholder.",
   ),
-  customerPhone: CustomerPhoneSchema.describe("Phone for repair status updates."),
-  deviceType: z
-    .enum(["laptop", "desktop", "printer", "cctv"])
-    .describe("Type of device being repaired."),
-  brandModel: z
-    .string()
-    .max(100)
-    .optional()
-    .describe("Brand and model if mentioned, e.g. 'HP Pavilion 14'."),
+  customerPhone: CustomerPhoneSchema.describe("As the customer wrote it."),
+  deviceType: z.enum(["laptop", "desktop", "printer", "cctv"]),
+  brandModel: z.string().max(100).optional().describe("If mentioned, e.g. 'HP Pavilion 14'."),
   problemDescription: z
     .string()
     .min(10)
@@ -133,11 +141,7 @@ export const CreateTicketParamsSchema = z.object({
     .enum(["low", "medium", "high"])
     .default("medium")
     .describe("'high' if business-critical, 'low' if minor, otherwise 'medium'."),
-  preferredTime: z
-    .string()
-    .max(100)
-    .optional()
-    .describe("Preferred drop-off or pickup time, verbatim, if mentioned."),
+  preferredTime: z.string().max(100).optional().describe("When they want to come, if mentioned."),
   isInstallation: z
     .boolean()
     .default(false)
@@ -193,6 +197,9 @@ export const SearchInventoryResultSchema = z.object({
   ),
 });
 
+/** The page shows the questions; the answers come as the customer's next message. */
+export const AskChoicesResultSchema = z.object({ shown: z.literal(true) });
+
 const CaptureFailureSchema = z.object({
   success: z.literal(false),
   reason: z.enum(["invalid_phone", "save_failed"]),
@@ -245,6 +252,8 @@ const QUERY_KNOWLEDGE_DESCRIPTION = `Search the shop's knowledge base: specs, bu
 
 const SEARCH_INVENTORY_DESCRIPTION = `Search the shop's real product catalog semantically. Results are shown to the customer as product cards.`;
 
+const ASK_CHOICES_DESCRIPTION = `Ask up to three short questions with ready answers the customer taps, to help them choose a product.`;
+
 const CREATE_LEAD_DESCRIPTION = `Record a customer's buying interest for the owner to follow up with current pricing and availability. The owner is notified immediately.`;
 
 const CREATE_TICKET_DESCRIPTION = `Record a laptop, desktop, printer or CCTV repair or installation request for the owner. The owner is notified immediately.`;
@@ -262,6 +271,39 @@ const statusInWords = (shopPhone = "") => ({
   completed: `work finished; before coming to collect, call the shop on ${shopPhone}`,
   cancelled: "request cancelled",
 });
+
+/**
+ * What to do with a result, sent along with it. In the system prompt these
+ * lines cost every call of every chat about 350 tokens.
+ */
+const captureNext = (
+  output: { success: true } | { success: false; reason: "invalid_phone" | "save_failed" },
+  { owner = "the owner", shopPhone = "" }: ToolContext,
+  more = "",
+) =>
+  output.success
+    ? `Confirm warmly in the customer's language, mention the reference code, and say ${owner} will contact them, matching the live open/closed status.${more}`
+    : output.reason === "invalid_phone"
+      ? "Ask for a 10-digit mobile number again."
+      : `Nothing was saved. Apologize once and give the WhatsApp number ${shopPhone} so nothing is lost.`;
+
+const statusNext = (
+  output: z.infer<typeof CheckRepairStatusResultSchema>,
+  { owner = "the owner", shopPhone = "" }: ToolContext,
+) => {
+  if (output.found)
+    return `Tell them the status and the date it was last updated, in plain words in their language. You know nothing else, so never guess a finish date, cost, cause or reason: for those, ${owner} on ${shopPhone}.`;
+  if (output.reason === "no_match")
+    return `Say no booking was found for that code and number together, without saying which is wrong; ask them to check both, and give ${shopPhone} (repairs handed over at the counter aren't listed here).`;
+  if (output.reason === "invalid_phone") return "Ask for a 10-digit mobile number again.";
+  return `Apologize once and give the WhatsApp number ${shopPhone}.`;
+};
+
+/** A guide as the model reads it: its title and text, not how it was found. */
+export const guidesForModel = (output: z.infer<typeof QueryKnowledgeResultSchema>) =>
+  ({
+    guides: output.chunks.map(({ docTitle, content }) => ({ title: docTitle, text: content })),
+  }) as JSONValue;
 
 const UNKNOWN_PRICE = "unknown, not even a range";
 
@@ -298,6 +340,7 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       inputSchema: QueryKnowledgeParamsSchema,
       outputSchema: QueryKnowledgeResultSchema,
       execute: async (args) => dispatcher.queryKnowledge(args, context),
+      toModelOutput: ({ output }) => ({ type: "json", value: guidesForModel(output) }),
     }),
     search_inventory: tool({
       description: SEARCH_INVENTORY_DESCRIPTION,
@@ -305,9 +348,17 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       outputSchema: SearchInventoryResultSchema,
       execute: async (args) => dispatcher.searchInventory(args, context),
       toModelOutput: ({ output }) => {
-        const products = output.products.map(({ priceMin, priceMax, ...product }) => ({
-          ...product,
-          price: publicPriceLabel(priceMin, priceMax, "en", {
+        // Picture, address and score are for the page.
+        const products = output.products.map((p) => ({
+          id: p.id,
+          name: p.name,
+          brand: p.brand,
+          model: p.model,
+          category: p.category,
+          condition: p.condition,
+          inStock: p.inStock,
+          specs: p.specs,
+          price: publicPriceLabel(p.priceMin, p.priceMax, "en", {
             onRequest: UNKNOWN_PRICE,
             approx: "around {price}",
           }),
@@ -322,17 +373,38 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
         };
       },
     }),
+    ask_choices: tool({
+      description: ASK_CHOICES_DESCRIPTION,
+      inputSchema: AskChoicesParamsSchema,
+      outputSchema: AskChoicesResultSchema,
+      execute: async () => ({ shown: true as const }),
+    }),
     create_lead: tool({
       description: CREATE_LEAD_DESCRIPTION,
       inputSchema: CreateLeadParamsSchema,
       outputSchema: CreateLeadResultSchema,
       execute: async (args) => dispatcher.createLead(args, context),
+      toModelOutput: ({ output }) => ({
+        type: "json",
+        value: { ...output, next: captureNext(output, context) },
+      }),
     }),
     create_ticket: tool({
       description: CREATE_TICKET_DESCRIPTION,
       inputSchema: CreateTicketParamsSchema,
       outputSchema: CreateTicketResultSchema,
       execute: async (args) => dispatcher.createTicket(args, context),
+      toModelOutput: ({ output }) => ({
+        type: "json",
+        value: {
+          ...output,
+          next: captureNext(
+            output,
+            context,
+            " Add that they can ask you here for its status any time with that code and their number.",
+          ),
+        },
+      }),
     }),
     check_repair_status: tool({
       description: CHECK_REPAIR_STATUS_DESCRIPTION,
@@ -341,14 +413,15 @@ export function buildAgentTools(dispatcher: ToolDispatcher, context: ToolContext
       execute: async (args) => dispatcher.checkRepairStatus(args, context),
       toModelOutput: ({ output }) => ({
         type: "json",
-        value: output.found
-          ? {
-              ...output,
-              status: statusInWords(context.shopPhone)[output.status],
-              requestedOn: longDate(output.requestedOn),
-              updatedOn: longDate(output.updatedOn),
-            }
-          : output,
+        value: {
+          ...output,
+          ...(output.found && {
+            status: statusInWords(context.shopPhone)[output.status],
+            requestedOn: longDate(output.requestedOn),
+            updatedOn: longDate(output.updatedOn),
+          }),
+          next: statusNext(output, context),
+        },
       }),
     }),
   } as const;
@@ -371,6 +444,7 @@ export type AgentTools = ReturnType<typeof buildAgentTools>;
 export const toolParameterSchemas = {
   query_knowledge: QueryKnowledgeParamsSchema,
   search_inventory: SearchInventoryParamsSchema,
+  ask_choices: AskChoicesParamsSchema,
   create_lead: CreateLeadParamsSchema,
   create_ticket: CreateTicketParamsSchema,
   check_repair_status: CheckRepairStatusParamsSchema,
@@ -379,6 +453,7 @@ export const toolParameterSchemas = {
 export const toolResultSchemas = {
   query_knowledge: QueryKnowledgeResultSchema,
   search_inventory: SearchInventoryResultSchema,
+  ask_choices: AskChoicesResultSchema,
   create_lead: CreateLeadResultSchema,
   create_ticket: CreateTicketResultSchema,
   check_repair_status: CheckRepairStatusResultSchema,

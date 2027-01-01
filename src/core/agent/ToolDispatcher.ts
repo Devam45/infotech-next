@@ -69,6 +69,8 @@ export interface ToolContext {
   timeZone?: string;
   /** The number customers should call, for results that ask them to. */
   shopPhone?: string;
+  /** The owner's first name, for results that say who gets in touch. */
+  owner?: string;
 }
 
 export interface CaptureNotifier {
@@ -92,8 +94,22 @@ export interface ToolDispatcherDeps {
   audit?: IAuditLog;
 }
 
-const KNOWLEDGE_LIMIT = 5;
+/**
+ * How much one lookup brings. The right guide was in the first three for all
+ * 26 questions of the retrieval check (2026-12-31); more only pushed the answer
+ * over the main model's free 8,000 tokens a minute, onto a weaker model. In
+ * bytes, because Devanagari costs about twice as many tokens per letter.
+ */
+const KNOWLEDGE_LIMIT = 3;
+const KNOWLEDGE_BYTES = 4_500;
 const KNOWLEDGE_THRESHOLD = 0.5;
+/**
+ * For a lookup nobody asked for. The shop's own topics match a guide at 0.62
+ * or more; "thanks", a phone number or a joke stay below 0.6.
+ */
+const GUIDES_THRESHOLD = 0.62;
+/** The guides usually take half a second; the answer never waits longer than this. */
+const GUIDES_TIMEOUT_MS = 2_000;
 const INVENTORY_THRESHOLD = 0.4;
 const ALL_TICKET_STATUSES: TicketStatus[] = ["new", "in_progress", "completed", "cancelled"];
 /** Newest bookings of one phone number to look through. */
@@ -125,13 +141,56 @@ export class ToolDispatcher {
     });
 
     const embedding = await this.deps.embeddings.embed(args.query);
-    const languages: SupportedLanguage[] = args.language === "en" ? ["en"] : [args.language, "en"];
+    return this.passages(embedding, args.language, KNOWLEDGE_THRESHOLD, context);
+  }
+
+  /**
+   * The passages for a message before any model has read it, so the first model
+   * call can already answer. Null when the guides don't cover the message or
+   * don't come back in time; the model can still ask for them itself.
+   */
+  async guidesFor(
+    text: string,
+    /** Known a moment later; the two are worked out side by side. */
+    language: Promise<SupportedLanguage>,
+    context?: ToolContext,
+  ): Promise<QueryKnowledgeResult | null> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const embedding = this.deps.embeddings.embed(text);
+      embedding.catch(() => undefined); // it may fail before it is read below
+      const lang = await language;
+      const look = embedding.then((vector) =>
+        this.passages(vector, lang, GUIDES_THRESHOLD, context),
+      );
+      const late = new Promise<null>((resolve) => {
+        timer = setTimeout(resolve, GUIDES_TIMEOUT_MS, null);
+      });
+      const found = await Promise.race([look, late]);
+      return found?.chunks.length ? found : null;
+    } catch (err) {
+      logger.warn("guides not looked up ahead", {
+        err: err instanceof Error ? err.message : String(err),
+      });
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async passages(
+    embedding: number[],
+    language: SupportedLanguage,
+    threshold: number,
+    context?: ToolContext,
+  ): Promise<QueryKnowledgeResult> {
+    const languages: SupportedLanguage[] = language === "en" ? ["en"] : [language, "en"];
 
     const batches = await Promise.all(
       languages.map((language) => {
         const options: VectorSearchOptions = {
           limit: KNOWLEDGE_LIMIT,
-          threshold: KNOWLEDGE_THRESHOLD,
+          threshold,
           filter: { language },
         };
         return this.deps.vectorStore
@@ -140,19 +199,27 @@ export class ToolDispatcher {
       }),
     );
 
-    const merged = batches
+    const ranked = batches
       .flat()
+      .filter(({ match }) => match.score >= threshold)
       .sort((a, b) => b.match.score - a.match.score)
-      .slice(0, KNOWLEDGE_LIMIT);
-
-    return {
-      chunks: merged.map(({ match, language }) => ({
+      .slice(0, KNOWLEDGE_LIMIT)
+      .map(({ match, language }) => ({
         docTitle: (match.metadata.doc_title as string | undefined) ?? "",
         docCategory: (match.metadata.doc_category as string | undefined) ?? "",
         language,
         content: knowledgeText(match.content, context?.pricesOnRequest === true),
         similarity: match.score,
-      })),
+      }));
+
+    let room = KNOWLEDGE_BYTES;
+    return {
+      chunks: ranked.filter(({ content }, i) => {
+        const size = Buffer.byteLength(content);
+        if (i > 0 && size > room) return false;
+        room -= size;
+        return true;
+      }),
     };
   }
 

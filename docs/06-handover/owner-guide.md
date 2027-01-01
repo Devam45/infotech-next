@@ -51,6 +51,19 @@ within seconds**, and it appears in **Inbox**.
 > **Goal: answer every lead the same day.** A lead left on **New** for 2 days is usually a lost
 > customer.
 
+#### Alerts on your phone
+
+In **Inbox**, tap **Turn on** under **Alerts on this device** and allow notifications. From then on
+your phone rings when a customer leaves a request, with the name and what they need. On an iPhone,
+first add the dashboard to your home screen (section 1) and open it from that icon.
+
+#### A reply, already written
+
+Open the alert (or the button in the email) and the reply to that customer is being written for you,
+in their language. On any card you can also tap **Write a reply**. Read it, change what you like, then
+tap **WhatsApp** and press send there. **Nothing is sent by itself.** A yellow note means the
+assistant could not confirm everything in it: check prices, dates and warranty before you send.
+
 Finished ones move to the **Closed** tab. A **Completed** repair there has a button **Ask for a
 Google review**: it opens WhatsApp with a thank-you message and your review link, and you press
 send. Nothing is sent by itself. Ask every customer, not only the happy ones, and don't offer
