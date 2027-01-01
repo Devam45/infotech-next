@@ -56,9 +56,10 @@ export interface DetectedLanguage {
   repair?: RepairRef | null;
   /**
    * What the customer needs, read in the same call: the shop's own stock or
-   * prices, help choosing a product, or anything else. Unset when unavailable.
+   * prices, news of a repair they booked, help choosing a product, or anything
+   * else. Unset when unavailable.
    */
-  need?: "stock" | "choosing" | "other";
+  need?: "stock" | "booking" | "choosing" | "other";
 }
 
 /** One repair on the repairs page: the machine and its place in that machine's list. */

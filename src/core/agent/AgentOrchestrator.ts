@@ -199,8 +199,11 @@ export const TURN_ENDS = [stepCountIs(MAX_AGENT_STEPS), hasToolCall("ask_choices
  * of a hundred words was finished more than a second after the model was.
  * Once the stock was searched the answer is about the products, and with the
  * guides still in it that call would go over the free tokens of the minute.
+ * The temperature is low because the providers' default of 1 now and then
+ * skipped a lookup or a shop rule on a question it got right the other times.
  */
 export const CHAT_CALL = {
+  temperature: 0.2,
   providerOptions: { groq: { reasoningEffort: "low" } },
   experimental_transform: smoothStream({ chunking: "word", delayInMs: 3 }),
   prepareStep: ({
@@ -311,9 +314,10 @@ export class AgentOrchestrator {
         (!injectionSuspected || !WRITE_TOOLS.includes(name)) &&
         (askChoices || name !== "ask_choices"),
     );
-    // No guide knows the stock or its prices, and with guides already there the
-    // model answered from them that it had none.
-    if (detected.need === "stock") guides = null;
+    // Guides only where a guide holds the answer. With them already there, the
+    // model took them for all the shop knows: it said it had no price, or sent
+    // the customer to the owner about a repair, without looking either up.
+    if (detected.need && detected.need !== "other") guides = null;
 
     try {
       const window = windowMessages(

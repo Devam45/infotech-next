@@ -140,6 +140,7 @@ describe("LlmLanguageDetector — happy path", () => {
     expect(system).toContain("need:");
     // Groq refuses schemas with optional fields.
     expect(z.toJSONSchema(schema).required).toContain("need");
+    expect(schema.shape.need.options).toEqual(["stock", "booking", "choosing", "other"]);
   });
 
   it("passes the LLM's Marathi classification through", async () => {

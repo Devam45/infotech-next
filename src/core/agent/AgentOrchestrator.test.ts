@@ -366,22 +366,38 @@ describe("AgentOrchestrator — looked up before the model starts", () => {
     expect(JSON.stringify(sent[2])).toContain("Dust in the fan makes a laptop run hot.");
   });
 
-  // With the guides in front of it, the model took them for all the shop knows
-  // and said it had no price, though one was listed (2026-12-31).
-  it("leaves the guides out when the message is about the shop's stock or prices", async () => {
+  // With the guides in front of it, the model took them for all the shop knows:
+  // it said it had no price, though one was listed (2026-12-31), and told a
+  // customer to ask the owner about a repair it could have looked up itself.
+  it.each([
+    ["stock", false],
+    ["booking", false],
+    ["choosing", false],
+    ["other", true],
+    [undefined, true],
+  ] as const)("need %s: guides in front of the model: %s", async (need, ahead) => {
     const { orchestrator, params } = setup({
       guides,
-      detect: { language: "en", confidence: 1, need: "stock" },
+      detect: { language: "en", confidence: 1, need },
     });
-    const out = await orchestrator.process({ messages: hot, conversationId: null });
-    expect((params().messages as ModelMessage[]).map((one) => one.role)).toEqual(["user"]);
-    expect(out).toBeDefined();
+    await orchestrator.process({ messages: hot, conversationId: null });
+    expect((params().messages as ModelMessage[]).map((one) => one.role)).toEqual(
+      ahead ? ["user", "assistant", "tool"] : ["user"],
+    );
+  });
+
+  // At the provider's default of 1, one answer in eight skipped the repair lookup.
+  it("asks for steady answers rather than varied ones", async () => {
+    const { orchestrator, params } = setup();
+    await orchestrator.process({ messages: hot, conversationId: null });
+    expect(params().temperature).toBeLessThanOrEqual(0.3);
   });
 
   // "Which processor should I look for?" got three questions back, no answer.
   it.each([
     ["other", false],
     ["stock", false],
+    ["booking", false],
     ["choosing", true],
     [undefined, true],
   ] as const)("need %s: offers the questions to tap: %s", async (need, offered) => {
